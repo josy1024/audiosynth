@@ -475,6 +475,7 @@
             trackBarBpm.TickFrequency = 10;
             trackBarBpm.Value = 125;
             trackBarBpm.Scroll += trackBarBpm_Scroll;
+            trackBarBpm.ValueChanged += trackBarBpm_Scroll;
 
             // Pattern Selection
             rbPatternA.AutoSize = true;

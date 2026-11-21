@@ -399,12 +399,65 @@ namespace audiosynth
         private void Reset_Click(object sender, EventArgs e)
         {
             synthEngine.Reset();
+            ApplyEngineSettings();
             heldKeys.Clear();
             textBoxHistory.Text = string.Empty;
             ClearStepHighlights();
             btnSeqPlayStop.Text = "▶ START SEQUENCER";
             btnSeqPlayStop.BackColor = Color.ForestGreen;
             WireSequencerStepEvent();
+        }
+
+        private void ApplyEngineSettings()
+        {
+            if (comboBoxWaveType.SelectedItem is WaveType selectedType)
+            {
+                synthEngine.BassVoice.Waveform = selectedType;
+            }
+
+            synthEngine.BassVoice.UseAntiAliasing = chkAntiAliasing.Checked;
+            synthEngine.BassVoice.SoundShapingEnabled = !btnSoundShapingToggle.Text.Contains("BYPASSED");
+            synthEngine.BassVoice.BaseCutoff = knobCutoff.Value;
+            synthEngine.BassVoice.Resonance = knobResonance.Value;
+            synthEngine.BassVoice.FilterEnvAmount = knobEnvMod.Value;
+            synthEngine.BassVoice.FilterDecay = knobFilterDecay.Value;
+            synthEngine.BassVoice.Sub1Mix = knobSub1Mix.Value / 100.0f;
+            synthEngine.BassVoice.Sub1PitchSemitones = knobSub1Pitch.Value;
+            synthEngine.BassVoice.Sub2Mix = knobSub2Mix.Value / 100.0f;
+            synthEngine.BassVoice.Sub2PitchSemitones = knobSub2Pitch.Value;
+            synthEngine.BassVoice.AmpRelease = knobAmpRelease.Value;
+            synthEngine.BassVoice.CutoffBypassed = knobCutoff.IsBypassed;
+            synthEngine.BassVoice.ResonanceBypassed = knobResonance.IsBypassed;
+            synthEngine.BassVoice.EnvModBypassed = knobEnvMod.IsBypassed;
+            synthEngine.BassVoice.Sub1Bypassed = knobSub1Mix.IsBypassed;
+            synthEngine.BassVoice.Sub2Bypassed = knobSub2Mix.IsBypassed;
+            synthEngine.BassVoice.Sub1Waveform = cboSub1Wave.SelectedIndex switch
+            {
+                1 => SubOscWaveType.Square,
+                2 => SubOscWaveType.Sine,
+                _ => SubOscWaveType.CopyPrimary
+            };
+            synthEngine.BassVoice.Sub2Waveform = cboSub2Wave.SelectedIndex switch
+            {
+                1 => SubOscWaveType.Square,
+                2 => SubOscWaveType.Sine,
+                _ => SubOscWaveType.CopyPrimary
+            };
+
+            synthEngine.Sequencer.BPM = trackBarBpm.Value;
+            synthEngine.Sequencer.RecalculateStepLength();
+            synthEngine.Sequencer.CurrentPatternChoice = rbPatternA.Checked
+                ? SequencerPatternChoice.PatternA
+                : SequencerPatternChoice.PatternB;
+
+            synthEngine.Drums.IsEnabled = btnDrumsToggle.Text.Contains("ON");
+            synthEngine.Drums.KickVolume = knobKickVol.Value / 100.0f;
+            float snareHatVolume = knobSnareHatVol.Value / 100.0f;
+            synthEngine.Drums.SnareVolume = snareHatVolume;
+            synthEngine.Drums.HatVolume = snareHatVolume * 0.8f;
+            synthEngine.Chorus.IsEnabled = btnChorusToggle.Text.Contains("ON");
+            synthEngine.Chorus.WetMix = knobChorusDepth.Value / 100.0f;
+            synthEngine.Groovebox.MasterVolume = knobMasterVol.Value / 100.0f;
         }
 
         // =============================================================
