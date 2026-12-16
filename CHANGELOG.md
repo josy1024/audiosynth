@@ -23,6 +23,10 @@ First step of the GUI refactor: a new layout that groups what belongs together. 
 - Column 3 shows the drum levels and the FX (chorus, chord progression); `MASTER` and the other volumes moved to the mixer.
 - Titles: "1. Bass Sound", "2. Sequencer", "Pattern A" / "Pattern B" (without "Acid Drive" / "Bounce").
 
+### Fixed
+- Switching from DRUMS to the BASS track now disarms drum `● REC`, so hits are never recorded while the REC button is hidden.
+- The first note after start or "Reset Audio" no longer blips at full level when BASS or KEYS/MIDI is muted or low.
+
 ### Removed
 - The key log box, the permanent help text (now behind `? Keys and help`), the arp range (`0, 12, 2` / Arp to Steps — the NOTE lane and the note loop do this better) and the header mode label.
 

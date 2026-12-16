@@ -284,6 +284,8 @@ namespace audiosynth
             if (accentActive) accentSweep = Math.Min(accentSweep + AccentSweepStep, AccentSweepMax);
             filterAdsr.DecayTime = accentActive ? filterDecayKnob * AccentDecayFactor : filterDecayKnob;
             noteGain = Math.Clamp(velocity, 0f, 1f) * (accentActive ? AccentAmpGain : 1f);
+            // A note from silence starts at its own level (BASS or KEYS/MIDI) instead of ramping from the last one
+            if (ampAdsr.State == ADSR.EnvelopeState.Idle) sourceGain = liveSource ? keysVolume : volume;
 
             filterAdsr.Trigger();
             ampAdsr.Trigger();
@@ -389,7 +391,8 @@ namespace audiosynth
                 CurrentAmpEnvLevel = ampVal;
                 // Live notes follow KEYS/MIDI only, sequencer / note loop notes follow BASS only
                 float sourceTarget = liveSource ? keysVolume : volume;
-                sourceGain += (sourceTarget - sourceGain) * SourceGainSmoothing;
+                if (ampAdsr.State == ADSR.EnvelopeState.Idle) sourceGain = sourceTarget; // silent: no ramp needed
+                else sourceGain += (sourceTarget - sourceGain) * SourceGainSmoothing;
                 float finalSample = processedSample * ampVal * MasterGain * noteGain * sourceGain;
 
                 buffer[offset + i] = finalSample;

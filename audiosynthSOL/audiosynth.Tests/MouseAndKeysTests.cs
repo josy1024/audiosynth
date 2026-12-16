@@ -150,4 +150,15 @@ public class MouseAndKeysTests
         Assert.True(PeakMuted(false) < 0.001f);
         Assert.Equal(100f, PresetManager.Sanitize(new GrooveboxPreset()).KeysVol);
     }
+
+    [Fact]
+    public void Muted_bass_does_not_blip_on_the_first_note()
+    {
+        var v = new MonoBassVoice(44100) { Volume = 0f, BaseCutoff = 3000 };
+        v.MarkSource(live: false);
+        v.NoteOn(110);
+        var buf = new float[441]; // first 10 ms
+        v.Read(buf, 0, buf.Length);
+        Assert.True(buf.Max(Math.Abs) < 0.001f);
+    }
 }

@@ -1,6 +1,6 @@
 # Spec: Acid Core (Accent, Slide, Swing, Drive)
 
-- **Status:** `shipped` *(v0.3.0; Q2 built as the proposal)*
+- **Status:** `shipped` *(v0.3.0; Q2 built as the proposal; listening checks still open, see Verification)*
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** `v0.3.0` (tracked in [CHANGELOG.md](../../CHANGELOG.md)); the note loop follows in `v0.3.1` ([loop-pedal.md](loop-pedal.md), phase 1)
 

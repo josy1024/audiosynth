@@ -508,6 +508,7 @@ namespace audiosynth
 
         private void UpdateKeyHistoryDisplay()
         {
+            if (!textBoxHistory.Visible) return; // the key log is hidden since v0.4.0
             var historyArray = keyHistory.ToArray().Reverse();
             var historyLines = historyArray.Select(item => $"{item.keyName} at {item.timestamp}ms");
             textBoxHistory.Text = string.Join(Environment.NewLine, historyLines);
@@ -891,6 +892,9 @@ namespace audiosynth
 
         private void UpdateStepModeButtonColors()
         {
+            // REC lives on the DRUMS track row: leaving that track disarms it, so it never records while hidden
+            if (!isDrumStepMode) isDrumRecording = false;
+
             Color inactive = UiColors.ButtonOff;
             btnModeBass.BackColor = !isDrumStepMode ? UiColors.Bass : inactive;
             btnModeKick.BackColor = (isDrumStepMode && selectedDrumInst == DrumInstrument.Kick) ? UiColors.Drums : inactive;

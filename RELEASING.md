@@ -35,6 +35,7 @@ The release workflow triggers on any tag matching `v*`.
    - Rename `## [Unreleased]` items into a new `## [vX.Y.Z]` section (for example, `## [v0.0.7]`).
    - Add a fresh empty `## [Unreleased]` section at the top for the next cycle.
    - Keep the exact `## [vX.Y.Z]` heading format — the release workflow searches `CHANGELOG.md` for that heading to build the GitHub Release body.
+   - A heading that contains "prerelease" (for example `## [v0.4.0] — GUI prerelease`) publishes the GitHub Release as a prerelease, so it is not marked as Latest.
 2. In [ROADMAP.md](ROADMAP.md):
    - Move completed items from **Now** / **Next** to **Shipped (Released)**.
 3. In any finished [`docs/specs/`](docs/specs/README.md) files:

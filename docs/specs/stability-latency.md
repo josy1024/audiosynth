@@ -1,6 +1,6 @@
 # Spec: Stability & Latency
 
-- **Status:** `shipped` *(v0.3.0)*
+- **Status:** `shipped` *(v0.3.0; manual checks still open, see Verification)*
 - **Idea:** *(none — from the project analysis, 2026-12-16)*
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md) → v0.1.1
 - **Target Release:** `v0.1.1` (tracked in [CHANGELOG.md](../../CHANGELOG.md))
