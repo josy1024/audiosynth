@@ -8,6 +8,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 
 ## Next (Planned)
 Items ready for grilling (`/grill-me`) and spec planning (`docs/specs/`):
+- [ ] **USB MIDI keyboard input** *(Spec: [docs/specs/midi-keyboard-input.md](docs/specs/midi-keyboard-input.md), target v0.1.1)*
 - [ ] Replace BPM slider with a rotary knob
 - [x] Separate audio volumes for shape, sequencer, and drums *(Implemented: independent Synth/Sub, Drum Master/Kick/Snare/Hat, Chord, Chorus, and Master volumes)*
 - [x] Better sequencer features and instruments *(Implemented: PO-32 4-instrument Drum Step Recorder + Clap, Polyphonic Chord Layer, Arrangement Chains)*
