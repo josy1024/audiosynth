@@ -88,4 +88,4 @@ Mic-specific questions to grill:
 
 Build it in two steps:
 1. **Note loop** (option A): small, reuses patterns, presets and the v0.1.1 note queue. Pairs with v0.3.0 "Acid Core" (accent/slide from velocity and legato later).
-2. **Mic audio loop:** needs new building blocks (audio input, latency compensation, a loop buffer in the mix, WAV export), so it is its own release, best together with WAV export in v0.5.0 or right after.
+2. **Mic audio loop:** needs new building blocks (audio input, latency compensation, a loop buffer in the mix, WAV export), so it is its own release: **v0.3.2, right after the note loop** (moved up 2026-12-16), with its own WAV export.

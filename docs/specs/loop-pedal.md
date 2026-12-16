@@ -3,7 +3,7 @@
 - **Status:** `grilling` *(decisions marked "assumed" and the open questions need your OK, then `ready`)*
 - **Idea:** [../ideas/loop-pedal-record.md](../ideas/loop-pedal-record.md)
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
-- **Target Release:** three phases — `v0.3.1` note loop (BASS), `v0.4.1` HIGH Vox lane, `v0.5.1` mic loop (tracked in [CHANGELOG.md](../../CHANGELOG.md))
+- **Target Release:** three phases — `v0.3.1` note loop (BASS), `v0.3.2` mic loop + WAV export, `v0.4.1` HIGH Vox lane (tracked in [CHANGELOG.md](../../CHANGELOG.md))
 
 ## Goal
 
@@ -13,11 +13,24 @@ Play a line on the keyboard and keep it, like a loop pedal: one switch records, 
 
 | Phase | Release | Delivers | Why this order |
 |---|---|---|---|
-| 1 | v0.3.1 | **Note loop on the BASS lane**, slot model A/B, switch, undo | Smallest step, reuses patterns, presets and the v0.1.1 note queue; comes right after accent/slide (v0.3.0), which changes `SequencerStep` |
-| 2 | v0.4.1 | **HIGH lane with the Vox voice**, lane switch, harmony | Needs a second voice and a lane switch + Vox knobs; the GUI refactor (v0.4.0) makes room for them |
-| 3 | v0.5.1 | **Mic loop** per slot, WAV export | Needs audio input, latency compensation and a loop buffer; shares WAV writing with v0.5.0 |
+| 1 | v0.3.1 | **Note loop on the BASS lane** into the existing Pattern A/B, switch, undo — no slot refactor, no new preset format (see "Phase 1 scope") | Smallest step, reuses patterns, presets and the v0.1.1 note queue; comes right after accent/slide (v0.3.0), which adds slide to `SequencerStep` |
+| 2 | v0.3.2 | **Mic loop** per pattern (A/B), **WAV export** | Moved up right after the note loop (2026-12-16). Needs audio input, latency compensation, a loop buffer and a WAV writer; uses the same switch logic as phase 1 |
+| 3 | v0.4.1 | **HIGH lane with the Vox voice**, lane switch, harmony | Needs a second voice and a lane switch + Vox knobs; the GUI refactor (v0.4.0) makes room for them |
 
 Each phase is shippable on its own.
+
+## Phase 1 Scope (decided 2026-12-16)
+
+The first release is deliberately small: the loop-pedal feel on the bass, nothing else changes.
+
+**In v0.3.1:**
+1. Switch `R` + `● LOOP` button: REC → PLAY → DUB (D1), hold `R` = clear (D2), `Ctrl+Z` = undo last pass (D3).
+2. Starts on step 1 of the next bar, blinking light while armed; starts the sequencer if stopped (D5).
+3. Quantize to the nearest step (D10), gate from how long the key is held (D11), overlapping keys → slide (D11b), pitch incl. transposition (D12).
+4. Overdub replaces only the steps you play (D4); live priority (D13).
+5. **Slots A/B = the existing Pattern A / Pattern B.** The A/B buttons choose where you record. Loops are part of presets and the session automatically (preset v3 from v0.3.0). **No `LoopSlot` list, no preset v4.**
+
+**Later (not in v0.3.1):** mic loop (v0.3.2, phase 2), growth to slots A–D and the slot list / preset v4 (comes with the HIGH lane, phase 3), HIGH Vox lane, MIDI foot switch.
 
 ## Non-Goals
 
@@ -45,8 +58,8 @@ Each phase is shippable on its own.
 
 ### Slots
 
-- **D7:** **Slots A and B** in v1, model built for **up to 4 (A–D)**. *(Your answer.)*
-- **D8 (assumed):** A slot holds **everything of that letter**: BASS pattern + HIGH pattern (phase 2) + mic loop (phase 3). The existing A/B buttons pick the slot for playing *and* recording; arrangement chains (A→B, AABB, 12-bar) switch the whole slot.
+- **D7:** **Slots A and B** in v1, growing to **up to 4 (A–D)** later. *(Your answer.)* In phase 1 the slots *are* Pattern A and B; the slot model below comes with phase 3.
+- **D8 (assumed):** A slot holds **everything of that letter**: BASS pattern + HIGH pattern (phase 3) + mic loop (phase 2). The existing A/B buttons pick the slot for playing *and* recording; arrangement chains (A→B, AABB, 12-bar) switch the whole slot.
 - **D9 (assumed):** Growth to A–D adds the slot buttons `A B C D` and chains over four slots; code and presets store a **list of slots**, so C/D need no format change.
 
 ### Note loop (phase 1)
@@ -59,15 +72,16 @@ Each phase is shippable on its own.
 - **D14 — Keys:** `R` = note-loop switch (tap = toggle, hold 1 s = clear), `Ctrl+Z` = undo. `R` is free (not a note key, not `X`).
 - **D15 — Touches:** the drum `● REC` and the `Space` punch-in stay as they are; the note loop *is* the pattern, so editing steps by click, presets and the arrangement just work.
 
-### HIGH Vox lane (phase 2)
+### HIGH Vox lane (phase 3)
 
 - **D16:** Two note lanes play together: **BASS** (existing mono bass voice) and **HIGH**. *(Your answer.)*
 - **D17:** HIGH sounds like a **vocal background**: a synthetic choir / "aah-ooh" pad. *(Your answer.)*
 - **D18 — Vox voice:** saw oscillators (2 slightly detuned per note, like the chord pad) → **formant filter** (3 band-pass peaks per vowel) → amp envelope. Knobs: `VOWEL` (A → E → I → O → U, smooth morph), `ATTACK` (default 120 ms), `RELEASE` (default 300 ms), `VIBRATO` (depth, ~5 Hz), `BRIGHTNESS` (breath noise + upper formant level), `VOX VOL`. Built-in ensemble chorus on by default.
 - **D19 (assumed) — Lane switch:** the step grid gets `BASS | HIGH` (like the drum lanes). Recording, step clicks and **live playing** go to the selected lane.
 
-### Mic loop (phase 3)
+### Mic loop (phase 2)
 
+- **D24 — Release and slots:** ships in **v0.3.2**, before the slot model. One mic loop per pattern: Pattern A has mic loop A, Pattern B has mic loop B; switching the pattern (by hand or by arrangement) switches the mic loop. The `MicLoop` objects live next to `patternA`/`patternB` and move into `LoopSlot` with phase 3.
 - **D20:** The audio loop records the **microphone** (Windows default recording device). *(Your answer.)*
 - **D21 (assumed) — Control:** own switch, key **`L`**, same cycle as D1–D3 (REC → PLAY → DUB, hold = clear, undo).
 - **D22 (assumed) — Length:** **1, 2 or 4 bars**, chosen before REC; starts on step 1 of the next bar (D5). Length in samples = bars × 16 × step length at record time.
@@ -87,7 +101,9 @@ Each phase is shippable on its own.
 
 ## Behavior & Design
 
-### Data model
+### Data model (phase 3, when the HIGH lane needs it)
+
+Phase 1 only needs `LoopLane`/`LoopState` and works on the existing `patternA`/`patternB` arrays.
 
 ```csharp
 public enum LoopLane { Bass, High }
@@ -96,14 +112,14 @@ public enum LoopState { Empty, ArmedRec, Recording, Playing, ArmedDub, Dubbing }
 public sealed class LoopSlot              // A, B (later C, D)
 {
     public SequencerStep[] Bass = new SequencerStep[16];
-    public SequencerStep[] High = new SequencerStep[16];   // phase 2
-    public MicLoop? Mic;                                    // phase 3
+    public SequencerStep[] High = new SequencerStep[16];   // phase 3
+    public MicLoop? Mic;                                    // phase 2
 }
 ```
 
 - `StepSequencer` holds `List<LoopSlot> Slots` (2 now, max 4) and `int CurrentSlot` instead of `patternA/patternB` + `SequencerPatternChoice`. Existing calls (`ExportPattern`, `ImportPattern`, `ToggleStepActive` …) map onto `Slots[i].Bass`, so phase 1 does not break the UI.
 - Arrangement modes switch `CurrentSlot` (A→B = 0→1 …).
-- **Presets:** `PresetVersion` (from v0.2.0) goes to `2`; new field `Slots` (list of `{ BassActive, BassNotes, BassGates, HighActive, HighNotes, HighGates }`). Loading a v1 preset maps `PatternA*` → slot A and `PatternB*` → slot B; saving writes only `Slots`. Mic audio is not part of presets.
+- **Presets:** `PresetVersion` goes to `4` (v2 = complete state in v0.2.0, v3 = accent/slide/octave in v0.3.0); new field `Slots` (list of `{ Bass: steps, High: steps }`, each step with active, note, gate, accent, slide, octave). Loading a v1–v3 preset maps `PatternA*` → slot A and `PatternB*` → slot B; saving writes only `Slots`. Mic audio is not part of presets.
 
 ### Loop recorder (audio thread)
 
@@ -123,13 +139,13 @@ public sealed class LoopSlot              // A, B (later C, D)
 - While Recording/Dubbing, every `NoteOn` from the queue for that lane is placed with D10–D12 and its `NoteOff` sets the gate (D11). The pattern change is visible immediately (step buttons, playback on the next pass).
 - State is published as a `volatile int` per lane; the 33 ms UI timer shows it (button text/colour, blinking while armed).
 
-### HIGH Vox lane (phase 2)
+### HIGH Vox lane (phase 3)
 
 - `StepSequencer` drives lanes through a small interface `ISequencerVoice { void NoteOn(double hz); void NoteOff(); }`, implemented by `MonoBassVoice` and the new `VoxVoice`.
 - `VoxVoice`: up to 3 notes (harmony) × 2 detuned saws, shared formant filter bank (3 band-pass `StateVariableFilter`s per vowel, interpolated by `VOWEL`), per-note amp envelope, vibrato LFO, breath noise, own `StereoChorus`. Output goes into the mix bus next to bass, drums and chords.
 - HIGH pitch uses the same root and offsets as BASS (D12), so a line played two octaves higher is stored as +24 … +36.
 
-### Mic loop (phase 3)
+### Mic loop (phase 2)
 
 - **Input:** `WasapiCapture` (shared mode, event-driven) on the default recording device, created on the UI thread like the output. Captured audio → mono → resampled to 44.1 kHz (NAudio `WdlResampler`) → lock-free ring buffer → read by the audio thread in `Read()`.
 - **MicLoop:** float buffer of the loop length (D22) + one undo copy. REC writes, DUB adds `new + old × feedback` (Q6). Playback is read at the same position, aligned to the slot's bar start.
@@ -140,32 +156,33 @@ public sealed class LoopSlot              // A, B (later C, D)
 ### UI / Controls
 
 - **Phase 1:** a `● LOOP` button in the sequencer group (state colours: grey empty, blinking red armed, red REC, green PLAY, orange DUB) + key `R`; `↶` undo button + `Ctrl+Z`. Footer help text mentions `R`.
-- **Phase 2:** `BASS | HIGH` lane switch above the step grid; Vox knob row (`VOWEL`, `ATTACK`, `RELEASE`, `VIBRATO`, `BRIGHTNESS`, `VOX VOL`) and `HARMONY` dropdown (layout follows the v0.4.0 GUI refactor).
-- **Phase 3:** `● MIC` button + key `L`, length `1 | 2 | 4` bars, `MIC GAIN` knob with level meter, `MIC VOL`, `FEEDBACK`, `FOLLOW SLOT`, `MONITOR`, `Export WAV…`.
+- **Phase 2:** `● MIC` button + key `L`, length `1 | 2 | 4` bars, `MIC GAIN` knob with level meter, `MIC VOL`, `FEEDBACK`, `FOLLOW SLOT`, `MONITOR`, `Export WAV…`.
+- **Phase 3:** `BASS | HIGH` lane switch above the step grid; Vox knob row (`VOWEL`, `ATTACK`, `RELEASE`, `VIBRATO`, `BRIGHTNESS`, `VOX VOL`) and `HARMONY` dropdown (layout follows the v0.4.0 GUI refactor).
 - Slot buttons keep their current place (`Pattern A` / `Pattern B`, renamed `Slot A` / `Slot B`).
 
 ## Implementation Plan
 
 ### Phase 1 — Note loop (v0.3.1)
 - [ ] Tests first: quantize (D10), gate (D11), pitch incl. transposition (D12), state machine table, undo, overdub replace (D4), next-bar start (D5)
-- [ ] `LoopSlot` list in `StepSequencer` (A/B), old pattern API mapped onto it; arrangement switches slots
-- [ ] `LoopCommand` in the provider queue; `LoopRecorder` for the BASS lane
+- [ ] `LoopCommand` in the provider queue; `LoopRecorder` for the BASS lane, writing into the current Pattern A/B
 - [ ] Live priority (D13)
 - [ ] `● LOOP` button, `R` tap/hold, undo button + `Ctrl+Z`, state display via the UI timer
-- [ ] Preset format v2 with `Slots`, loading v1 presets
+- [ ] Slide from legato (D11b) on top of the v0.3.0 step fields
 - [ ] CHANGELOG, help text
 
-### Phase 2 — HIGH Vox lane (v0.4.1)
+### Phase 2 — Mic loop (v0.3.2)
+- [ ] `WasapiCapture` input service with resampling, ring buffer, privacy/device errors, recovery
+- [ ] `MicLoop` per slot: REC/DUB/PLAY/clear/undo, feedback, follow slot, latency offset
+- [ ] Mic controls, level meter, monitoring toggle
+- [ ] WAV writer (44.1 kHz, 16-bit); v0.5.0 "export the whole loop as WAV" reuses it
+
+### Phase 3 — HIGH Vox lane (v0.4.1)
+- [ ] `LoopSlot` list in `StepSequencer` (A/B, ready for A–D), old pattern API mapped onto it; arrangement switches slots
+- [ ] Preset format v4 with `Slots`, loading v1–v3 presets
 - [ ] `ISequencerVoice`; sequencer drives BASS and HIGH lanes
 - [ ] `VoxVoice` (formant bank, vowel morph, vibrato, breath, chorus) with tests for formant frequencies per vowel and no clipping with 3 harmony voices
 - [ ] `HARMONY` (Q3), lane switch, Vox knobs, HIGH `LoopRecorder`
 - [ ] Presets save HIGH lane and Vox settings
-
-### Phase 3 — Mic loop (v0.5.1)
-- [ ] `WasapiCapture` input service with resampling, ring buffer, privacy/device errors, recovery
-- [ ] `MicLoop` per slot: REC/DUB/PLAY/clear/undo, feedback, follow slot, latency offset
-- [ ] Mic controls, level meter, monitoring toggle
-- [ ] WAV export (shared writer with v0.5.0)
 
 ## Verification / Acceptance Criteria
 
@@ -176,12 +193,12 @@ public sealed class LoopSlot              // A, B (later C, D)
   - [ ] `Ctrl+Z` → the two added notes are gone; hold `R` 1 s → lane empty
   - [ ] Record in slot A, switch to B, record something else; chain A→B plays both
   - [ ] Transpose to 4th while recording → playback matches what you heard
-  - [ ] Save preset, restart, load → loops are back; old v0.1.x presets still load
+  - [ ] Save preset, restart, load → loops are back (they are the patterns)
 - **Phase 2**
-  - [ ] BASS loop + HIGH Vox loop play together; Vox clearly sounds vowel-like, `VOWEL` audibly morphs A → U
-  - [ ] Harmony `Triad` on the loudest preset → no harsh clipping
-- **Phase 3**
   - [ ] Record 2 bars of voice with `L` → playback is in time with the drums (no audible drag)
   - [ ] DUB a second voice → both audible, older layer slightly quieter with feedback < 0 dB
   - [ ] Microphone blocked in Windows privacy settings → clear message, rest of the app works
   - [ ] Export WAV → file plays in another player with the right length
+- **Phase 3**
+  - [ ] BASS loop + HIGH Vox loop play together; Vox clearly sounds vowel-like, `VOWEL` audibly morphs A → U
+  - [ ] Harmony `Triad` on the loudest preset → no harsh clipping

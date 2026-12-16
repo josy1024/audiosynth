@@ -45,9 +45,15 @@ Goal: sound like an acid bass line.
 
 ### v0.3.1 — Note Loop (BASS)
 Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 1 *(grilling)*
-- [ ] Loop switch `R`: REC → PLAY → DUB, hold = clear, `Ctrl+Z` = undo; records live playing into the 16 steps
-- [ ] Slots A/B (model ready for A–D), arrangement switches slots; preset format with a slot list
-- [ ] Records into the v0.3.0 step fields: overlapping keys (legato) → slide
+- [ ] Loop switch `R` + `● LOOP`: REC → PLAY → DUB, hold = clear, `Ctrl+Z` = undo; starts on the next bar
+- [ ] Records live playing into the 16 steps of the current Pattern A/B: nearest step, gate from key length, overlapping keys → slide; overdub replaces played steps
+- [ ] No new preset format: loops are the patterns (slots A–D and slot list come with the HIGH lane)
+
+### v0.3.2 — Mic Loop
+Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 2 *(grilling; moved up 2026-12-16)*
+- [ ] Microphone loop per pattern A/B: key `L` + `● MIC`, 1/2/4 bars, REC → PLAY → DUB, undo, clear; starts on the next bar
+- [ ] Latency compensation, input gain + level meter, loop volume, mic errors in the status bar
+- [ ] **Export WAV** of the mic loop (WAV writer reused by v0.5.0)
 
 ### v0.4.0 — GUI Refactor
 Goal: easy to understand at first sight, easier to extend.
@@ -63,7 +69,8 @@ Goal: easy to understand at first sight, easier to extend.
 - [ ] GUI: link to project (version label → GitHub)
 
 ### v0.4.1 — HIGH Vox Lane
-Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 2 *(grilling)*
+Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 3 *(grilling)*
+- [ ] Slot model A/B (ready for A–D) with BASS + HIGH per slot; preset v4 with a slot list
 - [ ] Second note lane HIGH with a vocal-background "Vox" voice (formant filter, vowel morph, vibrato, harmony)
 - [ ] `BASS | HIGH` lane switch, HIGH loop recording
 
@@ -71,11 +78,7 @@ Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 2 *(grilling)*
 - [ ] All drum lanes visible at once (4 × 16 grid: KICK / SNARE / HAT / CLAP)
 - [ ] Per-step velocity, probability, ratchets
 - [ ] Tune and decay per drum voice, more kits
-- [ ] **Export the loop as WAV** (covers the "simple audio recorder" idea)
-
-### v0.5.1 — Mic Loop
-Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 3 *(grilling)*
-- [ ] Microphone loop per slot (key `L`, 1/2/4 bars, overdub, latency compensation), Export WAV
+- [ ] **Export the whole loop (mix) as WAV**, reusing the WAV writer from v0.3.2
 
 ### v0.6.0 — Modulation & FX
 Goal: modular feel without patch cables.

@@ -1,6 +1,6 @@
 # Spec: Acid Core (Accent, Slide, Swing, Drive)
 
-- **Status:** `grilling` *(decisions marked "assumed" and the open questions need your OK, then `ready`)*
+- **Status:** `grilling` *(4 of 5 questions answered 2026-12-16; accent strength (Q2) still open)*
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** `v0.3.0` (tracked in [CHANGELOG.md](../../CHANGELOG.md)); the note loop follows in `v0.3.1` ([loop-pedal.md](loop-pedal.md), phase 1)
 
@@ -35,7 +35,7 @@ Make the bass line sound like acid: steps that **accent** (louder, brighter, "sq
 
 ### Step editing
 
-- **D3 (assumed) — Step-edit lane switch** above the step grid: `NOTE | GATE | ACCENT | SLIDE | OCT`, like the drum lanes. The 16 buttons edit the selected attribute:
+- **D3 — Step-edit lane switch** *(your answer)* above the step grid: `NOTE | GATE | ACCENT | SLIDE | OCT`, like the drum lanes. The 16 buttons edit the selected attribute:
 
 | Lane | Left-click | Right-click | Button shows |
 |---|---|---|---|
@@ -61,13 +61,17 @@ Make the bass line sound like acid: steps that **accent** (louder, brighter, "sq
 
 ### Swing
 
-- **D10:** `SWING` knob 50–75 % (50 = straight). Every second 16th is delayed: with swing `s`, the pair length stays 2 steps, the off-step starts at `2 × s` of a step. Drums and chords follow the same clock.
+- **D10:** `SWING` knob 50–75 % (50 = straight). Every second 16th is delayed: with swing `s`, the pair length stays 2 steps, the off-step starts at `2 × s` of a step. Drums **and chords** follow the same clock *(your answer)*.
 - **D11 (assumed):** swing is part of the preset (it's part of the groove), not an app setting.
 
 ### BPM knob and drive
 
-- **D12:** the BPM trackbar becomes a rotary `BPM` knob, **60–200 BPM** (wider than today's 70–175), Shift/Ctrl fine tuning like the other knobs, double-click = 125.
+- **D12:** the BPM trackbar becomes a rotary `BPM` knob, **60–200 BPM** *(your answer)*, Shift/Ctrl fine tuning like the other knobs, double-click = 125.
 - **D13:** `DRIVE` knob 0–100 % before the filter: gain 1 → 8 into `tanh`, with level compensation so turning it up changes the color more than the loudness. Default 0 (bypass = 0).
+
+### Layout
+
+- **D17 — Fourth column** *(your answer: extend in width)*: the window gets wider and a **new 4th knob column "ACID"** on the right holds `ACCENT`, `SLIDE`, `DRIVE`, `SWING` and `BPM`. The existing columns stay where they are, so nothing moves before the v0.4.0 GUI refactor. The step-edit lane switch sits above the step grid. Check that the wider window still fits a 1366 px screen at 100 % scaling (and 1920 px at 150 %).
 
 ### Presets
 
@@ -80,11 +84,11 @@ Make the bass line sound like acid: steps that **accent** (louder, brighter, "sq
 
 ## Open Questions (answer before `ready`)
 
-1. **Step editing (D3):** lane switch `NOTE | GATE | ACCENT | SLIDE | OCT` *(proposal)*, or modifier clicks on the step buttons (Shift = accent, Ctrl = slide, Alt = octave)? The lane switch is easier to discover; modifiers are faster once known. Both is possible.
+1. ~~Step editing~~ → **lane switch** (D3).
 2. **Accent strength:** fixed +6 dB amp and adjustable filter part via `ACCENT` *(proposal)*, or one knob for both?
-3. **Swing on chords:** chords follow swing *(proposal)*, or stay on the straight beat?
-4. **BPM range:** 60–200 *(proposal)*, or keep 70–175?
-5. **Knob placement before the v0.4.0 GUI refactor:** `ACCENT`, `SLIDE`, `DRIVE` in the filter/oscillator area and `SWING` + `BPM` next to the sequencer *(proposal)*. Tight on space; the refactor regroups it anyway.
+3. ~~Swing on chords~~ → **yes** (D10).
+4. ~~BPM range~~ → **60–200** (D12).
+5. ~~Knob placement~~ → **wider window, 4th column** (D17).
 
 ## Behavior & Design
 
@@ -100,7 +104,7 @@ Make the bass line sound like acid: steps that **accent** (louder, brighter, "sq
 - [ ] `SequencerStep` fields, sequencer swing + tie + glide calls
 - [ ] `MonoBassVoice`: glide, accent velocity path + sweep, drive stage
 - [ ] Step-edit lane switch and step marks
-- [ ] Knobs `ACCENT`, `SLIDE`, `SWING`, `DRIVE`, `BPM` (replaces the trackbar)
+- [ ] Wider window + 4th column "ACID" with `ACCENT`, `SLIDE`, `DRIVE`, `SWING`, `BPM` (replaces the trackbar)
 - [ ] Preset v3 + Sanitize, appsettings `DefaultPreset` + editor descriptor fields
 - [ ] Factory preset acid line, CHANGELOG, help text
 
