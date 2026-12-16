@@ -45,7 +45,7 @@
             knobAmpSustain = new KnobControl();
             knobAmpRelease = new KnobControl();
             chkFilter24dB = new CheckBox();
-            pnlEnvMeter = new Panel();
+            pnlEnvMeter = new DoubleBufferedPanel();
             lblSub1Wave = new Label();
             cboSub1Wave = new ComboBox();
             lblSub2Wave = new Label();
@@ -1187,7 +1187,7 @@
         private KnobControl knobAmpSustain;
         private KnobControl knobAmpRelease;
         private CheckBox chkFilter24dB;
-        private Panel pnlEnvMeter;
+        private DoubleBufferedPanel pnlEnvMeter;
         private Label lblSub1Wave;
         private ComboBox cboSub1Wave;
         private Label lblSub2Wave;
