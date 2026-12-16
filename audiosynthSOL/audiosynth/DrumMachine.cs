@@ -3,10 +3,19 @@ using NAudio.Wave;
 
 namespace audiosynth
 {
+    public enum DrumPatternType
+    {
+        House = 0,
+        AcidElectro = 1,
+        Breakbeat = 2,
+        HalfTime = 3,
+        Minimal = 4
+    }
+
     /// <summary>
     /// Synthesized 808-style drum machine engine.
-    /// Provides punchy Kick, snappy Snare, and crisp Hi-Hats,
-    /// locked to the 16-step sequencer clock.
+    /// Provides punchy Kick, snappy Snare, and crisp Closed/Open Hi-Hats,
+    /// with selectable groove patterns and independent per-instrument volumes.
     /// </summary>
     public class DrumMachine : ISampleProvider
     {
@@ -16,10 +25,11 @@ namespace audiosynth
         public WaveFormat WaveFormat { get; }
 
         public bool IsEnabled { get; set; } = true;
-        public float MasterVolume { get; set; } = 0.7f;
+        public DrumPatternType Pattern { get; set; } = DrumPatternType.House;
+        public float MasterVolume { get; set; } = 0.8f;
         public float KickVolume { get; set; } = 1.0f;
         public float SnareVolume { get; set; } = 0.8f;
-        public float HatVolume { get; set; } = 0.6f;
+        public float HatVolume { get; set; } = 0.65f;
 
         // --- Kick Voice State ---
         private double kickPhase;
@@ -35,6 +45,7 @@ namespace audiosynth
         // --- Hi-Hat Voice State ---
         private double hatAmp;
         private double hatNoiseFilter;
+        private double hatDecayRate = 0.9975;
 
         public DrumMachine(int sampleRate = 44100)
         {
@@ -46,24 +57,43 @@ namespace audiosynth
         {
             if (!IsEnabled) return;
 
-            // Step 0..15
-            // Standard House / Techno Groove:
-            // Kick: 0, 4, 8, 12 (Four on the floor)
-            if (stepIndex % 4 == 0)
+            int s = stepIndex & 15;
+            switch (Pattern)
             {
-                TriggerKick();
-            }
+                case DrumPatternType.AcidElectro:
+                    // Syncopated electro kick, crisp backbeat snare, driving 16th hats + open off-beats
+                    if (s == 0 || s == 6 || s == 8 || s == 14) TriggerKick();
+                    if (s == 4 || s == 12) TriggerSnare();
+                    TriggerHat(isOpen: s == 2 || s == 10);
+                    break;
 
-            // Snare: 4, 12 (Backbeat)
-            if (stepIndex == 4 || stepIndex == 12)
-            {
-                TriggerSnare();
-            }
+                case DrumPatternType.Breakbeat:
+                    // Funky breakbeat kick, backbeat + ghost snare, 8th/16th hats
+                    if (s == 0 || s == 3 || s == 10) TriggerKick();
+                    if (s == 4 || s == 12 || s == 15) TriggerSnare();
+                    if (s % 2 == 0 || s == 7) TriggerHat(isOpen: s == 14);
+                    break;
 
-            // Hi-Hat: 2, 6, 10, 14 (Offbeats) + light ghost on 16ths
-            if (stepIndex % 2 == 0)
-            {
-                TriggerHat();
+                case DrumPatternType.HalfTime:
+                    // Heavy half-time groove: kick on 1 & "and of 3", snare on 3 (step 8)
+                    if (s == 0 || s == 10) TriggerKick();
+                    if (s == 8) TriggerSnare();
+                    if (s % 2 == 0) TriggerHat(isOpen: s == 4 || s == 12);
+                    break;
+
+                case DrumPatternType.Minimal:
+                    // Clean 4/4 kick + offbeat hats only
+                    if (s % 4 == 0) TriggerKick();
+                    if (s % 4 == 2) TriggerHat(isOpen: false);
+                    break;
+
+                case DrumPatternType.House:
+                default:
+                    // Four-on-the-floor kick, 2 & 4 snare, 8th hats with open off-beats
+                    if (s % 4 == 0) TriggerKick();
+                    if (s == 4 || s == 12) TriggerSnare();
+                    if (s % 2 == 0) TriggerHat(isOpen: s % 4 == 2);
+                    break;
             }
         }
 
@@ -82,10 +112,11 @@ namespace audiosynth
             snareNoiseFilter = 0.0;
         }
 
-        public void TriggerHat()
+        public void TriggerHat(bool isOpen = false)
         {
-            hatAmp = 1.0;
+            hatAmp = isOpen ? 1.0 : 0.85;
             hatNoiseFilter = 0.0;
+            hatDecayRate = isOpen ? 0.99925 : 0.9972;
         }
 
         public float GetNextSample()
@@ -138,7 +169,7 @@ namespace audiosynth
                 hatNoiseFilter = whiteNoise - hatNoiseFilter * 0.7;
 
                 mixed += hatNoiseFilter * hatAmp * HatVolume;
-                hatAmp *= 0.9975; // Fast decay
+                hatAmp *= hatDecayRate; // Closed or open hat decay
             }
 
             return (float)(mixed * MasterVolume);

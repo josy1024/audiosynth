@@ -64,9 +64,14 @@
             // Group 3: Backing Drums & Master FX
             grpBackingFx = new GroupBox();
             btnDrumsToggle = new Button();
-            btnChorusToggle = new Button();
+            lblDrumPattern = new Label();
+            cboDrumPattern = new ComboBox();
+            knobDrumMasterVol = new KnobControl();
             knobKickVol = new KnobControl();
+            knobSnareVol = new KnobControl();
+            knobHatVol = new KnobControl();
             knobSnareHatVol = new KnobControl();
+            btnChorusToggle = new Button();
             knobChorusDepth = new KnobControl();
             knobMasterVol = new KnobControl();
 
@@ -605,9 +610,13 @@
             // GROUP 3: BACKING DRUMS & MASTER FX
             // -------------------------------------------------------------
             grpBackingFx.Controls.Add(btnDrumsToggle);
-            grpBackingFx.Controls.Add(btnChorusToggle);
+            grpBackingFx.Controls.Add(lblDrumPattern);
+            grpBackingFx.Controls.Add(cboDrumPattern);
+            grpBackingFx.Controls.Add(knobDrumMasterVol);
             grpBackingFx.Controls.Add(knobKickVol);
-            grpBackingFx.Controls.Add(knobSnareHatVol);
+            grpBackingFx.Controls.Add(knobSnareVol);
+            grpBackingFx.Controls.Add(knobHatVol);
+            grpBackingFx.Controls.Add(btnChorusToggle);
             grpBackingFx.Controls.Add(knobChorusDepth);
             grpBackingFx.Controls.Add(knobMasterVol);
             grpBackingFx.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
@@ -622,49 +631,97 @@
             btnDrumsToggle.BackColor = Color.FromArgb(70, 75, 85);
             btnDrumsToggle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnDrumsToggle.ForeColor = Color.White;
-            btnDrumsToggle.Location = new Point(12, 22);
+            btnDrumsToggle.Location = new Point(12, 20);
             btnDrumsToggle.Name = "btnDrumsToggle";
-            btnDrumsToggle.Size = new Size(301, 32);
+            btnDrumsToggle.Size = new Size(301, 28);
             btnDrumsToggle.TabIndex = 0;
             btnDrumsToggle.TabStop = false;
             btnDrumsToggle.Text = "⚪ DRUM MACHINE: OFF (Click to Enable)";
             btnDrumsToggle.UseVisualStyleBackColor = false;
             btnDrumsToggle.Click += btnDrumsToggle_Click;
 
-            // Drum Knobs
-            knobKickVol.Location = new Point(40, 62);
+            // Drum Groove Pattern Selector
+            lblDrumPattern.AutoSize = true;
+            lblDrumPattern.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            lblDrumPattern.Location = new Point(12, 56);
+            lblDrumPattern.Name = "lblDrumPattern";
+            lblDrumPattern.Size = new Size(78, 13);
+            lblDrumPattern.Text = "Drum Groove:";
+
+            cboDrumPattern.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboDrumPattern.Font = new Font("Segoe UI", 8.25F);
+            cboDrumPattern.FormattingEnabled = true;
+            cboDrumPattern.Location = new Point(96, 52);
+            cboDrumPattern.Name = "cboDrumPattern";
+            cboDrumPattern.Size = new Size(217, 21);
+            cboDrumPattern.TabIndex = 1;
+            cboDrumPattern.TabStop = false;
+            cboDrumPattern.SelectedIndexChanged += cboDrumPattern_SelectedIndexChanged;
+
+            // 4 Drum Volume Knobs (Drum Master, Kick, Snare, Hi-Hat)
+            knobDrumMasterVol.Location = new Point(14, 82);
+            knobDrumMasterVol.Size = new Size(70, 82);
+            knobDrumMasterVol.Minimum = 0f;
+            knobDrumMasterVol.Maximum = 100f;
+            knobDrumMasterVol.Value = 80f;
+            knobDrumMasterVol.DefaultValue = 80f;
+            knobDrumMasterVol.Title = "DRUM VOL";
+            knobDrumMasterVol.ValueFormat = "{0:F0}%";
+            knobDrumMasterVol.ArcColor = Color.DarkOrange;
+            knobDrumMasterVol.Description = "Drum machine master volume. Right-click to mute all drums.";
+            knobDrumMasterVol.ValueChanged += knobDrumMasterVol_ValueChanged;
+            knobDrumMasterVol.BypassChanged += knobDrumMasterVol_ValueChanged;
+            knobDrumMasterVol.DescriptionHovered += OnKnobHovered;
+
+            knobKickVol.Location = new Point(89, 82);
+            knobKickVol.Size = new Size(70, 82);
             knobKickVol.Minimum = 0f;
             knobKickVol.Maximum = 100f;
             knobKickVol.Value = 100f;
             knobKickVol.DefaultValue = 100f;
-            knobKickVol.Title = "KICK VOL";
+            knobKickVol.Title = "KICK";
             knobKickVol.ValueFormat = "{0:F0}%";
             knobKickVol.ArcColor = Color.FromArgb(240, 100, 50);
-            knobKickVol.Description = "Kick drum volume.";
+            knobKickVol.Description = "Kick drum volume. Right-click to mute kick.";
             knobKickVol.ValueChanged += knobKickVol_ValueChanged;
             knobKickVol.BypassChanged += knobKickVol_ValueChanged;
             knobKickVol.DescriptionHovered += OnKnobHovered;
 
-            knobSnareHatVol.Location = new Point(180, 62);
-            knobSnareHatVol.Minimum = 0f;
-            knobSnareHatVol.Maximum = 100f;
-            knobSnareHatVol.Value = 80f;
-            knobSnareHatVol.DefaultValue = 80f;
-            knobSnareHatVol.Title = "SNARE / HAT";
-            knobSnareHatVol.ValueFormat = "{0:F0}%";
-            knobSnareHatVol.ArcColor = Color.FromArgb(240, 100, 50);
-            knobSnareHatVol.Description = "Snare and hi-hat volume.";
-            knobSnareHatVol.ValueChanged += knobSnareHatVol_ValueChanged;
-            knobSnareHatVol.BypassChanged += knobSnareHatVol_ValueChanged;
-            knobSnareHatVol.DescriptionHovered += OnKnobHovered;
+            knobSnareVol.Location = new Point(164, 82);
+            knobSnareVol.Size = new Size(70, 82);
+            knobSnareVol.Minimum = 0f;
+            knobSnareVol.Maximum = 100f;
+            knobSnareVol.Value = 80f;
+            knobSnareVol.DefaultValue = 80f;
+            knobSnareVol.Title = "SNARE";
+            knobSnareVol.ValueFormat = "{0:F0}%";
+            knobSnareVol.ArcColor = Color.FromArgb(240, 100, 50);
+            knobSnareVol.Description = "Snare drum volume. Right-click to mute snare.";
+            knobSnareVol.ValueChanged += knobSnareVol_ValueChanged;
+            knobSnareVol.BypassChanged += knobSnareVol_ValueChanged;
+            knobSnareVol.DescriptionHovered += OnKnobHovered;
+
+            knobHatVol.Location = new Point(239, 82);
+            knobHatVol.Size = new Size(70, 82);
+            knobHatVol.Minimum = 0f;
+            knobHatVol.Maximum = 100f;
+            knobHatVol.Value = 65f;
+            knobHatVol.DefaultValue = 65f;
+            knobHatVol.Title = "HI-HAT";
+            knobHatVol.ValueFormat = "{0:F0}%";
+            knobHatVol.ArcColor = Color.FromArgb(240, 100, 50);
+            knobHatVol.Description = "Closed & open hi-hat volume. Right-click to mute hats.";
+            knobHatVol.ValueChanged += knobHatVol_ValueChanged;
+            knobHatVol.BypassChanged += knobHatVol_ValueChanged;
+            knobHatVol.DescriptionHovered += OnKnobHovered;
 
             // Front Chorus Toggle Button
             btnChorusToggle.BackColor = Color.FromArgb(70, 75, 85);
             btnChorusToggle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnChorusToggle.ForeColor = Color.White;
-            btnChorusToggle.Location = new Point(12, 165);
+            btnChorusToggle.Location = new Point(12, 178);
             btnChorusToggle.Name = "btnChorusToggle";
-            btnChorusToggle.Size = new Size(301, 32);
+            btnChorusToggle.Size = new Size(301, 28);
             btnChorusToggle.TabIndex = 3;
             btnChorusToggle.TabStop = false;
             btnChorusToggle.Text = "⚪ STEREO CHORUS: OFF (Click to Enable)";
@@ -672,7 +729,7 @@
             btnChorusToggle.Click += btnChorusToggle_Click;
 
             // Chorus & Master Volume Knobs
-            knobChorusDepth.Location = new Point(40, 210);
+            knobChorusDepth.Location = new Point(46, 220);
             knobChorusDepth.Minimum = 0f;
             knobChorusDepth.Maximum = 100f;
             knobChorusDepth.Value = 50f;
@@ -682,9 +739,10 @@
             knobChorusDepth.ArcColor = Color.FromArgb(160, 100, 240);
             knobChorusDepth.Description = "Chorus wet mix. Right-click to bypass.";
             knobChorusDepth.ValueChanged += knobChorusDepth_ValueChanged;
+            knobChorusDepth.BypassChanged += knobChorusDepth_ValueChanged;
             knobChorusDepth.DescriptionHovered += OnKnobHovered;
 
-            knobMasterVol.Location = new Point(180, 210);
+            knobMasterVol.Location = new Point(188, 220);
             knobMasterVol.Minimum = 0f;
             knobMasterVol.Maximum = 100f;
             knobMasterVol.Value = 85f;
@@ -852,8 +910,13 @@
 
         private GroupBox grpBackingFx;
         private Button btnDrumsToggle;
+        private Label lblDrumPattern;
+        private ComboBox cboDrumPattern;
+        private KnobControl knobDrumMasterVol;
         private Button btnChorusToggle;
         private KnobControl knobKickVol;
+        private KnobControl knobSnareVol;
+        private KnobControl knobHatVol;
         private KnobControl knobSnareHatVol;
         private KnobControl knobChorusDepth;
         private KnobControl knobMasterVol;

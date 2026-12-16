@@ -64,6 +64,7 @@ namespace audiosynth
 
             PopulateWaveTypeComboBox();
             PopulateSubWaveComboBox();
+            PopulateDrumPatternComboBox();
             BuildInteractiveStepButtons();
             WireSequencerStepEvent();
             UpdateOctaveLabel();
@@ -100,6 +101,17 @@ namespace audiosynth
             cboSub2Wave.Items.Clear();
             cboSub2Wave.Items.AddRange(waveNames);
             cboSub2Wave.SelectedIndex = 0;
+        }
+
+        private void PopulateDrumPatternComboBox()
+        {
+            cboDrumPattern.Items.Clear();
+            cboDrumPattern.Items.Add("House (4-on-Floor)");
+            cboDrumPattern.Items.Add("Acid / Electro");
+            cboDrumPattern.Items.Add("Breakbeat");
+            cboDrumPattern.Items.Add("Half-Time");
+            cboDrumPattern.Items.Add("Minimal");
+            cboDrumPattern.SelectedIndex = 0;
         }
 
         private void BuildInteractiveStepButtons()
@@ -672,9 +684,36 @@ namespace audiosynth
             }
         }
 
+        private void cboDrumPattern_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            synthEngine.Drums.Pattern = cboDrumPattern.SelectedIndex switch
+            {
+                1 => DrumPatternType.AcidElectro,
+                2 => DrumPatternType.Breakbeat,
+                3 => DrumPatternType.HalfTime,
+                4 => DrumPatternType.Minimal,
+                _ => DrumPatternType.House
+            };
+        }
+
+        private void knobDrumMasterVol_ValueChanged(object? sender, EventArgs e)
+        {
+            synthEngine.Drums.MasterVolume = knobDrumMasterVol.IsBypassed ? 0f : knobDrumMasterVol.Value / 100.0f;
+        }
+
         private void knobKickVol_ValueChanged(object? sender, EventArgs e)
         {
             synthEngine.Drums.KickVolume = knobKickVol.IsBypassed ? 0f : knobKickVol.Value / 100.0f;
+        }
+
+        private void knobSnareVol_ValueChanged(object? sender, EventArgs e)
+        {
+            synthEngine.Drums.SnareVolume = knobSnareVol.IsBypassed ? 0f : knobSnareVol.Value / 100.0f;
+        }
+
+        private void knobHatVol_ValueChanged(object? sender, EventArgs e)
+        {
+            synthEngine.Drums.HatVolume = knobHatVol.IsBypassed ? 0f : knobHatVol.Value / 100.0f;
         }
 
         private void knobSnareHatVol_ValueChanged(object? sender, EventArgs e)
@@ -686,7 +725,7 @@ namespace audiosynth
 
         private void knobChorusDepth_ValueChanged(object? sender, EventArgs e)
         {
-            synthEngine.Chorus.WetMix = knobChorusDepth.Value / 100.0f;
+            synthEngine.Chorus.WetMix = knobChorusDepth.IsBypassed ? 0f : knobChorusDepth.Value / 100.0f;
         }
 
         private void knobMasterVol_ValueChanged(object? sender, EventArgs e)

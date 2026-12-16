@@ -27,11 +27,40 @@ jobs:
         run: |
           Compress-Archive -Path ./publish/* -DestinationPath audiosynth-win-x64.zip
 
+      - name: Extract Release Notes from CHANGELOG.md
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $tagNoV = $tag.TrimStart('v')
+          $lines = Get-Content CHANGELOG.md
+          $capturing = $false
+          $notes = @()
+
+          foreach ($line in $lines) {
+            if ($line -match "^## \[($( [regex]::Escape($tag) )|$( [regex]::Escape($tagNoV) ))\]") {
+              $capturing = $true
+              continue
+            }
+            if ($capturing -and ($line -match '^## \[' -or $line -match '^---\s*$')) {
+              break
+            }
+            if ($capturing) {
+              $notes += $line
+            }
+          }
+
+          $body = ($notes -join "`n").Trim()
+          if ([string]::IsNullOrWhiteSpace($body)) {
+            $body = "Release $tag"
+          }
+          Set-Content -Path release-notes.md -Value $body -Encoding utf8
+
       - name: Create GitHub Release and upload ZIP
         uses: softprops/action-gh-release@v2
         with:
           name: Release ${{ github.ref_name }}
           tag_name: ${{ github.ref_name }}
+          body_path: release-notes.md
           files: audiosynth-win-x64.zip
           fail_on_unmatched_files: true
         env:
