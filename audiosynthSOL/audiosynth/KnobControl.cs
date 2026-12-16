@@ -27,8 +27,6 @@ namespace audiosynth
         private bool isDragging = false;
         private int lastMouseY = 0;
 
-        private readonly ToolTip toolTip = new ToolTip();
-
         public event EventHandler? ValueChanged;
         public event EventHandler? BypassChanged;
         public event EventHandler<string>? DescriptionHovered;
@@ -59,6 +57,7 @@ namespace audiosynth
                     currentValue = clamped;
                     Invalidate();
                     ValueChanged?.Invoke(this, EventArgs.Empty);
+                    DescriptionHovered?.Invoke(this, BuildStatusText());
                 }
             }
         }
@@ -88,11 +87,7 @@ namespace audiosynth
         public string Description
         {
             get => description;
-            set
-            {
-                description = value;
-                toolTip.SetToolTip(this, $"{title}: {description}\r\n(Right-click to Toggle Bypass)");
-            }
+            set => description = value ?? string.Empty;
         }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -106,6 +101,7 @@ namespace audiosynth
                     isBypassed = value;
                     Invalidate();
                     BypassChanged?.Invoke(this, EventArgs.Empty);
+                    DescriptionHovered?.Invoke(this, BuildStatusText());
                 }
             }
         }
@@ -121,16 +117,27 @@ namespace audiosynth
             InitializeComponent();
             DoubleBuffered = true;
             Size = new Size(76, 88);
+        }
 
-            toolTip.AutoPopDelay = 5000;
-            toolTip.InitialDelay = 400;
-            toolTip.ReshowDelay = 200;
+        private string FormatValueText()
+        {
+            if (isBypassed) return "[BYPASSED]";
+            try { return string.Format(valueFormat, currentValue); }
+            catch { return currentValue.ToString("F1"); }
+        }
+
+        private string BuildStatusText()
+        {
+            string val = FormatValueText();
+            return string.IsNullOrEmpty(description)
+                ? $"{title}: {val}"
+                : $"{title}: {val} — {description}";
         }
 
         protected override void OnMouseEnter(EventArgs e)
         {
             base.OnMouseEnter(e);
-            DescriptionHovered?.Invoke(this, $"{title}: {description} (Right-click to Bypass)");
+            DescriptionHovered?.Invoke(this, BuildStatusText());
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
@@ -211,7 +218,7 @@ namespace audiosynth
             if (w <= 0 || h <= 0) return;
 
             // 1. Draw Title Text
-            Color titleColor = isBypassed ? Color.FromArgb(140, 60, 60) : Color.FromArgb(170, 185, 200);
+            Color titleColor = isBypassed ? Color.FromArgb(165, 45, 45) : Color.FromArgb(55, 65, 80);
             using (var titleBrush = new SolidBrush(titleColor))
             using (var titleFont = new Font("Segoe UI", 7.0f, FontStyle.Bold))
             {
@@ -312,18 +319,9 @@ namespace audiosynth
             }
 
             // 6. Value text at bottom
-            string valText;
-            if (isBypassed)
-            {
-                valText = "[OFF]";
-            }
-            else
-            {
-                try { valText = string.Format(valueFormat, currentValue); }
-                catch { valText = currentValue.ToString("F1"); }
-            }
+            string valText = isBypassed ? "[OFF]" : FormatValueText();
 
-            Color valColor = isBypassed ? Color.FromArgb(180, 80, 80) : Color.White;
+            Color valColor = isBypassed ? Color.FromArgb(180, 45, 45) : Color.FromArgb(25, 32, 45);
             using (var valBrush = new SolidBrush(valColor))
             using (var valFont = new Font("Segoe UI", 7.5f, FontStyle.Bold))
             {

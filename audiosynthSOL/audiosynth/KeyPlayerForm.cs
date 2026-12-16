@@ -91,7 +91,7 @@ namespace audiosynth
 
         private void PopulateSubWaveComboBox()
         {
-            string[] waveNames = { "Copy Saw (Primary)", "Square Wave", "Sine Wave" };
+            string[] waveNames = { "Copy Saw", "Square Wave", "Sine Wave" };
 
             cboSub1Wave.Items.Clear();
             cboSub1Wave.Items.AddRange(waveNames);
@@ -757,8 +757,11 @@ namespace audiosynth
 
         private void OnKnobHovered(object? sender, string description)
         {
-            // Show description as semi-transparent overlay on the spectrum viewer
-            spectrumViewer.ShowTooltip(description);
+            // Show live parameter value & description in the dedicated status bar below Oscilloscope/Spectrum
+            if (lblStatusBar.InvokeRequired)
+                lblStatusBar.BeginInvoke(new Action(() => lblStatusBar.Text = description));
+            else
+                lblStatusBar.Text = description;
         }
 
         // Legacy compatibility stubs

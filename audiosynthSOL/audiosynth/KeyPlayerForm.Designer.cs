@@ -17,6 +17,7 @@
         {
             waveformViewer = new WaveformViewer();
             spectrumViewer = new SpectrumViewer();
+            lblStatusBar = new Label();
             labelAppTitle = new Label();
             labelWaveform = new Label();
             comboBoxWaveType = new ComboBox();
@@ -107,18 +108,33 @@
             // 
             // waveformViewer (Left Half - Royal Blue Oscilloscope, ~10 waves)
             // 
-            waveformViewer.Location = new Point(14, 12);
+            waveformViewer.Location = new Point(14, 10);
             waveformViewer.Name = "waveformViewer";
-            waveformViewer.Size = new Size(325, 115);
+            waveformViewer.Size = new Size(325, 98);
             waveformViewer.TabIndex = 0;
 
             // 
             // spectrumViewer (Right Half - Continuous Copper/Amber Harmonic Spectrum)
             // 
-            spectrumViewer.Location = new Point(348, 12);
+            spectrumViewer.Location = new Point(348, 10);
             spectrumViewer.Name = "spectrumViewer";
-            spectrumViewer.Size = new Size(325, 115);
+            spectrumViewer.Size = new Size(325, 98);
             spectrumViewer.TabIndex = 1;
+
+            // 
+            // lblStatusBar (Dedicated live status / tooltip bar below Oscilloscope & Spectrum)
+            // 
+            lblStatusBar.BackColor = Color.FromArgb(18, 22, 30);
+            lblStatusBar.BorderStyle = BorderStyle.FixedSingle;
+            lblStatusBar.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular);
+            lblStatusBar.ForeColor = Color.FromArgb(255, 200, 95);
+            lblStatusBar.Location = new Point(14, 112);
+            lblStatusBar.Name = "lblStatusBar";
+            lblStatusBar.Padding = new Padding(6, 0, 6, 0);
+            lblStatusBar.Size = new Size(659, 22);
+            lblStatusBar.TabIndex = 16;
+            lblStatusBar.Text = "Ready — Hover or turn any knob for live parameter status (Right-click knob to Bypass).";
+            lblStatusBar.TextAlign = ContentAlignment.MiddleLeft;
 
             // 
             // labelAppTitle
@@ -446,11 +462,11 @@
 
             // Play/Stop Button
             btnSeqPlayStop.BackColor = Color.ForestGreen;
-            btnSeqPlayStop.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnSeqPlayStop.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             btnSeqPlayStop.ForeColor = Color.White;
-            btnSeqPlayStop.Location = new Point(14, 22);
+            btnSeqPlayStop.Location = new Point(14, 20);
             btnSeqPlayStop.Name = "btnSeqPlayStop";
-            btnSeqPlayStop.Size = new Size(307, 34);
+            btnSeqPlayStop.Size = new Size(307, 30);
             btnSeqPlayStop.TabIndex = 0;
             btnSeqPlayStop.TabStop = false;
             btnSeqPlayStop.Text = "▶ START SEQUENCER";
@@ -460,12 +476,13 @@
             // BPM Slider
             lblBpm.AutoSize = true;
             lblBpm.Font = new Font("Segoe UI", 8.5F);
-            lblBpm.Location = new Point(14, 60);
+            lblBpm.Location = new Point(14, 54);
             lblBpm.Name = "lblBpm";
             lblBpm.Size = new Size(115, 15);
             lblBpm.Text = "Tempo: 125 BPM";
 
-            trackBarBpm.Location = new Point(14, 76);
+            trackBarBpm.AutoSize = false;
+            trackBarBpm.Location = new Point(14, 70);
             trackBarBpm.Maximum = 175;
             trackBarBpm.Minimum = 70;
             trackBarBpm.Name = "trackBarBpm";
@@ -481,7 +498,7 @@
             rbPatternA.AutoSize = true;
             rbPatternA.Checked = true;
             rbPatternA.Font = new Font("Segoe UI", 8.5F);
-            rbPatternA.Location = new Point(18, 110);
+            rbPatternA.Location = new Point(18, 105);
             rbPatternA.Name = "rbPatternA";
             rbPatternA.Size = new Size(155, 19);
             rbPatternA.TabIndex = 2;
@@ -492,7 +509,7 @@
 
             rbPatternB.AutoSize = true;
             rbPatternB.Font = new Font("Segoe UI", 8.5F);
-            rbPatternB.Location = new Point(180, 110);
+            rbPatternB.Location = new Point(180, 105);
             rbPatternB.Name = "rbPatternB";
             rbPatternB.Size = new Size(140, 19);
             rbPatternB.TabIndex = 3;
@@ -504,7 +521,7 @@
             // Transposition Section (Root, 4th, 5th)
             lblTranspose.AutoSize = true;
             lblTranspose.Font = new Font("Segoe UI", 8F);
-            lblTranspose.Location = new Point(14, 134);
+            lblTranspose.Location = new Point(14, 129);
             lblTranspose.Name = "lblTranspose";
             lblTranspose.Size = new Size(205, 13);
             lblTranspose.TabIndex = 4;
@@ -512,9 +529,9 @@
 
             btnTransposeRoot.BackColor = Color.LightSkyBlue;
             btnTransposeRoot.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            btnTransposeRoot.Location = new Point(14, 150);
+            btnTransposeRoot.Location = new Point(14, 145);
             btnTransposeRoot.Name = "btnTransposeRoot";
-            btnTransposeRoot.Size = new Size(95, 28);
+            btnTransposeRoot.Size = new Size(95, 26);
             btnTransposeRoot.TabIndex = 5;
             btnTransposeRoot.TabStop = false;
             btnTransposeRoot.Text = "Root (0st)";
@@ -523,9 +540,9 @@
 
             btnTransposeFourth.BackColor = Color.WhiteSmoke;
             btnTransposeFourth.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            btnTransposeFourth.Location = new Point(120, 150);
+            btnTransposeFourth.Location = new Point(120, 145);
             btnTransposeFourth.Name = "btnTransposeFourth";
-            btnTransposeFourth.Size = new Size(95, 28);
+            btnTransposeFourth.Size = new Size(95, 26);
             btnTransposeFourth.TabIndex = 6;
             btnTransposeFourth.TabStop = false;
             btnTransposeFourth.Text = "4th (+5st)";
@@ -534,9 +551,9 @@
 
             btnTransposeFifth.BackColor = Color.WhiteSmoke;
             btnTransposeFifth.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            btnTransposeFifth.Location = new Point(226, 150);
+            btnTransposeFifth.Location = new Point(226, 145);
             btnTransposeFifth.Name = "btnTransposeFifth";
-            btnTransposeFifth.Size = new Size(95, 28);
+            btnTransposeFifth.Size = new Size(95, 26);
             btnTransposeFifth.TabIndex = 7;
             btnTransposeFifth.TabStop = false;
             btnTransposeFifth.Text = "5th (+7st)";
@@ -546,21 +563,21 @@
             // Arpeggiator / Custom Pitch Sequence Box
             lblArpTitle.AutoSize = true;
             lblArpTitle.Font = new Font("Segoe UI", 8F);
-            lblArpTitle.Location = new Point(14, 184);
+            lblArpTitle.Location = new Point(14, 177);
             lblArpTitle.Name = "lblArpTitle";
             lblArpTitle.Size = new Size(245, 13);
             lblArpTitle.TabIndex = 8;
-            lblArpTitle.Text = "Custom Arp Range / Offsets (e.g. 0, 12, 2 or 12, 2):";
+            lblArpTitle.Text = "Custom Arp Range / Offsets (e.g. 0, 12, 2):";
 
             txtArpOffsets.Font = new Font("Consolas", 8.5F);
-            txtArpOffsets.Location = new Point(14, 200);
+            txtArpOffsets.Location = new Point(14, 193);
             txtArpOffsets.Name = "txtArpOffsets";
             txtArpOffsets.Size = new Size(160, 21);
             txtArpOffsets.TabIndex = 9;
             txtArpOffsets.Text = "0, 12, 2";
 
             btnApplyArp.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            btnApplyArp.Location = new Point(180, 199);
+            btnApplyArp.Location = new Point(180, 192);
             btnApplyArp.Name = "btnApplyArp";
             btnApplyArp.Size = new Size(141, 23);
             btnApplyArp.TabIndex = 10;
@@ -572,16 +589,16 @@
             // 16-Step Clickable Drum Machine Buttons
             lblStepsHeader.AutoSize = true;
             lblStepsHeader.Font = new Font("Segoe UI", 8F);
-            lblStepsHeader.Location = new Point(14, 228);
+            lblStepsHeader.Location = new Point(14, 221);
             lblStepsHeader.Name = "lblStepsHeader";
             lblStepsHeader.Size = new Size(295, 13);
             lblStepsHeader.Text = "Click Step to Toggle ON/OFF (Right-click to shift note):";
 
             pnlStepIndicators.BackColor = Color.FromArgb(20, 24, 28);
             pnlStepIndicators.BorderStyle = BorderStyle.FixedSingle;
-            pnlStepIndicators.Location = new Point(14, 244);
+            pnlStepIndicators.Location = new Point(14, 237);
             pnlStepIndicators.Name = "pnlStepIndicators";
-            pnlStepIndicators.Size = new Size(307, 146);
+            pnlStepIndicators.Size = new Size(307, 148);
             pnlStepIndicators.TabIndex = 11;
 
             // -------------------------------------------------------------
@@ -747,6 +764,7 @@
             Controls.Add(labelAppTitle);
             Controls.Add(spectrumViewer);
             Controls.Add(waveformViewer);
+            Controls.Add(lblStatusBar);
             Controls.Add(btnSoundShapingToggle);
             Controls.Add(chkSoundShaping);
             Controls.Add(chkSubSquare);
@@ -790,6 +808,7 @@
 
         private WaveformViewer waveformViewer;
         private SpectrumViewer spectrumViewer;
+        private Label lblStatusBar;
         private Label labelAppTitle;
         private Label labelWaveform;
         private ComboBox comboBoxWaveType;

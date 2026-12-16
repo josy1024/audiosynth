@@ -25,11 +25,6 @@ namespace audiosynth
         private readonly float[] spectrumLevels = new float[PointCount];
         private readonly int[]   binIndices      = new int[PointCount];
 
-        // --- Tooltip overlay ---
-        private string _tooltipText  = string.Empty;
-        private int    _tooltipAlpha = 0;   // 0 = invisible, 230 = fully opaque
-        private readonly System.Windows.Forms.Timer _tooltipFadeTimer;
-
         public SpectrumViewer()
         {
             InitializeComponent();
@@ -51,48 +46,6 @@ namespace audiosynth
                 int    bin  = (int)Math.Round(freq / binHz);
                 binIndices[i] = Math.Clamp(bin, 0, (FftSize / 2) - 1);
             }
-
-            // Tooltip fade-out timer (fires every 80 ms, decrements alpha)
-            _tooltipFadeTimer = new System.Windows.Forms.Timer { Interval = 80 };
-            _tooltipFadeTimer.Tick += (s, e) =>
-            {
-                _tooltipAlpha -= 18;
-                if (_tooltipAlpha <= 0)
-                {
-                    _tooltipAlpha = 0;
-                    _tooltipFadeTimer.Stop();
-                }
-                Invalidate();
-            };
-        }
-
-        /// <summary>
-        /// Shows a semi-transparent description overlay on the spectrum for ~3 s then fades out.
-        /// Call this from OnKnobHovered.
-        /// </summary>
-        public void ShowTooltip(string text)
-        {
-            if (InvokeRequired)
-            {
-                BeginInvoke(new Action(() => ShowTooltip(text)));
-                return;
-            }
-
-            _tooltipText  = text;
-            _tooltipAlpha = 230;
-            _tooltipFadeTimer.Stop();
-
-            // Hold for 2.8 s, then start fading (~1 s fade = 230/18*80 ms)
-            var holdTimer = new System.Windows.Forms.Timer { Interval = 2800 };
-            holdTimer.Tick += (s, e) =>
-            {
-                holdTimer.Stop();
-                holdTimer.Dispose();
-                _tooltipFadeTimer.Start();
-            };
-            holdTimer.Start();
-
-            Invalidate();
         }
 
         // ----------------------------------------------------------------
@@ -245,49 +198,6 @@ namespace audiosynth
             {
                 g.DrawString("SPECTRUM (LOW BASS)", font, textBrush, 6, 4);
                 g.DrawString("HIGHS",               font, textBrush, w - 42, 4);
-            }
-
-            // Semi-transparent tooltip overlay
-            if (_tooltipAlpha > 0 && !string.IsNullOrEmpty(_tooltipText))
-                DrawTooltipOverlay(g, w, h);
-        }
-
-        private void DrawTooltipOverlay(Graphics g, int w, int h)
-        {
-            const int padding = 10;
-
-            using var font   = new Font("Segoe UI", 8.5f, FontStyle.Regular);
-            SizeF textSize   = g.MeasureString(_tooltipText, font,
-                                   w - padding * 4, StringFormat.GenericDefault);
-
-            int boxW = Math.Min((int)textSize.Width + padding * 2, w - padding * 2);
-            int boxH = (int)textSize.Height + padding * 2;
-            int boxX = padding;
-            int boxY = h - boxH - padding;
-
-            // Frosted-glass dark backdrop
-            using (var bgBrush = new SolidBrush(
-                Color.FromArgb(Math.Clamp(_tooltipAlpha, 0, 200), 8, 12, 20)))
-            {
-                g.FillRectangle(bgBrush, boxX, boxY, boxW, boxH);
-            }
-
-            // Amber border
-            using (var borderPen = new Pen(
-                Color.FromArgb(Math.Clamp(_tooltipAlpha, 0, 180), 220, 150, 40), 1.2f))
-            {
-                g.DrawRectangle(borderPen, boxX, boxY, boxW, boxH);
-            }
-
-            // White text
-            using (var textBrush = new SolidBrush(
-                Color.FromArgb(Math.Clamp(_tooltipAlpha, 0, 230), 240, 230, 200)))
-            {
-                var fmt = new StringFormat { Trimming = StringTrimming.Word };
-                g.DrawString(_tooltipText, font, textBrush,
-                    new RectangleF(boxX + padding, boxY + padding / 2f,
-                                   boxW - padding * 2, boxH),
-                    fmt);
             }
         }
     }
