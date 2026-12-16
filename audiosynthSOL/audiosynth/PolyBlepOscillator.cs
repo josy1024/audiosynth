@@ -55,29 +55,32 @@ namespace audiosynth
             // 1. Primary Waveform
             double sample = GenerateWave(Waveform, phase, dt);
 
+            // Sub phases always run, even while a sub is silent (mix 0 / bypassed), so they stay
+            // locked to the primary phase. Otherwise a sub switched back on comes in out of phase
+            // and the octave blend sounds different.
+            double sub1Ratio = Math.Pow(2.0, Sub1PitchSemitones / 12.0);
+            double subDt1 = Math.Clamp(dt * sub1Ratio, 0.0001, 0.499);
+            double sub2Ratio = Math.Pow(2.0, Sub2PitchSemitones / 12.0);
+            double subDt2 = Math.Clamp(dt * sub2Ratio, 0.0001, 0.499);
+
             // 2. Sub-Oscillator 1 — user-defined semitone offset (-24..+24)
             if (Sub1Mix > 0.001f)
             {
-                double sub1Ratio = Math.Pow(2.0, Sub1PitchSemitones / 12.0);
-                double subDt1 = Math.Clamp(dt * sub1Ratio, 0.0001, 0.499);
                 double sub1 = GenerateSubSample(Sub1Waveform, subPhase1, subDt1);
                 sample = (sample * (1.0f - Sub1Mix * 0.4f)) + (sub1 * Sub1Mix);
-
-                subPhase1 += subDt1;
-                if (subPhase1 >= 1.0) subPhase1 -= 1.0;
             }
 
             // 3. Sub-Oscillator 2 — user-defined semitone offset (-24..+24)
             if (Sub2Mix > 0.001f)
             {
-                double sub2Ratio = Math.Pow(2.0, Sub2PitchSemitones / 12.0);
-                double subDt2 = Math.Clamp(dt * sub2Ratio, 0.0001, 0.499);
                 double sub2 = GenerateSubSample(Sub2Waveform, subPhase2, subDt2);
                 sample = (sample * (1.0f - Sub2Mix * 0.4f)) + (sub2 * Sub2Mix);
-
-                subPhase2 += subDt2;
-                if (subPhase2 >= 1.0) subPhase2 -= 1.0;
             }
+
+            subPhase1 += subDt1;
+            if (subPhase1 >= 1.0) subPhase1 -= 1.0;
+            subPhase2 += subDt2;
+            if (subPhase2 >= 1.0) subPhase2 -= 1.0;
 
             phase += dt;
             if (phase >= 1.0) phase -= 1.0;

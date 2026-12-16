@@ -9,7 +9,7 @@ namespace audiosynth
     /// <summary>
     /// Professional rotary knob control for synthesizer parameters:
     /// - Drag-up/down or scroll wheel to adjust
-    /// - Right-click to toggle parameter BYPASS (no impact on wave)
+    /// - Right-click toggles BYPASS (effect off / on) when <see cref="CanBypass"/> is set
     /// - Displays title, value, and tooltip description
     /// </summary>
     public partial class KnobControl : UserControl
@@ -91,12 +91,20 @@ namespace audiosynth
             set => description = value ?? string.Empty;
         }
 
+        /// <summary>
+        /// Knob has a clear "effect off" meaning (e.g. sub mix, cutoff, a drum volume).
+        /// Only then does right-click bypass it. Envelope times, pitches and master volume have no bypass.
+        /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool CanBypass { get; set; } = false;
+
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool IsBypassed
         {
             get => isBypassed;
             set
             {
+                if (value && !CanBypass) return;
                 if (isBypassed != value)
                 {
                     isBypassed = value;
@@ -154,8 +162,8 @@ namespace audiosynth
 
             if (e.Button == MouseButtons.Right)
             {
-                // Right click toggles parameter bypass!
-                IsBypassed = !IsBypassed;
+                // Right click toggles bypass (effect off / on), only for knobs that have one
+                if (CanBypass) IsBypassed = !IsBypassed;
                 return;
             }
 

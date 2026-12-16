@@ -10,7 +10,7 @@ namespace audiosynth
 
         // Oscillator & Sub
         public int Waveform { get; set; } = (int)WaveType.Saw;
-        public bool UseAntiAliasing { get; set; } = false;
+        public bool UseAntiAliasing { get; set; } = true;
         public float Sub1Mix { get; set; } = 0f;
         public bool Sub1Bypassed { get; set; } = false;
         public float Sub1Pitch { get; set; } = -12f;
@@ -54,6 +54,7 @@ namespace audiosynth
         public float KickVol { get; set; } = 100f;
         public float SnareVol { get; set; } = 80f;
         public float HatVol { get; set; } = 65f;
+        public float ClapVol { get; set; } = 85f;
         public bool[]? DrumGridFlat { get; set; }
 
         // FX & Chords
@@ -62,7 +63,7 @@ namespace audiosynth
         public bool ChordsEnabled { get; set; } = false;
         public int ChordProgression { get; set; } = 0;
         public int ChordVolume { get; set; } = 45;
-        public float MasterVol { get; set; } = 85f;
+        public float MasterVol { get; set; } = 100f;
     }
 
     public static class PresetManager

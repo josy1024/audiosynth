@@ -41,7 +41,7 @@
   "DefaultPreset": {
     "Name": "Clean Raw Saw",
     "Waveform": 1,
-    "UseAntiAliasing": false,
+    "UseAntiAliasing": true,
     "Sub1Mix": 0.0,
     "Sub1Bypassed": false,
     "Sub1Pitch": -12.0,
@@ -74,11 +74,12 @@
     "KickVol": 100.0,
     "SnareVol": 80.0,
     "HatVol": 65.0,
+    "ClapVol": 85.0,
     "ChorusEnabled": false,
     "ChorusWet": 50.0,
     "ChordsEnabled": false,
     "ChordProgression": 0,
     "ChordVolume": 45,
-    "MasterVol": 85.0
+    "MasterVol": 100.0
   }
 }

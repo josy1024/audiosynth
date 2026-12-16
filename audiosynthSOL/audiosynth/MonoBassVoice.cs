@@ -50,17 +50,22 @@ namespace audiosynth
         public float CurrentFilterEnvLevel { get; private set; } = 0f;
         public float CurrentAmpEnvLevel { get; private set; } = 0f;
 
-        // 2 Independent Sub-Oscillators
+        // 2 Independent Sub-Oscillators.
+        // The user's mix level is kept here; Read() hands the effective level (0 while bypassed)
+        // to the oscillator, so bypass never overwrites the knob value.
+        private volatile float sub1Mix = 0f;
+        private volatile float sub2Mix = 0f;
+
         public float Sub1Mix
         {
-            get => oscillator.Sub1Mix;
-            set => oscillator.Sub1Mix = Math.Clamp(value, 0f, 1f);
+            get => sub1Mix;
+            set => sub1Mix = Math.Clamp(value, 0f, 1f);
         }
 
         public float Sub2Mix
         {
-            get => oscillator.Sub2Mix;
-            set => oscillator.Sub2Mix = Math.Clamp(value, 0f, 1f);
+            get => sub2Mix;
+            set => sub2Mix = Math.Clamp(value, 0f, 1f);
         }
 
         public SubOscWaveType Sub1Waveform
@@ -152,7 +157,7 @@ namespace audiosynth
             oscillator = new PolyBlepOscillator(sampleRate)
             {
                 Waveform = WaveType.Saw,
-                UsePolyBlep = false, // Clean classic raw saw by default
+                UsePolyBlep = true, // anti-aliased by default (spec v0.1.1, Decision 8)
                 Sub1Mix = 0.0f,     // 0% on startup
                 Sub2Mix = 0.0f      // 0% on startup
             };
@@ -189,9 +194,9 @@ namespace audiosynth
 
         public int Read(float[] buffer, int offset, int count)
         {
-            // Sync sub-bypasses
-            float effectiveSub1 = (Sub1Bypassed || !SoundShapingEnabled) ? 0f : Sub1Mix;
-            float effectiveSub2 = (Sub2Bypassed || !SoundShapingEnabled) ? 0f : Sub2Mix;
+            // Effective sub levels: 0 while bypassed, the stored knob level otherwise
+            float effectiveSub1 = (Sub1Bypassed || !SoundShapingEnabled) ? 0f : sub1Mix;
+            float effectiveSub2 = (Sub2Bypassed || !SoundShapingEnabled) ? 0f : sub2Mix;
             oscillator.Sub1Mix = effectiveSub1;
             oscillator.Sub2Mix = effectiveSub2;
 

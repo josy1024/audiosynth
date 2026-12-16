@@ -4,6 +4,28 @@ All notable changes to this project are documented in this file.
 When cutting a release, the GitHub Release workflow automatically extracts the matching `## [vX.Y.Z]` section from this file. See [RELEASING.md](RELEASING.md) for the full release process.
 
 ## [Unreleased]
+### Added
+- **Low-latency audio**: output via WASAPI shared mode at 30 ms (was `WaveOutEvent` with about 300 ms). Falls back to WaveOut at 100 ms if WASAPI cannot start.
+- **Audio device recovery**: if the device fails during playback (e.g. headset unplugged), AudioSynth retries after 1 s, 2 s, 5 s and then every 5 s on the current default device. Pattern and knob settings survive. The status bar shows the audio state.
+- **Test project** `audiosynth.Tests` (xUnit) with engine tests for the envelope, sequencer timing, presets, note queue and mix bus; CI now builds and tests the whole solution.
+- Spec [docs/specs/stability-latency.md](docs/specs/stability-latency.md).
+
+### Changed
+- **Mix bus**: -6 dB headroom and a tanh soft limiter instead of a hard clamp, so bass + drums + chords no longer clip harshly.
+- **Anti-aliasing (PolyBLEP) on by default**, also for new and factory presets.
+- **Master volume defaults to 100 %** (was 85 %) to make up for the headroom.
+- Note events go into a queue in the audio engine and are applied at the start of each audio block; the extra polling thread (`Thread.Sleep(1)`) is gone.
+- Step lights and arrangement display are updated by the UI timer; the audio thread no longer calls into the UI.
+- Right-click bypass only on knobs with a clear "effect off" meaning (cutoff, resonance, env depth, sub mixes, drum volumes, chorus wet). Envelope times, sub pitches and master volume have no bypass anymore.
+- `NoteCommand` cleaned up: old FM fields and unused `SynthEngine` methods removed.
+
+- **CLAP knob** in the drum section, next to KICK / SNARE / HI-HAT (default 85 %, right-click mutes, saved in presets as `ClapVol`; older presets load with 85 %). The five drum knobs are now slightly narrower to fit in one row.
+
+### Fixed
+- Un-bypassing SUB1 MIX / SUB2 MIX (or switching sound shaping back on) did not bring the sub back: the bypass overwrote the stored mix level with 0, and the sub came back out of phase with the main oscillator. The mix level is now kept separately and the sub phases keep running while silent.
+- Bypassing envelope, pitch or master knobs showed `[OFF]` and locked the knob without changing the sound.
+- "Reset Audio" lost the patterns, the drum grid, envelope values, drum master volume, chord settings and bypass states, and overwrote the snare and hi-hat volumes from a hidden, unused knob.
+- "Reset Audio" read the sound-shaping state from the button text.
 
 ---
 

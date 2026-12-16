@@ -83,7 +83,7 @@
             knobKickVol = new KnobControl();
             knobSnareVol = new KnobControl();
             knobHatVol = new KnobControl();
-            knobSnareHatVol = new KnobControl();
+            knobClapVol = new KnobControl();
             btnChorusToggle = new Button();
             knobChorusDepth = new KnobControl();
             knobMasterVol = new KnobControl();
@@ -216,6 +216,7 @@
             chkAntiAliasing.TabStop = false;
             chkAntiAliasing.Text = "Anti-Aliased (PolyBLEP)";
             chkAntiAliasing.UseVisualStyleBackColor = true;
+            chkAntiAliasing.Checked = true;
             chkAntiAliasing.CheckedChanged += chkAntiAliasing_CheckedChanged;
 
             // 
@@ -810,6 +811,7 @@
             grpBackingFx.Controls.Add(knobKickVol);
             grpBackingFx.Controls.Add(knobSnareVol);
             grpBackingFx.Controls.Add(knobHatVol);
+            grpBackingFx.Controls.Add(knobClapVol);
             grpBackingFx.Controls.Add(btnChorusToggle);
             grpBackingFx.Controls.Add(knobChorusDepth);
             grpBackingFx.Controls.Add(knobMasterVol);
@@ -857,8 +859,8 @@
             cboDrumPattern.SelectedIndexChanged += cboDrumPattern_SelectedIndexChanged;
 
             // 4 Drum Volume Knobs (Drum Master, Kick, Snare, Hi-Hat)
-            knobDrumMasterVol.Location = new Point(14, 82);
-            knobDrumMasterVol.Size = new Size(70, 82);
+            knobDrumMasterVol.Location = new Point(12, 82);
+            knobDrumMasterVol.Size = new Size(60, 82);
             knobDrumMasterVol.Minimum = 0f;
             knobDrumMasterVol.Maximum = 100f;
             knobDrumMasterVol.Value = 80f;
@@ -871,8 +873,8 @@
             knobDrumMasterVol.BypassChanged += knobDrumMasterVol_ValueChanged;
             knobDrumMasterVol.DescriptionHovered += OnKnobHovered;
 
-            knobKickVol.Location = new Point(89, 82);
-            knobKickVol.Size = new Size(70, 82);
+            knobKickVol.Location = new Point(72, 82);
+            knobKickVol.Size = new Size(60, 82);
             knobKickVol.Minimum = 0f;
             knobKickVol.Maximum = 100f;
             knobKickVol.Value = 100f;
@@ -885,8 +887,8 @@
             knobKickVol.BypassChanged += knobKickVol_ValueChanged;
             knobKickVol.DescriptionHovered += OnKnobHovered;
 
-            knobSnareVol.Location = new Point(164, 82);
-            knobSnareVol.Size = new Size(70, 82);
+            knobSnareVol.Location = new Point(132, 82);
+            knobSnareVol.Size = new Size(60, 82);
             knobSnareVol.Minimum = 0f;
             knobSnareVol.Maximum = 100f;
             knobSnareVol.Value = 80f;
@@ -899,8 +901,8 @@
             knobSnareVol.BypassChanged += knobSnareVol_ValueChanged;
             knobSnareVol.DescriptionHovered += OnKnobHovered;
 
-            knobHatVol.Location = new Point(239, 82);
-            knobHatVol.Size = new Size(70, 82);
+            knobHatVol.Location = new Point(192, 82);
+            knobHatVol.Size = new Size(60, 82);
             knobHatVol.Minimum = 0f;
             knobHatVol.Maximum = 100f;
             knobHatVol.Value = 65f;
@@ -912,6 +914,22 @@
             knobHatVol.ValueChanged += knobHatVol_ValueChanged;
             knobHatVol.BypassChanged += knobHatVol_ValueChanged;
             knobHatVol.DescriptionHovered += OnKnobHovered;
+            // 
+            // knobClapVol
+            // 
+            knobClapVol.Location = new Point(252, 82);
+            knobClapVol.Size = new Size(60, 82);
+            knobClapVol.Minimum = 0f;
+            knobClapVol.Maximum = 100f;
+            knobClapVol.Value = 85f;
+            knobClapVol.DefaultValue = 85f;
+            knobClapVol.Title = "CLAP";
+            knobClapVol.ValueFormat = "{0:F0}%";
+            knobClapVol.ArcColor = Color.FromArgb(240, 100, 50);
+            knobClapVol.Description = "Hand clap volume. Right-click to mute claps.";
+            knobClapVol.ValueChanged += knobClapVol_ValueChanged;
+            knobClapVol.BypassChanged += knobClapVol_ValueChanged;
+            knobClapVol.DescriptionHovered += OnKnobHovered;
 
             // Front Chorus Toggle Button
             btnChorusToggle.BackColor = Color.FromArgb(70, 75, 85);
@@ -943,8 +961,8 @@
             knobMasterVol.Location = new Point(188, 220);
             knobMasterVol.Minimum = 0f;
             knobMasterVol.Maximum = 100f;
-            knobMasterVol.Value = 85f;
-            knobMasterVol.DefaultValue = 85f;
+            knobMasterVol.Value = 100f;
+            knobMasterVol.DefaultValue = 100f;
             knobMasterVol.Title = "MASTER VOL";
             knobMasterVol.ValueFormat = "{0:F0}%";
             knobMasterVol.ArcColor = Color.LimeGreen;
@@ -1224,7 +1242,7 @@
         private KnobControl knobKickVol;
         private KnobControl knobSnareVol;
         private KnobControl knobHatVol;
-        private KnobControl knobSnareHatVol;
+        private KnobControl knobClapVol;
         private KnobControl knobChorusDepth;
         private KnobControl knobMasterVol;
         private Button btnChordsToggle;
