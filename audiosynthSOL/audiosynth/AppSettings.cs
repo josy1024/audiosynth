@@ -1,0 +1,278 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace audiosynth
+{
+    public sealed class StartupSettings
+    {
+        public bool RestoreLastSession { get; set; } = true;
+        public bool LoadDefaultPreset { get; set; } = true;
+        public bool AutoStartSequencer { get; set; } = false;
+        public int StartOctaveOffset { get; set; } = 0;
+    }
+
+    public sealed class AudioSettings
+    {
+        public string OutputDeviceName { get; set; } = "";
+        public int SampleRateHz { get; set; } = 44100;
+        public int LatencyMs { get; set; } = 30;
+    }
+
+    public sealed class UserInterfaceSettings
+    {
+        public bool RestoreWindowPosition { get; set; } = false;
+    }
+
+    public sealed class ComputerKeyboardSettings
+    {
+        public Dictionary<string, int> NoteBindings { get; set; } = new();
+    }
+
+    public sealed class MidiSettings
+    {
+        public string InputDeviceName { get; set; } = "";
+        public string Channel { get; set; } = "Omni";
+        public int PitchBendRangeSemitones { get; set; } = 2;
+        public string VelocityCurve { get; set; } = "Linear";
+    }
+
+    public sealed class ToolsSettings
+    {
+        public string ConfigEditorPath { get; set; } = "";
+    }
+
+    /// <summary>App behavior on this PC. Sound state lives in <see cref="GrooveboxPreset"/>.</summary>
+    public sealed class AppSettings
+    {
+        public int AppSettingsVersion { get; set; } = 1;
+        public StartupSettings Startup { get; set; } = new();
+        public AudioSettings Audio { get; set; } = new();
+        public UserInterfaceSettings UserInterface { get; set; } = new();
+        public ComputerKeyboardSettings ComputerKeyboard { get; set; } = new();
+        public MidiSettings Midi { get; set; } = new();
+        public ToolsSettings Tools { get; set; } = new();
+        public GrooveboxPreset? DefaultPreset { get; set; }
+
+        public static readonly int[] SupportedSampleRates = { 44100, 48000 };
+
+        /// <summary>Keys that already have another job; they cannot be note keys.</summary>
+        public static readonly Keys[] ReservedKeys =
+        {
+            Keys.X, Keys.Space, Keys.Oemplus, Keys.OemMinus, Keys.Add, Keys.Subtract,
+            Keys.MediaNextTrack, Keys.MediaPreviousTrack
+        };
+
+        /// <summary>The default C3..B3 layout (same notes as the old hardcoded frequency table).</summary>
+        public static Dictionary<string, int> DefaultNoteBindings() => new()
+        {
+            ["C"] = 48, ["Q"] = 49, ["D"] = 50, ["W"] = 51, ["E"] = 52, ["F"] = 53,
+            ["V"] = 54, ["G"] = 55, ["T"] = 56, ["A"] = 57, ["U"] = 58, ["B"] = 59
+        };
+
+        /// <summary>Clamp values into their valid ranges; every correction is added to <paramref name="warnings"/>.</summary>
+        public void Sanitize(List<string> warnings)
+        {
+            Startup ??= new();
+            Audio ??= new();
+            UserInterface ??= new();
+            ComputerKeyboard ??= new();
+            Midi ??= new();
+            Tools ??= new();
+            Audio.OutputDeviceName ??= "";
+            Tools.ConfigEditorPath ??= "";
+
+            int octave = Math.Clamp(Startup.StartOctaveOffset, -3, 4);
+            if (octave != Startup.StartOctaveOffset)
+            {
+                warnings.Add($"Startup:StartOctaveOffset {Startup.StartOctaveOffset} → {octave} (range -3…4)");
+                Startup.StartOctaveOffset = octave;
+            }
+
+            if (!SupportedSampleRates.Contains(Audio.SampleRateHz))
+            {
+                warnings.Add($"Audio:SampleRateHz {Audio.SampleRateHz} not supported → 44100");
+                Audio.SampleRateHz = 44100;
+            }
+
+            int latency = Math.Clamp(Audio.LatencyMs, 10, 200);
+            if (latency != Audio.LatencyMs)
+            {
+                warnings.Add($"Audio:LatencyMs {Audio.LatencyMs} → {latency} (range 10…200)");
+                Audio.LatencyMs = latency;
+            }
+
+            if (ComputerKeyboard.NoteBindings == null || ComputerKeyboard.NoteBindings.Count == 0)
+                ComputerKeyboard.NoteBindings = DefaultNoteBindings();
+
+            if (DefaultPreset != null) PresetManager.Sanitize(DefaultPreset);
+        }
+
+        /// <summary>Parse the note bindings into WinForms keys → MIDI notes. Invalid or reserved keys are skipped with a warning.</summary>
+        public Dictionary<Keys, int> BuildKeyMap(List<string> warnings)
+        {
+            var map = new Dictionary<Keys, int>();
+            foreach (var (name, note) in ComputerKeyboard.NoteBindings)
+            {
+                if (!Enum.TryParse(name, ignoreCase: true, out Keys key) || int.TryParse(name, out _))
+                {
+                    warnings.Add($"ComputerKeyboard:NoteBindings: unknown key \"{name}\"");
+                    continue;
+                }
+                if (ReservedKeys.Contains(key))
+                {
+                    warnings.Add($"ComputerKeyboard:NoteBindings: key \"{name}\" is reserved (wave/drum/octave), ignored");
+                    continue;
+                }
+                if (note < 0 || note > 127)
+                {
+                    warnings.Add($"ComputerKeyboard:NoteBindings: note {note} for \"{name}\" outside 0…127, ignored");
+                    continue;
+                }
+                map[key] = note;
+            }
+            return map;
+        }
+
+        public static double MidiNoteToFrequency(int note) => 440.0 * Math.Pow(2.0, (note - 69) / 12.0);
+    }
+
+    /// <summary>Where the settings files live. Tests pass their own paths.</summary>
+    public sealed record SettingsPaths(string BaseFile, string MachineFile, string UserFile)
+    {
+        public const string AppName = "AudioSynth";
+
+        public static SettingsPaths Default() => new(
+            Path.Combine(AppContext.BaseDirectory, "appsettings.json"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), AppName, "appsettings.json"),
+            Path.Combine(UserDataFolder, "appsettings.local.json"));
+
+        public static string UserDataFolder =>
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), AppName);
+
+        public string DescriptorFile => Path.Combine(Path.GetDirectoryName(BaseFile) ?? "", "appsettings.editor.json");
+    }
+
+    public sealed class SettingsLoadResult
+    {
+        public AppSettings Settings { get; init; } = new();
+        public List<string> Warnings { get; } = new();
+    }
+
+    /// <summary>
+    /// Layered settings as json-config-editor writes them:
+    /// base &lt; machine (%ProgramData%) &lt; user (%APPDATA%) &lt; machine "Locked".
+    /// A missing or broken layer is skipped with a warning; the app always gets usable settings.
+    /// </summary>
+    public static class AppSettingsLoader
+    {
+        internal static readonly JsonDocumentOptions DocOptions = new()
+        {
+            CommentHandling = JsonCommentHandling.Skip,
+            AllowTrailingCommas = true
+        };
+
+        private static readonly JsonSerializerOptions SerializerOptions = new()
+        {
+            PropertyNameCaseInsensitive = true,
+            ReadCommentHandling = JsonCommentHandling.Skip,
+            AllowTrailingCommas = true
+        };
+
+        public static SettingsLoadResult Load(SettingsPaths paths)
+        {
+            var warnings = new List<string>();
+            var merged = new JsonObject();
+
+            var baseLayer = ReadLayer(paths.BaseFile, "appsettings.json", warnings);
+            if (baseLayer != null) Merge(merged, baseLayer);
+
+            var machine = ReadLayer(paths.MachineFile, "machine settings", warnings);
+            JsonObject? locked = null;
+            if (machine != null)
+            {
+                if (machine["Locked"] is JsonObject l) locked = (JsonObject)l.DeepClone();
+                machine.Remove("Locked");
+                Merge(merged, machine);
+            }
+
+            var user = ReadLayer(paths.UserFile, "user settings", warnings);
+            if (user != null)
+            {
+                user.Remove("Locked");                 // a user cannot lock anything
+                user.Remove("_jsonConfigEditor");      // editor metadata (favorites)
+                Merge(merged, user);
+            }
+
+            if (locked != null) Merge(merged, locked);
+
+            AppSettings settings;
+            try
+            {
+                settings = merged.Deserialize<AppSettings>(SerializerOptions) ?? new AppSettings();
+            }
+            catch (JsonException ex)
+            {
+                warnings.Add($"Settings have a wrong value type, using defaults: {Describe(ex)}");
+                settings = new AppSettings();
+            }
+
+            settings.Sanitize(warnings);
+            var result = new SettingsLoadResult { Settings = settings };
+            result.Warnings.AddRange(warnings);
+            return result;
+        }
+
+        private static JsonObject? ReadLayer(string path, string what, List<string> warnings)
+        {
+            try
+            {
+                if (!File.Exists(path)) return null;
+                string text = File.ReadAllText(path);
+                if (string.IsNullOrWhiteSpace(text)) return null;
+                var node = JsonNode.Parse(text, documentOptions: DocOptions);
+                if (node is JsonObject obj) return obj;
+                warnings.Add($"{what} ({path}) is not a JSON object, skipped");
+            }
+            catch (JsonException ex)
+            {
+                warnings.Add($"{what} ({path}) is broken, skipped {Describe(ex)}");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                warnings.Add($"{what} ({path}) cannot be read: {ex.Message}");
+            }
+            return null;
+        }
+
+        /// <summary>Objects merge key by key (case-insensitive like IConfiguration); everything else replaces.</summary>
+        internal static void Merge(JsonObject target, JsonObject source)
+        {
+            foreach (var (key, value) in source.ToList())
+            {
+                string existingKey = target.Select(kv => kv.Key)
+                    .FirstOrDefault(k => string.Equals(k, key, StringComparison.OrdinalIgnoreCase)) ?? key;
+
+                if (value is JsonObject srcObj && target[existingKey] is JsonObject dstObj)
+                {
+                    Merge(dstObj, srcObj);
+                }
+                else
+                {
+                    target.Remove(existingKey);
+                    target[key] = value?.DeepClone();
+                }
+            }
+        }
+
+        /// <summary>"(line N, position M): message" with 1-based numbers.</summary>
+        public static string Describe(JsonException ex)
+        {
+            string msg = ex.Message;
+            int cut = msg.IndexOf(" LineNumber:", StringComparison.Ordinal);
+            if (cut > 0) msg = msg[..cut].TrimEnd();
+            return ex.LineNumber.HasValue
+                ? $"(line {ex.LineNumber + 1}, position {ex.BytePositionInLine + 1}): {msg}"
+                : msg;
+        }
+    }
+}

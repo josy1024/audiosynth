@@ -2,36 +2,108 @@
 
 > **Connected Workflow:** [Ideas (`docs/ideas/`)](docs/ideas/README.md) → [Specs & Grilling (`docs/specs/`)](docs/specs/README.md) → **Roadmap** → [Changelog (`CHANGELOG.md`)](CHANGELOG.md) → [Releasing (`RELEASING.md`)](RELEASING.md)
 
+**Direction:** a playable, user-friendly acid groovebox. Make it stable and fast first (latency, audio device, mix bus), then make it sound like acid (accent/slide), then make it easy to use (GUI refactor) and grow it (drums, modulation, FX).
+
 ## Now (Needs Fix / In Progress)
 Bugs and active work for the next release (log completed changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)):
-- [ ] **Fix:** Bypass to normal mode activates knob input shaping
+- [x] **Fix:** Bypass to normal mode activates knob input shaping *(v0.1.1 branch: bypass only on knobs with a clear "effect off")*
 
-## Next (Planned)
-Items ready for grilling (`/grill-me`) and spec planning (`docs/specs/`):
-- [ ] **USB MIDI keyboard input** *(Spec: [docs/specs/midi-keyboard-input.md](docs/specs/midi-keyboard-input.md), target v0.1.1)*
+## Release Plan
+Each release gets a spec in `docs/specs/` before it is built. Releases without a spec yet need grilling (`/grill-me`) first.
+
+### v0.1.1 — Stability & Latency
+Spec: [docs/specs/stability-latency.md](docs/specs/stability-latency.md) *(in progress: implemented on branch `v0.1.1-stability`, manual checks open)*
+Goal: playable without a noticeable delay, never silent without a reason, no harsh clipping.
+- [x] Bypass bug (see Now)
+- [x] **Low-latency output:** WASAPI shared mode at about 20–40 ms instead of `WaveOutEvent` and its 300 ms default (`SynthEngine`)
+- [x] **Audio device recovery:** handle `PlaybackStopped` (headset unplugged), restart on the default device, show a status (today: manual "Reset Audio")
+- [x] **No UI work on the audio thread:** sequencer events only store the current step in a `volatile` field, the existing UI timer reads it; remove the empty `catch {}` blocks
+- [x] **Remove the command busy loop** (`Thread.Sleep(1)` thread): the audio thread empties a lock-free command queue at the start of each block (sample-accurate notes)
+- [x] **Mix bus:** -6 dB headroom, soft limiter (tanh) instead of hard `Math.Clamp`, anti-aliasing (PolyBLEP) on by default → first step for the "cleaner vs. grumpy 8-bit sound" item
+- [x] **Clean up old FM code:** rename `UpdateAllVoicesFmMultiplier` / `ModulationIndex` / `FmMultiplier` in `SynthEngine` and `NoteCommand` (needed before MIDI)
+- [x] **Test project** in CI (`dotnet.yml`): envelope, sequencer step timing, preset save/load round trip
+
+### v0.2.0 — App Settings
+Spec: [docs/specs/app-settings.md](docs/specs/app-settings.md) *(in progress: implemented on branch `v0.2.0-settings`)*
+- [x] `appsettings.json` next to the exe, user overrides in `%APPDATA%\AudioSynth\appsettings.local.json` (+ IT file and `Locked`), live reload
+- [x] Startup preset, audio device, sample rate, latency
+- [x] Computer keyboard map as MIDI note numbers (replaces the hardcoded frequency table; also used by MIDI)
+- [x] `appsettings.editor.json` descriptor (labels, units, dropdowns) for [json-config-editor](https://github.com/josy1024/json-config-editor)
+- [x] ⚙ button opens the editor with `--owner-pid`
+- [x] Presets: `PresetVersion` field, clamp values on load, tolerate missing fields
+- [x] Complete state: preset v2 holds everything (gates, sound shaping, all bypasses, octave); Save / Restore State buttons; session restored at start
+
+### v0.2.1 — USB MIDI Keyboard Input
+Spec: [docs/specs/midi-keyboard-input.md](docs/specs/midi-keyboard-input.md) *(ready)*
+- [ ] MIDI input service, velocity, sustain (CC 64), pitch bend, mono note stack
+- [ ] Selected device saved in the v0.2.0 settings and restored on startup
+
+### v0.3.0 — Acid Core
+Goal: sound like an acid bass line.
+- [ ] **Per step: accent, slide (glide), gate length, octave up/down**
+- [ ] Swing / shuffle
 - [ ] Replace BPM slider with a rotary knob
-- [x] Separate audio volumes for shape, sequencer, and drums *(Implemented: independent Synth/Sub, Drum Master/Kick/Snare/Hat, Chord, Chorus, and Master volumes)*
-- [x] Better sequencer features and instruments *(Implemented: PO-32 4-instrument Drum Step Recorder + Clap, Polyphonic Chord Layer, Arrangement Chains)*
-- [ ] Clearer, cleaner sound vs. "grumpy" 8-bit sound
+- [ ] Drive / saturation knob before the filter
+
+### v0.3.1 — Note Loop (BASS)
+Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 1 *(grilling)*
+- [ ] Loop switch `R`: REC → PLAY → DUB, hold = clear, `Ctrl+Z` = undo; records live playing into the 16 steps
+- [ ] Slots A/B (model ready for A–D), arrangement switches slots; preset format v2
+
+### v0.4.0 — GUI Refactor
+Goal: easy to understand at first sight, easier to extend.
+- [ ] Split `KeyPlayerForm` (about 2,600 lines with the designer) into `UserControl` panels plus a `GrooveboxState` model (presets, MIDI, settings and undo work against the model)
+- [ ] **Transport bar** at the top: Play/Stop, BPM, swing, pattern A/B, arrangement, preset
+- [ ] Knobs grouped in signal order: OSC → FILTER → ENV → AMP, colored section headers
+- [ ] Visible bypass state per knob (on/off dot, dimmed knob)
+- [ ] Readable units (`2 ms` instead of `0,002 s`, Hz/kHz for the cutoff)
+- [ ] Clickable piano strip that lights up, instead of the key log; debug log behind F3
+- [ ] "?" help overlay instead of the permanent help text
+- [ ] Undo/redo, `*` for unsaved changes, recent presets
+- [ ] Consistent dark theme, check at 150% display scaling
+- [ ] GUI: link to project (version label → GitHub)
+
+### v0.4.1 — HIGH Vox Lane
+Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 2 *(grilling)*
+- [ ] Second note lane HIGH with a vocal-background "Vox" voice (formant filter, vowel morph, vibrato, harmony)
+- [ ] `BASS | HIGH` lane switch, HIGH loop recording
+
+### v0.5.0 — Drums+ & Export
+- [ ] All drum lanes visible at once (4 × 16 grid: KICK / SNARE / HAT / CLAP)
+- [ ] Per-step velocity, probability, ratchets
+- [ ] Tune and decay per drum voice, more kits
+- [ ] **Export the loop as WAV** (covers the "simple audio recorder" idea)
+
+### v0.5.1 — Mic Loop
+Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 3 *(grilling)*
+- [ ] Microphone loop per slot (key `L`, 1/2/4 bars, overdub, latency compensation), Export WAV
+
+### v0.6.0 — Modulation & FX
+Goal: modular feel without patch cables.
+- [ ] Second LFO, small mod matrix (source → target → amount)
+- [ ] Tempo-synced delay, reverb
+
+### Later
+- [ ] 8 pattern banks with copy/paste
+- [ ] MIDI clock (sync in/out), MIDI learn for knobs
+- [ ] Visual patch view (real modular routing)
+- [ ] Multi-language UI (German + English)
 
 ## Ideas (Brainstorming)
 Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the idea template](docs/ideas/_template.md):
-- GUI: link to project
-- Keyboard tone mapping config to JSON file (`key`, `desc`, `frequency`)
 - Easier select and change for instruments / `VoiceProvider`
-- [x] JSON configs for ADSR *(Implemented via `PresetManager` full JSON Save/Load)*
+- New instruments
 - Focus vs. Field of View
 - Track / loop function (loop templates)? *(maybe out of scope — use LMMS?)*
-- Multi-language config (German + English)
-- Simple audio recorder
-- New instruments
+- "Surprise me" randomizer with musical limits
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
 - [x] PO-32 drum step recorder and synthesized clap voice (v0.1.0)
 - [x] Polyphonic chord / pad layer and arrangement chains (v0.1.0)
-- [x] Factory and JSON presets (v0.1.0)
+- [x] Factory and JSON presets, incl. ADSR (v0.1.0)
 - [x] Full dual ADSR and LPF controls (v0.1.0)
+- [x] Separate volumes for synth/sub, drums (master/kick/snare/hat), chords, chorus and master (v0.1.0)
 - [x] Live spectrum cutoff marker (v0.1.0)
 - [x] Shift / Ctrl fractional fine tuning (v0.1.0)
 - [x] FFT frequency analysis

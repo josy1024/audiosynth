@@ -1,0 +1,45 @@
+# Spec: App Settings & Complete State
+
+- **Status:** `in-progress` *(implemented on branch `v0.2.0-settings`)*
+- **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
+- **Target Release:** `v0.2.0` (tracked in [CHANGELOG.md](../../CHANGELOG.md))
+
+## Goal
+
+Everything that should survive a restart does: app settings (audio device, latency, keyboard map, startup behavior) live in a layered `appsettings.json` that [json-config-editor](https://github.com/josy1024/json-config-editor) can edit, and the **complete sound and pattern state** can be saved and restored with one button and is kept automatically between sessions.
+
+## Two kinds of saved data
+
+| | App settings | State / preset |
+|---|---|---|
+| What | how the app behaves on this PC: audio device, sample rate, latency, keyboard map, startup | what you hear: every knob, bypass, toggle, pattern (notes + gates), drum grid, BPM, octave |
+| File | `appsettings.json` next to the exe < `%ProgramData%\AudioSynth\appsettings.json` (IT) < `%APPDATA%\AudioSynth\appsettings.local.json` (user) < machine `Locked` | presets: any `*.json` via Save/Load JSON; session: `%APPDATA%\AudioSynth\session.json` |
+| Edited with | ⚙ Settings → json-config-editor | the app itself |
+
+## Decisions
+
+1. **Layering** as json-config-editor expects: base < machine < user < machine `Locked` (last, so a lock can't be bypassed by hand). Objects merge key by key; arrays and values replace. `//` comments and trailing commas are allowed.
+2. **Broken settings never stop the app**: a broken user or machine file is skipped, the status bar says which file and where (line/position), the rest still applies. Invalid values are clamped or ignored with a warning.
+3. **Settings reload live**: a file watcher reloads when the editor saves. The keyboard map applies at once; audio changes (device, sample rate, latency) restart audio output with the current state kept (same path as "Reset Audio"). Startup settings apply at the next start.
+4. **Audio settings**: `OutputDeviceName` (empty = Windows default; matched by name, case-insensitive, partial match allowed; not found → default + status message), `SampleRateHz` 44100 or 48000, `LatencyMs` 10–200 (default 30).
+5. **Keyboard map** as MIDI note numbers (`"C": 48` = C3). Replaces the hardcoded frequency table; the octave buttons shift it. Keys with another job (`X`, `Space`, `+`/`-`) are ignored with a warning.
+6. **Complete state = preset v2.** A preset now holds everything you hear: added step gate lengths, sound shaping on/off, bypass of DRUM VOL / KICK / SNARE / HI-HAT / CLAP / CHORUS WET, and the octave. `PresetVersion: 2`. v1 presets still load (missing fields keep defaults; gates fall back to 0.65/0.55 as before; octave unchanged).
+7. **Presets are clamped on load** (`PresetManager.Sanitize`): every value into its knob range, enums and dropdown indexes into range, arrays with the wrong length ignored. A broken preset file shows a status bar message instead of crashing.
+8. **Session**: `💾 Save State` writes the complete state to `session.json` now; `⟲ Restore State` loads it back. On close the state is saved automatically; on start it is restored when `Startup.RestoreLastSession` is on (default). Otherwise `Startup.LoadDefaultPreset` applies the `DefaultPreset` section.
+9. **Window position** is saved in the session and restored when `UserInterface.RestoreWindowPosition` is on and the position is on a visible screen.
+10. **⚙ Settings button** opens json-config-editor with `appsettings.editor.json --owner-pid <pid>`. Editor search order: `Tools.ConfigEditorPath`, next to `audiosynth.exe`, `%LOCALAPPDATA%\Programs\JsonConfigEditor\`, `PATH`. Not found → the user file is created (`{}`) and opened in the default JSON editor, with a status message.
+11. Dropped from the draft config: `DraftOnly`, `UserInterface.Theme`, `UserInterface.Language`, `ComputerKeyboard.BaseMidiNote` (nothing used them). The `Midi` section stays for v0.2.1.
+
+## Not in this release
+
+- Several named session slots, undo history for Restore.
+- Theme / language.
+- MIDI device settings take effect in v0.2.1.
+
+## Verification
+
+- [x] Tests: layering incl. `Locked`, broken user file, clamping, key map parsing, preset sanitize, v1 preset load, complete-state round trip
+- [x] `JsonConfigEditor.exe appsettings.editor.json --validate` → OK
+- [ ] Manual: change a knob, close, start → same sound; Save State, change things, Restore State → back
+- [ ] Manual: ⚙ opens the editor; change `LatencyMs` → status bar shows the new latency without restart
+- [ ] Manual: set `OutputDeviceName` to a second device → sound moves there

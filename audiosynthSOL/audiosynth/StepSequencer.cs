@@ -42,7 +42,8 @@ namespace audiosynth
         private readonly SequencerStep[] patternA = new SequencerStep[16];
         private readonly SequencerStep[] patternB = new SequencerStep[16];
 
-        private int currentStep = -1;
+        // Written by the audio thread, read by the UI timer
+        private volatile int currentStep = -1;
         private long sampleCounter = 0;
         private long stepSampleLength = 0;
         private long gateSamplesRemaining = 0;
@@ -59,9 +60,15 @@ namespace audiosynth
 
         public int CurrentStepIndex => currentStep;
 
+        private int arrangementVersion = 0;
+
+        /// <summary>Increases whenever the arrangement switches pattern or transposition. Read by the UI timer.</summary>
+        public int ArrangementVersion => System.Threading.Volatile.Read(ref arrangementVersion);
+
+        /// <summary>Raised on the audio thread. Only for audio-side listeners (drums, chords), never for UI code.</summary>
         public event Action<int>? StepTriggered;
+        /// <summary>Raised on the audio thread. Only for audio-side listeners (drums, chords), never for UI code.</summary>
         public event Action<int>? BarStarted;
-        public event Action? ArrangementChanged;
 
         public StepSequencer(MonoBassVoice bassVoice, int sampleRate = 44100)
         {
@@ -257,12 +264,12 @@ namespace audiosynth
             {
                 case ArrangementMode.ChainAB:
                     CurrentPatternChoice = (bar % 2 == 0) ? SequencerPatternChoice.PatternA : SequencerPatternChoice.PatternB;
-                    ArrangementChanged?.Invoke();
+                    System.Threading.Interlocked.Increment(ref arrangementVersion);
                     break;
 
                 case ArrangementMode.ChainAABB:
                     CurrentPatternChoice = ((bar / 2) % 2 == 0) ? SequencerPatternChoice.PatternA : SequencerPatternChoice.PatternB;
-                    ArrangementChanged?.Invoke();
+                    System.Threading.Interlocked.Increment(ref arrangementVersion);
                     break;
 
                 case ArrangementMode.TwelveBarBlues:
@@ -275,7 +282,7 @@ namespace audiosynth
                         _ => 0       // Root
                     };
                     CurrentPatternChoice = (b == 6 || b == 7) ? SequencerPatternChoice.PatternB : SequencerPatternChoice.PatternA;
-                    ArrangementChanged?.Invoke();
+                    System.Threading.Interlocked.Increment(ref arrangementVersion);
                     break;
 
                 case ArrangementMode.Manual:

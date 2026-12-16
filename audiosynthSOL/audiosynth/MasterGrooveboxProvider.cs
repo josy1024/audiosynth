@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using NAudio.Wave;
 
 namespace audiosynth
@@ -18,15 +19,17 @@ namespace audiosynth
         public StereoChorus Chorus { get; }
         public PolyChordSynth Chords { get; }
 
-        public float MasterVolume { get; set; } = 0.85f;
+        public float MasterVolume { get; set; } = 1.0f;
+
+        /// <summary>-6 dB on the summed bass + drums + chords before the limiter.</summary>
+        public const float BusHeadroom = 0.5f;
         public int ActiveStepIndex => Sequencer.IsRunning ? Sequencer.CurrentStepIndex : drumFreeRunStep;
 
-        public event Action<int>? DrumFreeRunStepTriggered;
-
+        private readonly ConcurrentQueue<NoteCommand> noteCommands = new ConcurrentQueue<NoteCommand>();
         private readonly float[] monoVoiceBuffer = new float[1];
         private readonly int sampleRate;
         private long drumFreeRunCounter = 0;
-        private int drumFreeRunStep = -1;
+        private volatile int drumFreeRunStep = -1; // read by the UI timer via ActiveStepIndex
 
         public MasterGrooveboxProvider(int sampleRate = 44100)
         {
@@ -53,8 +56,41 @@ namespace audiosynth
             };
         }
 
+        /// <summary>Queue a note event; thread-safe. Applied at the start of the next audio block.</summary>
+        public void Enqueue(NoteCommand command) => noteCommands.Enqueue(command);
+
+        private void ApplyQueuedNoteCommands()
+        {
+            while (noteCommands.TryDequeue(out var command))
+            {
+                switch (command.Action)
+                {
+                    case NoteAction.NoteOn:
+                        BassVoice.Waveform = command.WaveType;
+                        BassVoice.NoteOn(command.Frequency);
+                        break;
+                    case NoteAction.NoteOff:
+                        BassVoice.NoteOff();
+                        break;
+                    case NoteAction.UpdateNote:
+                        BassVoice.Frequency = command.Frequency;
+                        BassVoice.Waveform = command.WaveType;
+                        break;
+                }
+            }
+        }
+
+        /// <summary>One output sample from the summed layers: -6 dB headroom, master volume, tanh soft limiter.</summary>
+        public static float MixBus(float sum, float masterVolume)
+        {
+            float limited = MathF.Tanh(sum * BusHeadroom * masterVolume);
+            return Math.Clamp(limited, -1.0f, 1.0f);
+        }
+
         public int Read(float[] buffer, int offset, int count)
         {
+            ApplyQueuedNoteCommands();
+
             int frames = count / 2; // 2 channels (interleaved Left/Right)
 
             for (int i = 0; i < frames; i++)
@@ -75,7 +111,6 @@ namespace audiosynth
                         drumFreeRunStep = 0;
                         drumFreeRunCounter = 0;
                         Drums.TriggerStep(0);
-                        DrumFreeRunStepTriggered?.Invoke(0);
                     }
                     else
                     {
@@ -85,7 +120,6 @@ namespace audiosynth
                             drumFreeRunCounter = 0;
                             drumFreeRunStep = (drumFreeRunStep + 1) % 16;
                             Drums.TriggerStep(drumFreeRunStep);
-                            DrumFreeRunStepTriggered?.Invoke(drumFreeRunStep);
                         }
                     }
                 }
@@ -106,13 +140,9 @@ namespace audiosynth
                 float drumSample = Drums.GetNextSample();
                 float chordSample = Chords.GetNextSample();
 
-                // 5. Interleave stereo output
-                float leftOut = (leftBass + drumSample + chordSample) * MasterVolume;
-                float rightOut = (rightBass + drumSample + chordSample) * MasterVolume;
-
-                // Soft limiter clamp for master safety
-                buffer[offset + (i * 2)] = Math.Clamp(leftOut, -1.0f, 1.0f);
-                buffer[offset + (i * 2) + 1] = Math.Clamp(rightOut, -1.0f, 1.0f);
+                // 5. Mix bus: headroom -> master -> soft limiter (tanh); the clamp is only a safety net
+                buffer[offset + (i * 2)] = MixBus(leftBass + drumSample + chordSample, MasterVolume);
+                buffer[offset + (i * 2) + 1] = MixBus(rightBass + drumSample + chordSample, MasterVolume);
             }
 
             return count;

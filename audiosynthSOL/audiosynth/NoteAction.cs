@@ -1,26 +1,26 @@
+using System.Windows.Forms;
+
 namespace audiosynth
 {
     public enum NoteAction
     {
         NoteOn,
         NoteOff,
-        UpdateNote,
-        UpdateModulator,
-        UpdateFmMultiplier, // New
-        UpdateModulationIndex // New
+        UpdateNote
     }
 
-    public class NoteCommand
+    /// <summary>
+    /// A note event for the bass voice. Created on the UI thread (later also by MIDI input),
+    /// queued in <see cref="MasterGrooveboxProvider"/> and applied on the audio thread at the start of the next block.
+    /// </summary>
+    public sealed class NoteCommand
     {
-        public NoteAction Action { get; set; }
-        public Keys KeyCode { get; set; }
-        public float Frequency { get; set; }
-        public WaveType WaveType { get; set; }
+        public NoteAction Action { get; init; }
 
-        public double Value { get; set; } // 
-        public double ModulatorFrequency { get; set; }
-        public double ModulationIndex { get; set; }
-        public double FmMultiplier { get; set; }
+        /// <summary>Which input produced the note. For now the computer keyboard key.</summary>
+        public Keys Source { get; init; }
 
+        public float Frequency { get; init; }
+        public WaveType WaveType { get; init; }
     }
 }
