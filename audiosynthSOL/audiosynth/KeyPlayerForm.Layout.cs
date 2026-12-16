@@ -1,0 +1,199 @@
+namespace audiosynth
+{
+    /// <summary>
+    /// v0.3 layout: mixer row with every volume, BASS / DRUMS track switch above the steps,
+    /// chain (arrangement) inside the sequencer, help behind a "?" button, one color per sound source.
+    /// Runs after the designer, ACID and loop controls are built, before the settings are applied.
+    /// </summary>
+    public partial class KeyPlayerForm
+    {
+        private GroupBox grpMixer = null!;
+        private KnobControl knobKeysVol = null!;
+        private Button btnTrackDrums = null!;
+        private Button btnHelp = null!;
+        private readonly ToolTip keyTips = new() { InitialDelay = 300 };
+
+        private const string HelpText =
+            "Play: C D E F G A B, sharps Q W V T U · octave [-] / [+] · X = next waveform · overlapping keys glide.\r\n\r\n" +
+            "Knobs and steps: mouse wheel, or drag up / down with the left or right button. Shift / Ctrl = fine. " +
+            "Right-click a knob = off / bypass (e.g. DRUMS, CHORDS, CHORUS). Double-click = default.\r\n\r\n" +
+            "Steps: pick the track BASS or DRUMS. BASS lanes NOTE / GATE / ACCENT / SLIDE / OCT choose what the 16 buttons edit. " +
+            "DRUMS: pick KICK / SNARE / HAT / CLAP; 2 = play it, 3 = ● REC on / off, hold 3 (or ● REC) 1 s = clear that drum.\r\n\r\n" +
+            "Loops: 1 = note loop (REC → PLAY → DUB, hold 1 s = clear), 5 = mic loop (same), Ctrl+Z / ↶ = undo the last pass. " +
+            "Loops start on the next bar and belong to Pattern A / B.\r\n\r\n" +
+            "Mixer: BASS = sequencer bass line, KEYS/MIDI = notes you play live, then drums, chords, mic loop and master.";
+
+        private void BuildLayout()
+        {
+            // --- 1. Clutter out: key log, footer help, arp range, mode label ---
+            textBoxHistory.Visible = false;
+            lblFooterInfo.Visible = false;
+            labelWaveTypeMode.Visible = false;
+            lblArpTitle.Visible = false;
+            txtArpOffsets.Visible = false;
+            btnApplyArp.Visible = false;
+
+            // --- 2. Chain (arrangement) moves into the sequencer, where the arp range was ---
+            pnlArrangePresets.Controls.Remove(lblArrange);
+            pnlArrangePresets.Controls.Remove(cboArrangement);
+            lblArrange.Text = "Chain:";
+            lblArrange.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            lblArrange.Location = new Point(14, 140);
+            cboArrangement.Location = new Point(64, 136);
+            cboArrangement.Size = new Size(257, 21);
+            grpSequencer.Controls.Add(lblArrange);
+            grpSequencer.Controls.Add(cboArrangement);
+            foreach (Control c in pnlArrangePresets.Controls) c.Left -= 340;
+
+            // --- 3. Track switch BASS | DRUMS; the row below shows the lanes or the drum pads ---
+            btnModeBass.Location = new Point(14, 174);
+            btnModeBass.Size = new Size(74, 22);
+            btnModeBass.Text = "BASS";
+            btnTrackDrums = new Button
+            {
+                Text = "DRUMS",
+                Location = new Point(90, 174),
+                Size = new Size(74, 22),
+                FlatStyle = FlatStyle.Flat,
+                Font = btnModeBass.Font,
+                ForeColor = Color.White,
+                BackColor = UiColors.ButtonOff,
+                TabStop = false
+            };
+            btnTrackDrums.FlatAppearance.BorderSize = 0;
+            btnTrackDrums.Click += (_, _) =>
+            {
+                isDrumStepMode = true;
+                UpdateStepModeButtonColors();
+                UpdateLaneButtonColors();
+                UpdateAllStepButtons();
+            };
+            grpSequencer.Controls.Add(btnTrackDrums);
+            var trackHint = new Label
+            {
+                Text = "track",
+                AutoSize = true,
+                Font = new Font("Segoe UI", 7.5F),
+                ForeColor = Color.FromArgb(110, 120, 135),
+                Location = new Point(170, 178)
+            };
+            grpSequencer.Controls.Add(trackHint);
+
+            int x = 14;
+            foreach (var (b, w) in new[] { (btnModeKick, 58), (btnModeSnare, 58), (btnModeHat, 58), (btnModeClap, 58), (btnDrumRecord, 63) })
+            {
+                b.Location = new Point(x, 200);
+                b.Size = new Size(w, 22);
+                x += w + 2;
+            }
+            btnModeHat.Text = "HAT";
+
+            // --- 4. Mixer row: every volume in one place (right-click = mute / off) ---
+            grpMixer = new GroupBox
+            {
+                Text = "MIXER",
+                Location = new Point(14, 584),
+                Size = new Size(1003, 114),
+                ForeColor = grpSynth.ForeColor,
+                Font = grpSynth.Font
+            };
+            Controls.Add(grpMixer);
+
+            knobKeysVol = MakeKnob(grpMixer, "KEYS/MIDI", 0f, 100f, 100f, "{0:F0}%", UiColors.Keys,
+                "Keys / MIDI volume: level of the notes you play live. The sequencer bass line (BASS) is not affected. Right-click = mute.",
+                Point.Empty, canBypass: true);
+            knobKeysVol.ValueChanged += knobKeysVol_Changed;
+            knobKeysVol.BypassChanged += knobKeysVol_Changed;
+
+            knobSeqVol.Title = "BASS";
+            knobSeqVol.Description = "Bass line volume (sequencer and note loop). Right-click = mute.";
+            knobDrumMasterVol.Title = "DRUMS";
+            knobChordVol.Title = "CHORDS";
+            knobMicVol.Title = "MIC LOOP";
+            knobMasterVol.Title = "MASTER";
+
+            var strip = new[] { knobSeqVol, knobKeysVol, knobDrumMasterVol, knobChordVol, knobMicVol, knobMasterVol };
+            for (int i = 0; i < strip.Length; i++)
+            {
+                var k = strip[i];
+                k.Parent?.Controls.Remove(k);
+                k.Size = new Size(76, 80);
+                k.Location = new Point(16 + i * 112, 24);
+                grpMixer.Controls.Add(k);
+            }
+
+            btnHelp = new Button
+            {
+                Text = "? Keys and help",
+                Location = new Point(848, 44),
+                Size = new Size(140, 30),
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                ForeColor = Color.White,
+                BackColor = Color.FromArgb(70, 75, 85),
+                TabStop = false
+            };
+            btnHelp.FlatAppearance.BorderSize = 0;
+            btnHelp.Click += (_, _) => MessageBox.Show(this, HelpText, "Keys and help", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            grpMixer.Controls.Add(btnHelp);
+
+            // --- 5. The columns without their volume knobs ---
+            int dx = 12;
+            foreach (var k in new[] { knobKickVol, knobSnareVol, knobHatVol, knobClapVol })
+            {
+                k.Location = new Point(dx, 52);
+                dx += 76;
+            }
+            knobChorusDepth.Location = new Point(12, 172);
+            foreach (Control c in grpBackingFx.Controls)
+            {
+                if (c is Label l && l.Text == "Chord progression:") l.Location = new Point(100, 196);
+            }
+            cboChordProg.Location = new Point(100, 214);
+            cboChordProg.Size = new Size(213, 21);
+
+            knobMicFeedback.Location = new Point(88, 48);
+            chkMicFollow.Location = new Point(8, 152);
+            chkMicMonitor.Location = new Point(8, 174);
+            grpMic.Size = new Size(170, 234);
+            btnMicExport.Location = new Point(8, 200);
+            grpMic.Height = 234;
+
+            // --- 6. Key hints ---
+            keyTips.SetToolTip(btnLoop, "Note loop — key 1 (hold 1 s = clear)");
+            keyTips.SetToolTip(btnLoopUndo, "Undo the last loop pass — Ctrl+Z");
+            keyTips.SetToolTip(btnMic, "Mic loop — key 5 (hold 1 s = clear)");
+            keyTips.SetToolTip(btnDrumRecord, "Drum record — key 3 (hold 1 s = clear the selected drum)");
+            foreach (var b in new[] { btnModeKick, btnModeSnare, btnModeHat, btnModeClap })
+                keyTips.SetToolTip(b, "Select this drum — key 2 plays it");
+
+            // --- 7. One color per sound source ---
+            foreach (var k in new[]
+            {
+                knobCutoff, knobResonance, knobEnvMod, knobFilterDecay, knobSub1Mix, knobSub1Pitch, knobSub2Mix, knobSub2Pitch,
+                knobFilterAttack, knobFilterSustain, knobAmpAttack, knobAmpDecay, knobAmpSustain, knobAmpRelease, knobSeqVol
+            }) k.ArcColor = UiColors.Bass;
+            foreach (var k in new[] { knobAccent, knobSlide, knobDrive, knobSwing }) k.ArcColor = UiColors.Acid;
+            foreach (var k in new[] { knobDrumMasterVol, knobKickVol, knobSnareVol, knobHatVol, knobClapVol }) k.ArcColor = UiColors.Drums;
+            knobChordVol.ArcColor = UiColors.Keys;
+            knobChorusDepth.ArcColor = UiColors.Fx;
+            foreach (var k in new[] { knobMicGain, knobMicVol, knobMicFeedback }) k.ArcColor = UiColors.Mic;
+            knobBpm.ArcColor = UiColors.Global;
+            knobMasterVol.ArcColor = UiColors.Global;
+        }
+
+        private void knobKeysVol_Changed(object? sender, EventArgs e)
+        {
+            synthEngine.BassVoice.KeysVolume = knobKeysVol.IsBypassed ? 0f : knobKeysVol.Value / 100f;
+        }
+
+        /// <summary>Lane row (BASS) or drum pad row (DRUMS) under the track switch.</summary>
+        private void ShowTrackRow()
+        {
+            bool drums = isDrumStepMode;
+            foreach (var b in laneButtons) if (b != null) b.Visible = !drums;
+            foreach (var b in new[] { btnModeKick, btnModeSnare, btnModeHat, btnModeClap, btnDrumRecord }) b.Visible = drums;
+            if (btnTrackDrums != null) btnTrackDrums.BackColor = drums ? UiColors.Drums : UiColors.ButtonOff;
+        }
+    }
+}

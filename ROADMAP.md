@@ -12,7 +12,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 Each release gets a spec in `docs/specs/` before it is built. Releases without a spec yet need grilling (`/grill-me`) first.
 
 ### v0.1.1 — Stability & Latency
-Spec: [docs/specs/stability-latency.md](docs/specs/stability-latency.md) *(in progress: implemented on branch `v0.1.1-stability`, manual checks open)*
+Spec: [docs/specs/stability-latency.md](docs/specs/stability-latency.md) *(shipped in v0.3.0)*
 Goal: playable without a noticeable delay, never silent without a reason, no harsh clipping.
 - [x] Bypass bug (see Now)
 - [x] **Low-latency output:** WASAPI shared mode at about 20–40 ms instead of `WaveOutEvent` and its 300 ms default (`SynthEngine`)
@@ -24,7 +24,7 @@ Goal: playable without a noticeable delay, never silent without a reason, no har
 - [x] **Test project** in CI (`dotnet.yml`): envelope, sequencer step timing, preset save/load round trip
 
 ### v0.2.0 — App Settings
-Spec: [docs/specs/app-settings.md](docs/specs/app-settings.md) *(in progress: implemented on branch `v0.2.0-settings`)*
+Spec: [docs/specs/app-settings.md](docs/specs/app-settings.md) *(shipped in v0.3.0)*
 - [x] `appsettings.json` next to the exe, user overrides in `%APPDATA%\AudioSynth\appsettings.local.json` (+ IT file and `Locked`), live reload
 - [x] Startup preset, audio device, sample rate, latency
 - [x] Computer keyboard map as MIDI note numbers (replaces the hardcoded frequency table; also used by MIDI)
@@ -34,7 +34,7 @@ Spec: [docs/specs/app-settings.md](docs/specs/app-settings.md) *(in progress: im
 - [x] Complete state: preset v2 holds everything (gates, sound shaping, all bypasses, octave); Save / Restore State buttons; session restored at start
 
 ### v0.3.0 — Acid Core
-Spec: [docs/specs/acid-core.md](docs/specs/acid-core.md) *(in progress: implemented on branch `v0.3-acid-loops`, listening checks open)*
+Spec: [docs/specs/acid-core.md](docs/specs/acid-core.md) *(shipped in v0.3.0)*
 Goal: sound like an acid bass line.
 - [x] **Per step: accent, slide (glide), gate length, octave up/down**, edited with a step-edit lane switch `NOTE | GATE | ACCENT | SLIDE | OCT`
 - [x] Accent and slide in the voice: accent = louder + more filter envelope, stacking on runs; slide = glide without retrigger
@@ -44,26 +44,27 @@ Goal: sound like an acid bass line.
 - [x] Preset v3: per-step accent/slide/octave, swing, drive, accent and slide amount
 
 ### v0.3.1 — Note Loop (BASS)
-Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 1 *(in progress: implemented on branch `v0.3-acid-loops`, manual checks open)*
+Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 1 *(shipped in v0.3.0)*
 - [x] Loop switch `R` + `● LOOP`: REC → PLAY → DUB, hold = clear, `Ctrl+Z` = undo; starts on the next bar
 - [x] Records live playing into the 16 steps of the current Pattern A/B: nearest step, gate from key length, overlapping keys → slide; overdub replaces played steps
 - [x] No new preset format: loops are the patterns (slots A–D and slot list come with the HIGH lane)
 
 ### v0.3.2 — Mic Loop
-Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 2 *(in progress: implemented on branch `v0.3-acid-loops`; needs a test with a real microphone)*
+Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 2 *(shipped in v0.3.0; still needs a test with a real microphone)*
 - [x] Microphone loop per pattern A/B: key `L` + `● MIC`, 1/2/4 bars, REC → PLAY → DUB, undo, clear; starts on the next bar
 - [x] Latency compensation, input gain + level meter, loop volume, mic errors in the status bar
 - [x] **Export WAV** of the mic loop (WAV writer reused by v0.5.0)
 
 ### v0.4.0 — GUI Refactor
 Goal: easy to understand at first sight, easier to extend.
+*v0.4.0 GUI prerelease shipped: mixer row (incl. KEYS/MIDI), BASS/DRUMS track switch, one color per sound source, chain in the sequencer, `?` help. The items below stay open for the next v0.4.x.*
 - [ ] Split `KeyPlayerForm` (about 2,600 lines with the designer) into `UserControl` panels plus a `GrooveboxState` model (presets, MIDI, settings and undo work against the model)
 - [ ] **Transport bar** at the top: Play/Stop, BPM, swing, pattern A/B, arrangement, preset
 - [ ] Knobs grouped in signal order: OSC → FILTER → ENV → AMP, colored section headers
 - [ ] Visible bypass state per knob (on/off dot, dimmed knob)
 - [ ] Readable units (`2 ms` instead of `0,002 s`, Hz/kHz for the cutoff)
-- [ ] Clickable piano strip that lights up, instead of the key log; debug log behind F3
-- [ ] "?" help overlay instead of the permanent help text
+- [ ] Clickable piano strip that lights up *(the key log is gone in v0.4.0)*; debug log behind F3
+- [x] "?" help instead of the permanent help text *(v0.4.0: `? Keys and help` dialog)*
 - [ ] Undo/redo, `*` for unsaved changes, recent presets
 - [ ] Consistent dark theme, check at 150% display scaling
 - [ ] GUI: link to project (version label → GitHub)
@@ -102,6 +103,10 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
+- [x] GUI prerelease: mixer row with KEYS/MIDI level, BASS/DRUMS track switch, color set, help button (v0.4.0)
+- [x] Acid core (accent, slide, octave, gate, swing, drive), note loop, mic loop with WAV export (v0.3.0)
+- [x] App settings and complete state save/restore (v0.3.0)
+- [x] Stability and latency: WASAPI, mix bus limiter, device recovery (v0.3.0)
 - [x] PO-32 drum step recorder and synthesized clap voice (v0.1.0)
 - [x] Polyphonic chord / pad layer and arrangement chains (v0.1.0)
 - [x] Factory and JSON presets, incl. ADSR (v0.1.0)

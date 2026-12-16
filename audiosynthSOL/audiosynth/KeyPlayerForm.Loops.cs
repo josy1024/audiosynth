@@ -410,7 +410,7 @@ namespace audiosynth
             var micState = micLoop.State;
             string slot = synthEngine.Sequencer.CurrentPatternChoice == SequencerPatternChoice.PatternA ? "A" : "B";
 
-            var (c1, t1) = LoopLook(bassState, "LOOP", blink);
+            var (c1, t1) = LoopLook(bassState, "LOOP 1", blink);
             SetButtonLook(btnLoop, c1, t1);
 
             var (c2, t2) = LoopLook(micState, "MIC", blink);

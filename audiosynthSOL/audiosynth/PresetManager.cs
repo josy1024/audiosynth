@@ -81,6 +81,9 @@ namespace audiosynth
         /// <summary>SEQ VOL: bass line level, 0 … 100 %.</summary>
         public float SeqVol { get; set; } = 100f;
         public bool SeqVolBypassed { get; set; } = false;
+        /// <summary>KEYS/MIDI: level of live-played notes, 0 … 100 %.</summary>
+        public float KeysVol { get; set; } = 100f;
+        public bool KeysVolBypassed { get; set; } = false;
 
         // Drums
         public bool DrumsEnabled { get; set; } = false;
@@ -279,6 +282,7 @@ namespace audiosynth
             p.AccentAmount = Clamp(p.AccentAmount, 0f, 100f, 50f);
             p.SlideTimeMs = Clamp(p.SlideTimeMs, 10f, 200f, 60f);
             p.SeqVol = Clamp(p.SeqVol, 0f, 100f, 100f);
+            p.KeysVol = Clamp(p.KeysVol, 0f, 100f, 100f);
 
             p.DrumPattern = Math.Clamp(p.DrumPattern, 0, 5);
             p.DrumMasterVol = Clamp(p.DrumMasterVol, 0f, 100f, 80f);

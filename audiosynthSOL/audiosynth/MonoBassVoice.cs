@@ -40,7 +40,7 @@ namespace audiosynth
         public float MasterGain { get; set; } = 0.85f;
 
         private volatile float volume = 1f;
-        /// <summary>SEQ VOL knob: level of the bass line (sequencer and keyboard), 0…1.</summary>
+        /// <summary>BASS knob: level of the sequencer / note loop bass line, 0…1 (live keys use <see cref="KeysVolume"/>).</summary>
         public float Volume
         {
             get => volume;
@@ -223,6 +223,22 @@ namespace audiosynth
         private double accentSweep;
         private readonly double accentSweepDecay;
         private float noteGain = 1f;
+
+        // KEYS/MIDI level: notes played live (computer keys, later MIDI) can sit at another level than the sequencer.
+        private volatile float keysVolume = 1f;
+        private volatile bool liveSource;
+        private float sourceGain = 1f;
+        private const float SourceGainSmoothing = 0.005f; // ~5 ms at 44.1 kHz: no click when the source changes
+
+        /// <summary>KEYS/MIDI knob: level of live-played notes, 0…1 (the sequencer is not affected).</summary>
+        public float KeysVolume
+        {
+            get => keysVolume;
+            set => keysVolume = Math.Clamp(value, 0f, 1f);
+        }
+
+        /// <summary>Who starts the next note: true = live keys / MIDI, false = sequencer or note loop.</summary>
+        public void MarkSource(bool live) => liveSource = live;
         private readonly int sampleRate;
 
         // Glide: linear in log2(frequency) over exactly SlideTimeMs, so every interval takes the same time
@@ -268,6 +284,8 @@ namespace audiosynth
             if (accentActive) accentSweep = Math.Min(accentSweep + AccentSweepStep, AccentSweepMax);
             filterAdsr.DecayTime = accentActive ? filterDecayKnob * AccentDecayFactor : filterDecayKnob;
             noteGain = Math.Clamp(velocity, 0f, 1f) * (accentActive ? AccentAmpGain : 1f);
+            // A note from silence starts at its own level (BASS or KEYS/MIDI) instead of ramping from the last one
+            if (ampAdsr.State == ADSR.EnvelopeState.Idle) sourceGain = liveSource ? keysVolume : volume;
 
             filterAdsr.Trigger();
             ampAdsr.Trigger();
@@ -371,7 +389,11 @@ namespace audiosynth
 
                 float ampVal = ampAdsr.GetNextSample();
                 CurrentAmpEnvLevel = ampVal;
-                float finalSample = processedSample * ampVal * MasterGain * noteGain * volume;
+                // Live notes follow KEYS/MIDI only, sequencer / note loop notes follow BASS only
+                float sourceTarget = liveSource ? keysVolume : volume;
+                if (ampAdsr.State == ADSR.EnvelopeState.Idle) sourceGain = sourceTarget; // silent: no ramp needed
+                else sourceGain += (sourceTarget - sourceGain) * SourceGainSmoothing;
+                float finalSample = processedSample * ampVal * MasterGain * noteGain * sourceGain;
 
                 buffer[offset + i] = finalSample;
             }

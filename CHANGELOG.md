@@ -7,6 +7,31 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ---
 
+## [v0.4.0] — GUI prerelease
+First step of the GUI refactor: a new layout that groups what belongs together. The bigger refactor items in [ROADMAP.md](ROADMAP.md) (panels, transport bar, dark theme, undo) follow.
+
+### Added
+- **MIXER row** at the bottom with every volume in one place: `BASS`, `KEYS/MIDI`, `DRUMS`, `CHORDS`, `MIC LOOP`, `MASTER`. Right-click = mute / off.
+- **KEYS/MIDI** volume: level of the notes you play live (computer keys, later a MIDI keyboard). Saved in presets as `KeysVol` (older presets: 100 %).
+- **Track switch** `BASS | DRUMS` above the steps: BASS shows the lanes NOTE / GATE / ACCENT / SLIDE / OCT, DRUMS shows KICK / SNARE / HAT / CLAP and `● REC 3`.
+- `? Keys and help` button with all keys and mouse actions; key hints on the buttons (`● LOOP 1`, `● REC 3`) and as tooltips.
+
+### Changed
+- `BASS` (was SEQ VOL) only sets the sequencer / note loop bass line; live keys follow `KEYS/MIDI` alone, so muting BASS no longer mutes your playing.
+- **One color per sound source** on knobs, step buttons and the mixer: bass voice orange, acid yellow, drums red (all four drums the same), chords / keys teal, chorus purple, mic pink, BPM / master gray.
+- **Chain** (arrangement) moved into the sequencer; the bottom bar keeps presets and state.
+- Column 3 shows the drum levels and the FX (chorus, chord progression); `MASTER` and the other volumes moved to the mixer.
+- Titles: "1. Bass Sound", "2. Sequencer", "Pattern A" / "Pattern B" (without "Acid Drive" / "Bounce").
+
+### Fixed
+- Switching from DRUMS to the BASS track now disarms drum `● REC`, so hits are never recorded while the REC button is hidden.
+- The first note after start or "Reset Audio" no longer blips at full level when BASS or KEYS/MIDI is muted or low.
+
+### Removed
+- The key log box, the permanent help text (now behind `? Keys and help`), the arp range (`0, 12, 2` / Arp to Steps — the NOTE lane and the note loop do this better) and the header mode label.
+
+---
+
 ## [v0.3.0] — Acid Core, Note Loop, Mic Loop, App Settings
 ### Added
 - **Acid core (v0.3.0)**, spec [docs/specs/acid-core.md](docs/specs/acid-core.md):

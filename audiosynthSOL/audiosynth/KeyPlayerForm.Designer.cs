@@ -317,7 +317,7 @@
             grpSynth.Size = new Size(325, 400);
             grpSynth.TabIndex = 11;
             grpSynth.TabStop = false;
-            grpSynth.Text = "1. Sound Shaping (Right-Click Knob to Bypass)";
+            grpSynth.Text = "1. Bass Sound";
 
             // Row 1: Cutoff, Resonance, and the 2 Envelopes (Bipolar Env Depth, Env Decay)
             knobCutoff.Location = new Point(4, 20);
@@ -597,7 +597,7 @@
             grpSequencer.Size = new Size(335, 400);
             grpSequencer.TabIndex = 12;
             grpSequencer.TabStop = false;
-            grpSequencer.Text = "2. 16-Step Sequencer && Arp";
+            grpSequencer.Text = "2. Sequencer";
 
             // Play/Stop Button
             btnSeqPlayStop.BackColor = Color.ForestGreen;
@@ -621,7 +621,7 @@
             rbPatternA.Size = new Size(155, 19);
             rbPatternA.TabIndex = 2;
             rbPatternA.TabStop = false;
-            rbPatternA.Text = "Pattern A (Acid Drive)";
+            rbPatternA.Text = "Pattern A";
             rbPatternA.UseVisualStyleBackColor = true;
             rbPatternA.CheckedChanged += rbPattern_CheckedChanged;
 
@@ -632,7 +632,7 @@
             rbPatternB.Size = new Size(140, 19);
             rbPatternB.TabIndex = 3;
             rbPatternB.TabStop = false;
-            rbPatternB.Text = "Pattern B (Bounce)";
+            rbPatternB.Text = "Pattern B";
             rbPatternB.UseVisualStyleBackColor = true;
             rbPatternB.CheckedChanged += rbPattern_CheckedChanged;
 

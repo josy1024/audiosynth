@@ -72,7 +72,7 @@ namespace audiosynth
                 new Point(88, 100), canBypass: true);
             knobBpm = MakeKnob(grpAcid, "BPM", (float)StepSequencer.MinBpm, (float)StepSequencer.MaxBpm, 125f, "{0:F0}", Color.LimeGreen,
                 "Tempo 60–200 BPM. Wheel or drag up/down, Shift/Ctrl = fine, double-click = 125.",
-                new Point(4, 182), snap: true);
+                new Point(46, 182), snap: true);
             // MASTER VOL lives here now (column 4); the designer creates it
             grpBackingFx.Controls.Remove(knobMasterVol);
             knobMasterVol.Location = new Point(88, 182);
@@ -93,7 +93,7 @@ namespace audiosynth
             grpBackingFx.Controls.Add(lblFx);
 
             knobSeqVol = MakeKnob(grpBackingFx, "SEQ VOL", 0f, 100f, 100f, "{0:F0}%", Color.DeepSkyBlue,
-                "Sequencer volume: level of the bass line (sequencer and keyboard). Right-click = mute.",
+                "Bass line volume (sequencer and note loop). Live keys use KEYS/MIDI. Right-click = mute.",
                 new Point(12, 172), canBypass: true);
             knobChorusDepth.Size = new Size(76, 80);
             knobChordVol = MakeKnob(grpBackingFx, "CHORD VOL", 0f, 100f, 45f, "{0:F0}%", Color.FromArgb(45, 160, 130),
@@ -151,11 +151,8 @@ namespace audiosynth
         private void SelectLane(StepLane lane)
         {
             selectedLane = lane;
-            if (isDrumStepMode)
-            {
-                isDrumStepMode = false; // the lanes edit the bass line
-                UpdateStepModeButtonColors();
-            }
+            isDrumStepMode = false; // the lanes edit the bass line
+            UpdateStepModeButtonColors();
             UpdateLaneButtonColors();
             UpdateAllStepButtons();
         }
@@ -167,7 +164,7 @@ namespace audiosynth
                 var b = laneButtons[i];
                 if (b == null) continue;
                 bool on = !isDrumStepMode && (int)selectedLane == i;
-                b.BackColor = on ? ((StepLane)i == StepLane.Accent ? Color.FromArgb(190, 150, 20) : Color.FromArgb(40, 120, 200)) : Color.FromArgb(55, 60, 70);
+                b.BackColor = on ? ((StepLane)i == StepLane.Accent ? UiColors.Acid : UiColors.Bass) : UiColors.ButtonOff;
             }
         }
 
@@ -306,6 +303,7 @@ namespace audiosynth
             knobBpm_Changed(null, EventArgs.Empty);
             knobSeqVol_Changed(null, EventArgs.Empty);
             knobChordVol_Changed(null, EventArgs.Empty);
+            if (knobKeysVol != null) knobKeysVol_Changed(null, EventArgs.Empty);
         }
     }
 }

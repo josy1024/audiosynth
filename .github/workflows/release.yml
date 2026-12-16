@@ -28,17 +28,21 @@ jobs:
           Compress-Archive -Path ./publish/* -DestinationPath audiosynth-win-x64.zip
 
       - name: Extract Release Notes from CHANGELOG.md
+        id: notes
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}"
           $tagNoV = $tag.TrimStart('v')
           $lines = Get-Content CHANGELOG.md
           $capturing = $false
+          $prerelease = $false
           $notes = @()
 
           foreach ($line in $lines) {
             if ($line -match "^## \[($( [regex]::Escape($tag) )|$( [regex]::Escape($tagNoV) ))\]") {
               $capturing = $true
+              # "## [v0.4.0] — GUI prerelease" -> GitHub prerelease, not marked as Latest
+              if ($line -match '(?i)pre-?release') { $prerelease = $true }
               continue
             }
             if ($capturing -and ($line -match '^## \[' -or $line -match '^---\s*$')) {
@@ -54,6 +58,7 @@ jobs:
             $body = "Release $tag"
           }
           Set-Content -Path release-notes.md -Value $body -Encoding utf8
+          "prerelease=$($prerelease.ToString().ToLower())" >> $env:GITHUB_OUTPUT
 
       - name: Create GitHub Release and upload ZIP
         uses: softprops/action-gh-release@v2
@@ -63,5 +68,6 @@ jobs:
           body_path: release-notes.md
           files: audiosynth-win-x64.zip
           fail_on_unmatched_files: true
+          prerelease: ${{ steps.notes.outputs.prerelease == 'true' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
