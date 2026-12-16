@@ -15,10 +15,14 @@ namespace audiosynth
     /// If the device fails during playback (e.g. headset unplugged), only the output is rebuilt on the
     /// current default device, so patterns and knob settings survive. Create on the UI thread.
     /// </summary>
+    /// <summary>Output settings from appsettings.json (Audio section).</summary>
+    public sealed record AudioOptions(string OutputDeviceName = "", int SampleRateHz = 44100, int LatencyMs = 30)
+    {
+        public static AudioOptions From(AudioSettings s) => new(s.OutputDeviceName ?? "", s.SampleRateHz, s.LatencyMs);
+    }
+
     public class SynthEngine
     {
-        public const int SampleRate = 44100;
-        public const int WasapiLatencyMs = 30;
         public const int FallbackLatencyMs = 100;
 
         /// <summary>Delays between recovery attempts; the last one repeats while the app runs.</summary>
@@ -44,10 +48,16 @@ namespace audiosynth
         /// <summary>Raised on the UI thread when <see cref="AudioStatus"/> changes.</summary>
         public event Action<string>? AudioStatusChanged;
 
-        public SynthEngine(WaveformViewer viewer, SpectrumViewer? spectrumViewer = null)
+        /// <summary>Device, sample rate and latency in use. Change with <see cref="Reset(AudioOptions)"/>.</summary>
+        public AudioOptions Options { get; private set; }
+
+        public int SampleRate => Options.SampleRateHz;
+
+        public SynthEngine(WaveformViewer viewer, SpectrumViewer? spectrumViewer = null, AudioOptions? options = null)
         {
             this.viewer = viewer;
             this.spectrumViewer = spectrumViewer;
+            Options = options ?? new AudioOptions();
             Groovebox = new MasterGrooveboxProvider(SampleRate);
             retryTimer.Tick += (_, _) => TryRecover();
             StartOutput();
@@ -63,9 +73,10 @@ namespace audiosynth
         }
 
         /// <summary>"Reset Audio": new engine state and a new output. The form re-applies its UI afterwards.</summary>
-        public void Reset()
+        public void Reset(AudioOptions? newOptions = null)
         {
             StopPlayback();
+            if (newOptions != null) Options = newOptions;
             Groovebox = new MasterGrooveboxProvider(SampleRate);
             StartOutput();
         }
@@ -102,7 +113,10 @@ namespace audiosynth
             IWavePlayer player;
             try
             {
-                var wasapi = new WasapiOut(AudioClientShareMode.Shared, true, WasapiLatencyMs);
+                var device = FindDevice(Options.OutputDeviceName, out string? deviceNote);
+                var wasapi = device != null
+                    ? new WasapiOut(device, AudioClientShareMode.Shared, true, Options.LatencyMs)
+                    : new WasapiOut(AudioClientShareMode.Shared, true, Options.LatencyMs);
                 try
                 {
                     wasapi.Init(source);
@@ -113,7 +127,8 @@ namespace audiosynth
                     throw;
                 }
                 player = wasapi;
-                status = $"Audio: WASAPI {WasapiLatencyMs} ms";
+                string where = device != null ? $" on {device.FriendlyName}" : "";
+                status = $"Audio: WASAPI {Options.LatencyMs} ms, {Options.SampleRateHz / 1000.0:0.#} kHz{where}{deviceNote}";
             }
             catch (Exception ex)
             {
@@ -135,6 +150,28 @@ namespace audiosynth
             player.PlaybackStopped += OnPlaybackStopped;
             player.Play();
             return player;
+        }
+
+        /// <summary>Find an active output device by name (exact first, then partial, case-insensitive). Empty name = Windows default.</summary>
+        private static MMDevice? FindDevice(string name, out string? note)
+        {
+            note = null;
+            if (string.IsNullOrWhiteSpace(name)) return null;
+            try
+            {
+                using var enumerator = new MMDeviceEnumerator();
+                var devices = enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active).ToList();
+                var match = devices.FirstOrDefault(d => string.Equals(d.FriendlyName, name, StringComparison.OrdinalIgnoreCase))
+                    ?? devices.FirstOrDefault(d => d.FriendlyName.Contains(name, StringComparison.OrdinalIgnoreCase));
+                if (match == null) note = $" (device \"{name}\" not found, using default)";
+                return match;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Device lookup failed: {ex.Message}");
+                note = " (device list unavailable, using default)";
+                return null;
+            }
         }
 
         private void OnPlaybackStopped(object? sender, StoppedEventArgs e)

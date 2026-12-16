@@ -124,7 +124,7 @@ final = Math.Clamp(out, -1f, 1f)
 - [x] Move the note queue into `MasterGrooveboxProvider`, drain it in `Read()`, remove `ProcessNoteCommands` (Decision 6); test: commands enqueued before `Read()` take effect in that block
 - [x] `volatile` step/arrangement state, timer-driven UI updates, remove audio-thread events to the form (Decisions 4–5)
 - [x] Mix bus headroom + tanh limiter (Decision 7); test: worst case (all layers at max) never exceeds ±1.0 and is not hard-clipped for a single layer
-- [x] Anti-aliasing default on (Decision 8); `MasterVol` default 100 % (Decision 14), also in [config/appdata.example.json](../../config/appdata.example.json)
+- [x] Anti-aliasing default on (Decision 8); `MasterVol` default 100 % (Decision 14), also in [appsettings.json](../../audiosynthSOL/audiosynth/appsettings.json)
 - [x] `CreateOutput()` with WASAPI + fallback, `PlaybackStopped` recovery with retry timer, status bar messages (Decisions 1–3)
 - [x] CHANGELOG `## [Unreleased]`: Added / Changed / Fixed entries
 - [ ] Mark the v0.1.1 items in ROADMAP.md done, set this spec to `shipped` on release

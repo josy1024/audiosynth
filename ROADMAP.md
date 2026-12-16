@@ -24,13 +24,14 @@ Goal: playable without a noticeable delay, never silent without a reason, no har
 - [x] **Test project** in CI (`dotnet.yml`): envelope, sequencer step timing, preset save/load round trip
 
 ### v0.2.0 — App Settings
-Spec: `docs/specs/app-settings.md` *(to write; draft config: [config/appdata.example.json](config/appdata.example.json))*
-- [ ] `appsettings.json` next to the exe, user overrides in `%APPDATA%\AudioSynth\appsettings.local.json`
-- [ ] Startup preset, audio device, sample rate, latency
-- [ ] Computer keyboard map as MIDI note numbers (replaces the hardcoded frequency table; also used by MIDI)
-- [ ] `appsettings.editor.json` descriptor (labels, units, dropdowns) for [json-config-editor](https://github.com/josy1024/json-config-editor)
-- [ ] ⚙ button opens the editor with `--owner-pid`
-- [ ] Presets: `PresetVersion` field, clamp values on load, tolerate missing fields
+Spec: [docs/specs/app-settings.md](docs/specs/app-settings.md) *(in progress: implemented on branch `v0.2.0-settings`)*
+- [x] `appsettings.json` next to the exe, user overrides in `%APPDATA%\AudioSynth\appsettings.local.json` (+ IT file and `Locked`), live reload
+- [x] Startup preset, audio device, sample rate, latency
+- [x] Computer keyboard map as MIDI note numbers (replaces the hardcoded frequency table; also used by MIDI)
+- [x] `appsettings.editor.json` descriptor (labels, units, dropdowns) for [json-config-editor](https://github.com/josy1024/json-config-editor)
+- [x] ⚙ button opens the editor with `--owner-pid`
+- [x] Presets: `PresetVersion` field, clamp values on load, tolerate missing fields
+- [x] Complete state: preset v2 holds everything (gates, sound shaping, all bypasses, octave); Save / Restore State buttons; session restored at start
 
 ### v0.2.1 — USB MIDI Keyboard Input
 Spec: [docs/specs/midi-keyboard-input.md](docs/specs/midi-keyboard-input.md) *(ready)*
