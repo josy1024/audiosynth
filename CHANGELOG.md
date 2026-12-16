@@ -4,12 +4,23 @@ All notable changes to this project are documented in this file.
 When cutting a release, the GitHub Release workflow automatically extracts the matching `## [vX.Y.Z]` section from this file. See [RELEASING.md](RELEASING.md) for the full release process.
 
 ## [Unreleased]
+
+---
+
+## [v0.0.7]
 ### Added
-- Connected planning & release structure (`docs/ideas/`, `docs/specs/`, `ROADMAP.md`, `RELEASING.md`, automated changelog extraction in `.github/workflows/release.yml`)
+- 5 selectable drum groove patterns (`House (4-on-Floor)`, `Acid / Electro`, `Breakbeat`, `Half-Time`, `Minimal`) with closed & open hi-hat synthesis
+- Independent drum master, kick, snare, and hi-hat volume knobs with right-click bypass support
+- Free-running drum clock in `MasterGrooveboxProvider` so drums play even when the bass sequencer is stopped
+- Dedicated status bar (`lblStatusBar`) displaying live knob values and parameter descriptions
+- Connected planning & release structure (`docs/ideas/`, `docs/specs/`, `ROADMAP.md`, `RELEASING.md`) and automated `CHANGELOG.md` release-note extraction in `.github/workflows/release.yml`
 
 ### Changed
+- Updated `KnobControl` status formatting and light-theme label contrast
+- Re-apply current UI knob and toggle settings on `Reset` (`ApplyEngineSettings`)
 
 ### Fixed
+- Respect knob bypass state on drum and chorus volume controls
 
 ---
 
