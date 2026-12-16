@@ -38,7 +38,14 @@
             knobSub1Pitch = new KnobControl();
             knobSub2Mix = new KnobControl();
             knobSub2Pitch = new KnobControl();
+            knobFilterAttack = new KnobControl();
+            knobFilterSustain = new KnobControl();
+            knobAmpAttack = new KnobControl();
+            knobAmpDecay = new KnobControl();
+            knobAmpSustain = new KnobControl();
             knobAmpRelease = new KnobControl();
+            chkFilter24dB = new CheckBox();
+            pnlEnvMeter = new Panel();
             lblSub1Wave = new Label();
             cboSub1Wave = new ComboBox();
             lblSub2Wave = new Label();
@@ -266,7 +273,14 @@
             grpSynth.Controls.Add(knobSub1Pitch);
             grpSynth.Controls.Add(knobSub2Mix);
             grpSynth.Controls.Add(knobSub2Pitch);
+            grpSynth.Controls.Add(chkFilter24dB);
+            grpSynth.Controls.Add(knobFilterAttack);
+            grpSynth.Controls.Add(knobFilterSustain);
+            grpSynth.Controls.Add(knobAmpAttack);
+            grpSynth.Controls.Add(knobAmpDecay);
+            grpSynth.Controls.Add(knobAmpSustain);
             grpSynth.Controls.Add(knobAmpRelease);
+            grpSynth.Controls.Add(pnlEnvMeter);
             grpSynth.Controls.Add(lblSub1Wave);
             grpSynth.Controls.Add(cboSub1Wave);
             grpSynth.Controls.Add(lblSub2Wave);
@@ -274,14 +288,14 @@
             grpSynth.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             grpSynth.Location = new Point(14, 138);
             grpSynth.Name = "grpSynth";
-            grpSynth.Size = new Size(325, 290);
+            grpSynth.Size = new Size(325, 400);
             grpSynth.TabIndex = 11;
             grpSynth.TabStop = false;
             grpSynth.Text = "1. Sound Shaping (Right-Click Knob to Bypass)";
 
-            // Row 1: Cutoff, Resonance, and the 2 Envelopes (Env Depth, Env Decay)
-            knobCutoff.Location = new Point(4, 24);
-            knobCutoff.Size = new Size(76, 88);
+            // Row 1: Cutoff, Resonance, and the 2 Envelopes (Bipolar Env Depth, Env Decay)
+            knobCutoff.Location = new Point(4, 20);
+            knobCutoff.Size = new Size(76, 80);
             knobCutoff.Minimum = 40f;
             knobCutoff.Maximum = 5000f;
             knobCutoff.Value = 1200f;
@@ -294,8 +308,8 @@
             knobCutoff.BypassChanged += knobCutoff_BypassChanged;
             knobCutoff.DescriptionHovered += OnKnobHovered;
 
-            knobResonance.Location = new Point(84, 24);
-            knobResonance.Size = new Size(76, 88);
+            knobResonance.Location = new Point(84, 20);
+            knobResonance.Size = new Size(76, 80);
             knobResonance.Minimum = 0.5f;
             knobResonance.Maximum = 14f;
             knobResonance.Value = 1.0f; // Clean flat resonance on start
@@ -308,36 +322,36 @@
             knobResonance.BypassChanged += knobResonance_BypassChanged;
             knobResonance.DescriptionHovered += OnKnobHovered;
 
-            knobEnvMod.Location = new Point(164, 24);
-            knobEnvMod.Size = new Size(76, 88);
-            knobEnvMod.Minimum = 0f;
+            knobEnvMod.Location = new Point(164, 20);
+            knobEnvMod.Size = new Size(76, 80);
+            knobEnvMod.Minimum = -6.5f;
             knobEnvMod.Maximum = 6.5f;
             knobEnvMod.Value = 0.0f; // 0 by default for pure clean saw
             knobEnvMod.DefaultValue = 0.0f;
             knobEnvMod.Title = "ENV DEPTH";
-            knobEnvMod.ValueFormat = "{0:F1} oct";
+            knobEnvMod.ValueFormat = "{0:+0.0;-0.0;0.0} oct";
             knobEnvMod.ArcColor = Color.FromArgb(220, 130, 40);
-            knobEnvMod.Description = "Filter Envelope Depth: How far filter opens on key press. Right-click to disable.";
+            knobEnvMod.Description = "Bipolar Filter Env Depth (-6.5..+6.5 oct): Snaps filter open (+) or closed (-).";
             knobEnvMod.ValueChanged += knobEnvMod_ValueChanged;
             knobEnvMod.BypassChanged += knobEnvMod_BypassChanged;
             knobEnvMod.DescriptionHovered += OnKnobHovered;
 
-            knobFilterDecay.Location = new Point(244, 24);
-            knobFilterDecay.Size = new Size(76, 88);
+            knobFilterDecay.Location = new Point(244, 20);
+            knobFilterDecay.Size = new Size(76, 80);
             knobFilterDecay.Minimum = 0.02f;
             knobFilterDecay.Maximum = 1.20f;
             knobFilterDecay.Value = 0.22f;
             knobFilterDecay.DefaultValue = 0.22f;
-            knobFilterDecay.Title = "ENV DECAY";
+            knobFilterDecay.Title = "FLT DECAY";
             knobFilterDecay.ValueFormat = "{0:F2} s";
             knobFilterDecay.ArcColor = Color.FromArgb(220, 130, 40);
             knobFilterDecay.Description = "Filter Envelope Decay: How fast filter closes down after key strike.";
             knobFilterDecay.ValueChanged += knobFilterDecay_ValueChanged;
             knobFilterDecay.DescriptionHovered += OnKnobHovered;
 
-            // Row 2: 2 Sub-Mix Knobs + Amp Release
-            knobSub1Mix.Location = new Point(18, 122);
-            knobSub1Mix.Size = new Size(68, 80);
+            // Row 2: 2 Sub-Mix Knobs + 2 Pitch Knobs (Snap semitones, Shift/Ctrl = between-step fine!)
+            knobSub1Mix.Location = new Point(14, 102);
+            knobSub1Mix.Size = new Size(70, 80);
             knobSub1Mix.Minimum = 0f;
             knobSub1Mix.Maximum = 100f;
             knobSub1Mix.Value = 0f; // 0% clean start
@@ -350,21 +364,22 @@
             knobSub1Mix.BypassChanged += knobSub1Mix_BypassChanged;
             knobSub1Mix.DescriptionHovered += OnKnobHovered;
 
-            knobSub1Pitch.Location = new Point(90, 122);
-            knobSub1Pitch.Size = new Size(68, 80);
+            knobSub1Pitch.Location = new Point(89, 102);
+            knobSub1Pitch.Size = new Size(70, 80);
             knobSub1Pitch.Minimum = -24f;
             knobSub1Pitch.Maximum = 24f;
             knobSub1Pitch.Value = -12f; // Default: -1 octave
             knobSub1Pitch.DefaultValue = -12f;
+            knobSub1Pitch.SnapToInteger = true;
             knobSub1Pitch.Title = "SUB1 PITCH";
             knobSub1Pitch.ValueFormat = "{0:+0;-0;0} st";
             knobSub1Pitch.ArcColor = Color.CornflowerBlue;
-            knobSub1Pitch.Description = "Sub-Oscillator 1 Pitch: -24 to +24 semitones (-12 = one octave below).";
+            knobSub1Pitch.Description = "Sub 1 Pitch (-24..+24 st). Hold Shift/Ctrl for between-step fine tuning.";
             knobSub1Pitch.ValueChanged += knobSub1Pitch_ValueChanged;
             knobSub1Pitch.DescriptionHovered += OnKnobHovered;
 
-            knobSub2Mix.Location = new Point(170, 122);
-            knobSub2Mix.Size = new Size(68, 80);
+            knobSub2Mix.Location = new Point(164, 102);
+            knobSub2Mix.Size = new Size(70, 80);
             knobSub2Mix.Minimum = 0f;
             knobSub2Mix.Maximum = 100f;
             knobSub2Mix.Value = 0f; // 0% clean start
@@ -377,21 +392,140 @@
             knobSub2Mix.BypassChanged += knobSub2Mix_BypassChanged;
             knobSub2Mix.DescriptionHovered += OnKnobHovered;
 
-            knobSub2Pitch.Location = new Point(242, 122);
-            knobSub2Pitch.Size = new Size(68, 80);
+            knobSub2Pitch.Location = new Point(239, 102);
+            knobSub2Pitch.Size = new Size(70, 80);
             knobSub2Pitch.Minimum = -24f;
             knobSub2Pitch.Maximum = 24f;
             knobSub2Pitch.Value = -24f; // Default: -2 octaves
             knobSub2Pitch.DefaultValue = -24f;
+            knobSub2Pitch.SnapToInteger = true;
             knobSub2Pitch.Title = "SUB2 PITCH";
             knobSub2Pitch.ValueFormat = "{0:+0;-0;0} st";
             knobSub2Pitch.ArcColor = Color.CornflowerBlue;
-            knobSub2Pitch.Description = "Sub-Oscillator 2 Pitch: -24 to +24 semitones (-24 = two octaves below).";
+            knobSub2Pitch.Description = "Sub 2 Pitch (-24..+24 st). Hold Shift/Ctrl for between-step fine tuning.";
             knobSub2Pitch.ValueChanged += knobSub2Pitch_ValueChanged;
             knobSub2Pitch.DescriptionHovered += OnKnobHovered;
 
-            knobAmpRelease.Location = new Point(130, 210);
-            knobAmpRelease.Size = new Size(68, 80);
+            // Row 3: Sub Waveform Selectors + 12dB/24dB Filter Slope Toggle
+            lblSub1Wave.AutoSize = true;
+            lblSub1Wave.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            lblSub1Wave.ForeColor = Color.DarkSlateBlue;
+            lblSub1Wave.Location = new Point(12, 184);
+            lblSub1Wave.Name = "lblSub1Wave";
+            lblSub1Wave.Size = new Size(65, 12);
+            lblSub1Wave.Text = "Sub 1 Wave:";
+
+            cboSub1Wave.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboSub1Wave.Font = new Font("Segoe UI", 8F);
+            cboSub1Wave.FormattingEnabled = true;
+            cboSub1Wave.Location = new Point(12, 198);
+            cboSub1Wave.Name = "cboSub1Wave";
+            cboSub1Wave.Size = new Size(105, 21);
+            cboSub1Wave.TabIndex = 8;
+            cboSub1Wave.TabStop = false;
+            cboSub1Wave.SelectedIndexChanged += cboSub1Wave_SelectedIndexChanged;
+
+            lblSub2Wave.AutoSize = true;
+            lblSub2Wave.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            lblSub2Wave.ForeColor = Color.DarkSlateBlue;
+            lblSub2Wave.Location = new Point(124, 184);
+            lblSub2Wave.Name = "lblSub2Wave";
+            lblSub2Wave.Size = new Size(65, 12);
+            lblSub2Wave.Text = "Sub 2 Wave:";
+
+            cboSub2Wave.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboSub2Wave.Font = new Font("Segoe UI", 8F);
+            cboSub2Wave.FormattingEnabled = true;
+            cboSub2Wave.Location = new Point(124, 198);
+            cboSub2Wave.Name = "cboSub2Wave";
+            cboSub2Wave.Size = new Size(105, 21);
+            cboSub2Wave.TabIndex = 9;
+            cboSub2Wave.TabStop = false;
+            cboSub2Wave.SelectedIndexChanged += cboSub2Wave_SelectedIndexChanged;
+
+            chkFilter24dB.AutoSize = true;
+            chkFilter24dB.Checked = true;
+            chkFilter24dB.CheckState = CheckState.Checked;
+            chkFilter24dB.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            chkFilter24dB.ForeColor = Color.FromArgb(180, 90, 20);
+            chkFilter24dB.Location = new Point(236, 200);
+            chkFilter24dB.Name = "chkFilter24dB";
+            chkFilter24dB.Size = new Size(80, 17);
+            chkFilter24dB.TabIndex = 10;
+            chkFilter24dB.TabStop = false;
+            chkFilter24dB.Text = "24dB LPF";
+            chkFilter24dB.UseVisualStyleBackColor = true;
+            chkFilter24dB.CheckedChanged += chkFilter24dB_CheckedChanged;
+
+            // Row 4: Full Filter & Amp Envelope Controls (FLT ATK, FLT SUS, AMP ATK, AMP DEC)
+            knobFilterAttack.Location = new Point(14, 224);
+            knobFilterAttack.Size = new Size(70, 80);
+            knobFilterAttack.Minimum = 0.002f;
+            knobFilterAttack.Maximum = 0.50f;
+            knobFilterAttack.Value = 0.002f;
+            knobFilterAttack.DefaultValue = 0.002f;
+            knobFilterAttack.Title = "FLT ATK";
+            knobFilterAttack.ValueFormat = "{0:F3} s";
+            knobFilterAttack.ArcColor = Color.FromArgb(220, 130, 40);
+            knobFilterAttack.Description = "Filter Envelope Attack: Time for filter to snap open on key press.";
+            knobFilterAttack.ValueChanged += knobFilterAttack_ValueChanged;
+            knobFilterAttack.DescriptionHovered += OnKnobHovered;
+
+            knobFilterSustain.Location = new Point(89, 224);
+            knobFilterSustain.Size = new Size(70, 80);
+            knobFilterSustain.Minimum = 0f;
+            knobFilterSustain.Maximum = 100f;
+            knobFilterSustain.Value = 15f;
+            knobFilterSustain.DefaultValue = 15f;
+            knobFilterSustain.Title = "FLT SUS";
+            knobFilterSustain.ValueFormat = "{0:F0}%";
+            knobFilterSustain.ArcColor = Color.FromArgb(220, 130, 40);
+            knobFilterSustain.Description = "Filter Envelope Sustain: Cutoff hold level while key is held.";
+            knobFilterSustain.ValueChanged += knobFilterSustain_ValueChanged;
+            knobFilterSustain.DescriptionHovered += OnKnobHovered;
+
+            knobAmpAttack.Location = new Point(164, 224);
+            knobAmpAttack.Size = new Size(70, 80);
+            knobAmpAttack.Minimum = 0.002f;
+            knobAmpAttack.Maximum = 0.80f;
+            knobAmpAttack.Value = 0.002f;
+            knobAmpAttack.DefaultValue = 0.002f;
+            knobAmpAttack.Title = "AMP ATK";
+            knobAmpAttack.ValueFormat = "{0:F3} s";
+            knobAmpAttack.ArcColor = Color.SpringGreen;
+            knobAmpAttack.Description = "Loudness Attack: Fade-in time when key is pressed (0.002s = snappy pluck).";
+            knobAmpAttack.ValueChanged += knobAmpAttack_ValueChanged;
+            knobAmpAttack.DescriptionHovered += OnKnobHovered;
+
+            knobAmpDecay.Location = new Point(239, 224);
+            knobAmpDecay.Size = new Size(70, 80);
+            knobAmpDecay.Minimum = 0.02f;
+            knobAmpDecay.Maximum = 1.50f;
+            knobAmpDecay.Value = 0.35f;
+            knobAmpDecay.DefaultValue = 0.35f;
+            knobAmpDecay.Title = "AMP DEC";
+            knobAmpDecay.ValueFormat = "{0:F2} s";
+            knobAmpDecay.ArcColor = Color.SpringGreen;
+            knobAmpDecay.Description = "Loudness Decay: Time to drop from peak to Amp Sustain level.";
+            knobAmpDecay.ValueChanged += knobAmpDecay_ValueChanged;
+            knobAmpDecay.DescriptionHovered += OnKnobHovered;
+
+            // Row 5: Amp Sustain, Amp Release + Live Dual-Envelope Meter
+            knobAmpSustain.Location = new Point(14, 308);
+            knobAmpSustain.Size = new Size(70, 80);
+            knobAmpSustain.Minimum = 0f;
+            knobAmpSustain.Maximum = 100f;
+            knobAmpSustain.Value = 45f;
+            knobAmpSustain.DefaultValue = 45f;
+            knobAmpSustain.Title = "AMP SUS";
+            knobAmpSustain.ValueFormat = "{0:F0}%";
+            knobAmpSustain.ArcColor = Color.SpringGreen;
+            knobAmpSustain.Description = "Loudness Sustain: Hold level while key is held (0% = pluck, 50% = half, 100% = full).";
+            knobAmpSustain.ValueChanged += knobAmpSustain_ValueChanged;
+            knobAmpSustain.DescriptionHovered += OnKnobHovered;
+
+            knobAmpRelease.Location = new Point(89, 308);
+            knobAmpRelease.Size = new Size(70, 80);
             knobAmpRelease.Minimum = 0.02f;
             knobAmpRelease.Maximum = 0.80f;
             knobAmpRelease.Value = 0.12f;
@@ -399,46 +533,17 @@
             knobAmpRelease.Title = "AMP REL";
             knobAmpRelease.ValueFormat = "{0:F2} s";
             knobAmpRelease.ArcColor = Color.SpringGreen;
-            knobAmpRelease.Description = "Amplitude Release: Fade-out time after releasing key.";
+            knobAmpRelease.Description = "Loudness Release: Fade-out time after releasing key.";
             knobAmpRelease.ValueChanged += knobAmpRelease_ValueChanged;
             knobAmpRelease.DescriptionHovered += OnKnobHovered;
 
-            // Sub Waveform Selectors (row 3, below pitch knobs)
-            lblSub1Wave.AutoSize = true;
-            lblSub1Wave.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
-            lblSub1Wave.ForeColor = Color.DarkSlateBlue;
-            lblSub1Wave.Location = new Point(14, 212);
-            lblSub1Wave.Name = "lblSub1Wave";
-            lblSub1Wave.Size = new Size(95, 12);
-            lblSub1Wave.Text = "Sub 1 Wave:";
-
-            cboSub1Wave.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboSub1Wave.Font = new Font("Segoe UI", 8F);
-            cboSub1Wave.FormattingEnabled = true;
-            cboSub1Wave.Location = new Point(14, 226);
-            cboSub1Wave.Name = "cboSub1Wave";
-            cboSub1Wave.Size = new Size(108, 21);
-            cboSub1Wave.TabIndex = 8;
-            cboSub1Wave.TabStop = false;
-            cboSub1Wave.SelectedIndexChanged += cboSub1Wave_SelectedIndexChanged;
-
-            lblSub2Wave.AutoSize = true;
-            lblSub2Wave.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
-            lblSub2Wave.ForeColor = Color.DarkSlateBlue;
-            lblSub2Wave.Location = new Point(216, 212);
-            lblSub2Wave.Name = "lblSub2Wave";
-            lblSub2Wave.Size = new Size(95, 12);
-            lblSub2Wave.Text = "Sub 2 Wave:";
-
-            cboSub2Wave.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboSub2Wave.Font = new Font("Segoe UI", 8F);
-            cboSub2Wave.FormattingEnabled = true;
-            cboSub2Wave.Location = new Point(216, 226);
-            cboSub2Wave.Name = "cboSub2Wave";
-            cboSub2Wave.Size = new Size(100, 21);
-            cboSub2Wave.TabIndex = 9;
-            cboSub2Wave.TabStop = false;
-            cboSub2Wave.SelectedIndexChanged += cboSub2Wave_SelectedIndexChanged;
+            pnlEnvMeter.BackColor = Color.FromArgb(16, 20, 28);
+            pnlEnvMeter.BorderStyle = BorderStyle.FixedSingle;
+            pnlEnvMeter.Location = new Point(166, 314);
+            pnlEnvMeter.Name = "pnlEnvMeter";
+            pnlEnvMeter.Size = new Size(146, 68);
+            pnlEnvMeter.TabIndex = 11;
+            pnlEnvMeter.Paint += pnlEnvMeter_Paint;
 
             // -------------------------------------------------------------
             // GROUP 2: STEP SEQUENCER & ARPEGGIATOR
@@ -886,7 +991,14 @@
         private KnobControl knobSub1Pitch;
         private KnobControl knobSub2Mix;
         private KnobControl knobSub2Pitch;
+        private KnobControl knobFilterAttack;
+        private KnobControl knobFilterSustain;
+        private KnobControl knobAmpAttack;
+        private KnobControl knobAmpDecay;
+        private KnobControl knobAmpSustain;
         private KnobControl knobAmpRelease;
+        private CheckBox chkFilter24dB;
+        private Panel pnlEnvMeter;
         private Label lblSub1Wave;
         private ComboBox cboSub1Wave;
         private Label lblSub2Wave;

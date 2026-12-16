@@ -23,6 +23,14 @@ namespace audiosynth
 
             if (samplesRead > 0)
             {
+                if (source is MasterGrooveboxProvider groovebox && spectrumViewer != null)
+                {
+                    double cutoff = (groovebox.BassVoice.CutoffBypassed || !groovebox.BassVoice.SoundShapingEnabled)
+                        ? 0.0
+                        : groovebox.BassVoice.CurrentModulatedCutoff;
+                    spectrumViewer.SetCutoffMarker(cutoff);
+                }
+
                 waveViewer?.AddSamples(buffer, offset, samplesRead, WaveFormat.Channels);
                 spectrumViewer?.AddSamples(buffer, offset, samplesRead, WaveFormat.Channels);
             }

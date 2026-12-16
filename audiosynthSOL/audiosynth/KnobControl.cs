@@ -26,6 +26,7 @@ namespace audiosynth
         private bool isBypassed = false;
         private bool isDragging = false;
         private int lastMouseY = 0;
+        private float rawDragValue = 50f;
 
         public event EventHandler? ValueChanged;
         public event EventHandler? BypassChanged;
@@ -107,6 +108,9 @@ namespace audiosynth
         }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool SnapToInteger { get; set; } = false;
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Color ArcColor { get; set; } = Color.FromArgb(245, 145, 45);
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -122,6 +126,10 @@ namespace audiosynth
         private string FormatValueText()
         {
             if (isBypassed) return "[BYPASSED]";
+            if (SnapToInteger && Math.Abs(currentValue - MathF.Round(currentValue)) > 0.01f)
+            {
+                return string.Format("{0:+0.0;-0.0;0.0} st", currentValue);
+            }
             try { return string.Format(valueFormat, currentValue); }
             catch { return currentValue.ToString("F1"); }
         }
@@ -155,6 +163,7 @@ namespace audiosynth
             {
                 isDragging = true;
                 lastMouseY = e.Y;
+                rawDragValue = currentValue;
                 Capture = true;
             }
         }
@@ -179,9 +188,14 @@ namespace audiosynth
 
                 if (deltaY != 0)
                 {
+                    bool fineMode = (ModifierKeys & (Keys.Shift | Keys.Control)) != 0;
                     float range = maximum - minimum;
-                    float step = range / 120.0f;
-                    Value += deltaY * step;
+                    float step = (range / 120.0f) * (fineMode ? 0.15f : 1.0f);
+                    rawDragValue = Math.Clamp(rawDragValue + deltaY * step, minimum, maximum);
+
+                    Value = (SnapToInteger && !fineMode)
+                        ? MathF.Round(rawDragValue)
+                        : rawDragValue;
                 }
             }
         }
@@ -191,9 +205,22 @@ namespace audiosynth
             base.OnMouseWheel(e);
             if (!isBypassed)
             {
-                float range = maximum - minimum;
-                float step = (range / 40.0f) * (e.Delta > 0 ? 1 : -1);
-                Value += step;
+                bool fineMode = (ModifierKeys & (Keys.Shift | Keys.Control)) != 0;
+                int dir = e.Delta > 0 ? 1 : -1;
+
+                if (SnapToInteger)
+                {
+                    float step = fineMode ? 0.1f : 1.0f;
+                    float next = currentValue + dir * step;
+                    Value = fineMode ? next : MathF.Round(next);
+                }
+                else
+                {
+                    float range = maximum - minimum;
+                    float step = (range / (fineMode ? 200.0f : 40.0f)) * dir;
+                    Value += step;
+                }
+                rawDragValue = currentValue;
             }
         }
 

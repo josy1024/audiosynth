@@ -54,6 +54,7 @@ namespace audiosynth
 
         // 16 Clickable Drum-Machine Style Step Buttons
         private readonly Button[] stepButtons = new Button[16];
+        private readonly Timer envMeterTimer = new Timer();
 
         public KeyPlayerForm()
         {
@@ -71,6 +72,10 @@ namespace audiosynth
             UpdateSoundShapingButtonAppearance();
             UpdateDrumsButtonAppearance();
             UpdateChorusButtonAppearance();
+
+            envMeterTimer.Interval = 33; // ~30 fps live envelope telemetry
+            envMeterTimer.Tick += (s, e) => pnlEnvMeter.Invalidate();
+            envMeterTimer.Start();
 
             stopwatch.Start();
 
@@ -224,6 +229,8 @@ namespace audiosynth
 
         private void KeyPlayerForm_FormClosing(object sender, FormClosingEventArgs e)
         {
+            envMeterTimer.Stop();
+            envMeterTimer.Dispose();
             cts.Cancel();
             synthEngine.StopAndDispose();
         }
@@ -346,6 +353,13 @@ namespace audiosynth
                     noteOffTimers[e.KeyCode] = timer;
                     timer.Start();
                 }
+            }
+
+            if (e.KeyCode == Keys.ShiftKey || e.KeyCode == Keys.LShiftKey || e.KeyCode == Keys.RShiftKey ||
+                e.KeyCode == Keys.ControlKey || e.KeyCode == Keys.LControlKey || e.KeyCode == Keys.RControlKey ||
+                e.KeyCode == Keys.LWin || e.KeyCode == Keys.RWin || e.KeyCode == Keys.Menu)
+            {
+                return;
             }
 
             string keyName = e.KeyCode.ToString() + " (up)";
@@ -537,6 +551,69 @@ namespace audiosynth
         private void knobFilterDecay_ValueChanged(object? sender, EventArgs e)
         {
             synthEngine.BassVoice.FilterDecay = knobFilterDecay.Value;
+        }
+
+        private void knobFilterAttack_ValueChanged(object? sender, EventArgs e)
+        {
+            synthEngine.BassVoice.FilterAttack = knobFilterAttack.Value;
+        }
+
+        private void knobFilterSustain_ValueChanged(object? sender, EventArgs e)
+        {
+            synthEngine.BassVoice.FilterSustain = knobFilterSustain.Value / 100.0f;
+        }
+
+        private void knobAmpAttack_ValueChanged(object? sender, EventArgs e)
+        {
+            synthEngine.BassVoice.AmpAttack = knobAmpAttack.Value;
+        }
+
+        private void knobAmpDecay_ValueChanged(object? sender, EventArgs e)
+        {
+            synthEngine.BassVoice.AmpDecay = knobAmpDecay.Value;
+        }
+
+        private void knobAmpSustain_ValueChanged(object? sender, EventArgs e)
+        {
+            synthEngine.BassVoice.AmpSustain = knobAmpSustain.Value / 100.0f;
+        }
+
+        private void chkFilter24dB_CheckedChanged(object? sender, EventArgs e)
+        {
+            synthEngine.BassVoice.IsFilter24dB = chkFilter24dB.Checked;
+            chkFilter24dB.Text = chkFilter24dB.Checked ? "24dB LPF" : "12dB LPF";
+        }
+
+        private void pnlEnvMeter_Paint(object? sender, PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            int w = pnlEnvMeter.ClientSize.Width;
+            int h = pnlEnvMeter.ClientSize.Height;
+
+            float flt = Math.Clamp(synthEngine.BassVoice.CurrentFilterEnvLevel, 0f, 1f);
+            float amp = Math.Clamp(synthEngine.BassVoice.CurrentAmpEnvLevel, 0f, 1f);
+            double cutoff = synthEngine.BassVoice.CurrentModulatedCutoff;
+
+            using var lblFont = new Font("Segoe UI", 7f, FontStyle.Bold);
+            using var lblBrush = new SolidBrush(Color.FromArgb(185, 195, 210));
+            using var trackBrush = new SolidBrush(Color.FromArgb(32, 38, 48));
+            using var fltBrush = new SolidBrush(Color.FromArgb(245, 155, 45));
+            using var ampBrush = new SolidBrush(Color.SpringGreen);
+
+            g.DrawString("LIVE ENVELOPES", lblFont, lblBrush, 4, 2);
+
+            // Filter Env Bar
+            g.DrawString("FLT", lblFont, fltBrush, 4, 17);
+            g.FillRectangle(trackBrush, 30, 19, w - 36, 9);
+            g.FillRectangle(fltBrush, 30, 19, (int)((w - 36) * flt), 9);
+
+            // Amp Env Bar
+            g.DrawString("AMP", lblFont, ampBrush, 4, 33);
+            g.FillRectangle(trackBrush, 30, 35, w - 36, 9);
+            g.FillRectangle(ampBrush, 30, 35, (int)((w - 36) * amp), 9);
+
+            string cutoffText = cutoff > 20.0 ? $"LPF: {cutoff:F0} Hz" : "LPF: BYPASSED";
+            g.DrawString(cutoffText, lblFont, lblBrush, 4, h - 16);
         }
 
         private void knobSub1Mix_ValueChanged(object? sender, EventArgs e)

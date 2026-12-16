@@ -39,6 +39,17 @@ namespace audiosynth
         public double FilterEnvAmount { get; set; } = 3.5;
         public float MasterGain { get; set; } = 0.85f;
 
+        public bool IsFilter24dB
+        {
+            get => filter.Is24dB;
+            set => filter.Is24dB = value;
+        }
+
+        // Live telemetry for Spectrum Cutoff Marker & Envelope Meter
+        public double CurrentModulatedCutoff { get; private set; } = 850.0;
+        public float CurrentFilterEnvLevel { get; private set; } = 0f;
+        public float CurrentAmpEnvLevel { get; private set; } = 0f;
+
         // 2 Independent Sub-Oscillators
         public float Sub1Mix
         {
@@ -189,6 +200,9 @@ namespace audiosynth
                 if (ampAdsr.State == ADSR.EnvelopeState.Idle)
                 {
                     buffer[offset + i] = 0f;
+                    CurrentFilterEnvLevel = 0f;
+                    CurrentAmpEnvLevel = 0f;
+                    CurrentModulatedCutoff = (CutoffBypassed || !SoundShapingEnabled) ? 0.0 : BaseCutoff;
                     continue;
                 }
 
@@ -199,6 +213,8 @@ namespace audiosynth
                 if (CutoffBypassed || !SoundShapingEnabled)
                 {
                     processedSample = rawSample;
+                    CurrentFilterEnvLevel = 0f;
+                    CurrentModulatedCutoff = 0.0;
                 }
                 else
                 {
@@ -206,11 +222,15 @@ namespace audiosynth
                     double depth = EnvModBypassed ? 0.0 : FilterEnvAmount;
                     double dynamicCutoff = BaseCutoff * Math.Pow(2.0, envVal * depth);
 
+                    CurrentFilterEnvLevel = envVal;
+                    CurrentModulatedCutoff = Math.Clamp(dynamicCutoff, 20.0, 20000.0);
+
                     double effectiveResonance = ResonanceBypassed ? 0.5 : Resonance;
                     processedSample = filter.Process(rawSample, dynamicCutoff, effectiveResonance);
                 }
 
                 float ampVal = ampAdsr.GetNextSample();
+                CurrentAmpEnvLevel = ampVal;
                 float finalSample = processedSample * ampVal * MasterGain;
 
                 buffer[offset + i] = finalSample;

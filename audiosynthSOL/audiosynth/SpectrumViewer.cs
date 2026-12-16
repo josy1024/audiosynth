@@ -24,6 +24,12 @@ namespace audiosynth
         private const int PointCount = 128;
         private readonly float[] spectrumLevels = new float[PointCount];
         private readonly int[]   binIndices      = new int[PointCount];
+        private double cutoffMarkerHz = 0.0;
+
+        public void SetCutoffMarker(double cutoffHz)
+        {
+            cutoffMarkerHz = cutoffHz;
+        }
 
         public SpectrumViewer()
         {
@@ -191,6 +197,27 @@ namespace audiosynth
 
             using (var contourPen = new Pen(Color.FromArgb(255, 190, 70), 2.2f))
                 g.DrawCurve(contourPen, curvePoints, 0.4f);
+
+            // Live LPF Cutoff marker line (logarithmic 35 Hz..14,000 Hz)
+            if (cutoffMarkerHz > 20.0)
+            {
+                const double minFreq = 35.0;
+                const double maxFreq = 14000.0;
+                double norm = Math.Log(Math.Clamp(cutoffMarkerHz, minFreq, maxFreq) / minFreq)
+                            / Math.Log(maxFreq / minFreq);
+                float cx = (float)(norm * w);
+
+                using (var cutoffPen = new Pen(Color.FromArgb(190, 90, 220, 255), 1.6f) { DashStyle = DashStyle.Dash })
+                {
+                    g.DrawLine(cutoffPen, cx, 16, cx, h);
+                }
+                using (var tagBrush = new SolidBrush(Color.FromArgb(220, 120, 230, 255)))
+                using (var tagFont = new Font("Segoe UI", 6.8f, FontStyle.Bold))
+                {
+                    float tx = Math.Min(cx + 3, w - 58);
+                    g.DrawString($"LPF {cutoffMarkerHz:F0}Hz", tagFont, tagBrush, tx, 16);
+                }
+            }
 
             // Axis labels
             using (var textBrush = new SolidBrush(Color.FromArgb(160, 180, 200)))
