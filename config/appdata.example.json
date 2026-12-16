@@ -1,0 +1,84 @@
+{
+  "AppSettingsVersion": 1,
+  "DraftOnly": true,
+  "Startup": {
+    "LoadDefaultPreset": true,
+    "AutoStartSequencer": false,
+    "StartOctaveOffset": 0
+  },
+  "Audio": {
+    "OutputDeviceName": "",
+    "SampleRateHz": 44100
+  },
+  "UserInterface": {
+    "Theme": "System",
+    "Language": "en",
+    "RestoreWindowPosition": false
+  },
+  "ComputerKeyboard": {
+    "BaseMidiNote": 48,
+    "NoteBindings": {
+      "C": 48,
+      "Q": 49,
+      "D": 50,
+      "W": 51,
+      "E": 52,
+      "F": 53,
+      "V": 54,
+      "G": 55,
+      "T": 56,
+      "A": 57,
+      "U": 58,
+      "B": 59
+    }
+  },
+  "Midi": {
+    "InputDeviceName": "",
+    "Channel": "Omni",
+    "PitchBendRangeSemitones": 2,
+    "VelocityCurve": "Linear"
+  },
+  "DefaultPreset": {
+    "Name": "Clean Raw Saw",
+    "Waveform": 1,
+    "UseAntiAliasing": false,
+    "Sub1Mix": 0.0,
+    "Sub1Bypassed": false,
+    "Sub1Pitch": -12.0,
+    "Sub1Wave": 0,
+    "Sub2Mix": 0.0,
+    "Sub2Bypassed": false,
+    "Sub2Pitch": -24.0,
+    "Sub2Wave": 0,
+    "Cutoff": 1200.0,
+    "CutoffBypassed": false,
+    "Resonance": 1.0,
+    "ResonanceBypassed": false,
+    "EnvDepth": 0.0,
+    "EnvModBypassed": false,
+    "FilterAttack": 0.002,
+    "FilterDecay": 0.22,
+    "FilterSustain": 15.0,
+    "Filter24dB": true,
+    "AmpAttack": 0.002,
+    "AmpDecay": 0.35,
+    "AmpSustain": 45.0,
+    "AmpRelease": 0.12,
+    "Bpm": 125,
+    "PatternChoice": 0,
+    "TranspositionSemitones": 0,
+    "Arrangement": 0,
+    "DrumsEnabled": false,
+    "DrumPattern": 0,
+    "DrumMasterVol": 80.0,
+    "KickVol": 100.0,
+    "SnareVol": 80.0,
+    "HatVol": 65.0,
+    "ChorusEnabled": false,
+    "ChorusWet": 50.0,
+    "ChordsEnabled": false,
+    "ChordProgression": 0,
+    "ChordVolume": 45,
+    "MasterVol": 85.0
+  }
+}
