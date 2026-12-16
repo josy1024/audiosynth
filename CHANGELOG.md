@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 When cutting a release, the GitHub Release workflow automatically extracts the matching `## [vX.Y.Z]` section from this file. See [RELEASING.md](RELEASING.md) for the full release process.
 
 ## [Unreleased]
+
+---
+
+## [v0.3.0] — Acid Core, Note Loop, Mic Loop, App Settings
 ### Added
 - **Acid core (v0.3.0)**, spec [docs/specs/acid-core.md](docs/specs/acid-core.md):
   - Per step: **accent**, **slide**, **octave** (−1/0/+1) and **gate length**, edited with the new lane switch `NOTE | GATE | ACCENT | SLIDE | OCT` above the step grid (left/right click). Accent, slide and octave marks show on the step buttons in every lane; accented steps get a yellow border. The NOTE lane shows note names and works as before.
