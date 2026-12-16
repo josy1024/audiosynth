@@ -3,7 +3,7 @@
 - **Status:** `ready`
 - **Idea:** `USB MIDI keyboard support`
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
-- **Target Release:** `v0.2.1` *(after v0.2.0 App Settings, which stores the selected device)*
+- **Target Release:** `Later` *(moved from v0.2.1 on 2026-12-16; the device setting already exists in v0.2.0 App Settings)*
 
 ## Goal
 
