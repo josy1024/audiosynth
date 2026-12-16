@@ -674,12 +674,12 @@ namespace audiosynth
 
         private void knobKickVol_ValueChanged(object? sender, EventArgs e)
         {
-            synthEngine.Drums.KickVolume = knobKickVol.Value / 100.0f;
+            synthEngine.Drums.KickVolume = knobKickVol.IsBypassed ? 0f : knobKickVol.Value / 100.0f;
         }
 
         private void knobSnareHatVol_ValueChanged(object? sender, EventArgs e)
         {
-            float vol = knobSnareHatVol.Value / 100.0f;
+            float vol = knobSnareHatVol.IsBypassed ? 0f : knobSnareHatVol.Value / 100.0f;
             synthEngine.Drums.SnareVolume = vol;
             synthEngine.Drums.HatVolume = vol * 0.8f;
         }

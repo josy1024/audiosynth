@@ -20,9 +20,13 @@ namespace audiosynth
         public float MasterVolume { get; set; } = 0.85f;
 
         private readonly float[] monoVoiceBuffer = new float[1];
+        private readonly int sampleRate;
+        private long drumFreeRunCounter = 0;
+        private int drumFreeRunStep = -1;
 
         public MasterGrooveboxProvider(int sampleRate = 44100)
         {
+            this.sampleRate = sampleRate;
             // Stereo output (2 channels)
             WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 2);
 
@@ -44,8 +48,39 @@ namespace audiosynth
 
             for (int i = 0; i < frames; i++)
             {
-                // 1. Advance sequencer clock by 1 sample frame
-                Sequencer.AdvanceSample();
+                // 1. Advance sequencer clock by 1 sample frame (or free-run drum clock if seq is stopped)
+                if (Sequencer.IsRunning)
+                {
+                    Sequencer.AdvanceSample();
+                    drumFreeRunCounter = 0;
+                    drumFreeRunStep = -1;
+                }
+                else if (Drums.IsEnabled)
+                {
+                    double bpm = Math.Max(40.0, Sequencer.BPM);
+                    long stepSamples = Math.Max(1, (long)((sampleRate * 60.0) / (bpm * 4.0)));
+                    if (drumFreeRunStep < 0)
+                    {
+                        drumFreeRunStep = 0;
+                        drumFreeRunCounter = 0;
+                        Drums.TriggerStep(0);
+                    }
+                    else
+                    {
+                        drumFreeRunCounter++;
+                        if (drumFreeRunCounter >= stepSamples)
+                        {
+                            drumFreeRunCounter = 0;
+                            drumFreeRunStep = (drumFreeRunStep + 1) % 16;
+                            Drums.TriggerStep(drumFreeRunStep);
+                        }
+                    }
+                }
+                else
+                {
+                    drumFreeRunStep = -1;
+                    drumFreeRunCounter = 0;
+                }
 
                 // 2. Read 1 sample from MonoBassVoice
                 BassVoice.Read(monoVoiceBuffer, 0, 1);

@@ -625,6 +625,7 @@
             knobKickVol.ArcColor = Color.FromArgb(240, 100, 50);
             knobKickVol.Description = "Kick drum volume.";
             knobKickVol.ValueChanged += knobKickVol_ValueChanged;
+            knobKickVol.BypassChanged += knobKickVol_ValueChanged;
             knobKickVol.DescriptionHovered += OnKnobHovered;
 
             knobSnareHatVol.Location = new Point(180, 62);
@@ -637,6 +638,7 @@
             knobSnareHatVol.ArcColor = Color.FromArgb(240, 100, 50);
             knobSnareHatVol.Description = "Snare and hi-hat volume.";
             knobSnareHatVol.ValueChanged += knobSnareHatVol_ValueChanged;
+            knobSnareHatVol.BypassChanged += knobSnareHatVol_ValueChanged;
             knobSnareHatVol.DescriptionHovered += OnKnobHovered;
 
             // Front Chorus Toggle Button

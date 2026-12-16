@@ -25,6 +25,7 @@ namespace audiosynth
         private double kickPhase;
         private double kickCurrentFreq;
         private double kickAmp;
+        private double kickClickAmp;
 
         // --- Snare Voice State ---
         private double snareTonePhase;
@@ -69,8 +70,9 @@ namespace audiosynth
         public void TriggerKick()
         {
             kickPhase = 0.0;
-            kickCurrentFreq = 160.0; // Initial pitch drop start
+            kickCurrentFreq = 220.0; // Punchy initial pitch sweep
             kickAmp = 1.0;
+            kickClickAmp = 1.0;
         }
 
         public void TriggerSnare()
@@ -92,17 +94,24 @@ namespace audiosynth
 
             double mixed = 0.0;
 
-            // 1. Kick synthesis (pitch-dropping sine wave with exponential volume decay)
+            // 1. Kick synthesis (punchy pitch-dropping sine + warm saturation + attack click)
             if (kickAmp > 0.001)
             {
-                mixed += Math.Sin(2.0 * Math.PI * kickPhase) * kickAmp * KickVolume;
+                double sine = Math.Sin(2.0 * Math.PI * kickPhase);
+                // Soft saturation adds audible 2nd/3rd harmonics so kick cuts through on all speakers
+                double body = Math.Tanh(sine * 1.8) * kickAmp;
+                // Short beater click transient (~4ms)
+                double click = kickClickAmp > 0.001 ? (random.NextDouble() * 2.0 - 1.0) * 0.25 * kickClickAmp : 0.0;
+
+                mixed += (body + click) * 1.35 * KickVolume;
 
                 kickPhase += kickCurrentFreq / sampleRate;
                 if (kickPhase >= 1.0) kickPhase -= 1.0;
 
-                // Exponential drop from 160 Hz down to 45 Hz
-                kickCurrentFreq = Math.Max(45.0, kickCurrentFreq * 0.9985);
-                kickAmp *= 0.99965; // Volume decay
+                // Exponential drop from 220 Hz down to 52 Hz
+                kickCurrentFreq = Math.Max(52.0, kickCurrentFreq * 0.9982);
+                kickAmp *= 0.99965;      // Body decay
+                kickClickAmp *= 0.985;   // Fast transient click decay
             }
 
             // 2. Snare synthesis (180 Hz tone + high-pass white noise burst)
