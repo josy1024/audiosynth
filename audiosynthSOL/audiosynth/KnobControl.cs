@@ -8,8 +8,8 @@ namespace audiosynth
 {
     /// <summary>
     /// Professional rotary knob control for synthesizer parameters:
-    /// - Drag-up/down or scroll wheel to adjust
-    /// - Right-click toggles BYPASS (effect off / on) when <see cref="CanBypass"/> is set
+    /// - Left or right button + drag up/down, or the scroll wheel, to adjust
+    /// - Right-click without moving toggles BYPASS (effect off / on) when <see cref="CanBypass"/> is set
     /// - Displays title, value, and tooltip description
     /// </summary>
     public partial class KnobControl : UserControl
@@ -156,80 +156,97 @@ namespace audiosynth
             DescriptionHovered?.Invoke(this, BuildStatusText());
         }
 
+        /// <summary>Pixels the mouse must move with the right button down before it counts as a drag (not a bypass click).</summary>
+        private const int RightDragThreshold = 4;
+        private MouseButtons dragButton = MouseButtons.None;
+        private int dragStartY;
+        private bool rightDragMoved;
+
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
+            if (e.Button != MouseButtons.Left && e.Button != MouseButtons.Right) return;
 
-            if (e.Button == MouseButtons.Right)
-            {
-                // Right click toggles bypass (effect off / on), only for knobs that have one
-                if (CanBypass) IsBypassed = !IsBypassed;
-                return;
-            }
-
-            if (e.Button == MouseButtons.Left)
-            {
-                isDragging = true;
-                lastMouseY = e.Y;
-                rawDragValue = currentValue;
-                Capture = true;
-            }
+            // Left or right button + move up/down changes the value.
+            // A right click without moving toggles bypass (on release), only for knobs that have one.
+            isDragging = true;
+            dragButton = e.Button;
+            dragStartY = e.Y;
+            rightDragMoved = false;
+            lastMouseY = e.Y;
+            rawDragValue = currentValue;
+            Capture = true;
         }
 
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
-            if (e.Button == MouseButtons.Left)
-            {
-                isDragging = false;
-                Capture = false;
-            }
+            if (e.Button != dragButton) return;
+            bool wasRight = dragButton == MouseButtons.Right;
+            isDragging = false;
+            dragButton = MouseButtons.None;
+            Capture = false;
+            if (wasRight && !rightDragMoved && CanBypass) IsBypassed = !IsBypassed;
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            if (isDragging && !isBypassed)
+            if (!isDragging) return;
+
+            if (dragButton == MouseButtons.Right && !rightDragMoved)
             {
-                int deltaY = lastMouseY - e.Y;
-                lastMouseY = e.Y;
+                if (Math.Abs(e.Y - dragStartY) < RightDragThreshold) return;
+                rightDragMoved = true;
+                lastMouseY = dragStartY;
+            }
 
-                if (deltaY != 0)
-                {
-                    bool fineMode = (ModifierKeys & (Keys.Shift | Keys.Control)) != 0;
-                    float range = maximum - minimum;
-                    float step = (range / 120.0f) * (fineMode ? 0.15f : 1.0f);
-                    rawDragValue = Math.Clamp(rawDragValue + deltaY * step, minimum, maximum);
+            if (isBypassed) return;
+            int deltaY = lastMouseY - e.Y;
+            lastMouseY = e.Y;
 
-                    Value = (SnapToInteger && !fineMode)
-                        ? MathF.Round(rawDragValue)
-                        : rawDragValue;
-                }
+            if (deltaY != 0)
+            {
+                bool fineMode = (ModifierKeys & (Keys.Shift | Keys.Control)) != 0;
+                float range = maximum - minimum;
+                float step = (range / 120.0f) * (fineMode ? 0.15f : 1.0f);
+                rawDragValue = Math.Clamp(rawDragValue + deltaY * step, minimum, maximum);
+
+                Value = (SnapToInteger && !fineMode)
+                    ? MathF.Round(rawDragValue)
+                    : rawDragValue;
             }
         }
 
         protected override void OnMouseWheel(MouseEventArgs e)
         {
             base.OnMouseWheel(e);
-            if (!isBypassed)
-            {
-                bool fineMode = (ModifierKeys & (Keys.Shift | Keys.Control)) != 0;
-                int dir = e.Delta > 0 ? 1 : -1;
+            Nudge(e.Delta);
+        }
 
-                if (SnapToInteger)
-                {
-                    float step = fineMode ? 0.1f : 1.0f;
-                    float next = currentValue + dir * step;
-                    Value = fineMode ? next : MathF.Round(next);
-                }
-                else
-                {
-                    float range = maximum - minimum;
-                    float step = (range / (fineMode ? 200.0f : 40.0f)) * dir;
-                    Value += step;
-                }
-                rawDragValue = currentValue;
+        /// <summary>
+        /// One mouse-wheel move (positive = up). The form routes the wheel here when the pointer is over the knob,
+        /// even if another control has the keyboard focus.
+        /// </summary>
+        public void Nudge(int wheelDelta)
+        {
+            if (isBypassed || wheelDelta == 0) return;
+            bool fineMode = (ModifierKeys & (Keys.Shift | Keys.Control)) != 0;
+            int dir = wheelDelta > 0 ? 1 : -1;
+
+            if (SnapToInteger)
+            {
+                float step = fineMode ? 0.1f : 1.0f;
+                float next = currentValue + dir * step;
+                Value = fineMode ? next : MathF.Round(next);
             }
+            else
+            {
+                float range = maximum - minimum;
+                float step = (range / (fineMode ? 200.0f : 40.0f)) * dir;
+                Value += step;
+            }
+            rawDragValue = currentValue;
         }
 
         protected override void OnDoubleClick(EventArgs e)

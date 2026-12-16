@@ -1,6 +1,6 @@
 # Spec: Loop Pedal (Note Loops + Vox Lane + Mic Loop)
 
-- **Status:** `grilling` *(decisions marked "assumed" and the open questions need your OK, then `ready`)*
+- **Status:** phase 1 + 2 `in-progress` *(implemented on branch `v0.3-acid-loops` with the proposals below; manual checks open)*; phase 3 `grilling`
 - **Idea:** [../ideas/loop-pedal-record.md](../ideas/loop-pedal-record.md)
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** three phases — `v0.3.1` note loop (BASS), `v0.3.2` mic loop + WAV export, `v0.4.1` HIGH Vox lane (tracked in [CHANGELOG.md](../../CHANGELOG.md))
@@ -89,6 +89,8 @@ The first release is deliberately small: the loop-pedal feel on the bass, nothin
 
 ## Open Questions (answer before `ready`)
 
+> Phases 1 and 2 were built with the proposals for Q1, Q5–Q9 (2026-12-16). Q2–Q4 belong to phase 3 and stay open.
+
 1. **Pitch range (D12):** keep any recorded offset, or clamp to a range (proposal: −24 … +36 semitones, out-of-range notes folded by octaves)?
 2. **Lane selection (D19):** lane switch before recording *(proposal)*, or a keyboard split so BASS and HIGH can be recorded in one pass?
 3. **Harmony on HIGH:** a `HARMONY` choice that adds voices on playback — `Unison` / `+3rd` / `+5th` / `Triad (1-3-5)`, minor key by default. OK, or different choices?
@@ -98,6 +100,16 @@ The first release is deliberately small: the loop-pedal feel on the bass, nothin
 7. **Follow slot:** can a mic loop keep playing when the slot switches (one vocal over A and B)? Proposal: per mic loop toggle `FOLLOW SLOT`, default on.
 8. **BPM change with a mic loop:** proposal: allowed; the loop restarts at every loop-length boundary of the new tempo (cut or padded with silence) and the status bar says "Mic loop recorded at 125 BPM". Alternative: lock the BPM while a mic loop exists.
 9. **Monitoring:** hear the mic through AudioSynth while recording? Proposal: off by default (avoids feedback), toggle `MONITOR` for headphones.
+
+## Implementation Notes (phases 1–2)
+
+- **Mic REC has a fixed length:** after the chosen 1/2/4 bars it switches to PLAY on its own (pressing earlier also goes to PLAY). DUB runs until pressed; every pass layers on top with `FEEDBACK`.
+- Q1: offsets folded by octaves into −24 … +36. Q5: automatic offset = output latency + 20 ms capture buffer + `Audio:MicOffsetMs` (no calibration). Q6: `FEEDBACK` knob −12 … 0 dB, default −1 dB. Q7: one `Follow slot` checkbox for both mic loops (default on). Q8: BPM changes allowed; the loop restarts on its bar boundaries (cut or padded with silence). Q9: `Monitor` checkbox, off by default.
+- Live key-up reaches the engine 50 ms late (key debounce); the note carries that delay so the recorded gate is the real key length.
+- The microphone starts on first use of `● MIC` or `Monitor`, not at app start. Mic loops survive "Reset Audio" at the same sample rate.
+- Export writes at the engine sample rate (44.1 or 48 kHz), mono, 16-bit.
+- **Keys changed after the first try (2026-12-16):** note loop = `1`, mic loop = `5` (tap / hold 1 s = clear), `2` plays the selected drum. `R` and `L` are free again.
+- Undo (`Ctrl+Z`, `↶`) undoes the loop you toggled last (note loop or the current slot's mic loop).
 
 ## Behavior & Design
 
@@ -163,18 +175,18 @@ public sealed class LoopSlot              // A, B (later C, D)
 ## Implementation Plan
 
 ### Phase 1 — Note loop (v0.3.1)
-- [ ] Tests first: quantize (D10), gate (D11), pitch incl. transposition (D12), state machine table, undo, overdub replace (D4), next-bar start (D5)
-- [ ] `LoopCommand` in the provider queue; `LoopRecorder` for the BASS lane, writing into the current Pattern A/B
-- [ ] Live priority (D13)
-- [ ] `● LOOP` button, `R` tap/hold, undo button + `Ctrl+Z`, state display via the UI timer
-- [ ] Slide from legato (D11b) on top of the v0.3.0 step fields
-- [ ] CHANGELOG, help text
+- [x] Tests first: quantize (D10), gate (D11), pitch incl. transposition (D12), state machine table, undo, overdub replace (D4), next-bar start (D5)
+- [x] `LoopCommand` in the provider queue; `LoopRecorder` for the BASS lane, writing into the current Pattern A/B
+- [x] Live priority (D13)
+- [x] `● LOOP` button, `R` tap/hold, undo button + `Ctrl+Z`, state display via the UI timer
+- [x] Slide from legato (D11b) on top of the v0.3.0 step fields
+- [x] CHANGELOG, help text
 
 ### Phase 2 — Mic loop (v0.3.2)
-- [ ] `WasapiCapture` input service with resampling, ring buffer, privacy/device errors, recovery
-- [ ] `MicLoop` per slot: REC/DUB/PLAY/clear/undo, feedback, follow slot, latency offset
-- [ ] Mic controls, level meter, monitoring toggle
-- [ ] WAV writer (44.1 kHz, 16-bit); v0.5.0 "export the whole loop as WAV" reuses it
+- [x] `WasapiCapture` input service with resampling, ring buffer, privacy/device errors, recovery
+- [x] `MicLoop` per slot: REC/DUB/PLAY/clear/undo, feedback, follow slot, latency offset
+- [x] Mic controls, level meter, monitoring toggle
+- [x] WAV writer (44.1 kHz, 16-bit); v0.5.0 "export the whole loop as WAV" reuses it
 
 ### Phase 3 — HIGH Vox lane (v0.4.1)
 - [ ] `LoopSlot` list in `StepSequencer` (A/B, ready for A–D), old pattern API mapped onto it; arrangement switches slots
@@ -186,7 +198,7 @@ public sealed class LoopSlot              // A, B (later C, D)
 
 ## Verification / Acceptance Criteria
 
-- [ ] Builds cleanly (`dotnet build`), tests pass (`dotnet test`, also in CI)
+- [x] Builds cleanly (`dotnet build`), tests pass (`dotnet test`, also in CI)
 - **Phase 1**
   - [ ] Press `R` while stopped → sequencer starts, play a 4-note line in one bar → press `R` → it loops exactly as played, on the right steps
   - [ ] `R` again → DUB: add two notes → only those steps change

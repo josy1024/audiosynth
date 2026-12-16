@@ -130,12 +130,16 @@ public sealed class SettingsAndStateTests : IDisposable
         Assert.Equal(12, r.Settings.BuildKeyMap(new()).Count);
     }
 
-    private static string FindRepoFile(string relative)
+    private static string FindRepoFile(string relative, [System.Runtime.CompilerServices.CallerFilePath] string sourceFile = "")
     {
-        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
+        // From the test output folder up, then from this source file up (output may live outside the repo)
+        foreach (var start in new[] { AppContext.BaseDirectory, Path.GetDirectoryName(sourceFile) ?? "" })
         {
-            string candidate = Path.Combine(d.FullName, relative);
-            if (File.Exists(candidate)) return candidate;
+            for (var d = string.IsNullOrEmpty(start) ? null : new DirectoryInfo(start); d != null; d = d.Parent)
+            {
+                string candidate = Path.Combine(d.FullName, relative);
+                if (File.Exists(candidate)) return candidate;
+            }
         }
         throw new FileNotFoundException(relative);
     }
@@ -156,7 +160,7 @@ public sealed class SettingsAndStateTests : IDisposable
 
         Assert.Equal(5000f, p.Cutoff);
         Assert.Equal(1f, p.Resonance);
-        Assert.Equal(70, p.Bpm);
+        Assert.Equal(60, p.Bpm);
         Assert.Equal((int)WaveType.Saw, p.Waveform);
         Assert.Equal(0, p.DrumPattern);
         Assert.Null(p.PatternANotes);

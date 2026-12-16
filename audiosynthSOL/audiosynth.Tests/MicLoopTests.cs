@@ -1,0 +1,243 @@
+using audiosynth;
+using Xunit;
+
+namespace audiosynth.Tests;
+
+/// <summary>Mic loop (v0.3.2, loop-pedal spec phase 2), driven with fake mic samples through the ring buffer.</summary>
+public class MicLoopTests
+{
+    private const int Rate = 44100;
+    private const int Step = 5292;
+    private const int Bar = Step * 16;
+
+    private sealed class Rig
+    {
+        public readonly MasterGrooveboxProvider Box = new(Rate);
+        private readonly float[] block = new float[512];
+
+        public Rig()
+        {
+            Box.Sequencer.BPM = 125;
+            Box.MicLoopVolume = 1f;
+            Box.MicLoopA.LatencySamples = 0;
+            Box.MicLoopB.LatencySamples = 0;
+        }
+
+        /// <summary>Feed <paramref name="samples"/> mic samples of <paramref name="value"/> in real time and return the summed output.</summary>
+        public double Run(int samples, float value = 0f)
+        {
+            double sum = 0;
+            int left = samples;
+            var mic = new float[block.Length / 2];
+            while (left > 0)
+            {
+                int frames = Math.Min(left, block.Length / 2);
+                Array.Fill(mic, value, 0, frames);
+                Box.MicRing.Write(mic.AsSpan(0, frames));
+                Box.Read(block, 0, frames * 2);
+                for (int i = 0; i < frames; i++) sum += block[i * 2];
+                left -= frames;
+            }
+            return sum;
+        }
+
+        public void Cmd(LoopCommandKind kind, int bars = 1) =>
+            Box.Enqueue(new LoopCommand { Kind = kind, Target = LoopTarget.MicLoop, MicBars = bars });
+    }
+
+    [Fact]
+    public void Ring_buffer_keeps_order_and_drops_when_full()
+    {
+        var ring = new FloatRingBuffer(16);
+        Assert.Equal(10, ring.Write(Enumerable.Range(0, 10).Select(i => (float)i).ToArray()));
+        Assert.Equal(6, ring.Write(new float[10]));
+        var dst = new float[4];
+        Assert.Equal(4, ring.Read(dst));
+        Assert.Equal(new float[] { 0, 1, 2, 3 }, dst);
+        ring.DropOldest(2);
+        Assert.Equal(2, ring.Count);
+    }
+
+    [Fact]
+    public void Rec_records_the_chosen_bars_then_plays_back_on_its_own()
+    {
+        var r = new Rig();
+        r.Box.Sequencer.Start();
+        r.Cmd(LoopCommandKind.Toggle, bars: 2);
+        r.Run(256, 0.25f);
+        var loop = r.Box.MicLoopA;
+        Assert.Equal(LoopState.Recording, loop.State);
+        Assert.Equal(2, loop.Bars);
+        Assert.Equal(Bar * 2, loop.LengthSamples);
+
+        r.Run(Bar * 2 - 256, 0.25f);
+        r.Run(256);
+        Assert.Equal(LoopState.Playing, loop.State);
+
+        // Silence at the mic now, but the loop plays 0.25 back (through the soft limiter)
+        double played = r.Run(Bar, 0f) / Bar;
+        Assert.InRange(played, 0.1, 0.25);
+    }
+
+    [Fact]
+    public void Latency_compensation_writes_recorded_audio_earlier()
+    {
+        var r = new Rig();
+        r.Box.MicLoopA.LatencySamples = 1000;
+        r.Box.Sequencer.Start();
+        r.Cmd(LoopCommandKind.Toggle, bars: 1);
+        r.Run(Step * 4);               // silence
+        r.Run(Step, 0.5f);             // a 'hit' that arrived 1000 samples late
+        r.Run(Bar - Step * 5);
+        var samples = r.Box.MicLoopA.ExportSamples();
+        Assert.Equal(0f, samples[Step * 4 - 1001]);
+        Assert.Equal(0.5f, samples[Step * 4 - 999], 3);
+        Assert.Equal(0f, samples[Step * 5 - 999]);
+    }
+
+    [Fact]
+    public void Dub_adds_a_layer_and_older_layers_fade_with_feedback()
+    {
+        var r = new Rig();
+        var loop = r.Box.MicLoopA;
+        loop.Feedback = 0.5f;
+        r.Box.Sequencer.Start();
+        r.Cmd(LoopCommandKind.Toggle);
+        r.Run(Bar, 0.2f);
+        r.Run(1);                         // next bar line: REC length reached
+        Assert.Equal(LoopState.Playing, loop.State);
+
+        r.Cmd(LoopCommandKind.Toggle);    // armed DUB
+        r.Run(Bar, 0f);                   // wait for the bar
+        Assert.Equal(LoopState.Dubbing, loop.State);
+        r.Run(Bar - 256, 0.1f);           // one dub pass
+        r.Cmd(LoopCommandKind.Toggle);
+        r.Run(256, 0.1f);
+        Assert.Equal(LoopState.Playing, loop.State);
+
+        var s = loop.ExportSamples();
+        Assert.Equal(0.2f * 0.5f + 0.1f, s[Bar / 2], 3);
+
+        r.Cmd(LoopCommandKind.Undo);
+        r.Run(1);
+        Assert.Equal(0.2f, r.Box.MicLoopA.ExportSamples()[Bar / 2], 3);
+    }
+
+    [Fact]
+    public void Each_pattern_has_its_own_mic_loop_and_follow_slot_decides_what_plays()
+    {
+        var r = new Rig();
+        r.Box.Sequencer.Start();
+        r.Cmd(LoopCommandKind.Toggle);
+        r.Run(Bar, 0.3f);
+        Assert.True(r.Box.MicLoopA.HasAudio);
+        Assert.False(r.Box.MicLoopB.HasAudio);
+
+        r.Box.Sequencer.ClearPattern(SequencerPatternChoice.PatternB); // no bass on B, so only loops could sound
+        r.Box.Sequencer.CurrentPatternChoice = SequencerPatternChoice.PatternB;
+        r.Run(Step);
+        Assert.Equal(0.0, r.Run(Bar), 6);       // FOLLOW SLOT on: loop A is silent while B plays
+
+        r.Box.MicFollowSlot = false;
+        Assert.True(r.Run(Bar) > 1000, "FOLLOW SLOT off: loop A keeps playing over B");
+    }
+
+    [Fact]
+    public void Clear_empties_the_loop()
+    {
+        var r = new Rig();
+        r.Box.Sequencer.Start();
+        r.Cmd(LoopCommandKind.Toggle);
+        r.Run(Bar, 0.3f);
+        r.Cmd(LoopCommandKind.Clear);
+        r.Run(1);
+        Assert.Equal(LoopState.Empty, r.Box.MicLoopA.State);
+        Assert.Empty(r.Box.MicLoopA.ExportSamples());
+
+        r.Cmd(LoopCommandKind.Undo);
+        r.Run(1);
+        Assert.Equal(LoopState.Playing, r.Box.MicLoopA.State);
+        Assert.Equal(0.3f, r.Box.MicLoopA.ExportSamples()[Bar / 2], 3);
+    }
+
+    [Fact]
+    public void Monitor_passes_the_mic_through()
+    {
+        var r = new Rig();
+        Assert.Equal(0.0, r.Run(1000, 0.3f), 6);
+        r.Box.MicMonitor = true;
+        Assert.True(r.Run(1000, 0.3f) > 100);
+    }
+
+    [Fact]
+    public void Wav_export_has_the_right_length_and_format()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"audiosynth-mic-{Guid.NewGuid():N}.wav");
+        try
+        {
+            var samples = Enumerable.Range(0, Rate).Select(i => MathF.Sin(i * 0.05f) * 0.5f).ToArray();
+            WavWriter.WriteMono16(path, samples, Rate);
+            using var reader = new NAudio.Wave.WaveFileReader(path);
+            Assert.Equal(1, reader.WaveFormat.Channels);
+            Assert.Equal(16, reader.WaveFormat.BitsPerSample);
+            Assert.Equal(Rate, reader.WaveFormat.SampleRate);
+            Assert.Equal(1.0, reader.TotalTime.TotalSeconds, 3);
+            Assert.False(File.Exists(path + ".tmp"));
+        }
+        finally { File.Delete(path); }
+    }
+}
+
+public class MicLoopAdoptTests
+{
+    [Fact]
+    public void Rebuilt_engine_keeps_the_mic_loops_and_uses_its_own_tempo()
+    {
+        var old = new MasterGrooveboxProvider(44100);
+        var loopA = old.MicLoopA;
+        var fresh = new MasterGrooveboxProvider(44100);
+        fresh.AdoptMicLoops(old);
+        Assert.Same(loopA, fresh.MicLoopA);
+
+        old.Sequencer.BPM = 60; old.Sequencer.RecalculateStepLength();
+        fresh.Sequencer.BPM = 120; fresh.Sequencer.RecalculateStepLength();
+        fresh.Sequencer.Start();
+        fresh.Enqueue(new LoopCommand { Kind = LoopCommandKind.Toggle, Target = LoopTarget.MicLoop, MicBars = 1 });
+        fresh.Read(new float[2], 0, 2);
+        Assert.Equal(16 * fresh.Sequencer.StepSampleLength, fresh.MicLoopA.LengthSamples);
+    }
+
+    [Fact]
+    public void Other_sample_rate_does_not_adopt()
+    {
+        var old = new MasterGrooveboxProvider(44100);
+        var fresh = new MasterGrooveboxProvider(48000);
+        fresh.AdoptMicLoops(old);
+        Assert.NotSame(old.MicLoopA, fresh.MicLoopA);
+    }
+}
+
+public class MicLevelTests
+{
+    [Fact]
+    public void Meter_uses_a_dB_scale_so_quiet_mics_still_show()
+    {
+        Assert.Equal(0f, KeyPlayerForm.MeterFraction(0f));
+        Assert.Equal(1f, KeyPlayerForm.MeterFraction(1f), 3);
+        Assert.Equal(0.5f, KeyPlayerForm.MeterFraction(0.0316f), 2); // −60 dB … 0: −30 dBFS in the middle
+        Assert.True(KeyPlayerForm.MeterFraction(0.05f) > 0.55f);    // −26 dBFS fills more than half
+    }
+
+    [Fact]
+    public void Mic_monitor_reaches_the_output_without_the_bus_headroom_loss()
+    {
+        var box = new MasterGrooveboxProvider(44100) { MicMonitor = true, MicGain = 1f };
+        box.Drums.IsEnabled = false;
+        var input = Enumerable.Repeat(0.1f, 256).ToArray();
+        box.MicRing.Write(input);
+        var buf = new float[512];
+        box.Read(buf, 0, buf.Length);
+        Assert.Equal(MathF.Tanh(0.1f), buf[100], 3); // 0.1 in → ~0.1 out, not 0.05
+    }
+}
+

@@ -64,6 +64,10 @@ namespace audiosynth
             EnableKnobBypass();
 
             BuildInteractiveStepButtons();
+            BuildAcidControls();
+            BuildLoopControls();
+            ApplyAcidKnobsToEngine();
+            ApplyMicSettingsToEngine();
             isApplyingPreset = true;
             try
             {
@@ -81,13 +85,11 @@ namespace audiosynth
             ResetSequencerUiCache();
             UpdateOctaveLabel();
             UpdateSoundShapingButtonAppearance();
-            UpdateDrumsButtonAppearance();
-            UpdateChorusButtonAppearance();
-            UpdateChordsButtonAppearance();
             UpdateStepModeButtonColors();
 
             ShowAudioStatus(synthEngine.AudioStatus);
             ApplyStartupSettings(settingsWarnings);
+            StartMouseWheelRouting();
             StartSettingsWatchers();
 
             envMeterTimer.Interval = 33; // ~30 fps live envelope telemetry
@@ -95,6 +97,7 @@ namespace audiosynth
             {
                 pnlEnvMeter.Invalidate();
                 UpdateSequencerUiFromEngine();
+                UpdateLoopUiFromEngine();
             };
             envMeterTimer.Start();
 
@@ -187,38 +190,48 @@ namespace audiosynth
                     Location = new Point(4 + (col * colWidth), 5 + (row * rowHeight)),
                     Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
                     FlatStyle = FlatStyle.Flat,
-                    TabStop = false
+                    TabStop = false,
+                    Tag = index
                 };
                 btn.FlatAppearance.BorderSize = 1;
+                btn.Paint += StepButton_Paint;
                 btn.FlatAppearance.BorderColor = Color.FromArgb(70, 80, 95);
 
                 btn.MouseDown += (s, e) =>
                 {
+                    if (e.Button == MouseButtons.Right)
+                    {
+                        // Right button: a click acts on release, a drag up/down changes the value
+                        stepRightDrag = (index, e.Y, false);
+                        return;
+                    }
+                    if (e.Button != MouseButtons.Left) return;
                     if (isDrumStepMode)
                     {
-                        if (e.Button == MouseButtons.Left)
-                        {
-                            synthEngine.Drums.ToggleStep(selectedDrumInst, index);
-                            isApplyingPreset = true;
-                            cboDrumPattern.SelectedIndex = (int)DrumPatternType.Custom;
-                            isApplyingPreset = false;
-                        }
-                        else if (e.Button == MouseButtons.Right)
-                        {
-                            synthEngine.Drums.TriggerInstrument(selectedDrumInst);
-                        }
+                        synthEngine.Drums.ToggleStep(selectedDrumInst, index);
+                        MarkDrumPatternCustom();
                     }
                     else
                     {
-                        if (e.Button == MouseButtons.Left)
-                        {
-                            synthEngine.Sequencer.ToggleStepActive(index);
-                        }
-                        else if (e.Button == MouseButtons.Right)
-                        {
-                            synthEngine.Sequencer.CycleStepNote(index);
-                        }
+                        EditBassStep(index, e.Button);
                     }
+                    UpdateStepButtonAppearance(index, index == synthEngine.Groovebox.ActiveStepIndex);
+                };
+                btn.MouseMove += (s, e) =>
+                {
+                    if (stepRightDrag is not { } drag || drag.index != index || (e.Button & MouseButtons.Right) == 0) return;
+                    int moved = drag.startY - e.Y; // up = positive
+                    if (Math.Abs(moved) < StepDragPixels) return;
+                    NudgeStep(index, Math.Sign(moved));
+                    stepRightDrag = (index, e.Y, true);
+                };
+                btn.MouseUp += (s, e) =>
+                {
+                    if (e.Button != MouseButtons.Right || stepRightDrag is not { } drag) return;
+                    stepRightDrag = null;
+                    if (drag.moved || drag.index != index) return;
+                    if (isDrumStepMode) synthEngine.Drums.TriggerInstrument(selectedDrumInst);
+                    else EditBassStep(index, MouseButtons.Right);
                     UpdateStepButtonAppearance(index, index == synthEngine.Groovebox.ActiveStepIndex);
                 };
 
@@ -260,6 +273,8 @@ namespace audiosynth
             {
                 bool hitActive = synthEngine.Drums.GetStep(selectedDrumInst, i);
                 btn.Text = hitActive ? $"{i + 1}\r\n●" : $"{i + 1}\r\n·";
+                btn.FlatAppearance.BorderSize = 1;
+                btn.FlatAppearance.BorderColor = Color.FromArgb(70, 80, 95);
 
                 if (isPlayingCursor)
                 {
@@ -279,10 +294,9 @@ namespace audiosynth
                 return;
             }
 
-            bool isActive = synthEngine.Sequencer.IsStepActive(i);
-            int noteOffset = synthEngine.Sequencer.GetStepNoteOffset(i);
-
-            btn.Text = $"{i + 1}\r\n+{noteOffset}";
+            var step = synthEngine.Sequencer.GetStep(i);
+            bool isActive = step.Active;
+            ApplyBassStepLook(btn, i, step);
 
             if (isPlayingCursor)
             {
@@ -345,6 +359,8 @@ namespace audiosynth
         private void KeyPlayerForm_FormClosing(object sender, FormClosingEventArgs e)
         {
             SaveSession(SessionState.DefaultPath, quiet: true);
+            StopMouseWheelRouting();
+            DisposeLoopControls();
             foreach (var w in settingsWatchers) w.Dispose();
             settingsReloadTimer.Dispose();
             envMeterTimer.Stop();
@@ -360,6 +376,13 @@ namespace audiosynth
                 e.Handled = true;
                 e.SuppressKeyPress = true;
                 PunchLiveDrumHit(selectedDrumInst);
+                return;
+            }
+
+            if (HandleLoopKeyDown(e))
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
                 return;
             }
 
@@ -428,12 +451,13 @@ namespace audiosynth
 
         private void KeyPlayerForm_KeyUp(object sender, KeyEventArgs e)
         {
+            HandleLoopKeyUp(e);
             if (heldKeys.Remove(e.KeyCode))
             {
                 if (keyMap.ContainsKey(e.KeyCode))
                 {
                     var timer = new Timer();
-                    timer.Interval = 50;
+                    timer.Interval = KeyReleaseDelayMs;
                     timer.Tag = e.KeyCode;
                     timer.Tick += NoteOffTimer_Tick;
 
@@ -472,7 +496,8 @@ namespace audiosynth
                 synthEngine.Enqueue(new NoteCommand
                 {
                     Action = NoteAction.NoteOff,
-                    Source = key
+                    Source = key,
+                    ReleaseDelayMs = KeyReleaseDelayMs
                 });
 
                 noteOffTimers.Remove(key);
@@ -529,6 +554,9 @@ namespace audiosynth
             btnSeqPlayStop.Text = "▶ START SEQUENCER";
             btnSeqPlayStop.BackColor = Color.ForestGreen;
             ResetSequencerUiCache();
+            lastBassLoopState = (LoopState)(-1);
+            lastMicLoopState = (LoopState)(-1);
+            lastPatternVersion = -1;
         }
 
         /// <summary>
@@ -565,8 +593,8 @@ namespace audiosynth
             knobSub2Mix_BypassChanged(null, EventArgs.Empty);
             knobSub2Pitch_ValueChanged(null, EventArgs.Empty);
 
-            synthEngine.Sequencer.BPM = trackBarBpm.Value;
-            synthEngine.Sequencer.RecalculateStepLength();
+            ApplyAcidKnobsToEngine();
+            ApplyMicSettingsToEngine();
             synthEngine.Sequencer.ImportPattern(SequencerPatternChoice.PatternA, patternA);
             synthEngine.Sequencer.ImportPattern(SequencerPatternChoice.PatternB, patternB);
             synthEngine.Sequencer.CurrentPatternChoice = (SequencerPatternChoice)s.PatternChoice;
@@ -826,6 +854,7 @@ namespace audiosynth
             }
 
             UpdateStepModeButtonColors();
+            UpdateLaneButtonColors();
             UpdateAllStepButtons();
         }
 
@@ -839,6 +868,7 @@ namespace audiosynth
                 UpdateAllStepButtons();
             }
             UpdateStepModeButtonColors();
+            UpdateLaneButtonColors();
             lblStatusBar.Text = isDrumRecording
                 ? "PO-32 REC ARMED — Click KICK/SNARE/HAT/CLAP or press Space while playing to punch live hits!"
                 : "PO-32 REC OFF — Click any step button (1-16) to toggle hits.";
@@ -890,14 +920,6 @@ namespace audiosynth
             UpdateAllStepButtons();
         }
 
-        private void trackBarBpm_Scroll(object sender, EventArgs e)
-        {
-            int bpm = trackBarBpm.Value;
-            lblBpm.Text = $"Tempo: {bpm} BPM";
-            synthEngine.Sequencer.BPM = bpm;
-            synthEngine.Sequencer.RecalculateStepLength();
-        }
-
         private void rbPattern_CheckedChanged(object sender, EventArgs e)
         {
             if (isApplyingPreset) return;
@@ -940,46 +962,6 @@ namespace audiosynth
         // GROUP 3: BACKING DRUMS & FX EVENT HANDLERS (KNOBS & TOGGLES)
         // =============================================================
 
-        private void btnDrumsToggle_Click(object sender, EventArgs e)
-        {
-            synthEngine.Drums.IsEnabled = !synthEngine.Drums.IsEnabled;
-            UpdateDrumsButtonAppearance();
-        }
-
-        private void UpdateDrumsButtonAppearance()
-        {
-            if (synthEngine.Drums.IsEnabled)
-            {
-                btnDrumsToggle.Text = "🥁 DRUM MACHINE: ON (Synced)";
-                btnDrumsToggle.BackColor = Color.FromArgb(40, 120, 180);
-            }
-            else
-            {
-                btnDrumsToggle.Text = "⚪ DRUM MACHINE: MUTED";
-                btnDrumsToggle.BackColor = Color.FromArgb(70, 75, 85);
-            }
-        }
-
-        private void btnChorusToggle_Click(object sender, EventArgs e)
-        {
-            synthEngine.Chorus.IsEnabled = !synthEngine.Chorus.IsEnabled;
-            UpdateChorusButtonAppearance();
-        }
-
-        private void UpdateChorusButtonAppearance()
-        {
-            if (synthEngine.Chorus.IsEnabled)
-            {
-                btnChorusToggle.Text = "✨ STEREO CHORUS: ON (Width)";
-                btnChorusToggle.BackColor = Color.FromArgb(100, 60, 160);
-            }
-            else
-            {
-                btnChorusToggle.Text = "⚪ STEREO CHORUS: BYPASSED";
-                btnChorusToggle.BackColor = Color.FromArgb(70, 75, 85);
-            }
-        }
-
         private void cboDrumPattern_SelectedIndexChanged(object? sender, EventArgs e)
         {
             if (isApplyingPreset) return;
@@ -1001,37 +983,9 @@ namespace audiosynth
         // POLYPHONIC CHORDS, ARRANGEMENT & PRESETS (PHASE 4)
         // =============================================================
 
-        private void btnChordsToggle_Click(object? sender, EventArgs e)
-        {
-            synthEngine.Chords.IsEnabled = !synthEngine.Chords.IsEnabled;
-            if (!synthEngine.Chords.IsEnabled) synthEngine.Chords.ReleaseAll();
-            UpdateChordsButtonAppearance();
-        }
-
-        private void UpdateChordsButtonAppearance()
-        {
-            if (synthEngine.Chords.IsEnabled)
-            {
-                btnChordsToggle.Text = "🎹 CHORDS: ON";
-                btnChordsToggle.BackColor = Color.FromArgb(45, 135, 115);
-            }
-            else
-            {
-                btnChordsToggle.Text = "⚪ CHORDS: OFF";
-                btnChordsToggle.BackColor = Color.FromArgb(70, 75, 85);
-            }
-        }
-
         private void cboChordProg_SelectedIndexChanged(object? sender, EventArgs e)
         {
             synthEngine.Chords.Progression = (ChordProgressionType)Math.Clamp(cboChordProg.SelectedIndex, 0, 3);
-        }
-
-        private void trackBarChordVol_Scroll(object? sender, EventArgs e)
-        {
-            int vol = trackBarChordVol.Value;
-            lblChordVol.Text = $"Chord Vol: {vol}%";
-            synthEngine.Chords.Volume = vol / 100.0f;
         }
 
         private void cboArrangement_SelectedIndexChanged(object? sender, EventArgs e)
@@ -1100,7 +1054,7 @@ namespace audiosynth
             var patA = synthEngine.Sequencer.ExportPattern(SequencerPatternChoice.PatternA);
             var patB = synthEngine.Sequencer.ExportPattern(SequencerPatternChoice.PatternB);
 
-            return new GrooveboxPreset
+            var preset = new GrooveboxPreset
             {
                 PresetVersion = GrooveboxPreset.CurrentVersion,
                 Name = name,
@@ -1130,17 +1084,20 @@ namespace audiosynth
                 AmpDecay = knobAmpDecay.Value,
                 AmpSustain = knobAmpSustain.Value,
                 AmpRelease = knobAmpRelease.Value,
-                Bpm = trackBarBpm.Value,
+                Bpm = (int)Math.Round(knobBpm.Value),
+                Swing = knobSwing.Value,
+                SwingBypassed = knobSwing.IsBypassed,
+                Drive = knobDrive.Value,
+                DriveBypassed = knobDrive.IsBypassed,
+                AccentAmount = knobAccent.Value,
+                AccentBypassed = knobAccent.IsBypassed,
+                SlideTimeMs = knobSlide.Value,
+                SeqVol = knobSeqVol.Value,
+                SeqVolBypassed = knobSeqVol.IsBypassed,
                 PatternChoice = (int)synthEngine.Sequencer.CurrentPatternChoice,
                 TranspositionSemitones = synthEngine.Sequencer.TranspositionSemitones,
                 Arrangement = (int)synthEngine.Sequencer.Arrangement,
-                PatternAActive = patA.Select(s => s.Active).ToArray(),
-                PatternANotes = patA.Select(s => s.NoteOffset).ToArray(),
-                PatternAGates = patA.Select(s => s.GateLength).ToArray(),
-                PatternBActive = patB.Select(s => s.Active).ToArray(),
-                PatternBNotes = patB.Select(s => s.NoteOffset).ToArray(),
-                PatternBGates = patB.Select(s => s.GateLength).ToArray(),
-                DrumsEnabled = synthEngine.Drums.IsEnabled,
+                DrumsEnabled = !knobDrumMasterVol.IsBypassed,
                 DrumPattern = (int)synthEngine.Drums.Pattern,
                 DrumMasterVol = knobDrumMasterVol.Value,
                 DrumMasterBypassed = knobDrumMasterVol.IsBypassed,
@@ -1153,14 +1110,17 @@ namespace audiosynth
                 ClapVol = knobClapVol.Value,
                 ClapBypassed = knobClapVol.IsBypassed,
                 DrumGridFlat = synthEngine.Drums.ExportGridFlat(),
-                ChorusEnabled = synthEngine.Chorus.IsEnabled,
+                ChorusEnabled = !knobChorusDepth.IsBypassed,
                 ChorusWet = knobChorusDepth.Value,
                 ChorusWetBypassed = knobChorusDepth.IsBypassed,
-                ChordsEnabled = synthEngine.Chords.IsEnabled,
+                ChordsEnabled = !knobChordVol.IsBypassed,
                 ChordProgression = (int)synthEngine.Chords.Progression,
-                ChordVolume = trackBarChordVol.Value,
+                ChordVolume = (int)MathF.Round(knobChordVol.Value),
                 MasterVol = knobMasterVol.Value
             };
+            PresetManager.StoreSteps(preset, SequencerPatternChoice.PatternA, patA);
+            PresetManager.StoreSteps(preset, SequencerPatternChoice.PatternB, patB);
+            return preset;
         }
 
         private void ApplyPreset(GrooveboxPreset p)
@@ -1204,15 +1164,25 @@ namespace audiosynth
                 knobSub2Pitch.Value = p.Sub2Pitch;
                 cboSub2Wave.SelectedIndex = Math.Clamp(p.Sub2Wave, 0, 2);
 
-                trackBarBpm.Value = Math.Clamp(p.Bpm, trackBarBpm.Minimum, trackBarBpm.Maximum);
+                knobBpm.Value = p.Bpm;
+                knobSwing.Value = p.Swing;
+                knobSwing.IsBypassed = p.SwingBypassed;
+                knobDrive.Value = p.Drive;
+                knobDrive.IsBypassed = p.DriveBypassed;
+                knobAccent.Value = p.AccentAmount;
+                knobAccent.IsBypassed = p.AccentBypassed;
+                knobSlide.Value = p.SlideTimeMs;
+                knobSeqVol.Value = p.SeqVol;
+                knobSeqVol.IsBypassed = p.SeqVolBypassed;
+                ApplyAcidKnobsToEngine();
                 cboArrangement.SelectedIndex = Math.Clamp(p.Arrangement, 0, 3);
                 synthEngine.Sequencer.Arrangement = (ArrangementMode)cboArrangement.SelectedIndex;
                 synthEngine.Sequencer.CurrentPatternChoice = (SequencerPatternChoice)p.PatternChoice;
                 synthEngine.Sequencer.TranspositionSemitones = p.TranspositionSemitones;
 
-                var stepsA = PresetManager.BuildSteps(p.PatternAActive, p.PatternANotes, p.PatternAGates, 0.65f);
+                var stepsA = PresetManager.StepsA(p);
                 if (stepsA != null) synthEngine.Sequencer.ImportPattern(SequencerPatternChoice.PatternA, stepsA);
-                var stepsB = PresetManager.BuildSteps(p.PatternBActive, p.PatternBNotes, p.PatternBGates, 0.55f);
+                var stepsB = PresetManager.StepsB(p);
                 if (stepsB != null) synthEngine.Sequencer.ImportPattern(SequencerPatternChoice.PatternB, stepsB);
 
                 synthEngine.Drums.IsEnabled = p.DrumsEnabled;
@@ -1220,7 +1190,8 @@ namespace audiosynth
                 synthEngine.Drums.Pattern = (DrumPatternType)cboDrumPattern.SelectedIndex;
                 if (p.DrumGridFlat != null) synthEngine.Drums.ImportGridFlat(p.DrumGridFlat);
                 knobDrumMasterVol.Value = p.DrumMasterVol;
-                knobDrumMasterVol.IsBypassed = p.DrumMasterBypassed;
+                // The knob's bypass is the drums on/off switch now (old presets: either flag means off)
+                knobDrumMasterVol.IsBypassed = !p.DrumsEnabled || p.DrumMasterBypassed;
                 knobKickVol.Value = p.KickVol;
                 knobKickVol.IsBypassed = p.KickBypassed;
                 knobSnareVol.Value = p.SnareVol;
@@ -1232,21 +1203,20 @@ namespace audiosynth
 
                 synthEngine.Chorus.IsEnabled = p.ChorusEnabled;
                 knobChorusDepth.Value = p.ChorusWet;
-                knobChorusDepth.IsBypassed = p.ChorusWetBypassed;
+                knobChorusDepth.IsBypassed = !p.ChorusEnabled || p.ChorusWetBypassed;
 
                 synthEngine.Chords.IsEnabled = p.ChordsEnabled;
                 if (!p.ChordsEnabled) synthEngine.Chords.ReleaseAll();
                 cboChordProg.SelectedIndex = Math.Clamp(p.ChordProgression, 0, 3);
                 synthEngine.Chords.Progression = (ChordProgressionType)cboChordProg.SelectedIndex;
-                trackBarChordVol.Value = Math.Clamp(p.ChordVolume, 0, 100);
-                lblChordVol.Text = $"Chord Vol: {trackBarChordVol.Value}%";
-                synthEngine.Chords.Volume = trackBarChordVol.Value / 100.0f;
+                knobChordVol.Value = Math.Clamp(p.ChordVolume, 0, 100);
+                knobChordVol.IsBypassed = !p.ChordsEnabled;
 
                 knobMasterVol.Value = p.MasterVol;
 
-                UpdateDrumsButtonAppearance();
-                UpdateChorusButtonAppearance();
-                UpdateChordsButtonAppearance();
+                knobDrumMasterVol_ValueChanged(null, EventArgs.Empty);
+                knobChorusDepth_ValueChanged(null, EventArgs.Empty);
+                knobChordVol_Changed(null, EventArgs.Empty);
                 UpdateSoundShapingButtonAppearance();
                 SyncArrangementUi();
             }
@@ -1258,7 +1228,9 @@ namespace audiosynth
 
         private void knobDrumMasterVol_ValueChanged(object? sender, EventArgs e)
         {
-            synthEngine.Drums.MasterVolume = knobDrumMasterVol.IsBypassed ? 0f : knobDrumMasterVol.Value / 100.0f;
+            // Right-click on DRUM VOL = drum machine off / on
+            synthEngine.Drums.IsEnabled = !knobDrumMasterVol.IsBypassed;
+            synthEngine.Drums.MasterVolume = knobDrumMasterVol.Value / 100.0f;
         }
 
         private void knobKickVol_ValueChanged(object? sender, EventArgs e)
@@ -1283,7 +1255,9 @@ namespace audiosynth
 
         private void knobChorusDepth_ValueChanged(object? sender, EventArgs e)
         {
-            synthEngine.Chorus.WetMix = knobChorusDepth.IsBypassed ? 0f : knobChorusDepth.Value / 100.0f;
+            // Right-click on CHORUS WET = stereo chorus off / on
+            synthEngine.Chorus.IsEnabled = !knobChorusDepth.IsBypassed;
+            synthEngine.Chorus.WetMix = knobChorusDepth.Value / 100.0f;
         }
 
         private void knobMasterVol_ValueChanged(object? sender, EventArgs e)

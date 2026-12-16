@@ -34,26 +34,26 @@ Spec: [docs/specs/app-settings.md](docs/specs/app-settings.md) *(in progress: im
 - [x] Complete state: preset v2 holds everything (gates, sound shaping, all bypasses, octave); Save / Restore State buttons; session restored at start
 
 ### v0.3.0 — Acid Core
-Spec: [docs/specs/acid-core.md](docs/specs/acid-core.md) *(grilling)*
+Spec: [docs/specs/acid-core.md](docs/specs/acid-core.md) *(in progress: implemented on branch `v0.3-acid-loops`, listening checks open)*
 Goal: sound like an acid bass line.
-- [ ] **Per step: accent, slide (glide), gate length, octave up/down**, edited with a step-edit lane switch `NOTE | GATE | ACCENT | SLIDE | OCT`
-- [ ] Accent and slide in the voice: accent = louder + more filter envelope, stacking on runs; slide = glide without retrigger
-- [ ] Swing / shuffle
-- [ ] Replace BPM slider with a rotary knob
-- [ ] Drive / saturation knob before the filter
-- [ ] Preset v3: per-step accent/slide/octave, swing, drive, accent and slide amount
+- [x] **Per step: accent, slide (glide), gate length, octave up/down**, edited with a step-edit lane switch `NOTE | GATE | ACCENT | SLIDE | OCT`
+- [x] Accent and slide in the voice: accent = louder + more filter envelope, stacking on runs; slide = glide without retrigger
+- [x] Swing / shuffle
+- [x] Replace BPM slider with a rotary knob
+- [x] Drive / saturation knob before the filter
+- [x] Preset v3: per-step accent/slide/octave, swing, drive, accent and slide amount
 
 ### v0.3.1 — Note Loop (BASS)
-Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 1 *(grilling)*
-- [ ] Loop switch `R` + `● LOOP`: REC → PLAY → DUB, hold = clear, `Ctrl+Z` = undo; starts on the next bar
-- [ ] Records live playing into the 16 steps of the current Pattern A/B: nearest step, gate from key length, overlapping keys → slide; overdub replaces played steps
-- [ ] No new preset format: loops are the patterns (slots A–D and slot list come with the HIGH lane)
+Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 1 *(in progress: implemented on branch `v0.3-acid-loops`, manual checks open)*
+- [x] Loop switch `R` + `● LOOP`: REC → PLAY → DUB, hold = clear, `Ctrl+Z` = undo; starts on the next bar
+- [x] Records live playing into the 16 steps of the current Pattern A/B: nearest step, gate from key length, overlapping keys → slide; overdub replaces played steps
+- [x] No new preset format: loops are the patterns (slots A–D and slot list come with the HIGH lane)
 
 ### v0.3.2 — Mic Loop
-Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 2 *(grilling; moved up 2026-12-16)*
-- [ ] Microphone loop per pattern A/B: key `L` + `● MIC`, 1/2/4 bars, REC → PLAY → DUB, undo, clear; starts on the next bar
-- [ ] Latency compensation, input gain + level meter, loop volume, mic errors in the status bar
-- [ ] **Export WAV** of the mic loop (WAV writer reused by v0.5.0)
+Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 2 *(in progress: implemented on branch `v0.3-acid-loops`; needs a test with a real microphone)*
+- [x] Microphone loop per pattern A/B: key `L` + `● MIC`, 1/2/4 bars, REC → PLAY → DUB, undo, clear; starts on the next bar
+- [x] Latency compensation, input gain + level meter, loop volume, mic errors in the status bar
+- [x] **Export WAV** of the mic loop (WAV writer reused by v0.5.0)
 
 ### v0.4.0 — GUI Refactor
 Goal: easy to understand at first sight, easier to extend.

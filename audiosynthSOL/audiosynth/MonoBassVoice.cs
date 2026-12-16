@@ -39,6 +39,14 @@ namespace audiosynth
         public double FilterEnvAmount { get; set; } = 3.5;
         public float MasterGain { get; set; } = 0.85f;
 
+        private volatile float volume = 1f;
+        /// <summary>SEQ VOL knob: level of the bass line (sequencer and keyboard), 0…1.</summary>
+        public float Volume
+        {
+            get => volume;
+            set => volume = Math.Clamp(value, 0f, 1f);
+        }
+
         public bool IsFilter24dB
         {
             get => filter.Is24dB;
@@ -100,10 +108,15 @@ namespace audiosynth
             set => filterAdsr.AttackTime = value;
         }
 
+        /// <summary>The knob value; an accented note uses 60 % of it (like a 303).</summary>
         public float FilterDecay
         {
-            get => filterAdsr.DecayTime;
-            set => filterAdsr.DecayTime = value;
+            get => filterDecayKnob;
+            set
+            {
+                filterDecayKnob = Math.Max(0.001f, value);
+                filterAdsr.DecayTime = accentActive ? filterDecayKnob * AccentDecayFactor : filterDecayKnob;
+            }
         }
 
         public float FilterSustain
@@ -142,13 +155,80 @@ namespace audiosynth
             set => ampAdsr.ReleaseTime = value;
         }
 
+        /// <summary>Set the pitch at once (cancels a running glide).</summary>
         public double Frequency
         {
             get => oscillator.Frequency;
-            set => oscillator.Frequency = value;
+            set
+            {
+                glideSamplesLeft = 0;
+                oscillator.Frequency = value;
+            }
         }
 
         public bool IsActive => ampAdsr.State != ADSR.EnvelopeState.Idle;
+
+        public ADSR.EnvelopeState AmpEnvelopeState => ampAdsr.State;
+        public ADSR.EnvelopeState FilterEnvelopeState => filterAdsr.State;
+
+        // ── Acid core (v0.3.0): accent, slide, drive ──────────────────────────
+
+        /// <summary>Accented notes: amp ×2 (+6 dB) and this much extra filter envelope (octaves) at ACCENT 100 %.</summary>
+        public const double AccentDepthOctaves = 2.0;
+        public const float AccentAmpGain = 2.0f;
+        public const float AccentDecayFactor = 0.6f;
+        /// <summary>Each accent adds this to the sweep; the sweep falls with <see cref="AccentSweepTimeSeconds"/>.</summary>
+        public const double AccentSweepStep = 0.5;
+        public const double AccentSweepMax = 2.0;
+        public const double AccentSweepTimeSeconds = 0.3;
+
+        private volatile float accentAmount = 0.5f;
+        private volatile float drive = 0f;
+        private volatile float slideTimeMs = 60f;
+
+        /// <summary>ACCENT knob, 0…1: extra filter envelope on accented steps.</summary>
+        public float AccentAmount
+        {
+            get => accentAmount;
+            set => accentAmount = Math.Clamp(value, 0f, 1f);
+        }
+
+        /// <summary>ACCENT knob bypassed: accented steps play like normal steps.</summary>
+        public bool AccentBypassed { get; set; }
+
+        /// <summary>DRIVE knob, 0…1: saturation before the filter.</summary>
+        public float Drive
+        {
+            get => drive;
+            set => drive = Math.Clamp(value, 0f, 1f);
+        }
+
+        public bool DriveBypassed { get; set; }
+
+        /// <summary>SLIDE knob: glide time in milliseconds (10…200), the same for any interval.</summary>
+        public float SlideTimeMs
+        {
+            get => slideTimeMs;
+            set => slideTimeMs = Math.Clamp(value, 10f, 200f);
+        }
+
+        /// <summary>Current accent sweep (0 … 2); grows on runs of accents. Telemetry / tests.</summary>
+        public double AccentSweep => accentSweep;
+
+        /// <summary>The note playing now is accented.</summary>
+        public bool IsAccented => accentActive;
+
+        private float filterDecayKnob;
+        private bool accentActive;
+        private double accentSweep;
+        private readonly double accentSweepDecay;
+        private float noteGain = 1f;
+        private readonly int sampleRate;
+
+        // Glide: linear in log2(frequency) over exactly SlideTimeMs, so every interval takes the same time
+        private double glideLog2;
+        private double glideLog2Step;
+        private int glideSamplesLeft;
 
         public MonoBassVoice(int sampleRate = 44100)
         {
@@ -169,14 +249,49 @@ namespace audiosynth
 
             filterAdsr = new ADSR(sampleRate, attackTime: 0.002f, decayTime: 0.22f, sustainLevel: 0.15f, releaseTime: 0.15f, startActive: false);
             ampAdsr = new ADSR(sampleRate, attackTime: 0.002f, decayTime: 0.35f, sustainLevel: 0.45f, releaseTime: 0.12f, startActive: false);
+            filterDecayKnob = filterAdsr.DecayTime;
+            this.sampleRate = sampleRate;
+            accentSweepDecay = Math.Exp(-1.0 / (AccentSweepTimeSeconds * sampleRate));
         }
 
-        public void NoteOn(double freq, float velocity = 1.0f)
+        /// <summary>
+        /// Start a note: both envelopes retrigger. <paramref name="velocity"/> scales the level (1 = as before);
+        /// <paramref name="accent"/> adds +6 dB, extra filter envelope (ACCENT knob, growing on runs) and a shorter filter decay.
+        /// MIDI velocity can later map onto the same path.
+        /// </summary>
+        public void NoteOn(double freq, float velocity = 1.0f, bool accent = false)
         {
+            glideSamplesLeft = 0;
             oscillator.Frequency = freq;
+
+            accentActive = accent && !AccentBypassed;
+            if (accentActive) accentSweep = Math.Min(accentSweep + AccentSweepStep, AccentSweepMax);
+            filterAdsr.DecayTime = accentActive ? filterDecayKnob * AccentDecayFactor : filterDecayKnob;
+            noteGain = Math.Clamp(velocity, 0f, 1f) * (accentActive ? AccentAmpGain : 1f);
 
             filterAdsr.Trigger();
             ampAdsr.Trigger();
+        }
+
+        /// <summary>
+        /// Slide: glide from the current pitch to <paramref name="freq"/> in <see cref="SlideTimeMs"/>, without retriggering
+        /// the envelopes. If the note is already released there is nothing to tie to, so a new note starts.
+        /// </summary>
+        public void GlideTo(double freq)
+        {
+            if (freq <= 0) return;
+            if (ampAdsr.State == ADSR.EnvelopeState.Idle || ampAdsr.State == ADSR.EnvelopeState.Release)
+            {
+                NoteOn(freq);
+                return;
+            }
+
+            double from = Math.Log2(Math.Max(1.0, oscillator.Frequency));
+            double to = Math.Log2(freq);
+            int samples = Math.Max(1, (int)(SlideTimeMs * 0.001 * sampleRate));
+            glideLog2 = from;
+            glideLog2Step = (to - from) / samples;
+            glideSamplesLeft = samples;
         }
 
         public void NoteOff()
@@ -200,8 +315,22 @@ namespace audiosynth
             oscillator.Sub1Mix = effectiveSub1;
             oscillator.Sub2Mix = effectiveSub2;
 
+            float driveAmount = (DriveBypassed || !SoundShapingEnabled) ? 0f : drive;
+            float driveGain = 1f + 7f * driveAmount;
+            float driveNorm = driveAmount > 0f ? 1f / MathF.Tanh(driveGain) / (1f + 0.5f * driveAmount) : 1f;
+            double accentDepth = AccentDepthOctaves * accentAmount;
+
             for (int i = 0; i < count; i++)
             {
+                accentSweep *= accentSweepDecay;
+
+                if (glideSamplesLeft > 0)
+                {
+                    glideLog2 += glideLog2Step;
+                    glideSamplesLeft--;
+                    oscillator.Frequency = Math.Pow(2.0, glideLog2);
+                }
+
                 if (ampAdsr.State == ADSR.EnvelopeState.Idle)
                 {
                     buffer[offset + i] = 0f;
@@ -212,6 +341,11 @@ namespace audiosynth
                 }
 
                 float rawSample = oscillator.GetNextSample();
+                if (driveAmount > 0f)
+                {
+                    // Drive: gain 1 → 8 into tanh, normalised so it adds colour more than level
+                    rawSample = MathF.Tanh(rawSample * driveGain) * driveNorm;
+                }
                 float processedSample;
 
                 // If Cutoff is bypassed or SoundShaping is disabled -> 100% pure raw wave bypass!
@@ -225,6 +359,7 @@ namespace audiosynth
                 {
                     float envVal = filterAdsr.GetNextSample();
                     double depth = EnvModBypassed ? 0.0 : FilterEnvAmount;
+                    if (accentActive) depth += accentDepth * (1.0 + accentSweep);
                     double dynamicCutoff = BaseCutoff * Math.Pow(2.0, envVal * depth);
 
                     CurrentFilterEnvLevel = envVal;
@@ -236,7 +371,7 @@ namespace audiosynth
 
                 float ampVal = ampAdsr.GetNextSample();
                 CurrentAmpEnvLevel = ampVal;
-                float finalSample = processedSample * ampVal * MasterGain;
+                float finalSample = processedSample * ampVal * MasterGain * noteGain * volume;
 
                 buffer[offset + i] = finalSample;
             }

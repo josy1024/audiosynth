@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using NAudio.Wave;
 
 namespace audiosynth
 {
     /// <summary>
     /// Master stereo audio provider for the Groovebox:
-    /// Coordinates the StepSequencer, MonoBassVoice, DrumMachine, and StereoChorus
-    /// into a synchronized stereo output stream.
+    /// Coordinates the StepSequencer, MonoBassVoice, DrumMachine, StereoChorus, chords, the BASS note loop
+    /// and the mic loops into a synchronized stereo output stream.
     /// </summary>
     public class MasterGrooveboxProvider : ISampleProvider
     {
@@ -19,17 +20,51 @@ namespace audiosynth
         public StereoChorus Chorus { get; }
         public PolyChordSynth Chords { get; }
 
+        /// <summary>Note loop on the BASS lane (v0.3.1).</summary>
+        public NoteLoopRecorder BassLoop { get; }
+
+        /// <summary>Mic loop A and B, one per pattern (v0.3.2).</summary>
+        public MicLoop MicLoopA { get; private set; }
+        public MicLoop MicLoopB { get; private set; }
+
+        /// <summary>Microphone samples at the engine rate, written by <see cref="MicInput"/>.</summary>
+        public FloatRingBuffer MicRing { get; }
+
         public float MasterVolume { get; set; } = 1.0f;
+
+        /// <summary>MIC GAIN as a factor (1 = 0 dB).</summary>
+        public float MicGain { get; set; } = 1.0f;
+        /// <summary>MIC VOL: mic loop playback level, 0…1.</summary>
+        public float MicLoopVolume { get; set; } = 1.0f;
+        /// <summary>MONITOR: hear the microphone through AudioSynth (headphones!).</summary>
+        public bool MicMonitor { get; set; }
+        /// <summary>FOLLOW SLOT: a mic loop only plays while its pattern plays.</summary>
+        public bool MicFollowSlot { get; set; } = true;
+
+        private volatile float micPeak;
+        /// <summary>Input peak after MIC GAIN (0…1+), falls slowly. Read by the UI meter.</summary>
+        public float MicPeak => micPeak;
 
         /// <summary>-6 dB on the summed bass + drums + chords before the limiter.</summary>
         public const float BusHeadroom = 0.5f;
+        /// <summary>Undoes <see cref="BusHeadroom"/> for the mic signal.</summary>
+        public const float MicBusBoost = 1f / BusHeadroom;
         public int ActiveStepIndex => Sequencer.IsRunning ? Sequencer.CurrentStepIndex : drumFreeRunStep;
 
+        /// <summary>Samples since the provider was created (audio thread).</summary>
+        public long SampleClock => sampleClock;
+
         private readonly ConcurrentQueue<NoteCommand> noteCommands = new ConcurrentQueue<NoteCommand>();
+        private readonly ConcurrentQueue<LoopCommand> loopCommands = new ConcurrentQueue<LoopCommand>();
+        private readonly List<(int id, double freq)> liveNotes = new();
         private readonly float[] monoVoiceBuffer = new float[1];
+        private float[] micBlock = new float[4096];
         private readonly int sampleRate;
+        private long sampleClock;
         private long drumFreeRunCounter = 0;
+        private long drumFreeRunLength = 0;
         private volatile int drumFreeRunStep = -1; // read by the UI timer via ActiveStepIndex
+        private bool wasRunning;
 
         public MasterGrooveboxProvider(int sampleRate = 44100)
         {
@@ -42,6 +77,13 @@ namespace audiosynth
             Drums = new DrumMachine(sampleRate) { IsEnabled = false };
             Chorus = new StereoChorus(sampleRate) { IsEnabled = false };
             Chords = new PolyChordSynth(sampleRate) { IsEnabled = false };
+            BassLoop = new NoteLoopRecorder(Sequencer);
+
+            // 4 bars at the slowest tempo (60 BPM = 16 s)
+            int maxMicSamples = (int)(MicLoop.MaxBars * 16 * (60.0 / (StepSequencer.MinBpm * 4.0)) * sampleRate) + 16;
+            MicLoopA = new MicLoop(maxMicSamples, () => Sequencer.StepSampleLength);
+            MicLoopB = new MicLoop(maxMicSamples, () => Sequencer.StepSampleLength);
+            MicRing = new FloatRingBuffer(sampleRate); // 1 s
 
             // Connect sequencer step trigger to drum machine
             Sequencer.StepTriggered += stepIndex =>
@@ -49,35 +91,93 @@ namespace audiosynth
                 Drums.TriggerStep(stepIndex);
             };
 
-            // Trigger polyphonic chord at the start of every 16-step bar
+            // Trigger polyphonic chord at the start of every 16-step bar; loops start on bar lines
             Sequencer.BarStarted += barIndex =>
             {
                 Chords.TriggerProgressionChord(Sequencer.BaseRootFrequency, Sequencer.TranspositionSemitones, barIndex);
+                BassLoop.OnBarStarted();
+                MicLoopA.OnBarStarted();
+                MicLoopB.OnBarStarted();
             };
+        }
+
+        /// <summary>Keep the recorded mic audio when the engine is rebuilt ("Reset Audio", new audio settings).</summary>
+        public void AdoptMicLoops(MasterGrooveboxProvider previous)
+        {
+            if (previous.sampleRate != sampleRate) return; // other rate: the loops would play at the wrong speed
+            MicLoopA = previous.MicLoopA;
+            MicLoopB = previous.MicLoopB;
+            MicLoopA.BindTempo(() => Sequencer.StepSampleLength);
+            MicLoopB.BindTempo(() => Sequencer.StepSampleLength);
         }
 
         /// <summary>Queue a note event; thread-safe. Applied at the start of the next audio block.</summary>
         public void Enqueue(NoteCommand command) => noteCommands.Enqueue(command);
 
-        private void ApplyQueuedNoteCommands()
+        /// <summary>Queue a loop switch event; thread-safe. Applied at the start of the next audio block.</summary>
+        public void Enqueue(LoopCommand command) => loopCommands.Enqueue(command);
+
+        /// <summary>The mic loop of the pattern that plays now (recording and clear/undo go there).</summary>
+        public MicLoop CurrentMicLoop => Sequencer.CurrentPatternChoice == SequencerPatternChoice.PatternA ? MicLoopA : MicLoopB;
+
+        private void ApplyQueuedCommands()
         {
+            while (loopCommands.TryDequeue(out var command))
+            {
+                LoopStateMachine loop = command.Target == LoopTarget.MicLoop ? CurrentMicLoop : BassLoop;
+                if (loop is MicLoop mic && command.Kind == LoopCommandKind.Toggle && mic.State == LoopState.Empty)
+                    mic.RequestedBars = command.MicBars;
+                switch (command.Kind)
+                {
+                    case LoopCommandKind.Toggle: loop.Toggle(); break;
+                    case LoopCommandKind.Clear: loop.Clear(); break;
+                    case LoopCommandKind.Undo: loop.Undo(); break;
+                }
+            }
+
             while (noteCommands.TryDequeue(out var command))
             {
+                int id = (int)command.Source;
                 switch (command.Action)
                 {
                     case NoteAction.NoteOn:
+                    {
                         BassVoice.Waveform = command.WaveType;
-                        BassVoice.NoteOn(command.Frequency);
+                        liveNotes.RemoveAll(n => n.id == id);
+                        bool legato = liveNotes.Count > 0 && BassVoice.IsActive;
+                        liveNotes.Add((id, command.Frequency));
+                        // Overlapping keys glide like a sequencer slide (acid core D9)
+                        if (legato) BassVoice.GlideTo(command.Frequency);
+                        else BassVoice.NoteOn(command.Frequency);
+                        BassLoop.NoteOn(id, command.Frequency, sampleClock);
                         break;
+                    }
                     case NoteAction.NoteOff:
-                        BassVoice.NoteOff();
+                    {
+                        int index = liveNotes.FindIndex(n => n.id == id);
+                        if (index >= 0)
+                        {
+                            bool wasSounding = index == liveNotes.Count - 1;
+                            liveNotes.RemoveAt(index);
+                            if (liveNotes.Count == 0) BassVoice.NoteOff();
+                            else if (wasSounding) BassVoice.GlideTo(liveNotes[^1].freq); // back to the key still held
+                        }
+                        else if (liveNotes.Count == 0)
+                        {
+                            BassVoice.NoteOff();
+                        }
+                        BassLoop.NoteOff(id, sampleClock, (long)(command.ReleaseDelayMs * 0.001 * sampleRate));
                         break;
+                    }
                     case NoteAction.UpdateNote:
                         BassVoice.Frequency = command.Frequency;
                         BassVoice.Waveform = command.WaveType;
                         break;
                 }
             }
+
+            // Live priority (loop pedal D13): while a key is down the sequencer leaves the bass voice alone
+            Sequencer.LiveNoteHeld = liveNotes.Count > 0;
         }
 
         /// <summary>One output sample from the summed layers: -6 dB headroom, master volume, tanh soft limiter.</summary>
@@ -87,16 +187,50 @@ namespace audiosynth
             return Math.Clamp(limited, -1.0f, 1.0f);
         }
 
+        /// <summary>Take this block's mic samples from the ring (zeros if the mic is late or off).</summary>
+        private void PullMicBlock(int frames)
+        {
+            if (micBlock.Length < frames) micBlock = new float[frames];
+            var span = micBlock.AsSpan(0, frames);
+            int got = MicRing.Read(span);
+            span.Slice(got).Clear();
+            // If the capture ran ahead (e.g. after a stall), drop the backlog so the delay stays short
+            MicRing.DropOldest(sampleRate / 10);
+
+            float gain = MicGain;
+            float peak = micPeak * 0.85f;
+            for (int i = 0; i < frames; i++)
+            {
+                float s = span[i] * gain;
+                span[i] = s;
+                float a = Math.Abs(s);
+                if (a > peak) peak = a;
+            }
+            micPeak = peak;
+        }
+
         public int Read(float[] buffer, int offset, int count)
         {
-            ApplyQueuedNoteCommands();
+            ApplyQueuedCommands();
 
             int frames = count / 2; // 2 channels (interleaved Left/Right)
+            PullMicBlock(frames);
 
             for (int i = 0; i < frames; i++)
             {
+                sampleClock++;
+                float mic = micBlock[i];
+
                 // 1. Advance sequencer clock by 1 sample frame (or free-run drum clock if seq is stopped)
-                if (Sequencer.IsRunning)
+                bool running = Sequencer.IsRunning;
+                if (running && !wasRunning)
+                {
+                    MicLoopA.Rewind();
+                    MicLoopB.Rewind();
+                }
+                wasRunning = running;
+
+                if (running)
                 {
                     Sequencer.AdvanceSample();
                     drumFreeRunCounter = 0;
@@ -104,24 +238,7 @@ namespace audiosynth
                 }
                 else if (Drums.IsEnabled)
                 {
-                    double bpm = Math.Max(40.0, Sequencer.BPM);
-                    long stepSamples = Math.Max(1, (long)((sampleRate * 60.0) / (bpm * 4.0)));
-                    if (drumFreeRunStep < 0)
-                    {
-                        drumFreeRunStep = 0;
-                        drumFreeRunCounter = 0;
-                        Drums.TriggerStep(0);
-                    }
-                    else
-                    {
-                        drumFreeRunCounter++;
-                        if (drumFreeRunCounter >= stepSamples)
-                        {
-                            drumFreeRunCounter = 0;
-                            drumFreeRunStep = (drumFreeRunStep + 1) % 16;
-                            Drums.TriggerStep(drumFreeRunStep);
-                        }
-                    }
+                    AdvanceDrumFreeRun();
                 }
                 else
                 {
@@ -140,12 +257,54 @@ namespace audiosynth
                 float drumSample = Drums.GetNextSample();
                 float chordSample = Chords.GetNextSample();
 
-                // 5. Mix bus: headroom -> master -> soft limiter (tanh); the clamp is only a safety net
-                buffer[offset + (i * 2)] = MixBus(leftBass + drumSample + chordSample, MasterVolume);
-                buffer[offset + (i * 2) + 1] = MixBus(rightBass + drumSample + chordSample, MasterVolume);
+                // 5. Mic loops (both run so their bar alignment holds; FOLLOW SLOT decides what you hear)
+                float micSample = 0f;
+                if (running)
+                {
+                    bool aIsCurrent = Sequencer.CurrentPatternChoice == SequencerPatternChoice.PatternA;
+                    float a = MicLoopA.Process(aIsCurrent || MicLoopA.IsRecording ? mic : 0f);
+                    float b = MicLoopB.Process(!aIsCurrent || MicLoopB.IsRecording ? mic : 0f);
+                    bool follow = MicFollowSlot;
+                    if (!follow || aIsCurrent) micSample += a;
+                    if (!follow || !aIsCurrent) micSample += b;
+                    micSample *= MicLoopVolume;
+                }
+                if (MicMonitor) micSample += mic;
+                // The bus headroom (0.5) is made for bass + drums + chords; the mic gets it back,
+                // so a mic peak of 0 dBFS reaches full scale.
+                micSample *= MicBusBoost;
+
+                // 6. Mix bus: headroom -> master -> soft limiter (tanh); the clamp is only a safety net
+                buffer[offset + (i * 2)] = MixBus(leftBass + drumSample + chordSample + micSample, MasterVolume);
+                buffer[offset + (i * 2) + 1] = MixBus(rightBass + drumSample + chordSample + micSample, MasterVolume);
             }
 
             return count;
+        }
+
+        /// <summary>Drums keep running (with swing) while the sequencer is stopped.</summary>
+        private void AdvanceDrumFreeRun()
+        {
+            double bpm = Math.Max(40.0, Sequencer.BPM);
+            long nominal = Math.Max(2, (long)((sampleRate * 60.0) / (bpm * 4.0)));
+            if (drumFreeRunStep < 0)
+            {
+                drumFreeRunStep = 0;
+                drumFreeRunCounter = 0;
+                drumFreeRunLength = StepSequencer.SwungStepLength(0, nominal, Sequencer.Swing);
+                Drums.TriggerStep(0);
+                return;
+            }
+
+            drumFreeRunCounter++;
+            if (drumFreeRunCounter >= drumFreeRunLength)
+            {
+                drumFreeRunCounter = 0;
+                int next = (drumFreeRunStep + 1) % 16;
+                drumFreeRunLength = StepSequencer.SwungStepLength(next, nominal, Sequencer.Swing);
+                drumFreeRunStep = next;
+                Drums.TriggerStep(next);
+            }
         }
     }
 }

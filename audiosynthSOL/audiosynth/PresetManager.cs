@@ -10,9 +10,9 @@ namespace audiosynth
     /// </summary>
     public class GrooveboxPreset
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
-        /// <summary>1 = up to v0.1.x (no gates, no drum/chorus bypass, no octave); 2 = complete state.</summary>
+        /// <summary>1 = up to v0.1.x (no gates, no drum/chorus bypass, no octave); 2 = complete state; 3 = acid core (accent/slide/octave per step, swing, drive).</summary>
         public int PresetVersion { get; set; } = 1;
         public string Name { get; set; } = "Custom Preset";
         public bool SoundShapingEnabled { get; set; } = true;
@@ -59,6 +59,28 @@ namespace audiosynth
         public bool[]? PatternBActive { get; set; }
         public int[]? PatternBNotes { get; set; }
         public float[]? PatternBGates { get; set; }
+
+        // Acid core (v3)
+        public bool[]? PatternAAccents { get; set; }
+        public bool[]? PatternASlides { get; set; }
+        public int[]? PatternAOctaves { get; set; }
+        public bool[]? PatternBAccents { get; set; }
+        public bool[]? PatternBSlides { get; set; }
+        public int[]? PatternBOctaves { get; set; }
+        /// <summary>SWING, 50 (straight) … 75 %.</summary>
+        public float Swing { get; set; } = 50f;
+        public bool SwingBypassed { get; set; } = false;
+        /// <summary>DRIVE, 0 … 100 %.</summary>
+        public float Drive { get; set; } = 0f;
+        public bool DriveBypassed { get; set; } = false;
+        /// <summary>ACCENT (extra filter envelope on accented steps), 0 … 100 %.</summary>
+        public float AccentAmount { get; set; } = 50f;
+        public bool AccentBypassed { get; set; } = false;
+        /// <summary>SLIDE glide time, 10 … 200 ms.</summary>
+        public float SlideTimeMs { get; set; } = 60f;
+        /// <summary>SEQ VOL: bass line level, 0 … 100 %.</summary>
+        public float SeqVol { get; set; } = 100f;
+        public bool SeqVolBypassed { get; set; } = false;
 
         // Drums
         public bool DrumsEnabled { get; set; } = false;
@@ -166,14 +188,50 @@ namespace audiosynth
             File.Move(tmp, filePath, overwrite: true);
         }
 
-        /// <summary>Steps from preset arrays; gates fall back to <paramref name="defaultGate"/> for v1 presets.</summary>
-        public static SequencerStep[]? BuildSteps(bool[]? active, int[]? notes, float[]? gates, float defaultGate)
+        /// <summary>
+        /// Steps from preset arrays; gates fall back to <paramref name="defaultGate"/> for v1 presets,
+        /// accents/slides/octaves to off/off/0 for v1 and v2 presets.
+        /// </summary>
+        public static SequencerStep[]? BuildSteps(bool[]? active, int[]? notes, float[]? gates, float defaultGate,
+            bool[]? accents = null, bool[]? slides = null, int[]? octaves = null)
         {
             if (active is not { Length: 16 } || notes is not { Length: 16 }) return null;
             return Enumerable.Range(0, 16)
-                .Select(i => new SequencerStep(active[i], notes[i], gates is { Length: 16 } ? gates[i] : defaultGate))
+                .Select(i => new SequencerStep(
+                    active[i], notes[i],
+                    gates is { Length: 16 } ? gates[i] : defaultGate,
+                    accents is { Length: 16 } && accents[i],
+                    slides is { Length: 16 } && slides[i],
+                    octaves is { Length: 16 } ? octaves[i] : 0))
                 .ToArray();
         }
+
+        /// <summary>Write a pattern into the preset's A or B arrays (all v3 fields).</summary>
+        public static void StoreSteps(GrooveboxPreset p, SequencerPatternChoice choice, SequencerStep[] steps)
+        {
+            var active = steps.Select(s => s.Active).ToArray();
+            var notes = steps.Select(s => s.NoteOffset).ToArray();
+            var gates = steps.Select(s => s.GateLength).ToArray();
+            var accents = steps.Select(s => s.Accent).ToArray();
+            var slides = steps.Select(s => s.Slide).ToArray();
+            var octaves = steps.Select(s => s.Octave).ToArray();
+            if (choice == SequencerPatternChoice.PatternA)
+            {
+                p.PatternAActive = active; p.PatternANotes = notes; p.PatternAGates = gates;
+                p.PatternAAccents = accents; p.PatternASlides = slides; p.PatternAOctaves = octaves;
+            }
+            else
+            {
+                p.PatternBActive = active; p.PatternBNotes = notes; p.PatternBGates = gates;
+                p.PatternBAccents = accents; p.PatternBSlides = slides; p.PatternBOctaves = octaves;
+            }
+        }
+
+        public static SequencerStep[]? StepsA(GrooveboxPreset p) =>
+            BuildSteps(p.PatternAActive, p.PatternANotes, p.PatternAGates, 0.65f, p.PatternAAccents, p.PatternASlides, p.PatternAOctaves);
+
+        public static SequencerStep[]? StepsB(GrooveboxPreset p) =>
+            BuildSteps(p.PatternBActive, p.PatternBNotes, p.PatternBGates, 0.55f, p.PatternBAccents, p.PatternBSlides, p.PatternBOctaves);
 
         /// <summary>Clamp every value into its knob/control range and drop arrays with the wrong length.</summary>
         public static GrooveboxPreset Sanitize(GrooveboxPreset p)
@@ -200,7 +258,7 @@ namespace audiosynth
             p.AmpSustain = Clamp(p.AmpSustain, 0f, 100f, 45f);
             p.AmpRelease = Clamp(p.AmpRelease, 0.02f, 0.8f, 0.12f);
 
-            p.Bpm = Math.Clamp(p.Bpm, 70, 175);
+            p.Bpm = Math.Clamp(p.Bpm, (int)StepSequencer.MinBpm, (int)StepSequencer.MaxBpm);
             p.PatternChoice = Math.Clamp(p.PatternChoice, 0, 1);
             p.TranspositionSemitones = Math.Clamp(p.TranspositionSemitones, -24, 24);
             p.Arrangement = Math.Clamp(p.Arrangement, 0, 3);
@@ -210,6 +268,17 @@ namespace audiosynth
             p.PatternBActive = Length(p.PatternBActive, 16);
             p.PatternBNotes = ClampNotes(Length(p.PatternBNotes, 16));
             p.PatternBGates = ClampGates(Length(p.PatternBGates, 16));
+            p.PatternAAccents = Length(p.PatternAAccents, 16);
+            p.PatternASlides = Length(p.PatternASlides, 16);
+            p.PatternAOctaves = Length(p.PatternAOctaves, 16)?.Select(v => Math.Clamp(v, -1, 1)).ToArray();
+            p.PatternBAccents = Length(p.PatternBAccents, 16);
+            p.PatternBSlides = Length(p.PatternBSlides, 16);
+            p.PatternBOctaves = Length(p.PatternBOctaves, 16)?.Select(v => Math.Clamp(v, -1, 1)).ToArray();
+            p.Swing = Clamp(p.Swing, 50f, 75f, 50f);
+            p.Drive = Clamp(p.Drive, 0f, 100f, 0f);
+            p.AccentAmount = Clamp(p.AccentAmount, 0f, 100f, 50f);
+            p.SlideTimeMs = Clamp(p.SlideTimeMs, 10f, 200f, 60f);
+            p.SeqVol = Clamp(p.SeqVol, 0f, 100f, 100f);
 
             p.DrumPattern = Math.Clamp(p.DrumPattern, 0, 5);
             p.DrumMasterVol = Clamp(p.DrumMasterVol, 0f, 100f, 80f);
@@ -260,6 +329,18 @@ namespace audiosynth
                     Sub1Pitch = -12f,
                     Sub1Wave = 1, // Square
                     Bpm = 132,
+                    // A real acid line: accents on 1/5/11, slides into 4 and 12, octave jump on 7
+                    PatternAActive = new[] { true, true, true, true, true, false, true, true, true, true, true, true, true, true, true, false },
+                    PatternANotes = new[] { 0, 0, 12, 3, 0, 0, 0, 10, 0, 0, 12, 7, 3, 5, 7, 0 },
+                    PatternAGates = new[] { 0.5f, 0.4f, 0.6f, 0.5f, 0.5f, 0.5f, 0.6f, 0.4f, 0.5f, 0.4f, 0.6f, 0.5f, 0.4f, 0.4f, 0.7f, 0.5f },
+                    PatternAAccents = Enumerable.Range(0, 16).Select(i => i is 0 or 4 or 10).ToArray(),
+                    PatternASlides = Enumerable.Range(0, 16).Select(i => i is 2 or 10).ToArray(),
+                    PatternAOctaves = Enumerable.Range(0, 16).Select(i => i == 6 ? 1 : 0).ToArray(),
+                    PatternChoice = 0,
+                    AccentAmount = 70f,
+                    SlideTimeMs = 60f,
+                    Swing = 54f,
+                    Drive = 20f,
                     DrumsEnabled = true,
                     DrumPattern = (int)DrumPatternType.House,
                     ChorusEnabled = false,

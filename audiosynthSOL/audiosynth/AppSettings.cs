@@ -16,6 +16,8 @@ namespace audiosynth
         public string OutputDeviceName { get; set; } = "";
         public int SampleRateHz { get; set; } = 44100;
         public int LatencyMs { get; set; } = 30;
+        /// <summary>Mic loop timing correction on top of the automatic latency compensation (-200 … 200 ms).</summary>
+        public int MicOffsetMs { get; set; } = 0;
     }
 
     public sealed class UserInterfaceSettings
@@ -58,7 +60,7 @@ namespace audiosynth
         /// <summary>Keys that already have another job; they cannot be note keys.</summary>
         public static readonly Keys[] ReservedKeys =
         {
-            Keys.X, Keys.Space, Keys.Oemplus, Keys.OemMinus, Keys.Add, Keys.Subtract,
+            Keys.X, Keys.D1, Keys.D2, Keys.D3, Keys.D5, Keys.NumPad1, Keys.NumPad2, Keys.NumPad3, Keys.NumPad5, Keys.Space, Keys.Oemplus, Keys.OemMinus, Keys.Add, Keys.Subtract,
             Keys.MediaNextTrack, Keys.MediaPreviousTrack
         };
 
@@ -101,6 +103,13 @@ namespace audiosynth
                 Audio.LatencyMs = latency;
             }
 
+            int micOffset = Math.Clamp(Audio.MicOffsetMs, -200, 200);
+            if (micOffset != Audio.MicOffsetMs)
+            {
+                warnings.Add($"Audio:MicOffsetMs {Audio.MicOffsetMs} → {micOffset} (range -200…200)");
+                Audio.MicOffsetMs = micOffset;
+            }
+
             if (ComputerKeyboard.NoteBindings == null || ComputerKeyboard.NoteBindings.Count == 0)
                 ComputerKeyboard.NoteBindings = DefaultNoteBindings();
 
@@ -120,7 +129,7 @@ namespace audiosynth
                 }
                 if (ReservedKeys.Contains(key))
                 {
-                    warnings.Add($"ComputerKeyboard:NoteBindings: key \"{name}\" is reserved (wave/drum/octave), ignored");
+                    warnings.Add($"ComputerKeyboard:NoteBindings: key \"{name}\" is reserved (wave/loop/drum/octave), ignored");
                     continue;
                 }
                 if (note < 0 || note > 127)

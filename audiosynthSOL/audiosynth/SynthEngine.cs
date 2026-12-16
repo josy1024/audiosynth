@@ -77,7 +77,9 @@ namespace audiosynth
         {
             StopPlayback();
             if (newOptions != null) Options = newOptions;
+            var previous = Groovebox;
             Groovebox = new MasterGrooveboxProvider(SampleRate);
+            Groovebox.AdoptMicLoops(previous);
             StartOutput();
         }
 

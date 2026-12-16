@@ -144,6 +144,7 @@ namespace audiosynth
                 ResetAudio(newAudio);
                 message = "Settings reloaded — audio output restarted";
             }
+            ApplyMicSettingsToEngine(); // mic offset may have changed
             ShowSettingsMessage(message, warnings);
         }
 
