@@ -27,6 +27,12 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
+- [x] PO-32 drum step recorder and synthesized clap voice (v0.1.0)
+- [x] Polyphonic chord / pad layer and arrangement chains (v0.1.0)
+- [x] Factory and JSON presets (v0.1.0)
+- [x] Full dual ADSR and LPF controls (v0.1.0)
+- [x] Live spectrum cutoff marker (v0.1.0)
+- [x] Shift / Ctrl fractional fine tuning (v0.1.0)
 - [x] FFT frequency analysis
 - [x] GUI overhaul
 - [x] Rotary knobs

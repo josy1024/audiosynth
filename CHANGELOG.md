@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 When cutting a release, the GitHub Release workflow automatically extracts the matching `## [vX.Y.Z]` section from this file. See [RELEASING.md](RELEASING.md) for the full release process.
 
 ## [Unreleased]
+
+---
+
+## [v0.1.0]
 ### Added
 - **PO-32 Inspired Drum Step Recorder & Clap Voice**: Added synthesized 3-burst `Clap` voice and a `4 × 16` editable drum step grid (`KICK`, `SNARE`, `HAT`, `CLAP`, `● REC`) with live `Space` / click punch-in recording in `DrumMachine` and `KeyPlayerForm`.
 - **Polyphonic Chord / Pad Layer (`PolyChordSynth`)**: 4-voice detuned Saw pad with 12 dB LPF, Pad ADSR, `Chord Vol`, and 4 progression modes (`Minor Pad`, `Acid Fifths`, `Deep 7th Pad`, `Octave Unison`) synced to bar boundaries and transposition.
