@@ -66,9 +66,15 @@
             txtArpOffsets = new TextBox();
             btnApplyArp = new Button();
             lblStepsHeader = new Label();
+            btnModeBass = new Button();
+            btnModeKick = new Button();
+            btnModeSnare = new Button();
+            btnModeHat = new Button();
+            btnModeClap = new Button();
+            btnDrumRecord = new Button();
             pnlStepIndicators = new Panel();
 
-            // Group 3: Backing Drums & Master FX
+            // Group 3: Backing Drums, Chords & Master FX
             grpBackingFx = new GroupBox();
             btnDrumsToggle = new Button();
             lblDrumPattern = new Label();
@@ -81,6 +87,19 @@
             btnChorusToggle = new Button();
             knobChorusDepth = new KnobControl();
             knobMasterVol = new KnobControl();
+            btnChordsToggle = new Button();
+            cboChordProg = new ComboBox();
+            lblChordVol = new Label();
+            trackBarChordVol = new TrackBar();
+
+            // Arrangement & Presets Bar
+            pnlArrangePresets = new Panel();
+            lblArrange = new Label();
+            cboArrangement = new ComboBox();
+            lblPreset = new Label();
+            cboFactoryPreset = new ComboBox();
+            btnSavePreset = new Button();
+            btnLoadPreset = new Button();
 
             // Footer
             textBoxHistory = new TextBox();
@@ -560,7 +579,12 @@
             grpSequencer.Controls.Add(lblArpTitle);
             grpSequencer.Controls.Add(txtArpOffsets);
             grpSequencer.Controls.Add(btnApplyArp);
-            grpSequencer.Controls.Add(lblStepsHeader);
+            grpSequencer.Controls.Add(btnModeBass);
+            grpSequencer.Controls.Add(btnModeKick);
+            grpSequencer.Controls.Add(btnModeSnare);
+            grpSequencer.Controls.Add(btnModeHat);
+            grpSequencer.Controls.Add(btnModeClap);
+            grpSequencer.Controls.Add(btnDrumRecord);
             grpSequencer.Controls.Add(pnlStepIndicators);
             grpSequencer.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             grpSequencer.Location = new Point(348, 138);
@@ -696,19 +720,84 @@
             btnApplyArp.UseVisualStyleBackColor = true;
             btnApplyArp.Click += btnApplyArp_Click;
 
-            // 16-Step Clickable Drum Machine Buttons
-            lblStepsHeader.AutoSize = true;
-            lblStepsHeader.Font = new Font("Segoe UI", 8F);
-            lblStepsHeader.Location = new Point(14, 221);
-            lblStepsHeader.Name = "lblStepsHeader";
-            lblStepsHeader.Size = new Size(295, 13);
-            lblStepsHeader.Text = "Click Step to Toggle ON/OFF (Right-click to shift note):";
+            // PO-32 Inspired Drum Step Recorder / Bass Step Mode Strip
+            btnModeBass.BackColor = Color.FromArgb(40, 120, 200);
+            btnModeBass.FlatStyle = FlatStyle.Flat;
+            btnModeBass.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            btnModeBass.ForeColor = Color.White;
+            btnModeBass.Location = new Point(14, 222);
+            btnModeBass.Name = "btnModeBass";
+            btnModeBass.Size = new Size(44, 22);
+            btnModeBass.TabStop = false;
+            btnModeBass.Text = "BASS";
+            btnModeBass.UseVisualStyleBackColor = false;
+            btnModeBass.Click += btnStepMode_Click;
+
+            btnModeKick.BackColor = Color.FromArgb(55, 60, 70);
+            btnModeKick.FlatStyle = FlatStyle.Flat;
+            btnModeKick.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            btnModeKick.ForeColor = Color.White;
+            btnModeKick.Location = new Point(60, 222);
+            btnModeKick.Name = "btnModeKick";
+            btnModeKick.Size = new Size(46, 22);
+            btnModeKick.TabStop = false;
+            btnModeKick.Text = "KICK";
+            btnModeKick.UseVisualStyleBackColor = false;
+            btnModeKick.Click += btnStepMode_Click;
+
+            btnModeSnare.BackColor = Color.FromArgb(55, 60, 70);
+            btnModeSnare.FlatStyle = FlatStyle.Flat;
+            btnModeSnare.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            btnModeSnare.ForeColor = Color.White;
+            btnModeSnare.Location = new Point(108, 222);
+            btnModeSnare.Name = "btnModeSnare";
+            btnModeSnare.Size = new Size(50, 22);
+            btnModeSnare.TabStop = false;
+            btnModeSnare.Text = "SNARE";
+            btnModeSnare.UseVisualStyleBackColor = false;
+            btnModeSnare.Click += btnStepMode_Click;
+
+            btnModeHat.BackColor = Color.FromArgb(55, 60, 70);
+            btnModeHat.FlatStyle = FlatStyle.Flat;
+            btnModeHat.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            btnModeHat.ForeColor = Color.White;
+            btnModeHat.Location = new Point(160, 222);
+            btnModeHat.Name = "btnModeHat";
+            btnModeHat.Size = new Size(42, 22);
+            btnModeHat.TabStop = false;
+            btnModeHat.Text = "HAT";
+            btnModeHat.UseVisualStyleBackColor = false;
+            btnModeHat.Click += btnStepMode_Click;
+
+            btnModeClap.BackColor = Color.FromArgb(55, 60, 70);
+            btnModeClap.FlatStyle = FlatStyle.Flat;
+            btnModeClap.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            btnModeClap.ForeColor = Color.White;
+            btnModeClap.Location = new Point(204, 222);
+            btnModeClap.Name = "btnModeClap";
+            btnModeClap.Size = new Size(46, 22);
+            btnModeClap.TabStop = false;
+            btnModeClap.Text = "CLAP";
+            btnModeClap.UseVisualStyleBackColor = false;
+            btnModeClap.Click += btnStepMode_Click;
+
+            btnDrumRecord.BackColor = Color.FromArgb(65, 45, 45);
+            btnDrumRecord.FlatStyle = FlatStyle.Flat;
+            btnDrumRecord.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            btnDrumRecord.ForeColor = Color.White;
+            btnDrumRecord.Location = new Point(256, 222);
+            btnDrumRecord.Name = "btnDrumRecord";
+            btnDrumRecord.Size = new Size(65, 22);
+            btnDrumRecord.TabStop = false;
+            btnDrumRecord.Text = "● REC";
+            btnDrumRecord.UseVisualStyleBackColor = false;
+            btnDrumRecord.Click += btnDrumRecord_Click;
 
             pnlStepIndicators.BackColor = Color.FromArgb(20, 24, 28);
             pnlStepIndicators.BorderStyle = BorderStyle.FixedSingle;
-            pnlStepIndicators.Location = new Point(14, 237);
+            pnlStepIndicators.Location = new Point(14, 248);
             pnlStepIndicators.Name = "pnlStepIndicators";
-            pnlStepIndicators.Size = new Size(307, 148);
+            pnlStepIndicators.Size = new Size(307, 138);
             pnlStepIndicators.TabIndex = 11;
 
             // -------------------------------------------------------------
@@ -724,6 +813,10 @@
             grpBackingFx.Controls.Add(btnChorusToggle);
             grpBackingFx.Controls.Add(knobChorusDepth);
             grpBackingFx.Controls.Add(knobMasterVol);
+            grpBackingFx.Controls.Add(btnChordsToggle);
+            grpBackingFx.Controls.Add(cboChordProg);
+            grpBackingFx.Controls.Add(lblChordVol);
+            grpBackingFx.Controls.Add(trackBarChordVol);
             grpBackingFx.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             grpBackingFx.Location = new Point(692, 138);
             grpBackingFx.Name = "grpBackingFx";
@@ -859,28 +952,123 @@
             knobMasterVol.ValueChanged += knobMasterVol_ValueChanged;
             knobMasterVol.DescriptionHovered += OnKnobHovered;
 
+            // Polyphonic Chord / Pad Layer (Bottom of Group 3)
+            btnChordsToggle.BackColor = Color.FromArgb(70, 75, 85);
+            btnChordsToggle.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnChordsToggle.ForeColor = Color.White;
+            btnChordsToggle.Location = new Point(12, 314);
+            btnChordsToggle.Name = "btnChordsToggle";
+            btnChordsToggle.Size = new Size(142, 26);
+            btnChordsToggle.TabStop = false;
+            btnChordsToggle.Text = "⚪ CHORDS: OFF";
+            btnChordsToggle.UseVisualStyleBackColor = false;
+            btnChordsToggle.Click += btnChordsToggle_Click;
+
+            cboChordProg.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboChordProg.Font = new Font("Segoe UI", 8.25F);
+            cboChordProg.FormattingEnabled = true;
+            cboChordProg.Location = new Point(160, 316);
+            cboChordProg.Name = "cboChordProg";
+            cboChordProg.Size = new Size(153, 21);
+            cboChordProg.TabStop = false;
+            cboChordProg.SelectedIndexChanged += cboChordProg_SelectedIndexChanged;
+
+            lblChordVol.AutoSize = true;
+            lblChordVol.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            lblChordVol.Location = new Point(12, 350);
+            lblChordVol.Name = "lblChordVol";
+            lblChordVol.Text = "Chord Vol: 45%";
+
+            ((System.ComponentModel.ISupportInitialize)trackBarChordVol).BeginInit();
+            trackBarChordVol.AutoSize = false;
+            trackBarChordVol.Location = new Point(108, 346);
+            trackBarChordVol.Maximum = 100;
+            trackBarChordVol.Minimum = 0;
+            trackBarChordVol.Name = "trackBarChordVol";
+            trackBarChordVol.Size = new Size(205, 26);
+            trackBarChordVol.TabStop = false;
+            trackBarChordVol.TickFrequency = 20;
+            trackBarChordVol.Value = 45;
+            trackBarChordVol.Scroll += trackBarChordVol_Scroll;
+            ((System.ComponentModel.ISupportInitialize)trackBarChordVol).EndInit();
+
+            // -------------------------------------------------------------
+            // ARRANGEMENT & PRESETS BAR
+            // -------------------------------------------------------------
+            pnlArrangePresets.BackColor = Color.FromArgb(232, 236, 242);
+            pnlArrangePresets.BorderStyle = BorderStyle.FixedSingle;
+            pnlArrangePresets.Location = new Point(14, 544);
+            pnlArrangePresets.Name = "pnlArrangePresets";
+            pnlArrangePresets.Size = new Size(1003, 34);
+            pnlArrangePresets.Controls.Add(lblArrange);
+            pnlArrangePresets.Controls.Add(cboArrangement);
+            pnlArrangePresets.Controls.Add(lblPreset);
+            pnlArrangePresets.Controls.Add(cboFactoryPreset);
+            pnlArrangePresets.Controls.Add(btnSavePreset);
+            pnlArrangePresets.Controls.Add(btnLoadPreset);
+
+            lblArrange.AutoSize = true;
+            lblArrange.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            lblArrange.Location = new Point(10, 9);
+            lblArrange.Text = "Arrangement:";
+
+            cboArrangement.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboArrangement.Font = new Font("Segoe UI", 8.5F);
+            cboArrangement.Location = new Point(98, 6);
+            cboArrangement.Size = new Size(225, 21);
+            cboArrangement.TabStop = false;
+            cboArrangement.SelectedIndexChanged += cboArrangement_SelectedIndexChanged;
+
+            lblPreset.AutoSize = true;
+            lblPreset.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            lblPreset.Location = new Point(350, 9);
+            lblPreset.Text = "Preset:";
+
+            cboFactoryPreset.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboFactoryPreset.Font = new Font("Segoe UI", 8.5F);
+            cboFactoryPreset.Location = new Point(400, 6);
+            cboFactoryPreset.Size = new Size(210, 21);
+            cboFactoryPreset.TabStop = false;
+            cboFactoryPreset.SelectedIndexChanged += cboFactoryPreset_SelectedIndexChanged;
+
+            btnSavePreset.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnSavePreset.Location = new Point(625, 5);
+            btnSavePreset.Size = new Size(110, 24);
+            btnSavePreset.TabStop = false;
+            btnSavePreset.Text = "Save JSON...";
+            btnSavePreset.UseVisualStyleBackColor = true;
+            btnSavePreset.Click += btnSavePreset_Click;
+
+            btnLoadPreset.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            btnLoadPreset.Location = new Point(742, 5);
+            btnLoadPreset.Size = new Size(110, 24);
+            btnLoadPreset.TabStop = false;
+            btnLoadPreset.Text = "Load JSON...";
+            btnLoadPreset.UseVisualStyleBackColor = true;
+            btnLoadPreset.Click += btnLoadPreset_Click;
+
             // -------------------------------------------------------------
             // FOOTER: NOTE HISTORY & PERFORMANCE TIPS
             // -------------------------------------------------------------
             textBoxHistory.BackColor = Color.FromArgb(245, 247, 250);
             textBoxHistory.Font = new Font("Consolas", 8.5F);
-            textBoxHistory.Location = new Point(14, 550);
+            textBoxHistory.Location = new Point(14, 584);
             textBoxHistory.Multiline = true;
             textBoxHistory.Name = "textBoxHistory";
             textBoxHistory.ReadOnly = true;
             textBoxHistory.ScrollBars = ScrollBars.Vertical;
-            textBoxHistory.Size = new Size(325, 125);
+            textBoxHistory.Size = new Size(325, 114);
             textBoxHistory.TabIndex = 14;
             textBoxHistory.TabStop = false;
 
             lblFooterInfo.BorderStyle = BorderStyle.FixedSingle;
             lblFooterInfo.Font = new Font("Segoe UI", 9F);
-            lblFooterInfo.Location = new Point(348, 550);
+            lblFooterInfo.Location = new Point(348, 584);
             lblFooterInfo.Name = "lblFooterInfo";
             lblFooterInfo.Padding = new Padding(8);
-            lblFooterInfo.Size = new Size(669, 125);
+            lblFooterInfo.Size = new Size(669, 114);
             lblFooterInfo.TabIndex = 15;
-            lblFooterInfo.Text = "Keyboard Mapping: C, D, E, F, G, A, B  |  Sharps: Q (C#), W (D#), V (F#), T (G#), U (A#)\r\n  Octaves: Press [-] / [+] buttons or MediaPrev / MediaNext keys\r\n\r\nWorkflow:\r\n  * Clean Start: Plays raw Saw wave! Sub-oscillators, Drums & Chorus start OFF for complete purity.\r\n  * Knobs: Row 1 = Cutoff, Resonance, Env Depth, Env Decay! Right-click any knob to BYPASS it.\r\n  * Arp / Interval Copier: Type custom intervals (e.g. 0, 12, 2) and click Arp/Copy to pattern steps!";
+            lblFooterInfo.Text = "Keyboard: C, D, E, F, G, A, B | Sharps: Q, W, V, T, U | Octaves: [-] / [+] | Shift/Ctrl + Drag Knob = Fine Tuning\r\nPO-32 Drum Recorder: Select KICK / SNARE / HAT / CLAP to edit steps, or arm ● REC and press Space to punch live hits!\r\nTrack Building: Enable CHORDS + Arrangement Chain (A->B / 12-Bar), or load/save full Groovebox Presets above.";
 
             // Invisible legacy controls for backward compatibility
             btnSoundShapingToggle.Visible = false;
@@ -910,9 +1098,10 @@
             // KeyPlayerForm
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1034, 690);
+            ClientSize = new Size(1034, 710);
             Controls.Add(lblFooterInfo);
             Controls.Add(textBoxHistory);
+            Controls.Add(pnlArrangePresets);
             Controls.Add(grpBackingFx);
             Controls.Add(grpSequencer);
             Controls.Add(grpSynth);
@@ -1018,6 +1207,12 @@
         private TextBox txtArpOffsets;
         private Button btnApplyArp;
         private Label lblStepsHeader;
+        private Button btnModeBass;
+        private Button btnModeKick;
+        private Button btnModeSnare;
+        private Button btnModeHat;
+        private Button btnModeClap;
+        private Button btnDrumRecord;
         private Panel pnlStepIndicators;
 
         private GroupBox grpBackingFx;
@@ -1032,6 +1227,18 @@
         private KnobControl knobSnareHatVol;
         private KnobControl knobChorusDepth;
         private KnobControl knobMasterVol;
+        private Button btnChordsToggle;
+        private ComboBox cboChordProg;
+        private Label lblChordVol;
+        private TrackBar trackBarChordVol;
+
+        private Panel pnlArrangePresets;
+        private Label lblArrange;
+        private ComboBox cboArrangement;
+        private Label lblPreset;
+        private ComboBox cboFactoryPreset;
+        private Button btnSavePreset;
+        private Button btnLoadPreset;
 
         private TextBox textBoxHistory;
         private Label lblFooterInfo;

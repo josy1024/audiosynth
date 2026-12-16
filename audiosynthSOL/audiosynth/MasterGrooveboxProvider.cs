@@ -16,8 +16,12 @@ namespace audiosynth
         public StepSequencer Sequencer { get; }
         public DrumMachine Drums { get; }
         public StereoChorus Chorus { get; }
+        public PolyChordSynth Chords { get; }
 
         public float MasterVolume { get; set; } = 0.85f;
+        public int ActiveStepIndex => Sequencer.IsRunning ? Sequencer.CurrentStepIndex : drumFreeRunStep;
+
+        public event Action<int>? DrumFreeRunStepTriggered;
 
         private readonly float[] monoVoiceBuffer = new float[1];
         private readonly int sampleRate;
@@ -34,11 +38,18 @@ namespace audiosynth
             Sequencer = new StepSequencer(BassVoice, sampleRate);
             Drums = new DrumMachine(sampleRate) { IsEnabled = false };
             Chorus = new StereoChorus(sampleRate) { IsEnabled = false };
+            Chords = new PolyChordSynth(sampleRate) { IsEnabled = false };
 
             // Connect sequencer step trigger to drum machine
             Sequencer.StepTriggered += stepIndex =>
             {
                 Drums.TriggerStep(stepIndex);
+            };
+
+            // Trigger polyphonic chord at the start of every 16-step bar
+            Sequencer.BarStarted += barIndex =>
+            {
+                Chords.TriggerProgressionChord(Sequencer.BaseRootFrequency, Sequencer.TranspositionSemitones, barIndex);
             };
         }
 
@@ -64,6 +75,7 @@ namespace audiosynth
                         drumFreeRunStep = 0;
                         drumFreeRunCounter = 0;
                         Drums.TriggerStep(0);
+                        DrumFreeRunStepTriggered?.Invoke(0);
                     }
                     else
                     {
@@ -73,6 +85,7 @@ namespace audiosynth
                             drumFreeRunCounter = 0;
                             drumFreeRunStep = (drumFreeRunStep + 1) % 16;
                             Drums.TriggerStep(drumFreeRunStep);
+                            DrumFreeRunStepTriggered?.Invoke(drumFreeRunStep);
                         }
                     }
                 }
@@ -89,12 +102,13 @@ namespace audiosynth
                 // 3. Process bass through Stereo Chorus
                 Chorus.Process(bassSample, out float leftBass, out float rightBass);
 
-                // 4. Read 1 sample from Drum Machine
+                // 4. Read 1 sample from Drum Machine & Polyphonic Chord Synth
                 float drumSample = Drums.GetNextSample();
+                float chordSample = Chords.GetNextSample();
 
                 // 5. Interleave stereo output
-                float leftOut = (leftBass + drumSample) * MasterVolume;
-                float rightOut = (rightBass + drumSample) * MasterVolume;
+                float leftOut = (leftBass + drumSample + chordSample) * MasterVolume;
+                float rightOut = (rightBass + drumSample + chordSample) * MasterVolume;
 
                 // Soft limiter clamp for master safety
                 buffer[offset + (i * 2)] = Math.Clamp(leftOut, -1.0f, 1.0f);

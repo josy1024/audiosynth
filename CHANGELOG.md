@@ -4,6 +4,23 @@ All notable changes to this project are documented in this file.
 When cutting a release, the GitHub Release workflow automatically extracts the matching `## [vX.Y.Z]` section from this file. See [RELEASING.md](RELEASING.md) for the full release process.
 
 ## [Unreleased]
+### Added
+- **PO-32 Inspired Drum Step Recorder & Clap Voice**: Added synthesized 3-burst `Clap` voice and a `4 × 16` editable drum step grid (`KICK`, `SNARE`, `HAT`, `CLAP`, `● REC`) with live `Space` / click punch-in recording in `DrumMachine` and `KeyPlayerForm`.
+- **Polyphonic Chord / Pad Layer (`PolyChordSynth`)**: 4-voice detuned Saw pad with 12 dB LPF, Pad ADSR, `Chord Vol`, and 4 progression modes (`Minor Pad`, `Acid Fifths`, `Deep 7th Pad`, `Octave Unison`) synced to bar boundaries and transposition.
+- **Arrangement Chains (`ArrangementMode`)**: Automatic bar-level switching (`Manual`, `Chain: A -> B`, `Chain: A -> A -> B -> B`, `12-Bar (Root -> 4th -> 5th)`).
+- **Factory & JSON Presets (`PresetManager`)**: 4 factory presets plus `Save JSON...` / `Load JSON...` for full Groovebox state persistence.
+- **Full Dual ADSR & Filter Controls**: Exposed `FLT ATK`, `FLT SUS`, `AMP ATK`, `AMP DEC`, `AMP SUS`, bipolar `ENV DEPTH` (`-6.5..+6.5 oct`), `24dB / 12dB LPF` slope toggle, and a live dual-envelope meter (`pnlEnvMeter`).
+- **Spectrum Cutoff Marker**: Live dashed `LPF <Hz>` cutoff frequency line rendered on `SpectrumViewer`.
+- **Shift / Ctrl ("Between-Step") Fine Tuning**: `KnobControl.SnapToInteger` snaps pitch knobs (`-24..+24 st`) to whole semitones normally and enables fine micro-pitch / fractional tuning when holding `Shift` or `Ctrl`.
+
+### Changed
+- Replaced overlapping WinForms `ToolTip` popups and spectrum overlay with the dedicated `lblStatusBar` below `WaveformViewer` and `SpectrumViewer`.
+- Fixed Group 2 (`grpSequencer`) vertical spacing (`trackBarBpm.AutoSize = false`) and shortened sub-wave dropdown labels to prevent clipping.
+- Upgraded `DrumMachine` Kick synthesis (`220 Hz → 52 Hz` sweep + `Math.Tanh` saturation + attack click) for clear audibility.
+
+### Fixed
+- Fixed `NullReferenceException` on startup when `cboFactoryPreset` triggered `ApplyPreset` before `BuildInteractiveStepButtons()` initialized `stepButtons[]`.
+- Filtered modifier keys (`Shift`, `Ctrl`, `Alt`, `Win`) from `KeyUp` history logging.
 
 ---
 

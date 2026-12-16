@@ -9,8 +9,8 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 ## Next (Planned)
 Items ready for grilling (`/grill-me`) and spec planning (`docs/specs/`):
 - [ ] Replace BPM slider with a rotary knob
-- [ ] Separate audio volumes for shape, sequencer, and drums
-- [ ] Better sequencer features and instruments
+- [x] Separate audio volumes for shape, sequencer, and drums *(Implemented: independent Synth/Sub, Drum Master/Kick/Snare/Hat, Chord, Chorus, and Master volumes)*
+- [x] Better sequencer features and instruments *(Implemented: PO-32 4-instrument Drum Step Recorder + Clap, Polyphonic Chord Layer, Arrangement Chains)*
 - [ ] Clearer, cleaner sound vs. "grumpy" 8-bit sound
 
 ## Ideas (Brainstorming)
@@ -18,7 +18,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 - GUI: link to project
 - Keyboard tone mapping config to JSON file (`key`, `desc`, `frequency`)
 - Easier select and change for instruments / `VoiceProvider`
-- JSON configs for ADSR
+- [x] JSON configs for ADSR *(Implemented via `PresetManager` full JSON Save/Load)*
 - Focus vs. Field of View
 - Track / loop function (loop templates)? *(maybe out of scope — use LMMS?)*
 - Multi-language config (German + English)

@@ -22,6 +22,14 @@ namespace audiosynth
         PatternB
     }
 
+    public enum ArrangementMode
+    {
+        Manual = 0,
+        ChainAB = 1,
+        ChainAABB = 2,
+        TwelveBarBlues = 3
+    }
+
     /// <summary>
     /// Sample-accurate 16-step sequencer with dual patterns (A/B)
     /// and real-time global transposition (+5 semitones to shift to fourth).
@@ -45,10 +53,15 @@ namespace audiosynth
         public double BaseRootFrequency { get; set; } = 55.0; // A1 (55 Hz)
         public int TranspositionSemitones { get; set; } = 0; // Global pitch offset (e.g. +5 semitones)
         public SequencerPatternChoice CurrentPatternChoice { get; set; } = SequencerPatternChoice.PatternA;
+        public ArrangementMode Arrangement { get; set; } = ArrangementMode.Manual;
+
+        private int barCount = 0;
 
         public int CurrentStepIndex => currentStep;
 
         public event Action<int>? StepTriggered;
+        public event Action<int>? BarStarted;
+        public event Action? ArrangementChanged;
 
         public StepSequencer(MonoBassVoice bassVoice, int sampleRate = 44100)
         {
@@ -157,6 +170,21 @@ namespace audiosynth
             IsRunning = true;
         }
 
+        public SequencerStep[] ExportPattern(SequencerPatternChoice choice)
+        {
+            var src = (choice == SequencerPatternChoice.PatternA) ? patternA : patternB;
+            var copy = new SequencerStep[16];
+            Array.Copy(src, copy, 16);
+            return copy;
+        }
+
+        public void ImportPattern(SequencerPatternChoice choice, SequencerStep[]? steps)
+        {
+            if (steps == null || steps.Length != 16) return;
+            var dst = (choice == SequencerPatternChoice.PatternA) ? patternA : patternB;
+            Array.Copy(steps, dst, 16);
+        }
+
         public void Stop()
         {
             IsRunning = false;
@@ -166,6 +194,7 @@ namespace audiosynth
                 isGateOpen = false;
             }
             currentStep = -1;
+            barCount = 0;
         }
 
         /// <summary>
@@ -190,7 +219,19 @@ namespace audiosynth
             if (sampleCounter >= stepSampleLength)
             {
                 sampleCounter = 0;
+                bool wrappedToBarStart = (currentStep == 15);
+                bool firstBarStart = (currentStep < 0);
                 currentStep = (currentStep + 1) % 16;
+
+                if (wrappedToBarStart || firstBarStart)
+                {
+                    if (wrappedToBarStart)
+                    {
+                        barCount++;
+                        ApplyArrangementForBar(barCount);
+                    }
+                    BarStarted?.Invoke(barCount);
+                }
 
                 // Fire event for UI visualization if subscribed
                 StepTriggered?.Invoke(currentStep);
@@ -207,6 +248,39 @@ namespace audiosynth
                     isGateOpen = true;
                     gateSamplesRemaining = (long)(stepSampleLength * step.GateLength);
                 }
+            }
+        }
+
+        private void ApplyArrangementForBar(int bar)
+        {
+            switch (Arrangement)
+            {
+                case ArrangementMode.ChainAB:
+                    CurrentPatternChoice = (bar % 2 == 0) ? SequencerPatternChoice.PatternA : SequencerPatternChoice.PatternB;
+                    ArrangementChanged?.Invoke();
+                    break;
+
+                case ArrangementMode.ChainAABB:
+                    CurrentPatternChoice = ((bar / 2) % 2 == 0) ? SequencerPatternChoice.PatternA : SequencerPatternChoice.PatternB;
+                    ArrangementChanged?.Invoke();
+                    break;
+
+                case ArrangementMode.TwelveBarBlues:
+                    int b = bar % 8;
+                    TranspositionSemitones = b switch
+                    {
+                        4 or 5 => 5, // 4th
+                        6 => 7,      // 5th
+                        7 => 5,      // 4th turnaround
+                        _ => 0       // Root
+                    };
+                    CurrentPatternChoice = (b == 6 || b == 7) ? SequencerPatternChoice.PatternB : SequencerPatternChoice.PatternA;
+                    ArrangementChanged?.Invoke();
+                    break;
+
+                case ArrangementMode.Manual:
+                default:
+                    break;
             }
         }
     }

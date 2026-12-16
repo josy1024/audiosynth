@@ -19,6 +19,7 @@ namespace audiosynth
         public StepSequencer Sequencer => Groovebox.Sequencer;
         public DrumMachine Drums => Groovebox.Drums;
         public StereoChorus Chorus => Groovebox.Chorus;
+        public PolyChordSynth Chords => Groovebox.Chords;
 
         public SynthEngine(WaveformViewer viewer, SpectrumViewer? spectrumViewer = null)
         {
@@ -35,6 +36,7 @@ namespace audiosynth
         {
             Groovebox.Sequencer.Stop();
             Groovebox.BassVoice.Stop();
+            Groovebox.Chords.StopAll();
 
             waveOut.Stop();
             waveOut.Dispose();
