@@ -115,10 +115,39 @@ public class MouseAndKeysTests
             v.NoteOn(110);
             var buf = new float[4000];
             v.Read(buf, 0, buf.Length);
-            return buf.Max(Math.Abs);
+            return buf.Skip(2000).Max(Math.Abs); // after the level smoothing
         }
         Assert.Equal(Peak(1f) * 0.5f, Peak(0.5f), 3);
-        Assert.Equal(0f, Peak(0f));
+        Assert.True(Peak(0f) < 0.001f);
         Assert.Equal(100f, PresetManager.Sanitize(new GrooveboxPreset()).SeqVol);
+    }
+
+    [Fact]
+    public void Keys_volume_scales_live_notes_but_not_sequencer_notes()
+    {
+        static float Peak(bool live)
+        {
+            var v = new MonoBassVoice(44100) { KeysVolume = 0.25f, BaseCutoff = 3000 };
+            v.MarkSource(live);
+            v.NoteOn(110);
+            var buf = new float[8000];
+            v.Read(buf, 0, buf.Length);
+            return buf.Skip(4000).Max(Math.Abs); // after the 5 ms level smoothing
+        }
+        Assert.Equal(Peak(false) * 0.25f, Peak(true), 2);
+
+        // BASS muted: live keys still sound, sequencer notes are silent
+        static float PeakMuted(bool live)
+        {
+            var v = new MonoBassVoice(44100) { Volume = 0f, KeysVolume = 1f, BaseCutoff = 3000 };
+            v.MarkSource(live);
+            v.NoteOn(110);
+            var buf = new float[8000];
+            v.Read(buf, 0, buf.Length);
+            return buf.Skip(4000).Max(Math.Abs);
+        }
+        Assert.True(PeakMuted(true) > 0.05f);
+        Assert.True(PeakMuted(false) < 0.001f);
+        Assert.Equal(100f, PresetManager.Sanitize(new GrooveboxPreset()).KeysVol);
     }
 }

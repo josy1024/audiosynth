@@ -66,6 +66,7 @@ namespace audiosynth
             BuildInteractiveStepButtons();
             BuildAcidControls();
             BuildLoopControls();
+            BuildLayout();
             ApplyAcidKnobsToEngine();
             ApplyMicSettingsToEngine();
             isApplyingPreset = true;
@@ -254,11 +255,7 @@ namespace audiosynth
         {
             return selectedDrumInst switch
             {
-                DrumInstrument.Kick => Color.FromArgb(225, 95, 40),
-                DrumInstrument.Snare => Color.FromArgb(40, 150, 215),
-                DrumInstrument.HiHat => Color.FromArgb(205, 165, 35),
-                DrumInstrument.Clap => Color.FromArgb(175, 75, 200),
-                _ => Color.FromArgb(215, 130, 35)
+                _ => UiColors.Drums
             };
         }
 
@@ -305,7 +302,7 @@ namespace audiosynth
             }
             else if (isActive)
             {
-                btn.BackColor = (i % 4 == 0) ? Color.FromArgb(245, 155, 45) : Color.FromArgb(215, 130, 35);
+                btn.BackColor = (i % 4 == 0) ? UiColors.BassStep : UiColors.BassStepBeat;
                 btn.ForeColor = Color.White;
             }
             else
@@ -672,14 +669,14 @@ namespace audiosynth
                 btnSoundShapingToggle.Text = "⚡ SOUND SHAPING: ON (Filter & Sub)";
                 btnSoundShapingToggle.BackColor = Color.FromArgb(30, 140, 60); // Vibrant Green
                 labelWaveTypeMode.Text = "Mode: Shaped Sound (Resonant LPF Active)";
-                grpSynth.Text = "1. Sound Shaping (Subtractive Synth - Active)";
+                grpSynth.Text = "1. Bass Sound";
             }
             else
             {
                 btnSoundShapingToggle.Text = "⚪ SOUND SHAPING: BYPASSED (Pure Wave)";
                 btnSoundShapingToggle.BackColor = Color.FromArgb(70, 75, 85); // Dim Slate Gray
                 labelWaveTypeMode.Text = "Mode: Pure Raw Wave (Filter & Sub Bypassed)";
-                grpSynth.Text = "1. Sound Shaping (BYPASSED - Pure Wave Mode)";
+                grpSynth.Text = "1. Bass Sound (pure wave, filter off)";
             }
         }
 
@@ -894,15 +891,16 @@ namespace audiosynth
 
         private void UpdateStepModeButtonColors()
         {
-            Color inactive = Color.FromArgb(55, 60, 70);
-            btnModeBass.BackColor = !isDrumStepMode ? Color.FromArgb(40, 120, 200) : inactive;
-            btnModeKick.BackColor = (isDrumStepMode && selectedDrumInst == DrumInstrument.Kick) ? Color.FromArgb(225, 95, 40) : inactive;
-            btnModeSnare.BackColor = (isDrumStepMode && selectedDrumInst == DrumInstrument.Snare) ? Color.FromArgb(40, 150, 215) : inactive;
-            btnModeHat.BackColor = (isDrumStepMode && selectedDrumInst == DrumInstrument.HiHat) ? Color.FromArgb(205, 165, 35) : inactive;
-            btnModeClap.BackColor = (isDrumStepMode && selectedDrumInst == DrumInstrument.Clap) ? Color.FromArgb(175, 75, 200) : inactive;
+            Color inactive = UiColors.ButtonOff;
+            btnModeBass.BackColor = !isDrumStepMode ? UiColors.Bass : inactive;
+            btnModeKick.BackColor = (isDrumStepMode && selectedDrumInst == DrumInstrument.Kick) ? UiColors.Drums : inactive;
+            btnModeSnare.BackColor = (isDrumStepMode && selectedDrumInst == DrumInstrument.Snare) ? UiColors.Drums : inactive;
+            btnModeHat.BackColor = (isDrumStepMode && selectedDrumInst == DrumInstrument.HiHat) ? UiColors.Drums : inactive;
+            btnModeClap.BackColor = (isDrumStepMode && selectedDrumInst == DrumInstrument.Clap) ? UiColors.Drums : inactive;
 
             btnDrumRecord.BackColor = isDrumRecording ? Color.Crimson : Color.FromArgb(65, 45, 45);
-            btnDrumRecord.Text = isDrumRecording ? "● REC ON" : "● REC";
+            btnDrumRecord.Text = isDrumRecording ? "● REC ON" : "● REC 3";
+            ShowTrackRow();
         }
 
         private void SyncArrangementUi()
@@ -1094,6 +1092,8 @@ namespace audiosynth
                 SlideTimeMs = knobSlide.Value,
                 SeqVol = knobSeqVol.Value,
                 SeqVolBypassed = knobSeqVol.IsBypassed,
+                KeysVol = knobKeysVol.Value,
+                KeysVolBypassed = knobKeysVol.IsBypassed,
                 PatternChoice = (int)synthEngine.Sequencer.CurrentPatternChoice,
                 TranspositionSemitones = synthEngine.Sequencer.TranspositionSemitones,
                 Arrangement = (int)synthEngine.Sequencer.Arrangement,
@@ -1174,6 +1174,8 @@ namespace audiosynth
                 knobSlide.Value = p.SlideTimeMs;
                 knobSeqVol.Value = p.SeqVol;
                 knobSeqVol.IsBypassed = p.SeqVolBypassed;
+                knobKeysVol.Value = p.KeysVol;
+                knobKeysVol.IsBypassed = p.KeysVolBypassed;
                 ApplyAcidKnobsToEngine();
                 cboArrangement.SelectedIndex = Math.Clamp(p.Arrangement, 0, 3);
                 synthEngine.Sequencer.Arrangement = (ArrangementMode)cboArrangement.SelectedIndex;

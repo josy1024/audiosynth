@@ -438,6 +438,7 @@ namespace audiosynth
             }
 
             double stepFreq = StepFrequency(step);
+            bassVoice.MarkSource(live: false);
             if (tiedFromPrevious)
                 bassVoice.GlideTo(stepFreq);
             else

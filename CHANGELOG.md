@@ -17,7 +17,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
   - **Drive** knob before the filter (tanh, level-compensated).
   - **BPM knob** (60–200, double-click = 125) replaces the BPM slider.
   - New 4th knob column **4. ACID** (`ACCENT`, `SLIDE`, `DRIVE`, `SWING`, `BPM`, `SEQ VOL`); the window is wider (fits 1366 px).
-  - **SEQ VOL** knob: level of the bass line (sequencer and keyboard), right-click = mute; saved in presets as `SeqVol` (older presets: 100 %).
+  - **SEQ VOL** knob: level of the bass line (sequencer and note loop; live keys have their own KEYS/MIDI level), right-click = mute; saved in presets as `SeqVol` (older presets: 100 %).
   - **Preset v3** with per-step accents/slides/octaves, swing, drive, accent amount and slide time; v1/v2 presets load without accents, straight, no drive. The factory preset "Classic 303 Acid" has a real acid line (accents, slides, octave jump).
 - **Note loop (v0.3.1)**, spec [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 1: `● LOOP` button and key `1` record live playing into the 16 steps of the current Pattern A/B. REC → PLAY → DUB → PLAY …, starts on step 1 of the next bar (blinking while armed; starts the sequencer if stopped), hold 1 s = clear, `Ctrl+Z` / `↶` = undo the last pass. Notes go to the nearest step, the gate comes from how long the key was held, overlapping keys set slide, pitch is stored relative to the current transposition. Overdub replaces only the steps you play. While a key is held the sequencer leaves the bass voice alone (live priority).
 - **Mic loop (v0.3.2)**, spec [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 2: new column **5. MIC LOOP** with `● MIC` (key `5`, same REC/PLAY/DUB/clear/undo), length 1/2/4 bars, `MIC GAIN` with level meter, `MIC VOL`, `FEEDBACK` (older layers fade per DUB pass, default −1 dB), `Follow slot`, `Monitor` and **Export WAV** (16-bit mono). One mic loop per pattern A/B. Latency is compensated automatically (output latency + capture buffer) plus the new setting `Audio:MicOffsetMs`. The microphone starts on first use; a blocked or missing microphone shows a message in the status bar and the rest of the app keeps working; a lost microphone is retried every 5 s and the loops are kept (also over "Reset Audio").
@@ -39,6 +39,13 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 - **Column 3 is now "Drums & FX"**: the buttons *DRUM MACHINE*, *STEREO CHORUS* and *CHORDS* are gone. Right-click on `DRUM VOL`, `CHORUS WET` or the new `CHORD VOL` knob switches that part off and on (shown as BYPASS). A new FX section holds `SEQ VOL`, `CHORUS WET`, `CHORD VOL` and the chord progression; the chord volume slider became the `CHORD VOL` knob. `MASTER VOL` moved to column 4 (where `SEQ VOL` was). Presets keep their meaning: an old "drums off" / "chorus off" / "chords off" loads as a bypassed knob.
 - Holding `● REC` for 1 s clears the selected drum's 16 steps, like holding key `3`.
 - Group titles show their "&" again (they were swallowed as a keyboard shortcut marker).
+- **New layout**:
+  - **MIXER row** at the bottom with every volume: `BASS` (bass line, was SEQ VOL), `KEYS/MIDI` (new), `DRUMS`, `CHORDS`, `MIC LOOP`, `MASTER`. Right-click = mute / off.
+  - **KEYS/MIDI**: level of the notes you play live (computer keys, later a MIDI keyboard) on the bass voice; the sequencer and note loop are not affected. Saved in presets as `KeysVol`.
+  - **Track switch** `BASS | DRUMS` above the steps: BASS shows the lanes NOTE / GATE / ACCENT / SLIDE / OCT, DRUMS shows KICK / SNARE / HAT / CLAP and `● REC 3`.
+  - **Chain** (arrangement) moved into the sequencer; the preset bar keeps presets and state.
+  - Removed: the key log box, the long help text (now behind `? Keys and help`), the arp range (0, 12, 2 / Arp to Steps) and the header mode label. Key hints on buttons and as tooltips.
+  - **One color per sound source**: bass voice orange, acid yellow, drums red, chords / keys teal, chorus purple, mic pink, BPM / master gray.
 - Loop switches say in the status bar what happens next (armed, recording, playing back, overdub); the `● MIC` button counts the bars while recording.
 - The BPM range is 60–200 (was 70–175).
 - Presets are clamped on load (every value into its knob range); a broken preset file shows a message instead of crashing. Presets and the session are written atomically.

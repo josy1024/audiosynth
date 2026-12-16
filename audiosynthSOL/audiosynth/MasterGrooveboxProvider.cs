@@ -147,6 +147,7 @@ namespace audiosynth
                         bool legato = liveNotes.Count > 0 && BassVoice.IsActive;
                         liveNotes.Add((id, command.Frequency));
                         // Overlapping keys glide like a sequencer slide (acid core D9)
+                        BassVoice.MarkSource(live: true);
                         if (legato) BassVoice.GlideTo(command.Frequency);
                         else BassVoice.NoteOn(command.Frequency);
                         BassLoop.NoteOn(id, command.Frequency, sampleClock);
