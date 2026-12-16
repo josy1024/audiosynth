@@ -1,6 +1,6 @@
 # Spec: Loop Pedal (Note Loops + Vox Lane + Mic Loop)
 
-- **Status:** phase 1 + 2 `in-progress` *(implemented on branch `v0.3-acid-loops` with the proposals below; manual checks open)*; phase 3 `grilling`
+- **Status:** phase 1 + 2 `shipped` *(v0.3.0, built with the proposals below; keys changed to 1 / 5)*; phase 3 `grilling`
 - **Idea:** [../ideas/loop-pedal-record.md](../ideas/loop-pedal-record.md)
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** three phases — `v0.3.1` note loop (BASS), `v0.3.2` mic loop + WAV export, `v0.4.1` HIGH Vox lane (tracked in [CHANGELOG.md](../../CHANGELOG.md))

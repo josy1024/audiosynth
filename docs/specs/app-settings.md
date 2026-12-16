@@ -1,6 +1,6 @@
 # Spec: App Settings & Complete State
 
-- **Status:** `in-progress` *(implemented on branch `v0.2.0-settings`)*
+- **Status:** `shipped` *(v0.3.0)*
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** `v0.2.0` (tracked in [CHANGELOG.md](../../CHANGELOG.md))
 
