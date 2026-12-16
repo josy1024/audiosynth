@@ -1,0 +1,209 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+
+namespace audiosynth
+{
+    /// <summary>Loop pedal states (loop-pedal spec D1, D2, D5).</summary>
+    public enum LoopState
+    {
+        Empty = 0,
+        ArmedRec = 1,
+        Recording = 2,
+        Playing = 3,
+        ArmedDub = 4,
+        Dubbing = 5
+    }
+
+    public enum LoopCommandKind { Toggle, Clear, Undo }
+
+    public enum LoopTarget { BassLoop, MicLoop }
+
+    /// <summary>UI → audio thread: a loop switch event, applied at the start of the next audio block.</summary>
+    public sealed class LoopCommand
+    {
+        public LoopCommandKind Kind { get; init; }
+        public LoopTarget Target { get; init; }
+        /// <summary>Mic loop length chosen before REC: 1, 2 or 4 bars.</summary>
+        public int MicBars { get; init; } = 1;
+    }
+
+    /// <summary>
+    /// One loop switch: REC → PLAY → DUB → PLAY → DUB …, armed states wait for the next bar,
+    /// hold = clear, one level of undo. Runs on the audio thread; <see cref="State"/> is readable from the UI.
+    /// </summary>
+    public abstract class LoopStateMachine
+    {
+        private int state = (int)LoopState.Empty;
+
+        /// <summary>Published for the UI timer.</summary>
+        public LoopState State
+        {
+            get => (LoopState)Volatile.Read(ref state);
+            protected set => Volatile.Write(ref state, (int)value);
+        }
+
+        public bool IsRecording => State is LoopState.Recording or LoopState.Dubbing;
+
+        /// <summary>Switch tap. Armed states start at the next bar (<see cref="OnBarStarted"/>).</summary>
+        public virtual void Toggle()
+        {
+            State = State switch
+            {
+                LoopState.Empty => LoopState.ArmedRec,
+                LoopState.ArmedRec => LoopState.Empty,
+                LoopState.Recording => LoopState.Playing,
+                LoopState.Playing => LoopState.ArmedDub,
+                LoopState.ArmedDub => LoopState.Playing,
+                LoopState.Dubbing => LoopState.Playing,
+                _ => LoopState.Empty
+            };
+        }
+
+        /// <summary>Called on the audio thread at step 1 of every bar.</summary>
+        public void OnBarStarted()
+        {
+            switch (State)
+            {
+                case LoopState.ArmedRec:
+                    BeginPass(record: true);
+                    State = LoopState.Recording;
+                    break;
+                case LoopState.ArmedDub:
+                    BeginPass(record: false);
+                    State = LoopState.Dubbing;
+                    break;
+            }
+            BarStarted();
+        }
+
+        /// <summary>Hold the switch 1 s: lane emptied, next tap = REC. Undo brings the content back.</summary>
+        public void Clear()
+        {
+            SaveUndo();
+            ClearContent();
+            State = LoopState.Empty;
+        }
+
+        /// <summary>Restore the lane to how it was before the last pass started (one level).</summary>
+        public void Undo()
+        {
+            if (!RestoreSnapshot()) return;
+            State = HasContent ? LoopState.Playing : LoopState.Empty;
+        }
+
+        /// <summary>Snapshot for undo; REC also empties the lane.</summary>
+        protected abstract void BeginPass(bool record);
+        /// <summary>Snapshot for undo only (before a clear).</summary>
+        protected abstract void SaveUndo();
+        protected abstract void ClearContent();
+        protected abstract bool RestoreSnapshot();
+        protected abstract bool HasContent { get; }
+        protected virtual void BarStarted() { }
+    }
+
+    /// <summary>
+    /// Note loop on the BASS lane (loop-pedal phase 1, v0.3.1): records live notes into the current Pattern A/B.
+    /// Nearest step (D10), gate from key length (D11), legato → slide on the previous step (D11b),
+    /// pitch relative to root + current transposition (D12), overdub replaces only played steps (D4).
+    /// </summary>
+    public sealed class NoteLoopRecorder : LoopStateMachine
+    {
+        public const int MinOffset = -24;
+        public const int MaxOffset = 36;
+
+        private readonly StepSequencer sequencer;
+        private readonly SequencerStep[] undoA = new SequencerStep[16];
+        private readonly SequencerStep[] undoB = new SequencerStep[16];
+        private bool hasUndo;
+
+        private sealed class HeldNote
+        {
+            public SequencerPatternChoice Pattern;
+            public int Step;
+            public long StartSample;
+        }
+
+        private readonly Dictionary<int, HeldNote> held = new();
+        private int lastHeldId = int.MinValue;
+
+        public NoteLoopRecorder(StepSequencer sequencer)
+        {
+            this.sequencer = sequencer;
+        }
+
+        protected override void BeginPass(bool record)
+        {
+            SaveUndo();
+            if (record) sequencer.ClearPattern(sequencer.CurrentPatternChoice);
+        }
+
+        protected override void SaveUndo()
+        {
+            Array.Copy(sequencer.ExportPattern(SequencerPatternChoice.PatternA), undoA, 16);
+            Array.Copy(sequencer.ExportPattern(SequencerPatternChoice.PatternB), undoB, 16);
+            hasUndo = true;
+        }
+
+        protected override void ClearContent()
+        {
+            sequencer.ClearPattern(sequencer.CurrentPatternChoice);
+            held.Clear();
+        }
+
+        protected override bool RestoreSnapshot()
+        {
+            if (!hasUndo) return false;
+            sequencer.ImportPattern(SequencerPatternChoice.PatternA, undoA);
+            sequencer.ImportPattern(SequencerPatternChoice.PatternB, undoB);
+            hasUndo = false;
+            held.Clear();
+            return true;
+        }
+
+        protected override bool HasContent => true; // the pattern always plays, whatever is in it
+
+        /// <summary>Semitones from the root, minus the transposition at record time, folded by octaves into −24 … +36.</summary>
+        public static int OffsetFor(double frequency, double rootFrequency, int transposition)
+        {
+            int semis = (int)Math.Round(12.0 * Math.Log2(frequency / rootFrequency)) - transposition;
+            while (semis > MaxOffset) semis -= 12;
+            while (semis < MinOffset) semis += 12;
+            return semis;
+        }
+
+        /// <summary>A live note started (audio thread). <paramref name="id"/> identifies the key.</summary>
+        public void NoteOn(int id, double frequency, long sampleClock)
+        {
+            if (!IsRecording || !sequencer.IsRunning || sequencer.CurrentStepIndex < 0) return;
+
+            int step = (int)Math.Round(sequencer.CurrentStepPosition) % 16;
+            var pattern = sequencer.CurrentPatternChoice;
+            int offset = OffsetFor(frequency, sequencer.BaseRootFrequency, sequencer.TranspositionSemitones);
+
+            // Legato: the previous key is still down → it slides into this one
+            if (held.Count > 0 && held.TryGetValue(lastHeldId, out var previous) && previous.Step != step)
+            {
+                var prev = sequencer.GetStep(previous.Pattern, previous.Step);
+                prev.Slide = true;
+                sequencer.SetStep(previous.Pattern, previous.Step, prev);
+            }
+
+            sequencer.SetStep(pattern, step, new SequencerStep(true, offset, SequencerStep.MaxGate));
+            held[id] = new HeldNote { Pattern = pattern, Step = step, StartSample = sampleClock };
+            lastHeldId = id;
+        }
+
+        /// <summary>The key went up: gate = how long it was held, in steps (0.1 … 0.95).</summary>
+        public void NoteOff(int id, long sampleClock, long releaseDelaySamples = 0)
+        {
+            if (!held.Remove(id, out var note)) return;
+            long length = Math.Max(0, sampleClock - note.StartSample - releaseDelaySamples);
+            float gate = Math.Clamp(length / (float)Math.Max(1, sequencer.StepSampleLength), SequencerStep.MinGate, SequencerStep.MaxGate);
+            var s = sequencer.GetStep(note.Pattern, note.Step);
+            if (!s.Active) return;
+            s.GateLength = gate;
+            sequencer.SetStep(note.Pattern, note.Step, s);
+        }
+    }
+}

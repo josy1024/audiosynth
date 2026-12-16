@@ -150,6 +150,26 @@ namespace audiosynth
             _pattern = DrumPatternType.Custom;
         }
 
+        /// <summary>The 16 steps of one instrument (copy).</summary>
+        public bool[] ExportLane(DrumInstrument inst)
+        {
+            var lane = new bool[16];
+            for (int s = 0; s < 16; s++) lane[s] = stepGrid[(int)inst, s];
+            return lane;
+        }
+
+        public void ImportLane(DrumInstrument inst, bool[]? lane)
+        {
+            if (lane is not { Length: 16 }) return;
+            for (int s = 0; s < 16; s++) stepGrid[(int)inst, s] = lane[s];
+        }
+
+        /// <summary>Empty one instrument's 16 steps (hold key 3).</summary>
+        public void ClearLane(DrumInstrument inst)
+        {
+            for (int s = 0; s < 16; s++) stepGrid[(int)inst, s] = false;
+        }
+
         public bool[] ExportGridFlat()
         {
             bool[] flat = new bool[4 * 16];

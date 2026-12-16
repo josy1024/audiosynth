@@ -4,16 +4,34 @@ namespace audiosynth
 {
     public struct SequencerStep
     {
+        public const float MinGate = 0.1f;
+        public const float MaxGate = 0.95f;
+
         public bool Active;
         public int NoteOffset; // In semitones from root
         public float GateLength; // 0.1f to 0.95f of step duration
+        /// <summary>Louder, brighter, squelchier (v0.3.0).</summary>
+        public bool Accent;
+        /// <summary>Tie into the next step and glide to its pitch without retriggering (v0.3.0).</summary>
+        public bool Slide;
+        /// <summary>-1, 0 or +1 octave on top of <see cref="NoteOffset"/> (v0.3.0).</summary>
+        public int Octave;
 
-        public SequencerStep(bool active, int noteOffset, float gateLength = 0.65f)
+        public SequencerStep(bool active, int noteOffset, float gateLength = 0.65f, bool accent = false, bool slide = false, int octave = 0)
         {
             Active = active;
             NoteOffset = noteOffset;
             GateLength = gateLength;
+            Accent = accent;
+            Slide = slide;
+            Octave = Math.Clamp(octave, -1, 1);
         }
+
+        /// <summary>Semitones from the root, octave included (transposition not included).</summary>
+        public readonly int TotalSemitones => NoteOffset + 12 * Octave;
+
+        /// <summary>An empty step: off, root note, default gate.</summary>
+        public static SequencerStep Empty => new SequencerStep(false, 0, 0.65f);
     }
 
     public enum SequencerPatternChoice
@@ -31,11 +49,16 @@ namespace audiosynth
     }
 
     /// <summary>
-    /// Sample-accurate 16-step sequencer with dual patterns (A/B)
-    /// and real-time global transposition (+5 semitones to shift to fourth).
+    /// Sample-accurate 16-step sequencer with dual patterns (A/B), real-time global transposition,
+    /// swing, and per-step accent / slide / octave / gate (acid core, v0.3.0).
     /// </summary>
     public class StepSequencer
     {
+        public const double MinBpm = 60.0;
+        public const double MaxBpm = 200.0;
+        public const double MinSwing = 0.50;
+        public const double MaxSwing = 0.75;
+
         private readonly MonoBassVoice bassVoice;
         private readonly int sampleRate;
 
@@ -46,8 +69,12 @@ namespace audiosynth
         private volatile int currentStep = -1;
         private long sampleCounter = 0;
         private long stepSampleLength = 0;
+        private long currentStepDuration = 0;
         private long gateSamplesRemaining = 0;
         private bool isGateOpen = false;
+        private bool tieIntoNextStep = false;
+        private double swing = MinSwing;
+        private int patternVersion = 0;
 
         public bool IsRunning { get; set; } = false;
         public double BPM { get; set; } = 125.0;
@@ -56,14 +83,43 @@ namespace audiosynth
         public SequencerPatternChoice CurrentPatternChoice { get; set; } = SequencerPatternChoice.PatternA;
         public ArrangementMode Arrangement { get; set; } = ArrangementMode.Manual;
 
+        /// <summary>
+        /// 0.50 = straight, 0.75 = hard shuffle. Every second 16th starts at 2 × swing of a step;
+        /// a pair of steps always lasts two steps, so bars stay the same length.
+        /// </summary>
+        public double Swing
+        {
+            get => swing;
+            set => swing = double.IsFinite(value) ? Math.Clamp(value, MinSwing, MaxSwing) : MinSwing;
+        }
+
+        /// <summary>
+        /// A live note is held on the bass lane: the sequencer leaves the bass voice alone
+        /// (loop pedal D13). Set by the audio thread only.
+        /// </summary>
+        public bool LiveNoteHeld { get; set; }
+
         private int barCount = 0;
 
         public int CurrentStepIndex => currentStep;
+
+        /// <summary>Bars since start (0 = first bar). Audio thread.</summary>
+        public int BarCount => barCount;
+
+        /// <summary>Position in steps, e.g. 3.4 = 40 % into step 4 (index 3). Audio thread only.</summary>
+        public double CurrentStepPosition =>
+            currentStep < 0 ? 0.0 : currentStep + Math.Clamp(sampleCounter / (double)Math.Max(1, currentStepDuration), 0.0, 0.999);
+
+        /// <summary>Nominal (unswung) length of a 16th note in samples.</summary>
+        public long StepSampleLength => stepSampleLength;
 
         private int arrangementVersion = 0;
 
         /// <summary>Increases whenever the arrangement switches pattern or transposition. Read by the UI timer.</summary>
         public int ArrangementVersion => System.Threading.Volatile.Read(ref arrangementVersion);
+
+        /// <summary>Increases whenever a pattern is changed (steps edited, recorded, imported). Read by the UI timer.</summary>
+        public int PatternVersion => System.Threading.Volatile.Read(ref patternVersion);
 
         /// <summary>Raised on the audio thread. Only for audio-side listeners (drums, chords), never for UI code.</summary>
         public event Action<int>? StepTriggered;
@@ -81,7 +137,6 @@ namespace audiosynth
         private void InitializeDefaultPatterns()
         {
             // Pattern A: Classic Acid / Bass groove (Root A1)
-            // Steps: 0, 0, 12, 0, 3, 0, 7, 10, 0, 0, 12, 0, 3, 5, 7, 0
             int[] offsetsA = { 0, 0, 12, 0, 3, 0, 7, 10, 0, 0, 12, 0, 3, 5, 7, 0 };
             bool[] activeA = { true, true, true, false, true, false, true, true, true, true, true, false, true, true, true, false };
             for (int i = 0; i < 16; i++)
@@ -90,7 +145,6 @@ namespace audiosynth
             }
 
             // Pattern B: Bouncy syncopated Funk/Techno groove
-            // Steps: 0, 12, 0, 10, 12, 0, 7, 0, 0, 12, 10, 0, 5, 7, 8, 7
             int[] offsetsB = { 0, 12, 0, 10, 12, 0, 7, 0, 0, 12, 10, 0, 5, 7, 8, 7 };
             bool[] activeB = { true, true, false, true, true, false, true, false, true, true, true, false, true, true, true, true };
             for (int i = 0; i < 16; i++)
@@ -102,35 +156,55 @@ namespace audiosynth
         public void RecalculateStepLength()
         {
             // 1 sixteenth note = (60 / (BPM * 4)) seconds
-            double secondsPerStep = 60.0 / (Math.Max(30.0, BPM) * 4.0);
-            stepSampleLength = (long)(secondsPerStep * sampleRate);
+            double secondsPerStep = 60.0 / (Math.Clamp(BPM, 30.0, 400.0) * 4.0);
+            stepSampleLength = Math.Max(2, (long)(secondsPerStep * sampleRate));
         }
 
-        public bool IsStepActive(int stepIndex)
+        /// <summary>Length of step <paramref name="stepIndex"/> with swing: even steps get 2 × swing, odd steps the rest of the pair.</summary>
+        public static long SwungStepLength(int stepIndex, long nominalLength, double swing)
         {
-            if (stepIndex < 0 || stepIndex >= 16) return false;
-            var pattern = (CurrentPatternChoice == SequencerPatternChoice.PatternA) ? patternA : patternB;
-            return pattern[stepIndex].Active;
+            long pair = nominalLength * 2;
+            long first = (long)Math.Round(pair * Math.Clamp(swing, MinSwing, MaxSwing));
+            return (stepIndex % 2 == 0) ? first : pair - first;
         }
+
+        private SequencerStep[] Pattern(SequencerPatternChoice choice) =>
+            choice == SequencerPatternChoice.PatternA ? patternA : patternB;
+
+        private SequencerStep[] CurrentPattern => Pattern(CurrentPatternChoice);
+
+        private void Changed() => System.Threading.Interlocked.Increment(ref patternVersion);
+
+        public SequencerStep GetStep(int stepIndex) =>
+            stepIndex is >= 0 and < 16 ? CurrentPattern[stepIndex] : default;
+
+        public SequencerStep GetStep(SequencerPatternChoice choice, int stepIndex) =>
+            stepIndex is >= 0 and < 16 ? Pattern(choice)[stepIndex] : default;
+
+        /// <summary>Replace one step of a pattern (loop recorder, audio thread).</summary>
+        public void SetStep(SequencerPatternChoice choice, int stepIndex, SequencerStep step)
+        {
+            if (stepIndex is < 0 or >= 16) return;
+            Pattern(choice)[stepIndex] = step;
+            Changed();
+        }
+
+        public bool IsStepActive(int stepIndex) => GetStep(stepIndex).Active;
 
         public void ToggleStepActive(int stepIndex)
         {
             if (stepIndex < 0 || stepIndex >= 16) return;
-            var pattern = (CurrentPatternChoice == SequencerPatternChoice.PatternA) ? patternA : patternB;
+            var pattern = CurrentPattern;
             pattern[stepIndex].Active = !pattern[stepIndex].Active;
+            Changed();
         }
 
-        public int GetStepNoteOffset(int stepIndex)
-        {
-            if (stepIndex < 0 || stepIndex >= 16) return 0;
-            var pattern = (CurrentPatternChoice == SequencerPatternChoice.PatternA) ? patternA : patternB;
-            return pattern[stepIndex].NoteOffset;
-        }
+        public int GetStepNoteOffset(int stepIndex) => GetStep(stepIndex).NoteOffset;
 
         public void CycleStepNote(int stepIndex)
         {
             if (stepIndex < 0 || stepIndex >= 16) return;
-            var pattern = (CurrentPatternChoice == SequencerPatternChoice.PatternA) ? patternA : patternB;
+            var pattern = CurrentPattern;
             // Cycle common bass intervals: 0 (root), 3 (min 3rd), 5 (4th), 7 (5th), 10 (min 7th), 12 (octave)
             int[] scales = { 0, 3, 5, 7, 10, 12 };
             int current = pattern[stepIndex].NoteOffset;
@@ -144,6 +218,78 @@ namespace audiosynth
                 }
             }
             pattern[stepIndex].NoteOffset = scales[nextIdx];
+            Changed();
+        }
+
+        /// <summary>GATE lane: +0.1 (wraps 0.95 → 0.1) or -0.1 (wraps 0.1 → 0.95).</summary>
+        public void CycleStepGate(int stepIndex, int direction)
+        {
+            if (stepIndex < 0 || stepIndex >= 16) return;
+            var pattern = CurrentPattern;
+            float g = pattern[stepIndex].GateLength;
+            float next;
+            if (direction >= 0)
+                next = g >= SequencerStep.MaxGate - 0.001f ? SequencerStep.MinGate : Math.Min(g + 0.1f, SequencerStep.MaxGate);
+            else
+                next = g <= SequencerStep.MinGate + 0.001f ? SequencerStep.MaxGate : Math.Max(g - 0.1f, SequencerStep.MinGate);
+            pattern[stepIndex].GateLength = MathF.Round(next, 2);
+            Changed();
+        }
+
+        /// <summary>Mouse wheel / right-drag in the NOTE lane: one semitone up or down (−24 … +36).</summary>
+        public void NudgeStepNote(int stepIndex, int direction)
+        {
+            if (stepIndex < 0 || stepIndex >= 16) return;
+            var pattern = CurrentPattern;
+            pattern[stepIndex].NoteOffset = Math.Clamp(pattern[stepIndex].NoteOffset + Math.Sign(direction), -24, 36);
+            Changed();
+        }
+
+        /// <summary>Mouse wheel / right-drag in the GATE lane: ±0.1, stops at 0.1 and 0.95 (no wrap).</summary>
+        public void NudgeStepGate(int stepIndex, int direction)
+        {
+            if (stepIndex < 0 || stepIndex >= 16) return;
+            var pattern = CurrentPattern;
+            float g = pattern[stepIndex].GateLength + 0.1f * Math.Sign(direction);
+            pattern[stepIndex].GateLength = MathF.Round(Math.Clamp(g, SequencerStep.MinGate, SequencerStep.MaxGate), 2);
+            Changed();
+        }
+
+        public void SetStepAccent(int stepIndex, bool on)
+        {
+            if (stepIndex < 0 || stepIndex >= 16) return;
+            CurrentPattern[stepIndex].Accent = on;
+            Changed();
+        }
+
+        public void SetStepSlide(int stepIndex, bool on)
+        {
+            if (stepIndex < 0 || stepIndex >= 16) return;
+            CurrentPattern[stepIndex].Slide = on;
+            Changed();
+        }
+
+        public void ToggleStepAccent(int stepIndex)
+        {
+            if (stepIndex < 0 || stepIndex >= 16) return;
+            CurrentPattern[stepIndex].Accent = !CurrentPattern[stepIndex].Accent;
+            Changed();
+        }
+
+        public void ToggleStepSlide(int stepIndex)
+        {
+            if (stepIndex < 0 || stepIndex >= 16) return;
+            CurrentPattern[stepIndex].Slide = !CurrentPattern[stepIndex].Slide;
+            Changed();
+        }
+
+        /// <summary>OCT lane: up (-1 → 0 → +1) or down; stops at the ends.</summary>
+        public void CycleStepOctave(int stepIndex, int direction)
+        {
+            if (stepIndex < 0 || stepIndex >= 16) return;
+            var pattern = CurrentPattern;
+            pattern[stepIndex].Octave = Math.Clamp(pattern[stepIndex].Octave + Math.Sign(direction), -1, 1);
+            Changed();
         }
 
         public void ApplyCustomPitchSequence(string csvOffsets)
@@ -162,34 +308,45 @@ namespace audiosynth
 
             if (offsets.Count == 0) return;
 
-            var pattern = (CurrentPatternChoice == SequencerPatternChoice.PatternA) ? patternA : patternB;
+            var pattern = CurrentPattern;
             for (int i = 0; i < 16; i++)
             {
                 pattern[i].NoteOffset = offsets[i % offsets.Count];
             }
+            Changed();
         }
 
         public void Start()
         {
             RecalculateStepLength();
-            sampleCounter = stepSampleLength; // Force immediate trigger on first sample
+            currentStepDuration = stepSampleLength;
+            sampleCounter = currentStepDuration; // Force immediate trigger on first sample
             currentStep = -1;
+            barCount = 0;
+            tieIntoNextStep = false;
             IsRunning = true;
         }
 
         public SequencerStep[] ExportPattern(SequencerPatternChoice choice)
         {
-            var src = (choice == SequencerPatternChoice.PatternA) ? patternA : patternB;
             var copy = new SequencerStep[16];
-            Array.Copy(src, copy, 16);
+            Array.Copy(Pattern(choice), copy, 16);
             return copy;
         }
 
         public void ImportPattern(SequencerPatternChoice choice, SequencerStep[]? steps)
         {
             if (steps == null || steps.Length != 16) return;
-            var dst = (choice == SequencerPatternChoice.PatternA) ? patternA : patternB;
-            Array.Copy(steps, dst, 16);
+            Array.Copy(steps, Pattern(choice), 16);
+            Changed();
+        }
+
+        /// <summary>Empty a pattern: every step off, root note, default gate, no accent/slide/octave.</summary>
+        public void ClearPattern(SequencerPatternChoice choice)
+        {
+            var p = Pattern(choice);
+            for (int i = 0; i < 16; i++) p[i] = SequencerStep.Empty;
+            Changed();
         }
 
         public void Stop()
@@ -197,12 +354,16 @@ namespace audiosynth
             IsRunning = false;
             if (isGateOpen)
             {
-                bassVoice.NoteOff();
+                if (!LiveNoteHeld) bassVoice.NoteOff();
                 isGateOpen = false;
             }
+            tieIntoNextStep = false;
             currentStep = -1;
             barCount = 0;
         }
+
+        public double StepFrequency(SequencerStep step) =>
+            BaseRootFrequency * Math.Pow(2.0, (step.TotalSemitones + TranspositionSemitones) / 12.0);
 
         /// <summary>
         /// Advances sequencer timing by 1 sample. Should be called per sample from the audio thread.
@@ -211,8 +372,15 @@ namespace audiosynth
         {
             if (!IsRunning) return;
 
+            if (LiveNoteHeld)
+            {
+                // The player owns the voice: forget our gate so we never cut their note off
+                isGateOpen = false;
+                tieIntoNextStep = false;
+            }
+
             // Handle gate-off for active note
-            if (isGateOpen)
+            if (isGateOpen && !tieIntoNextStep)
             {
                 gateSamplesRemaining--;
                 if (gateSamplesRemaining <= 0)
@@ -223,12 +391,14 @@ namespace audiosynth
             }
 
             sampleCounter++;
-            if (sampleCounter >= stepSampleLength)
+            if (sampleCounter >= currentStepDuration)
             {
                 sampleCounter = 0;
                 bool wrappedToBarStart = (currentStep == 15);
                 bool firstBarStart = (currentStep < 0);
-                currentStep = (currentStep + 1) % 16;
+                int nextStep = (currentStep + 1) % 16;
+                currentStepDuration = SwungStepLength(nextStep, stepSampleLength, swing);
+                currentStep = nextStep;
 
                 if (wrappedToBarStart || firstBarStart)
                 {
@@ -240,21 +410,55 @@ namespace audiosynth
                     BarStarted?.Invoke(barCount);
                 }
 
-                // Fire event for UI visualization if subscribed
+                // Fire event for drums & co.
                 StepTriggered?.Invoke(currentStep);
 
-                var activePattern = (CurrentPatternChoice == SequencerPatternChoice.PatternA) ? patternA : patternB;
-                var step = activePattern[currentStep];
+                TriggerBassStep();
+            }
+        }
 
-                if (step.Active)
+        private void TriggerBassStep()
+        {
+            var pattern = CurrentPattern;
+            var step = pattern[currentStep];
+            bool tiedFromPrevious = tieIntoNextStep && isGateOpen;
+            tieIntoNextStep = false;
+
+            if (LiveNoteHeld) return;
+
+            if (!step.Active)
+            {
+                if (tiedFromPrevious)
                 {
-                    int totalSemitones = step.NoteOffset + TranspositionSemitones;
-                    double stepFreq = BaseRootFrequency * Math.Pow(2.0, totalSemitones / 12.0);
-
-                    bassVoice.NoteOn(stepFreq);
-                    isGateOpen = true;
-                    gateSamplesRemaining = (long)(stepSampleLength * step.GateLength);
+                    // The next step was switched off after the slide was set: end the held note now
+                    bassVoice.NoteOff();
+                    isGateOpen = false;
                 }
+                return;
+            }
+
+            double stepFreq = StepFrequency(step);
+            if (tiedFromPrevious)
+                bassVoice.GlideTo(stepFreq);
+            else
+                bassVoice.NoteOn(stepFreq, 1.0f, step.Accent);
+            isGateOpen = true;
+
+            if (step.Slide)
+            {
+                var next = pattern[(currentStep + 1) % 16];
+                if (next.Active)
+                {
+                    tieIntoNextStep = true; // gate held to the end of the step, the next one glides
+                }
+                else
+                {
+                    gateSamplesRemaining = currentStepDuration; // a slide into a rest holds the full step
+                }
+            }
+            else
+            {
+                gateSamplesRemaining = Math.Max(1, (long)(stepSampleLength * step.GateLength));
             }
         }
 

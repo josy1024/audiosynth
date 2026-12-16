@@ -22,5 +22,8 @@ namespace audiosynth
 
         public float Frequency { get; init; }
         public WaveType WaveType { get; init; }
+
+        /// <summary>NoteOff only: how long after the key went up this event was sent (the UI debounces key-up), so the loop recorder measures the real key length.</summary>
+        public int ReleaseDelayMs { get; init; }
     }
 }

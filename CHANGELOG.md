@@ -5,6 +5,18 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 ### Added
+- **Acid core (v0.3.0)**, spec [docs/specs/acid-core.md](docs/specs/acid-core.md):
+  - Per step: **accent**, **slide**, **octave** (−1/0/+1) and **gate length**, edited with the new lane switch `NOTE | GATE | ACCENT | SLIDE | OCT` above the step grid (left/right click). Accent, slide and octave marks show on the step buttons in every lane; accented steps get a yellow border. The NOTE lane shows note names and works as before.
+  - **Accent**: +6 dB and extra filter envelope with a shorter filter decay; consecutive accents stack into a sweep that gets brighter and squelchier. `ACCENT` knob (0–100 %, right-click = accents off).
+  - **Slide**: the step ties into the next one and glides to its pitch without retriggering; `SLIDE` knob 10–200 ms (same time for any interval). A slide into a rest holds the note for the full step. Overlapping keys on the computer keyboard glide too.
+  - **Swing** knob 50–75 %; bass, drums (also free-running) and chords follow the same clock.
+  - **Drive** knob before the filter (tanh, level-compensated).
+  - **BPM knob** (60–200, double-click = 125) replaces the BPM slider.
+  - New 4th knob column **4. ACID** (`ACCENT`, `SLIDE`, `DRIVE`, `SWING`, `BPM`, `SEQ VOL`); the window is wider (fits 1366 px).
+  - **SEQ VOL** knob: level of the bass line (sequencer and keyboard), right-click = mute; saved in presets as `SeqVol` (older presets: 100 %).
+  - **Preset v3** with per-step accents/slides/octaves, swing, drive, accent amount and slide time; v1/v2 presets load without accents, straight, no drive. The factory preset "Classic 303 Acid" has a real acid line (accents, slides, octave jump).
+- **Note loop (v0.3.1)**, spec [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 1: `● LOOP` button and key `1` record live playing into the 16 steps of the current Pattern A/B. REC → PLAY → DUB → PLAY …, starts on step 1 of the next bar (blinking while armed; starts the sequencer if stopped), hold 1 s = clear, `Ctrl+Z` / `↶` = undo the last pass. Notes go to the nearest step, the gate comes from how long the key was held, overlapping keys set slide, pitch is stored relative to the current transposition. Overdub replaces only the steps you play. While a key is held the sequencer leaves the bass voice alone (live priority).
+- **Mic loop (v0.3.2)**, spec [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 2: new column **5. MIC LOOP** with `● MIC` (key `5`, same REC/PLAY/DUB/clear/undo), length 1/2/4 bars, `MIC GAIN` with level meter, `MIC VOL`, `FEEDBACK` (older layers fade per DUB pass, default −1 dB), `Follow slot`, `Monitor` and **Export WAV** (16-bit mono). One mic loop per pattern A/B. Latency is compensated automatically (output latency + capture buffer) plus the new setting `Audio:MicOffsetMs`. The microphone starts on first use; a blocked or missing microphone shows a message in the status bar and the rest of the app keeps working; a lost microphone is retried every 5 s and the loops are kept (also over "Reset Audio").
 - **App settings** (`appsettings.json` next to the exe): startup behavior, audio output device, sample rate (44.1/48 kHz), latency, computer keyboard map as MIDI notes, window position. Layers: factory file < `%ProgramData%\AudioSynth\appsettings.json` (IT) < `%APPDATA%\AudioSynth\appsettings.local.json` (user) < IT `Locked`. Broken or invalid settings never stop the app; the status bar says what was skipped.
 - **⚙ Settings** button opens [json-config-editor](https://github.com/josy1024/json-config-editor) (descriptor `appsettings.editor.json`); changes apply live, audio changes restart the output with the current state kept.
 - **Save State / Restore State** buttons: the complete state goes to `%APPDATA%\AudioSynth\session.json`. The state is also saved on close and restored at start (`Startup:RestoreLastSession`).
@@ -16,6 +28,15 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 - Spec [docs/specs/stability-latency.md](docs/specs/stability-latency.md).
 
 ### Changed
+- Keys `1` (note loop), `2` (play the selected drum — KICK / SNARE / HAT / CLAP; with `● REC` it records the hit), `3` (drum `● REC` on/off; hold 1 s = clear the selected drum's 16 steps, `Ctrl+Z` brings them back) and `5` (mic loop), also on the number pad, are reserved and cannot be note keys.
+- Holding a loop key to clear can be undone with `Ctrl+Z` / `↶`.
+- **Mouse**: the scroll wheel changes the knob or step button under the pointer (it no longer goes to the control that has the focus). Knobs also change with right button + drag up/down; a right click without moving still bypasses. Step buttons: wheel or right-drag moves the value of the selected lane (note ±1 semitone, gate ±10 %, accent/slide on/off, octave; drum lanes: hit on/off); a right click without moving does what it did before.
+- **Mic level** was far too low: `MIC GAIN` now goes up to +48 dB and starts at +18 dB, the mic uses its loudest channel instead of the average, the mix no longer takes 6 dB off the mic, and `MIC VOL` goes to 200 % (default 100 %). The meter shows dB (−60 … 0) with a yellow target mark at −12 dB.
+- **Column 3 is now "Drums & FX"**: the buttons *DRUM MACHINE*, *STEREO CHORUS* and *CHORDS* are gone. Right-click on `DRUM VOL`, `CHORUS WET` or the new `CHORD VOL` knob switches that part off and on (shown as BYPASS). A new FX section holds `SEQ VOL`, `CHORUS WET`, `CHORD VOL` and the chord progression; the chord volume slider became the `CHORD VOL` knob. `MASTER VOL` moved to column 4 (where `SEQ VOL` was). Presets keep their meaning: an old "drums off" / "chorus off" / "chords off" loads as a bypassed knob.
+- Holding `● REC` for 1 s clears the selected drum's 16 steps, like holding key `3`.
+- Group titles show their "&" again (they were swallowed as a keyboard shortcut marker).
+- Loop switches say in the status bar what happens next (armed, recording, playing back, overdub); the `● MIC` button counts the bars while recording.
+- The BPM range is 60–200 (was 70–175).
 - Presets are clamped on load (every value into its knob range); a broken preset file shows a message instead of crashing. Presets and the session are written atomically.
 - The draft `config/appdata.example.json` became the shipped `appsettings.json`; unused keys (`DraftOnly`, `Theme`, `Language`, `BaseMidiNote`) removed.
 - **Mix bus**: -6 dB headroom and a tanh soft limiter instead of a hard clamp, so bass + drums + chords no longer clip harshly.

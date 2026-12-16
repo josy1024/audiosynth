@@ -1,6 +1,6 @@
 # Spec: Acid Core (Accent, Slide, Swing, Drive)
 
-- **Status:** `grilling` *(4 of 5 questions answered 2026-12-16; accent strength (Q2) still open)*
+- **Status:** `in-progress` *(implemented on branch `v0.3-acid-loops`; Q2 built as the proposal; listening checks open, see Verification)*
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** `v0.3.0` (tracked in [CHANGELOG.md](../../CHANGELOG.md)); the note loop follows in `v0.3.1` ([loop-pedal.md](loop-pedal.md), phase 1)
 
@@ -85,7 +85,7 @@ Make the bass line sound like acid: steps that **accent** (louder, brighter, "sq
 ## Open Questions (answer before `ready`)
 
 1. ~~Step editing~~ → **lane switch** (D3).
-2. **Accent strength:** fixed +6 dB amp and adjustable filter part via `ACCENT` *(proposal)*, or one knob for both?
+2. ~~Accent strength~~ → **built as the proposal** (fixed +6 dB, `ACCENT` sets the filter part; bypass = accents off). Change if it sounds wrong.
 3. ~~Swing on chords~~ → **yes** (D10).
 4. ~~BPM range~~ → **60–200** (D12).
 5. ~~Knob placement~~ → **wider window, 4th column** (D17).
@@ -98,19 +98,27 @@ Make the bass line sound like acid: steps that **accent** (louder, brighter, "sq
 - Drive: `x = tanh(gain × osc) / tanh(gain)` before the `StateVariableFilter`.
 - All new knobs follow the v0.1.1 rule: right-click bypass only where "off" makes sense (`ACCENT`, `DRIVE`, `SWING` → off = 0 / 50 %; `SLIDE` and `BPM` have no bypass).
 
+## Implementation Notes
+
+- Glide is linear in pitch (exponential in Hz) over exactly the `SLIDE` time, so every interval takes the same time.
+- Accent extra filter envelope: up to 2 octaves × `ACCENT` × (1 + sweep); sweep +0.5 per accent, max 2, falls with 0.3 s.
+- Drive: `tanh(g·x)/tanh(g)` with g = 1…8, plus `1/(1 + 0.5·drive)` so the level stays within ±3 dB.
+- GATE lane steps by ±0.1 from the current value (0.65 → 0.75 → 0.85 → 0.95 → 0.1).
+- Bypassing `ACCENT` turns accents off completely (amp and filter).
+
 ## Implementation Plan
 
-- [ ] Tests first: swing timing (step starts at 50 / 66 / 75 %), slide = no envelope retrigger + pitch reaches target in the glide time, accent louder and brighter, accent sweep grows on runs, octave pitch, preset v3 round trip and v2 load
-- [ ] `SequencerStep` fields, sequencer swing + tie + glide calls
-- [ ] `MonoBassVoice`: glide, accent velocity path + sweep, drive stage
-- [ ] Step-edit lane switch and step marks
-- [ ] Wider window + 4th column "ACID" with `ACCENT`, `SLIDE`, `DRIVE`, `SWING`, `BPM` (replaces the trackbar)
-- [ ] Preset v3 + Sanitize, appsettings `DefaultPreset` + editor descriptor fields
-- [ ] Factory preset acid line, CHANGELOG, help text
+- [x] Tests first: swing timing (step starts at 50 / 66 / 75 %), slide = no envelope retrigger + pitch reaches target in the glide time, accent louder and brighter, accent sweep grows on runs, octave pitch, preset v3 round trip and v2 load
+- [x] `SequencerStep` fields, sequencer swing + tie + glide calls
+- [x] `MonoBassVoice`: glide, accent velocity path + sweep, drive stage
+- [x] Step-edit lane switch and step marks
+- [x] Wider window + 4th column "ACID" with `ACCENT`, `SLIDE`, `DRIVE`, `SWING`, `BPM` (replaces the trackbar)
+- [x] Preset v3 + Sanitize, appsettings `DefaultPreset` + editor descriptor fields
+- [x] Factory preset acid line, CHANGELOG, help text
 
 ## Verification
 
-- [ ] Builds, all tests pass (also in CI)
+- [x] Builds, all tests pass (also in CI)
 - [ ] An accented run (4 accents in a row) gets audibly brighter toward the end
 - [ ] A slide between two notes an octave apart glides smoothly, no click, no envelope restart
 - [ ] Swing 66 % sounds like a shuffle; drums, bass and chords stay together
