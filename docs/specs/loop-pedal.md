@@ -27,7 +27,7 @@ Each phase is shippable on its own.
 - Real chords per step on HIGH (one note + harmony in v1).
 - Time-stretching a mic loop when the BPM changes.
 - Saving mic audio inside presets (WAV export only).
-- Foot switch / MIDI switch — comes after MIDI input (v0.2.1) as a small follow-up.
+- Foot switch / MIDI switch — comes with the MIDI input (Later) as a small follow-up.
 - Recording velocity or accent from the keyboard — the computer keyboard has no velocity; MIDI velocity → accent can follow later.
 
 ## Grill Log (Resolved Decisions)
@@ -52,7 +52,8 @@ Each phase is shippable on its own.
 ### Note loop (phase 1)
 
 - **D10 — Quantize:** a recorded note goes to the **nearest step** (position = current step + fraction of the step elapsed, rounded). Rounding to step 16 lands on step 1 (next pass).
-- **D11 — Gate:** gate length = how long the key was held, in steps, clamped to the existing `SequencerStep.GateLength` range (0.1–0.95 of a step). Notes longer than one step are cut to one step in v1; ties/slides come from v0.3.0 Acid Core.
+- **D11 — Gate:** gate length = how long the key was held, in steps, clamped to the existing `SequencerStep.GateLength` range (0.1–0.95 of a step). Notes longer than one step are cut to one step.
+- **D11b — Slide and octave (with [v0.3.0 Acid Core](acid-core.md)):** a key pressed while the previous one is still held (legato) sets **slide** on the previous step. The step's octave field stays 0; the full pitch goes into the note offset. Accent is not recorded (no velocity on the computer keyboard; MIDI velocity → accent comes with the MIDI input).
 - **D12 — Pitch:** step offset = semitones from the sequencer root **including the current transposition at record time**, so the loop plays back exactly what you heard.
 - **D13 — Live priority:** while a key is held on a lane, the sequencer does not trigger that lane's voice (the mono voice would otherwise fight between your live note and the loop).
 - **D14 — Keys:** `R` = note-loop switch (tap = toggle, hold 1 s = clear), `Ctrl+Z` = undo. `R` is free (not a note key, not `X`).

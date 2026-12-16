@@ -13,7 +13,7 @@ Play a bass line live on the keyboard and keep it, and loop your voice or an ins
 - **Option A — Note looper (record into the step pattern):** the switch records the notes you play into pattern A or B, snapped to the 16 steps (note, gate length, later accent/slide). The result is a normal pattern: editable, saved in presets, works with transposition and arrangement. Small, fits the groovebox, no audio memory.
 - **Option B — Note looper (free timing):** records note on/off with exact sample time over 1, 2 or 4 bars, synced to the BPM. Keeps your feel (no step grid), but not editable on the step buttons. Needs its own event list and a playback voice path.
 - **Option C — Audio looper:** records the master output (or only the bass) into a buffer of 1–4 bars, plays it back underneath, overdub sums in. Real loop pedal feel and can layer anything, but fixed sound (no knob changes afterwards), memory (4 bars at 125 BPM ≈ 7.7 s ≈ 2.7 MB stereo float), and needs a clean click-free loop point.
-- **Trigger:** a big button in the transport area plus a key (e.g. `Enter` or `F1`), later a MIDI CC / foot switch (sustain pedal input from the v0.2.1 MIDI spec, or a USB foot switch that sends a key).
+- **Trigger:** a big button in the transport area plus a key (e.g. `Enter` or `F1`), later a MIDI CC / foot switch (sustain pedal input from the MIDI spec (Later), or a USB foot switch that sends a key).
 - **Count-in:** recording starts on the next bar (quantized), with an optional 1-bar count-in click.
 
 ## Open Questions (to grill)
@@ -30,7 +30,7 @@ Proposed (not yet confirmed):
 - [ ] **Pitch:** step offset = semitones from the sequencer root (incl. current transposition), so the loop plays back what you heard. Open: fold into a range (e.g. -12…+24) or keep any value?
 - [ ] **Key:** `R` toggles the switch (free: not a note key, not `X`); hold `R` 1 s = clear. `Ctrl+Z` = undo last pass.
 - [ ] **Touches:** works next to the drum `● REC` (separate); `Space` punch-in unchanged; the loop is the pattern, so presets save it automatically.
-- [ ] **Foot switch:** later, with MIDI input (v0.2.1) — sustain pedal or a CC as the switch.
+- [ ] **Foot switch:** later, with MIDI input (moved to Later) — sustain pedal or a CC as the switch.
 - [ ] **Out of scope for v1:** multiple loop tracks, free timing (option B), audio looping (option C), recording velocity/accent (comes with v0.3.0).
 
 ## Loop Slots

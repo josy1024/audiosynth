@@ -28,13 +28,13 @@ Everything that should survive a restart does: app settings (audio device, laten
 8. **Session**: `💾 Save State` writes the complete state to `session.json` now; `⟲ Restore State` loads it back. On close the state is saved automatically; on start it is restored when `Startup.RestoreLastSession` is on (default). Otherwise `Startup.LoadDefaultPreset` applies the `DefaultPreset` section.
 9. **Window position** is saved in the session and restored when `UserInterface.RestoreWindowPosition` is on and the position is on a visible screen.
 10. **⚙ Settings button** opens json-config-editor with `appsettings.editor.json --owner-pid <pid>`. Editor search order: `Tools.ConfigEditorPath`, next to `audiosynth.exe`, `%LOCALAPPDATA%\Programs\JsonConfigEditor\`, `PATH`. Not found → the user file is created (`{}`) and opened in the default JSON editor, with a status message.
-11. Dropped from the draft config: `DraftOnly`, `UserInterface.Theme`, `UserInterface.Language`, `ComputerKeyboard.BaseMidiNote` (nothing used them). The `Midi` section stays for v0.2.1.
+11. Dropped from the draft config: `DraftOnly`, `UserInterface.Theme`, `UserInterface.Language`, `ComputerKeyboard.BaseMidiNote` (nothing used them). The `Midi` section stays for the MIDI input (Later).
 
 ## Not in this release
 
 - Several named session slots, undo history for Restore.
 - Theme / language.
-- MIDI device settings take effect in v0.2.1.
+- MIDI device settings take effect with the MIDI input (moved to Later).
 
 ## Verification
 

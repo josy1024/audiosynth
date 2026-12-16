@@ -33,22 +33,21 @@ Spec: [docs/specs/app-settings.md](docs/specs/app-settings.md) *(in progress: im
 - [x] Presets: `PresetVersion` field, clamp values on load, tolerate missing fields
 - [x] Complete state: preset v2 holds everything (gates, sound shaping, all bypasses, octave); Save / Restore State buttons; session restored at start
 
-### v0.2.1 — USB MIDI Keyboard Input
-Spec: [docs/specs/midi-keyboard-input.md](docs/specs/midi-keyboard-input.md) *(ready)*
-- [ ] MIDI input service, velocity, sustain (CC 64), pitch bend, mono note stack
-- [ ] Selected device saved in the v0.2.0 settings and restored on startup
-
 ### v0.3.0 — Acid Core
+Spec: [docs/specs/acid-core.md](docs/specs/acid-core.md) *(grilling)*
 Goal: sound like an acid bass line.
-- [ ] **Per step: accent, slide (glide), gate length, octave up/down**
+- [ ] **Per step: accent, slide (glide), gate length, octave up/down**, edited with a step-edit lane switch `NOTE | GATE | ACCENT | SLIDE | OCT`
+- [ ] Accent and slide in the voice: accent = louder + more filter envelope, stacking on runs; slide = glide without retrigger
 - [ ] Swing / shuffle
 - [ ] Replace BPM slider with a rotary knob
 - [ ] Drive / saturation knob before the filter
+- [ ] Preset v3: per-step accent/slide/octave, swing, drive, accent and slide amount
 
 ### v0.3.1 — Note Loop (BASS)
 Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 1 *(grilling)*
 - [ ] Loop switch `R`: REC → PLAY → DUB, hold = clear, `Ctrl+Z` = undo; records live playing into the 16 steps
-- [ ] Slots A/B (model ready for A–D), arrangement switches slots; preset format v2
+- [ ] Slots A/B (model ready for A–D), arrangement switches slots; preset format with a slot list
+- [ ] Records into the v0.3.0 step fields: overlapping keys (legato) → slide
 
 ### v0.4.0 — GUI Refactor
 Goal: easy to understand at first sight, easier to extend.
@@ -84,6 +83,7 @@ Goal: modular feel without patch cables.
 - [ ] Tempo-synced delay, reverb
 
 ### Later
+- [ ] **USB MIDI keyboard input** *(moved from v0.2.1; spec ready: [docs/specs/midi-keyboard-input.md](docs/specs/midi-keyboard-input.md))*: MIDI input service, velocity (→ accent), sustain (CC 64), pitch bend, mono note stack, device in the settings; MIDI foot switch for the loop
 - [ ] 8 pattern banks with copy/paste
 - [ ] MIDI clock (sync in/out), MIDI learn for knobs
 - [ ] Visual patch view (real modular routing)
