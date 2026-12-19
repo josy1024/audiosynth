@@ -35,6 +35,17 @@ namespace audiosynth
 
         public float MasterVolume { get; set; } = 1.0f;
 
+        private volatile bool masterMuted;
+        /// <summary>MASTER right-click mute (josy 2026-12-19): everything silent, mic monitor
+        /// included, while the sequencer keeps running. Runtime only, never saved; the knob
+        /// value (and the kids ceiling on it) is untouched, unmute restores it exactly.</summary>
+        public bool MasterMuted { get => masterMuted; set => masterMuted = value; }
+
+        /// <summary>Effective master gain: muted = 0, else the volume as set (kids ceiling included).</summary>
+        public static float EffectiveMasterVolume(float masterVolume, bool muted) => muted ? 0f : masterVolume;
+
+        private float muteGain = 1f; // ramps 0..1 over ~5 ms so mute/unmute does not click
+
         /// <summary>MIC GAIN as a factor (1 = 0 dB).</summary>
         public float MicGain { get; set; } = 1.0f;
         /// <summary>MIC VOL: mic loop playback level, 0…1.</summary>
@@ -283,14 +294,21 @@ namespace audiosynth
                     if (!follow || !aIsCurrent) micSample += b;
                     micSample *= MicLoopVolume;
                 }
-                if (monitor != null) monitorBlock[i] = MathF.Tanh(mic); // headset only, soft-limited
+                float muteTarget = masterMuted ? 0f : 1f;
+                float muteStep = 1f / (0.005f * sampleRate);
+                muteGain = muteGain < muteTarget ? Math.Min(muteTarget, muteGain + muteStep)
+                    : Math.Max(muteTarget, muteGain - muteStep);
+                if (monitor != null) monitorBlock[i] = MathF.Tanh(mic) * muteGain; // headset only, soft-limited, muted with MASTER
                 // The bus headroom (0.5) is made for bass + drums + chords; the mic gets it back,
                 // so a mic peak of 0 dBFS reaches full scale.
                 micSample *= MicBusBoost;
 
-                // 6. Mix bus: headroom -> master -> soft limiter (tanh); the clamp is only a safety net
-                buffer[offset + (i * 2)] = MixBus(ReverbL.Process(leftBass + drumSample + chordSample + micSample), MasterVolume);
-                buffer[offset + (i * 2) + 1] = MixBus(ReverbR.Process(rightBass + drumSample + chordSample + micSample), MasterVolume);
+                // 6. Mix bus: headroom -> master -> soft limiter (tanh); the clamp is only a safety net.
+                // Mute sits at the master stage, so bass, drums, chords, HIGH, mic loops and
+                // reverb tails all go silent; scope/spectrum tap this output and show the silence.
+                float effectiveMaster = EffectiveMasterVolume(MasterVolume, muteGain <= 0f) * muteGain;
+                buffer[offset + (i * 2)] = MixBus(ReverbL.Process(leftBass + drumSample + chordSample + micSample), effectiveMaster);
+                buffer[offset + (i * 2) + 1] = MixBus(ReverbR.Process(rightBass + drumSample + chordSample + micSample), effectiveMaster);
             }
 
             monitor?.Write(monitorBlock.AsSpan(0, frames));
