@@ -480,10 +480,23 @@ namespace audiosynth
             var title = PromptText("Titel für dein Rezept:", "Mein Loop");
             if (string.IsNullOrWhiteSpace(title)) return;
             var explanation = PromptText("Was macht dein Loop? (Erklärung)", "Mein eigener Loop.");
+            var enginePattern = synthEngine.Sequencer.ExportPattern(
+                synthEngine.Sequencer.CurrentPatternChoice);
+            var grid = synthEngine.Drums.ExportGridFlat();
+            double[] Lane(int offset) => Enumerable.Range(0, 16)
+                .Select(i => grid[offset + i] ? 0.9 : 0.0).ToArray();
+            var enginePatterns = new PatternState(
+                new RecipeStepLane(true, enginePattern.Select(s => new RecipeStep(
+                    s.Active ? s.NoteOffset : null, s.GateLength, s.Accent, s.Slide, 0.8)).ToList()),
+                null,
+                new RecipeDrums(true, Lane(0), Lane(16), Lane(32), Lane(48)),
+                null,
+                (int)Math.Round(69 + 12 * Math.Log2(synthEngine.Sequencer.BaseRootFrequency / 440.0)),
+                grooveboxState.Patterns.Scale);
             var result = RecipeImport.SaveOwn(title, explanation, grooveboxState,
-                RecipeFolders.Default().OwnFolder);
+                RecipeFolders.Default().OwnFolder, enginePatterns: enginePatterns);
             MessageBox.Show(this, result.Success
-                ? $"Gespeichert: {result.FilePath}\r\nNach Neustart steht es in der Style-Leiste."
+                ? $"Gespeichert: {result.FilePath}\r\nSteht jetzt im Style-Popup."
                 : string.Join("\r\n", result.Errors),
                 "Eigenes Rezept", MessageBoxButtons.OK,
                 result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);

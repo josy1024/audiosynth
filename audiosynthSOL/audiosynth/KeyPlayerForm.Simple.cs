@@ -87,6 +87,15 @@ namespace audiosynth
                 v => { knobMasterVol.Value = v; });
 
             Controls.Add(pnlSimple);
+            var refresh = new System.Windows.Forms.Timer { Interval = 250 };
+            refresh.Tick += (_, _) =>
+            {
+                if (!simpleMode) return;
+                RefreshSimpleSteps();
+                trkSimpleTempo.Value = Math.Clamp((int)knobBpm.Value, 60, 200);
+                trkSimpleVolume.Value = Math.Clamp((int)knobMasterVol.Value, 0, 100);
+            };
+            refresh.Start();
         }
 
         private TrackBar SimpleSlider(string label, int top, int min, int max, int value, Action<int> apply)
