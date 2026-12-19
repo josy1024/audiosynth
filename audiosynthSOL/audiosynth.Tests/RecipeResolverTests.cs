@@ -85,12 +85,12 @@ public class RecipeResolverTests
     }
 
     [Fact]
-    public void HighVoxBecomesPlingVoice()
+    public void HighVoxIsNative()
     {
         var resolved = RecipeResolver.Resolve(Load("cherry-blossom-wind"));
-        Assert.Contains(resolved.Substitutions, s => s.Rule == "high-waits-for-voice");
-        Assert.Null(resolved.Effective.Voices!.High!.Vox);
-        Assert.False(resolved.Effective.Lanes!.High!.Enabled);
+        Assert.DoesNotContain(resolved.Substitutions, s => s.Capability == "highVox");
+        Assert.NotNull(resolved.Effective.Voices!.High!.Vox);
+        Assert.NotEqual(false, resolved.Effective.Lanes!.High!.Enabled);
     }
 
     [Fact]

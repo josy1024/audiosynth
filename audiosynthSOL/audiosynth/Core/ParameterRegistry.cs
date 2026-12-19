@@ -14,6 +14,7 @@ namespace audiosynth.Core
         Chords,
         Chorus,
         Reverb,
+        HighVox,
     }
 
     public static class AppCapabilities
@@ -21,7 +22,7 @@ namespace audiosynth.Core
         public static IReadOnlySet<Capability> Current { get; } = new HashSet<Capability>
         {
             Capability.AcidCore, Capability.NoteLoop, Capability.MicLoop,
-            Capability.Drums, Capability.Chords, Capability.Chorus, Capability.Reverb,
+            Capability.Drums, Capability.Chords, Capability.Chorus, Capability.Reverb, Capability.HighVox,
         };
 
         /// <summary>Current capabilities as wire names, for the recipe resolver.</summary>
@@ -38,6 +39,7 @@ namespace audiosynth.Core
             Capability.Chords => "chords",
             Capability.Chorus => "chorus",
             Capability.Reverb => "reverb",
+            Capability.HighVox => "highVox",
             _ => throw new ArgumentOutOfRangeException(nameof(capability)),
         };
     }

@@ -1051,6 +1051,7 @@ namespace audiosynth
                 DrumGridFlat = synthEngine.Drums.ExportGridFlat(),
                 DrumOpenHat = synthEngine.Drums.ExportOpenHats(),
                 DrumKit = synthEngine.Drums.Kit.Id,
+                HighVox = Core.HighVoxMapping.ToPreset(synthEngine.Groovebox.High.Line, synthEngine.Groovebox.High.Settings),
                 ChorusEnabled = !knobChorusDepth.IsBypassed,
                 ChorusWet = knobChorusDepth.Value,
                 ChorusWetBypassed = knobChorusDepth.IsBypassed,
@@ -1137,6 +1138,7 @@ namespace audiosynth
                 if (p.DrumGridFlat != null) synthEngine.Drums.ImportGridFlat(p.DrumGridFlat);
                 synthEngine.Drums.ImportOpenHats(p.DrumOpenHat);
                 SetDrumKit(Core.DrumKits.OrDefault(p.DrumKit));
+                SetHighVox(Core.HighVoxMapping.FromPreset(p.HighVox));
                 knobDrumMasterVol.Value = p.DrumMasterVol;
                 // The knob's bypass is the drums on/off switch now (old presets: either flag means off)
                 knobDrumMasterVol.IsBypassed = !p.DrumsEnabled || p.DrumMasterBypassed;
