@@ -86,7 +86,7 @@ namespace audiosynth
             Sequencer = new StepSequencer(BassVoice, sampleRate);
             Drums = new DrumMachine(sampleRate) { IsEnabled = false };
             Chorus = new StereoChorus(sampleRate) { IsEnabled = false };
-            ReverbL = new Core.Reverb(sampleRate); ReverbR = new Core.Reverb(sampleRate);
+            ReverbL = new Core.Reverb(sampleRate, channel: 0); ReverbR = new Core.Reverb(sampleRate, channel: 1); // stereo room
             Chords = new PolyChordSynth(sampleRate) { IsEnabled = false };
             BassLoop = new NoteLoopRecorder(Sequencer);
 

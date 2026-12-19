@@ -307,6 +307,7 @@ namespace audiosynth
                 ["mixer.drumsVolume"] = knobDrumMasterVol.Value,
                 ["mixer.chordsVolume"] = knobChordVol.Value,
                 ["mixer.masterVolume"] = knobMasterVol.Value,
+                ["fx.reverb.amount"] = knobRoom.IsBypassed ? 0 : knobRoom.Value,
             };
             commandHistory.ApplyWithoutUndo(values);
         }

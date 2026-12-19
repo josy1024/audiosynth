@@ -165,18 +165,20 @@ namespace audiosynth
             foreach (Control c in grpBackingFx.Controls)
                 if (c.Top >= 146) c.Top += 34;
             knobChorusDepth.Location = new Point(12, 206);
-            var knobRaum = new KnobControl { Location = new Point(88, 206), Size = new Size(76, 80),
-                Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "RAUM",
-                ValueFormat = "{0:F0}%", ArcColor = UiColors.Fx,
-                Description = "Raum/Hall. Hover details in Erweitert: size/decay/mix/predelay (D29)." };
-            knobRaum.ValueChanged += (_, _) => synthEngine.ReverbAmount = knobRaum.IsBypassed ? 0 : knobRaum.Value;
-            grpBackingFx.Controls.Add(knobRaum);
+            // D29 reverb, named ROOM (josy 2026-12-19): next to CHORUS WET, chord progression one row lower
+            knobRoom = new KnobControl { Location = new Point(96, 206), Size = new Size(76, 80),
+                Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "ROOM",
+                ValueFormat = "{0:F0}%", ArcColor = UiColors.Fx, CanBypass = true,
+                Description = "Room (reverb): more = a bigger space around the whole mix. Right-click: off." };
+            knobRoom.ValueChanged += (_, _) => ApplyRoom();
+            knobRoom.BypassChanged += (_, _) => ApplyRoom();
+            grpBackingFx.Controls.Add(knobRoom);
             foreach (Control c in grpBackingFx.Controls)
             {
-                if (c is Label l && l.Text == "Chord progression:") l.Location = new Point(100, 230);
+                if (c is Label l && l.Text == "Chord progression:") l.Location = new Point(12, 294);
             }
-            cboChordProg.Location = new Point(100, 248);
-            cboChordProg.Size = new Size(213, 21);
+            cboChordProg.Location = new Point(12, 312);
+            cboChordProg.Size = new Size(301, 21);
 
             knobMicFeedback.Location = new Point(88, 48);
             chkMicFollow.Location = new Point(8, 152);
@@ -207,6 +209,11 @@ namespace audiosynth
             knobBpm.ArcColor = UiColors.Global;
             knobMasterVol.ArcColor = UiColors.Global;
         }
+
+        private KnobControl knobRoom = null!;
+
+        /// <summary>ROOM knob to the engine; bypassed = no reverb.</summary>
+        private void ApplyRoom() => synthEngine.ReverbAmount = knobRoom.IsBypassed ? 0 : knobRoom.Value;
 
         private void knobKeysVol_Changed(object? sender, EventArgs e)
         {

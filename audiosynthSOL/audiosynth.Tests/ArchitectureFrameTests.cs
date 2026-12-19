@@ -40,7 +40,7 @@ public class ArchitectureFrameTests
     public void CapabilitySetMatchesWhatTheAppCanDoToday()
     {
         var wireNames = AppCapabilities.Current.Select(AppCapabilities.WireName).OrderBy(n => n).ToArray();
-        Assert.Equal(new[] { "acidCore", "chords", "chorus", "drums", "micLoop", "noteLoop" }, wireNames);
+        Assert.Equal(new[] { "acidCore", "chords", "chorus", "drums", "micLoop", "noteLoop", "reverb" }, wireNames);
     }
 
     [Fact]
