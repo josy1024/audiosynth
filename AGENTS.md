@@ -17,6 +17,10 @@ product and merges every PR.
 - **PR flow.** One branch per issue, a PR that names the issue, green CI, josy merges.
   Reviews go into the PR as comments. Mark agent commits with a
   `Co-Authored-By: <agent>` line.
+- **Docs go straight to main** (josy, 2026-12-19). A change that touches only Markdown
+  files (`ROADMAP.md`, `CHANGELOG.md`, `docs/**/*.md`, this file) needs no branch or PR:
+  pull, commit on `main`, push. Anything else (code, tests, JSON, recipes, workflows)
+  keeps the PR flow above.
 
 ## Before you open or update a PR
 
