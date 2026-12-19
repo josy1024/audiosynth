@@ -55,6 +55,22 @@ namespace audiosynth
             }
         }
 
+        /// <summary>WaveOut product names by device number (cut to 31 characters by Windows); empty if unavailable.</summary>
+        public static IReadOnlyList<string> WaveOutNames()
+        {
+            var names = new List<string>();
+            try
+            {
+                for (int i = 0; i < WaveOut.DeviceCount; i++)
+                    names.Add(WaveOut.GetCapabilities(i).ProductName ?? "");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"WaveOut device list failed: {ex.Message}");
+            }
+            return names;
+        }
+
         /// <summary>Active output device by exact or partial name, or null.</summary>
         public static MMDevice? FindOutput(string? name)
         {

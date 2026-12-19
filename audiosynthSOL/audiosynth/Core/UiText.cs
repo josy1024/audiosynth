@@ -54,6 +54,9 @@ namespace audiosynth.Core
         public static string MonitorTip(string now) =>
             $"Monitor output: only the mic, always to the headphones — never the speakers. \"Auto\" = first headset. {now}";
         public static string WindowsDefaultChanged(string status) => $"Windows default changed — {status}";
+        /// <summary>Stability spec Decision 17 (josy 2026-12-20, #75).</summary>
+        public static string NoSound(string device, string error) =>
+            $"No sound: {device} fails in Windows ({error}). Pick another output or restart Windows audio. Retrying…";
         public const string MonitorNoHeadset = "Monitor: no headphones found — monitor stays off (no feedback through the speakers).";
         public static string MonitorOn(string device) => $"Monitor on {device}";
         public static string MonitorFailed(string device, string error) => $"Monitor does not work on {device}: {error}";
