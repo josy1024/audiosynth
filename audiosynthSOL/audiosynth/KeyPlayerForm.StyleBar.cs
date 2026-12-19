@@ -318,7 +318,7 @@ namespace audiosynth
                 void Lane(DrumInstrument inst, System.Collections.Generic.IReadOnlyList<double>? lane)
                 {
                     if (lane != null)
-                        synthEngine.Drums.ImportLane(inst, lane.Select(v => v >= 0.05) // ghost notes stay audible (#18).ToArray());
+                        synthEngine.Drums.ImportLane(inst, lane.Select(v => v >= 0.05).ToArray() // ghost notes stay audible (#18));
                 }
                 Lane(DrumInstrument.Kick, p.Drums.Kick);
                 Lane(DrumInstrument.Snare, p.Drums.Snare);
