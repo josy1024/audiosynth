@@ -52,7 +52,8 @@ namespace audiosynth
 
         private void Hook(Control control)
         {
-            if (control is not Form) control.MouseDown += (_, _) => Flash(control);
+            if (control is KnobControl knob) knob.MouseDown += (_, _) => knob.FlashRing(); // #76: the knob's own ring
+            else if (control is not Form) control.MouseDown += (_, _) => Flash(control);
             foreach (Control child in control.Controls) Hook(child);
             control.ControlAdded += (_, e) => { if (e.Control != null) Hook(e.Control); };
         }

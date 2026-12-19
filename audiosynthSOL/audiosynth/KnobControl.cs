@@ -106,7 +106,8 @@ namespace audiosynth
 
         /// <summary>
         /// Knob has a clear "effect off" meaning (e.g. sub mix, cutoff, a drum volume).
-        /// Only then does right-click bypass it. Envelope times, pitches and master volume have no bypass.
+        /// Only then does right-click bypass it. Envelope times and pitches have no bypass;
+        /// MASTER bypass = mute everything (josy 2026-12-19).
         /// </summary>
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool CanBypass { get; set; } = false;
@@ -274,6 +275,43 @@ namespace audiosynth
 
         private static Color Dim(Color c) => Color.FromArgb(c.R / 3 + 40, c.G / 3 + 40, c.B / 3 + 40);
 
+        /// <summary>Click feedback on a knob (#76, josy's example): its dial ring lights up green
+        /// and fades out, instead of the frame <see cref="ClickFlash"/> draws around other controls.</summary>
+        public static readonly Color FlashColor = Color.FromArgb(60, 220, 90);
+        public const int FlashMs = 240;
+        private const int FlashTickMs = 15;
+        private float flashLevel;
+        private System.Windows.Forms.Timer? flashTimer;
+
+        /// <summary>1 right after a click, fading to 0 over <see cref="FlashMs"/>.</summary>
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public float FlashLevel => flashLevel;
+
+        public void FlashRing()
+        {
+            flashLevel = 1f;
+            Invalidate();
+            if (flashTimer == null)
+            {
+                flashTimer = new System.Windows.Forms.Timer { Interval = FlashTickMs };
+                flashTimer.Tick += (_, _) => AdvanceFlash(FlashTickMs);
+            }
+            flashTimer.Start();
+        }
+
+        /// <summary>One fade step (the timer calls it; tests call it directly).</summary>
+        public void AdvanceFlash(int elapsedMs)
+        {
+            flashLevel = Math.Max(0f, flashLevel - elapsedMs / (float)FlashMs);
+            if (flashLevel <= 0f) flashTimer?.Stop();
+            Invalidate();
+        }
+
+        /// <summary>Where the flash ring is drawn: just outside the value arc.</summary>
+        public static RectangleF FlashRingBounds(RectangleF arcRect) => RectangleF.Inflate(arcRect, 3.5f, 3.5f);
+
+        private void DisposeFlash() { flashTimer?.Dispose(); flashTimer = null; }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
@@ -324,6 +362,17 @@ namespace audiosynth
                     activePen.EndCap = LineCap.Round;
                     g.DrawArc(activePen, arcRect, startAngle, currentSweep);
                 }
+            }
+
+            // 3b. Click flash (#76): the ring around the dial lights up and fades
+            if (flashLevel > 0f)
+            {
+                var ring = FlashRingBounds(arcRect);
+                int alpha = (int)(255 * Math.Clamp(flashLevel, 0f, 1f));
+                using (var glow = new Pen(Color.FromArgb(alpha / 3, FlashColor), 7f))
+                    g.DrawEllipse(glow, ring);
+                using (var flashPen = new Pen(Color.FromArgb(alpha, FlashColor), 3f))
+                    g.DrawEllipse(flashPen, ring);
             }
 
             // 4. Center Knob Cap

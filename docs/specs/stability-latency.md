@@ -75,6 +75,7 @@ AudioSynth is playable without a noticeable delay, never goes silent without tel
 - **Decision 14 (loudness):** `MasterVol` default becomes 100 % (was 85 %) in `GrooveboxPreset`, the knob default and the factory presets, to make up for the -6 dB headroom. *(Answer to open question 2.)*
 - **Decision 15 (latency):** 30 ms. *(Answer to open question 3.)*
 - **Decision 16 (feedback):** audio state messages go to the status bar only, not to the history box. *(Answer to open question 4.)*
+- **Decision 17 (broken output device, josy 2026-12-20, #75):** The output stays on the picked device (or the Windows default it follows). If WASAPI fails, the WaveOut fallback opens **that same device**, never the Sound Mapper. If both fail, the status bar says plainly that there is no sound, which device fails in Windows, and what to do: "No sound: <device> fails in Windows (<error>). Pick another output or restart Windows audio. Retrying…". The app keeps retrying (Decision 3 delays) and also right away when Windows reports a device change, so sound comes back by itself. No silent switch to another device. Refines Decision 1.
 
 ## Behavior & Design
 
