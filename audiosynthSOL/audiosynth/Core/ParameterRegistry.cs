@@ -103,10 +103,10 @@ namespace audiosynth.Core
         public const string MasterVolume = "mixer.masterVolume";
 
         public static ParameterRegistry CreateRegistry() => new ParameterRegistry()
-            .Register(new(Bpm, 40, 240, 125, "BPM", "Tempo", "Tempo (BPM)", Capability.AcidCore))
+            .Register(new(Bpm, 60, 200, 125, "BPM", "Tempo", "Tempo (BPM)", Capability.AcidCore))
             .Register(new(Swing, 50, 75, 50, "%", "Wippen", "Swing", Capability.AcidCore))
             .Register(new(BassCutoff, 40, 5000, 1200, "Hz", "Hell oder dunkel", "Filter cutoff", Capability.AcidCore))
-            .Register(new(BassResonance, 0.5, 20, 1.0, "Q", "Pfeifen", "Filter resonance", Capability.AcidCore))
+            .Register(new(BassResonance, 0.5, 14, 1.0, "Q", "Pfeifen", "Filter resonance", Capability.AcidCore))
             .Register(new(BassDrive, 0, 100, 0, "%", "Kratzen", "Drive", Capability.AcidCore))
             .Register(new(BassAccent, 0, 100, 50, "%", "Betonen", "Accent amount", Capability.AcidCore))
             .Register(new(BassSlideMs, 10, 200, 60, "ms", "Gleiten", "Slide time", Capability.AcidCore))

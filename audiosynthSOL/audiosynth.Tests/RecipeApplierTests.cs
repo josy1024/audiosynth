@@ -83,10 +83,9 @@ public class RecipeApplierTests
         applier.Preview(RecipeResolver.Resolve(Load("dino-stampfen")));
         applier.CommitPreview();
         Assert.Equal(82, state.Get("transport.bpm"));
-        Assert.True(history.Undo()); // undo the preview-apply
-        Assert.True(history.Undo()); // undo the revert
-        Assert.True(history.Undo()); // undo the first preview
+        Assert.True(history.Undo()); // one undo step for the committed preview (D7)
         Assert.Equal(before, state.ToJson());
+        Assert.False(history.CanUndo);
     }
 
     [Fact]

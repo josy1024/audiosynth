@@ -17,6 +17,7 @@ namespace audiosynth.Core
         RecipePatternPlan Patterns,
         double? MasterCeilingDb,
         bool StartAtNextBar,
+        string Mode,
         IReadOnlyList<string> Warnings);
 
     /// <summary>
@@ -73,6 +74,7 @@ namespace audiosynth.Core
             if (r.Mixer?.BassDb is { } bassDb) changes["mixer.bassVolume"] = DbToPercent(bassDb);
             if (r.Mixer?.DrumsDb is { } drumsDb) changes["mixer.drumsVolume"] = DbToPercent(drumsDb);
             if (r.Mixer?.ChordsDb is { } chordsDb) changes["mixer.chordsVolume"] = DbToPercent(chordsDb);
+            else if (r.Lanes?.Chords?.VolumeDb is { } laneDb) changes["mixer.chordsVolume"] = DbToPercent(laneDb);
             if (r.Fx?.Chorus?.Enabled == true && r.Fx.Chorus.Mix is { } chorusMix)
                 changes["fx.chorus.mix"] = Math.Max(0, Math.Min(100, chorusMix * 100));
 
@@ -82,7 +84,7 @@ namespace audiosynth.Core
                 warnings.Add("Master volume stays as you set it (D17); the recipe's masterDb is ignored.");
 
             double? ceiling = null;
-            if (r.Safety?.KidsMode == true)
+            if (r.Safety?.KidsMode == true || r.Intent.Audience == "kids")
                 ceiling = Math.Min(-12, r.Safety.MaxMasterDb ?? -12);
             else if (r.Safety?.MaxMasterDb is { } cap)
                 ceiling = cap;
@@ -93,28 +95,45 @@ namespace audiosynth.Core
 
             return new RecipeApplyPlan(
                 r.Id, changes, patterns, ceiling,
-                StartAtNextBar: !string.Equals(r.Apply.StartAt, "now", StringComparison.OrdinalIgnoreCase),
+                StartAtNextBar: !string.Equals(r.Apply.StartAt, "immediate", StringComparison.OrdinalIgnoreCase),
+                Mode: r.Apply.Mode,
                 warnings);
         }
 
         /// <summary>Apply for real: one command, one snapshot, exact undo.</summary>
         public RecipeApplyPlan Apply(ResolvedRecipe resolved)
         {
-            if (PreviewActive) CommitPreview();
+            if (resolved.Blocked)
+                throw new InvalidOperationException($"Recipe {resolved.Effective.Id} is blocked for safety and must not apply.");
+            if (PreviewActive) RevertPreview();
             var plan = Plan(resolved);
             history.Execute(new GrooveboxCommand(
-                $"Recipe {plan.RecipeId}", CommandSource.Recipe, plan.ParameterChanges));
+                $"Recipe {plan.RecipeId}", CommandSource.Recipe, plan.ParameterChanges),
+                () => state.Patterns = MergePatterns(state.Patterns, plan));
             return plan;
+        }
+
+        private static PatternState MergePatterns(PatternState current, RecipeApplyPlan plan)
+        {
+            var p = plan.Patterns;
+            if (plan.Mode == "replaceAll")
+                return new PatternState(p.Bass, p.High, p.Drums, p.Chords, p.RootMidi, p.Scale);
+            // merge / replaceLane: present lanes replace, missing lanes stay (partial patch, D1)
+            return new PatternState(
+                p.Bass ?? current.Bass, p.High ?? current.High, p.Drums ?? current.Drums,
+                p.Chords ?? current.Chords, p.RootMidi ?? current.RootMidi, p.Scale ?? current.Scale);
         }
 
         /// <summary>A/B preview: snapshot the real state, apply the recipe, keep the way back.</summary>
         public RecipeApplyPlan Preview(ResolvedRecipe resolved)
         {
             if (PreviewActive) RevertPreview();
+            if (resolved.Blocked)
+                throw new InvalidOperationException($"Recipe {resolved.Effective.Id} is blocked for safety and must not preview.");
             previewSnapshot = state.Snapshot();
             previewPlan = Plan(resolved);
-            history.Execute(new GrooveboxCommand(
-                $"Preview {previewPlan.RecipeId}", CommandSource.Recipe, previewPlan.ParameterChanges));
+            history.ApplyWithoutUndo(previewPlan.ParameterChanges); // D7: preview stays out of undo
+            state.Patterns = MergePatterns(state.Patterns, previewPlan);
             return previewPlan;
         }
 
@@ -122,18 +141,31 @@ namespace audiosynth.Core
         public void RevertPreview()
         {
             if (previewSnapshot == null) return;
-            var restore = state.Registry.All.ToDictionary(
-                d => d.Address, d => previewSnapshot.Get(d.Address), StringComparer.Ordinal);
-            history.Execute(new GrooveboxCommand("Preview back", CommandSource.Recipe, restore));
+            // Only the addresses the preview changed; hand turns during preview survive.
+            var restore = previewPlan!.ParameterChanges.Keys.ToDictionary(
+                a => a, a => previewSnapshot.Get(a), StringComparer.Ordinal);
+            history.ApplyWithoutUndo(restore);
+            state.Patterns = previewSnapshot.Patterns;
             previewSnapshot = null;
             previewPlan = null;
         }
 
-        /// <summary>Keep B: the preview command already is the single undo step.</summary>
+        /// <summary>Keep B as one undo step: snapshot is the pre-preview state.</summary>
         public void CommitPreview()
         {
+            if (previewSnapshot == null || previewPlan == null) return;
+            var snapshot = previewSnapshot;
+            var plan = previewPlan;
+            // Rewind to A without undo, then apply for real as a single command.
+            var restore = plan.ParameterChanges.Keys.ToDictionary(
+                a => a, a => snapshot.Get(a), StringComparer.Ordinal);
+            history.ApplyWithoutUndo(restore);
+            state.Patterns = snapshot.Patterns;
             previewSnapshot = null;
             previewPlan = null;
+            history.Execute(new GrooveboxCommand(
+                $"Recipe {plan.RecipeId}", CommandSource.Recipe, plan.ParameterChanges),
+                () => state.Patterns = MergePatterns(state.Patterns, plan));
         }
     }
 }

@@ -40,6 +40,17 @@ namespace audiosynth.Core
 
         public static RecipeLoadResult Load(string json, string sourceName = "recipe")
         {
+            try { return LoadInner(json, sourceName); }
+            catch (Exception ex) when (ex is InvalidOperationException or FormatException
+                                       or KeyNotFoundException or ArgumentException)
+            {
+                // Unexpected shape (step as string, note as text, ...): clean error, never throw (P1.6 import).
+                return Fail(new List<string>(), $"{sourceName}: the recipe has an unexpected shape and could not be read");
+            }
+        }
+
+        private static RecipeLoadResult LoadInner(string json, string sourceName)
+        {
             var warnings = new List<string>();
             var errors = new List<string>();
 

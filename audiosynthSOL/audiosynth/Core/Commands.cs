@@ -66,6 +66,23 @@ namespace audiosynth.Core
                 applyValue(change.Key, state.Set(change.Key, change.Value));
         }
 
+        /// <summary>Preview changes: applied to state/engine, kept out of undo (spec D7).</summary>
+        public void ApplyWithoutUndo(IReadOnlyDictionary<string, double> changes)
+        {
+            foreach (var change in changes)
+                applyValue(change.Key, state.Set(change.Key, change.Value));
+        }
+
+        /// <summary>Execute plus a pattern change, one snapshot, one undo step.</summary>
+        public void Execute(GrooveboxCommand command, Action applyExtra)
+        {
+            undoStack.Push(new Entry(command, state.Snapshot()));
+            redoStack.Clear();
+            foreach (var change in command.Changes)
+                applyValue(change.Key, state.Set(change.Key, change.Value));
+            applyExtra();
+        }
+
         public bool Undo()
         {
             if (undoStack.Count == 0) return false;
