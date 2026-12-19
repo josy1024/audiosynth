@@ -91,9 +91,9 @@ public class RecipeResolverTests
     public void HighVoxBecomesPlingVoice()
     {
         var resolved = RecipeResolver.Resolve(Load("cherry-blossom-wind"));
-        Assert.Contains(resolved.Substitutions, s => s.Rule == "high-sine");
+        Assert.Contains(resolved.Substitutions, s => s.Rule == "high-waits-for-voice");
         Assert.Null(resolved.Effective.Voices!.High!.Vox);
-        Assert.True(resolved.Effective.Lanes!.High!.Enabled);
+        Assert.False(resolved.Effective.Lanes!.High!.Enabled);
     }
 
     [Fact]

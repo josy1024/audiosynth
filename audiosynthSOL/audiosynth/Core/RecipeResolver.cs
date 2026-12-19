@@ -38,9 +38,17 @@ namespace audiosynth.Core
             // Safety: kids cap and scale lock are hard gates in the apply path (P1.4, D17);
             // the resolver never weakens them and never blocks for a missing sound block.
 
+            // Blocked gate (D8): a kids recipe without guaranteed cap/scale lock must not apply.
+            if (recipe.Intent.Audience == "kids" &&
+                (recipe.Safety?.KidsMode != true || recipe.Safety?.ScaleLock != true))
+                subs.Add(new Substitution("safety", ResolveGrade.Blocked, "kids-safety-missing",
+                    "Dieses Rezept ist für Kinder nicht sicher genug.",
+                    "Kids recipe without kidsMode + scaleLock safety block: blocked, not applied."));
+
             foreach (var req in recipe.Requires)
             {
                 if (caps.Contains(req)) continue;
+                var before = subs.Count;
                 switch (req)
                 {
                     case "reverb": eff = ReverbFallback(eff, subs); break;
@@ -70,6 +78,12 @@ namespace audiosynth.Core
                             $"Unknown capability '{req}' ignored; the rest of the recipe applies."));
                         break;
                 }
+            }
+
+                if (subs.Count == before)
+                    subs.Add(new Substitution(req, ResolveGrade.Reduced, "capability-not-used",
+                        "Ein Teil fehlt noch, der Rest spielt.",
+                        $"{req} is missing and the recipe does not use it actively; reported, nothing changed."));
             }
 
             var grade = subs.Count == 0 ? ResolveGrade.Native
@@ -132,7 +146,7 @@ namespace audiosynth.Core
                 for (var e = 1; e <= echoes; e++)
                     for (var i = 0; i < steps.Count; i++)
                     {
-                        var src = steps[i];
+                        var src = lane.Steps[i]; // original only: echoes never echo
                         var at = i + offset * e;
                         if (src.Note == null || at >= steps.Count || steps[at].Note != null) continue;
                         steps[at] = new RecipeStep(src.Note, src.Gate, false, false,
@@ -169,8 +183,8 @@ namespace audiosynth.Core
             var noise = r.Lanes?.Noise;
             if (noise?.Enabled != true) return r;
             var amount = Clamp01(noise.Amount ?? 0.3);
-            var drums = r.Lanes!.Drums ?? new RecipeDrums(true,
-                new double[16], new double[16], new double[16], new double[16]);
+            // Partial patch (D1): missing drum lane stays missing; only ghost steps are added.
+            var drums = r.Lanes!.Drums ?? new RecipeDrums(true, null, null, null, null);
             var hat = (drums.Hat ?? new double[16]).ToList();
             var clap = (drums.Clap ?? new double[16]).ToList();
             string rule, kids, beginner;
@@ -232,13 +246,15 @@ namespace audiosynth.Core
                     Waveform = r.Voices.High.Waveform is "sine" or "triangle" ? r.Voices.High.Waveform : "triangle",
                     Vox = null,
                 };
-                subs.Add(new Substitution("highVox", ResolveGrade.Approx, "high-sine",
-                    "Die Sing-Stimme übt noch, die Töne plingen erst einmal.",
-                    "HIGH Vox missing: high lane plays as sine/triangle pling, vowel and vibrato dropped."));
-                return r with { Voices = r.Voices with { High = high } };
+                subs.Add(new Substitution("highVox", ResolveGrade.Reduced, "high-waits-for-voice",
+                    "Die Sing-Stimme übt noch, ihre Töne warten auf sie.",
+                    "HIGH Vox missing and the app has no HIGH lane yet: lane muted and kept in the recipe, wakes up with the phase-2 HIGH voice."));
+                var lanes2 = r.Lanes == null ? null
+                    : r.Lanes with { High = r.Lanes.High == null ? null : r.Lanes.High with { Enabled = false } };
+                return r with { Voices = r.Voices with { High = high }, Lanes = lanes2 };
             }
             var lanes = r.Lanes!;
-            var chords = lanes.Chords ?? new RecipeChords(true, "pad", -22);
+            var chords = lanes.Chords ?? new RecipeChords(true, "minorPad", -22);
             subs.Add(new Substitution("highVox", ResolveGrade.Reduced, "high-muted-pad",
                 "Die Sing-Stimme übt noch, dafür summt ein Polster.",
                 "HIGH Vox missing and no high voice: lane muted, chord pad at -22 dB; lane stays in the recipe."));

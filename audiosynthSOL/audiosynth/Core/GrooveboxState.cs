@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 
 namespace audiosynth.Core
@@ -10,6 +11,15 @@ namespace audiosynth.Core
     /// Serializable and versioned; testable without a window. Values only change through
     /// <see cref="CommandHistory"/> commands (or snapshot restore for undo/preset load).
     /// </summary>
+    /// <summary>The loop itself: lanes, drums, root, scale. Part of the state so undo and
+    /// A/B restore the exact previous loop, not only the knobs (P1.4 done criterion).</summary>
+    public sealed record PatternState(
+        RecipeStepLane? Bass, RecipeStepLane? High, RecipeDrums? Drums,
+        RecipeChords? Chords, int? RootMidi, string? Scale)
+    {
+        public static readonly PatternState Empty = new(null, null, null, null, null, null);
+    }
+
     public sealed class GrooveboxState
     {
         public const int CurrentVersion = 1;
@@ -25,6 +35,8 @@ namespace audiosynth.Core
         }
 
         public int Version { get; private set; } = CurrentVersion;
+
+        public PatternState Patterns { get; internal set; } = PatternState.Empty;
 
         internal ParameterRegistry Registry => registry;
 
@@ -42,7 +54,7 @@ namespace audiosynth.Core
         /// <summary>Deep copy for undo snapshots and A/B preview.</summary>
         public GrooveboxState Snapshot()
         {
-            var copy = new GrooveboxState(registry) { Version = Version };
+            var copy = new GrooveboxState(registry) { Version = Version, Patterns = Patterns };
             foreach (var pair in values) copy.values[pair.Key] = pair.Value;
             return copy;
         }
@@ -50,6 +62,7 @@ namespace audiosynth.Core
         internal void RestoreFrom(GrooveboxState snapshot)
         {
             Version = snapshot.Version;
+            Patterns = snapshot.Patterns;
             foreach (var pair in snapshot.values) values[pair.Key] = pair.Value;
         }
 
