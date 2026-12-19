@@ -6,7 +6,7 @@
 
 ## Phases at a glance (for Claude + Muse)
 * Phase 1 Sound Recipes: DONE in code (P1.0-P1.8), kids test open
-* Phase 2 Sound enablers: reverb, noise, delay, HIGH Vox, FM metal, **natural drums** (one "Natural" knob, 0 = today's sound, D28)
+* Phase 2 Sound enablers (started: reverb #65, natural #68): reverb, noise, delay, HIGH Vox, FM metal, **natural drums** (one "Natural" knob, 0 = today's sound, D28)
 * Phase 3 Loops+: more mic loops, save/load loop audio, mix WAV export (#55, #56)
 * Phase 4 GUI finish: ~~BPM to MASTER~~ done (#63), ~~scope/spectrum normalize~~ done (#54), transport, dark, 150%, UI leftovers (recent sounds, shorter footer help, debug log file)
 * ~~Bug first: audio output headset (#52)~~ fixed in #59

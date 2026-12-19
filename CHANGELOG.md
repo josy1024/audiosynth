@@ -6,6 +6,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ## [Unreleased]
 
 ### Added
+- **Phase 2 started (D28/D29):** reverb RAUM wired in PR #65 (engine, recipe mapping, knob; CI red on unrelated RenderService test), natural drums amount in PR #68 (0 = today's sound, per-hit velocity variation; Feel/filter/808/stereo/sidechain still open). Noise, delay ECHO, HIGH Vox and FM METALL still open.
 - **ROOM reverb (Muse + Claude, #65, D29):** one ROOM knob next to CHORUS WET adds a stereo room to the whole mix; right-click turns it off. It is saved with the sound and the session and is part of undo; styles with reverb now get real reverb instead of the chorus stand-in. The chord progression dropdown moved one row lower.
 - **Scope/spectrum normalize (josy, #54):** the oscilloscope and the spectrum auto-gain their *display* so quiet sounds fill the height and loud ones stop short of the edge, instead of the level deciding how much you see. Smoothed (fast down, slow up), silence stays flat. Display only: sound, MASTER, limiter, recording and WAV export are unchanged.
 - **BPM in the mixer (josy, #63):** the BPM knob moved from ACID to the mixer row, right next to MASTER. ACID is one row shorter; MIC LOOP moved up and has room for more mic loops (#55). The groove 💾 Save button is readable again (dark background).
