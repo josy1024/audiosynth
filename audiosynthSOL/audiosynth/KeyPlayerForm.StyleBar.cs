@@ -164,7 +164,7 @@ namespace audiosynth
             using var form = new Form
             {
                 Text = "Was willst du spielen?",
-                Size = new Size(1080, 780),
+                Size = new Size(1080, 700),
                 StartPosition = FormStartPosition.CenterParent,
                 BackColor = Color.FromArgb(20, 25, 34),
             };
@@ -182,12 +182,12 @@ namespace audiosynth
                 var card = new Button
                 {
                     Text = $"{entry.Recipe.Title}\r\n{(bpm != null ? bpm.Value.ToString("0") + " BPM" : "")} · {entry.SourceLabel}",
-                    Location = new Point(24 + (i % 4) * 258, 72 + (i / 4) * 218),
-                    Size = new Size(242, 202),
+                    Location = new Point(24 + (i % 5) * 208, 72 + (i / 5) * 168),
+                    Size = new Size(196, 156),
                     FlatStyle = FlatStyle.Flat,
                     ForeColor = Color.White,
                     BackColor = kids ? Color.FromArgb(30, 77, 51) : Color.FromArgb(38, 54, 92),
-                    Font = new Font("Segoe UI", 15F, FontStyle.Bold),
+                    Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                     TabStop = false,
                 };
                 card.FlatAppearance.BorderSize = 0;
@@ -196,6 +196,11 @@ namespace audiosynth
                 card.Click += (_, _) => { form.DialogResult = DialogResult.OK; form.Close(); StartPreview(entry); };
                 form.Controls.Add(card);
             }
+            form.FormClosed += (_, _) =>
+            {
+                foreach (Control c in form.Controls)
+                    if (c is Button b) b.Image?.Dispose(); // #28 GDI
+            };
             form.ShowDialog(this);
         }
 
@@ -354,11 +359,29 @@ namespace audiosynth
         private void ImportRecipeUi()
         {
             string? json = null;
-            using var dlg = new OpenFileDialog { Filter = "Rezept JSON|*.json|Alle Dateien|*.*", Title = "Rezept importieren (Abbrechen = JSON aus Zwischenablage)" };
-            if (dlg.ShowDialog(this) == DialogResult.OK)
-                json = System.IO.File.ReadAllText(dlg.FileName);
-            else if (Clipboard.ContainsText())
-                json = Clipboard.GetText();
+            using var dlg = new OpenFileDialog { Filter = "Rezept JSON|*.json|Alle Dateien|*.*", Title = "Rezept importieren" };
+            try
+            {
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                {
+                    if (new System.IO.FileInfo(dlg.FileName).Length > 256 * 1024)
+                    {
+                        MessageBox.Show(this, "Datei zu groß (max. 256 KB).", "Import geht nicht");
+                        return;
+                    }
+                    json = System.IO.File.ReadAllText(dlg.FileName);
+                }
+                else if (Clipboard.ContainsText() && MessageBox.Show(this,
+                    "JSON aus der Zwischenablage importieren?", "Import",
+                    MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    json = Clipboard.GetText();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Import geht nicht",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             if (string.IsNullOrWhiteSpace(json)) return;
             var result = RecipeImport.ImportJson(json, RecipeFolders.Default().OwnFolder);
             if (!result.Success)
@@ -385,6 +408,7 @@ namespace audiosynth
 
         private void SaveOwnUi()
         {
+            SyncStateFromKnobs(); // #28 save what you hear
             var title = PromptText("Titel für dein Rezept:", "Mein Loop");
             if (string.IsNullOrWhiteSpace(title)) return;
             var explanation = PromptText("Was macht dein Loop? (Erklärung)", "Mein eigener Loop.");
