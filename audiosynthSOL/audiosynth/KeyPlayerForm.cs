@@ -78,6 +78,8 @@ namespace audiosynth
             BuildLayout();
             BuildStyleBar();
             BuildSimpleMode();
+            BuildDrumKitControls();
+            ClickFlash.Attach(this);
             ApplyAcidKnobsToEngine();
             ApplyMicSettingsToEngine();
             isApplyingPreset = true;
@@ -394,12 +396,6 @@ namespace audiosynth
                 return;
             }
 
-            if (e.KeyCode == Keys.X)
-            {
-                CycleWaveType();
-                return;
-            }
-
             if (e.KeyCode == Keys.MediaPreviousTrack || e.KeyCode == Keys.OemMinus || e.KeyCode == Keys.Subtract)
             {
                 CurrentOctave--;
@@ -449,12 +445,6 @@ namespace audiosynth
                 keyHistory.Enqueue((keyName, timestamp));
                 UpdateKeyHistoryDisplay();
             }
-        }
-
-        private void CycleWaveType()
-        {
-            int nextIndex = (comboBoxWaveType.SelectedIndex + 1) % comboBoxWaveType.Items.Count;
-            comboBoxWaveType.SelectedIndex = nextIndex;
         }
 
         private void KeyPlayerForm_KeyUp(object sender, KeyEventArgs e)
@@ -613,6 +603,8 @@ namespace audiosynth
             synthEngine.Drums.IsEnabled = s.DrumsEnabled;
             synthEngine.Drums.Pattern = (DrumPatternType)s.DrumPattern;
             if (s.DrumGridFlat != null) synthEngine.Drums.ImportGridFlat(s.DrumGridFlat);
+            synthEngine.Drums.Kit = Core.DrumKits.OrDefault(s.DrumKit);
+            RefreshDrumKitUi();
             knobDrumMasterVol_ValueChanged(null, EventArgs.Empty);
             knobKickVol_ValueChanged(null, EventArgs.Empty);
             knobSnareVol_ValueChanged(null, EventArgs.Empty);
@@ -1148,6 +1140,7 @@ namespace audiosynth
                 ClapVol = knobClapVol.Value,
                 ClapBypassed = knobClapVol.IsBypassed,
                 DrumGridFlat = synthEngine.Drums.ExportGridFlat(),
+                DrumKit = synthEngine.Drums.Kit.Id,
                 ChorusEnabled = !knobChorusDepth.IsBypassed,
                 ChorusWet = knobChorusDepth.Value,
                 ChorusWetBypassed = knobChorusDepth.IsBypassed,
@@ -1229,6 +1222,7 @@ namespace audiosynth
                 cboDrumPattern.SelectedIndex = Math.Clamp(p.DrumPattern, 0, 5);
                 synthEngine.Drums.Pattern = (DrumPatternType)cboDrumPattern.SelectedIndex;
                 if (p.DrumGridFlat != null) synthEngine.Drums.ImportGridFlat(p.DrumGridFlat);
+                SetDrumKit(Core.DrumKits.OrDefault(p.DrumKit));
                 knobDrumMasterVol.Value = p.DrumMasterVol;
                 // The knob's bypass is the drums on/off switch now (old presets: either flag means off)
                 knobDrumMasterVol.IsBypassed = !p.DrumsEnabled || p.DrumMasterBypassed;

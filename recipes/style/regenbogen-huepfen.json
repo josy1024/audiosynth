@@ -112,6 +112,7 @@
       ]
     },
     "drums": {
+      "kit": "standard",
       "enabled": true,
       "kick": [
         0.7,

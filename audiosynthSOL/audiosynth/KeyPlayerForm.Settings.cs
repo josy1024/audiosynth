@@ -13,7 +13,7 @@ namespace audiosynth
             var result = AppSettingsLoader.Load(settingsPaths);
             settings = result.Settings;
             var warnings = new List<string>(result.Warnings);
-            keyMap = settings.BuildKeyMap(warnings);
+            ApplyLayoutFromSettings(warnings);
             return warnings;
         }
 
@@ -51,6 +51,9 @@ namespace audiosynth
                 CurrentOctave = settings.Startup.StartOctaveOffset;
                 UpdateOctaveLabel();
             }
+
+            if (session?.KeyLayout is { } savedLayout && Enum.TryParse(savedLayout, out KeyboardLayout layout) && Enum.IsDefined(layout))
+                SetKeyLayout(layout, showStatus: false);
 
             if (settings.UserInterface.RestoreWindowPosition && session?.WindowBounds is { Length: 4 } b)
                 RestoreWindowBounds(new Rectangle(b[0], b[1], b[2], b[3]));
@@ -315,7 +318,8 @@ namespace audiosynth
                 SessionState.Save(path, new SessionState
                 {
                     State = CaptureCurrentPreset("Session"),
-                    WindowBounds = new[] { bounds.X, bounds.Y, bounds.Width, bounds.Height }
+                    WindowBounds = new[] { bounds.X, bounds.Y, bounds.Width, bounds.Height },
+                    KeyLayout = keyLayout.ToString()
                 });
                 if (!quiet) lblStatusBar.Text = $"State saved to {path}";
             }

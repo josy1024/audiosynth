@@ -25,9 +25,28 @@ namespace audiosynth
         public bool RestoreWindowPosition { get; set; } = false;
     }
 
+    /// <summary>Which computer-key list plays the notes.</summary>
+    public enum KeyboardLayout
+    {
+        /// <summary>The letter is the note name: C D E F G A B, sharps Q W V T U (<see cref="ComputerKeyboardSettings.NoteBindings"/>).</summary>
+        NoteNames,
+        /// <summary>Keys sit like a piano: A S D F G H J K, black keys W E T Z U (<see cref="ComputerKeyboardSettings.PianoBindings"/>).</summary>
+        PianoRow
+    }
+
     public sealed class ComputerKeyboardSettings
     {
+        /// <summary>Start layout ("NoteNames" or "PianoRow") when no session brings its own; the ⌨ button switches it live.
+        /// A string, so a typo gives one warning instead of resetting every setting.</summary>
+        public string Layout { get; set; } = nameof(KeyboardLayout.NoteNames);
+
+        /// <summary><see cref="Layout"/> parsed; valid after <see cref="AppSettings.Sanitize"/>.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public KeyboardLayout StartLayout =>
+            Enum.TryParse(Layout, ignoreCase: true, out KeyboardLayout l) && Enum.IsDefined(l) && !int.TryParse(Layout, out _)
+                ? l : KeyboardLayout.NoteNames;
         public Dictionary<string, int> NoteBindings { get; set; } = new();
+        public Dictionary<string, int> PianoBindings { get; set; } = new();
     }
 
     public sealed class MidiSettings
@@ -67,7 +86,7 @@ namespace audiosynth
         /// <summary>Keys that already have another job; they cannot be note keys.</summary>
         public static readonly Keys[] ReservedKeys =
         {
-            Keys.X, Keys.D1, Keys.D2, Keys.D3, Keys.D5, Keys.NumPad1, Keys.NumPad2, Keys.NumPad3, Keys.NumPad5, Keys.Space, Keys.Oemplus, Keys.OemMinus, Keys.Add, Keys.Subtract,
+            Keys.Tab, Keys.D1, Keys.D2, Keys.D3, Keys.D5, Keys.NumPad1, Keys.NumPad2, Keys.NumPad3, Keys.NumPad5, Keys.Space, Keys.Oemplus, Keys.OemMinus, Keys.Add, Keys.Subtract,
             Keys.MediaNextTrack, Keys.MediaPreviousTrack
         };
 
@@ -76,6 +95,13 @@ namespace audiosynth
         {
             ["C"] = 48, ["Q"] = 49, ["D"] = 50, ["W"] = 51, ["E"] = 52, ["F"] = 53,
             ["V"] = 54, ["G"] = 55, ["T"] = 56, ["A"] = 57, ["U"] = 58, ["B"] = 59
+        };
+
+        /// <summary>The piano-row layout on a German QWERTZ keyboard: one octave C3..C4.</summary>
+        public static Dictionary<string, int> DefaultPianoBindings() => new()
+        {
+            ["A"] = 48, ["W"] = 49, ["S"] = 50, ["E"] = 51, ["D"] = 52, ["F"] = 53, ["T"] = 54,
+            ["G"] = 55, ["Z"] = 56, ["H"] = 57, ["U"] = 58, ["J"] = 59, ["K"] = 60
         };
 
         /// <summary>Clamp values into their valid ranges; every correction is added to <paramref name="warnings"/>.</summary>
@@ -121,29 +147,43 @@ namespace audiosynth
 
             if (ComputerKeyboard.NoteBindings == null || ComputerKeyboard.NoteBindings.Count == 0)
                 ComputerKeyboard.NoteBindings = DefaultNoteBindings();
+            if (ComputerKeyboard.PianoBindings == null || ComputerKeyboard.PianoBindings.Count == 0)
+                ComputerKeyboard.PianoBindings = DefaultPianoBindings();
+            string layoutName = ComputerKeyboard.Layout ?? "";
+            if (!string.Equals(ComputerKeyboard.StartLayout.ToString(), layoutName, StringComparison.OrdinalIgnoreCase))
+            {
+                warnings.Add($"ComputerKeyboard:Layout \"{layoutName}\" unknown → NoteNames (or PianoRow)");
+                ComputerKeyboard.Layout = nameof(KeyboardLayout.NoteNames);
+            }
 
             if (DefaultPreset != null) PresetManager.Sanitize(DefaultPreset);
         }
 
-        /// <summary>Parse the note bindings into WinForms keys → MIDI notes. Invalid or reserved keys are skipped with a warning.</summary>
-        public Dictionary<Keys, int> BuildKeyMap(List<string> warnings)
+        /// <summary>Parse the start layout's bindings into WinForms keys → MIDI notes.</summary>
+        public Dictionary<Keys, int> BuildKeyMap(List<string> warnings) => BuildKeyMap(ComputerKeyboard.StartLayout, warnings);
+
+        /// <summary>Parse one layout's bindings into WinForms keys → MIDI notes. Invalid or reserved keys are skipped with a warning.</summary>
+        public Dictionary<Keys, int> BuildKeyMap(KeyboardLayout layout, List<string> warnings)
         {
+            var (list, bindings) = layout == KeyboardLayout.PianoRow
+                ? ("PianoBindings", ComputerKeyboard.PianoBindings)
+                : ("NoteBindings", ComputerKeyboard.NoteBindings);
             var map = new Dictionary<Keys, int>();
-            foreach (var (name, note) in ComputerKeyboard.NoteBindings)
+            foreach (var (name, note) in bindings ?? new())
             {
                 if (!Enum.TryParse(name, ignoreCase: true, out Keys key) || int.TryParse(name, out _))
                 {
-                    warnings.Add($"ComputerKeyboard:NoteBindings: unknown key \"{name}\"");
+                    warnings.Add($"ComputerKeyboard:{list}: unknown key \"{name}\"");
                     continue;
                 }
                 if (ReservedKeys.Contains(key))
                 {
-                    warnings.Add($"ComputerKeyboard:NoteBindings: key \"{name}\" is reserved (wave/loop/drum/octave), ignored");
+                    warnings.Add($"ComputerKeyboard:{list}: key \"{name}\" is reserved (wave/loop/drum/octave), ignored");
                     continue;
                 }
                 if (note < 0 || note > 127)
                 {
-                    warnings.Add($"ComputerKeyboard:NoteBindings: note {note} for \"{name}\" outside 0…127, ignored");
+                    warnings.Add($"ComputerKeyboard:{list}: note {note} for \"{name}\" outside 0…127, ignored");
                     continue;
                 }
                 map[key] = note;

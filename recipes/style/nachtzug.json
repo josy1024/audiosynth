@@ -107,6 +107,7 @@
       ]
     },
     "drums": {
+      "kit": "boom",
       "enabled": true,
       "kick": [
         1.0,

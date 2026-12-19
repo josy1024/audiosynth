@@ -28,6 +28,9 @@ namespace audiosynth
         private bool[]? engineDrumsBefore;
         private double engineRootBefore;
         private double? masterCeilingDb;
+        private readonly StyleHistory styleHistory = new();
+        private string? presetBeforePreview;
+        private Label lblMasterCeiling = null!;
 
         private void BuildStyleBar()
         {
@@ -83,11 +86,60 @@ namespace audiosynth
             };
             save.Click += (_, _) => SaveOwnUi();
             pnlStyleBar.Controls.Add(save);
+            var reload = new Button
+            {
+                Text = "↻ Neue Rezepte", Location = new Point(1062, 8), Size = new Size(132, 38),
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            };
+            CancellationTokenSource? reloadCts = null;
+            reload.Click += async (_, _) =>
+            {
+                if (reloadCts != null) { reloadCts.Cancel(); return; }
+                reloadCts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+                reload.Text = "Abbrechen";
+                try
+                {
+                    var progress = new Progress<(int Done, int Total)>(pr =>
+                        reload.Text = $"Abbrechen {pr.Done} / {pr.Total}");
+                    var result = await RecipeDownload.ReloadAsync(
+                        RecipeFolders.Default().DownloadedFolder, ct: reloadCts.Token, progress: progress);
+                    MessageBox.Show(this, result.Error != null
+                        ? "Geht nicht: " + result.Error + "\r\nMitgelieferte Rezepte gehen weiter."
+                        : $"{result.Downloaded} Rezepte geholt." +
+                          (result.Skipped.Count > 0 ? $" Übersprungen: {string.Join(", ", result.Skipped)}" : "") +
+                          "\r\nStehen jetzt im Style-Popup.", "Neue Rezepte");
+                }
+                catch (OperationCanceledException)
+                {
+                    MessageBox.Show(this, "Abgebrochen. Mitgelieferte Rezepte gehen weiter.", "Neue Rezepte");
+                }
+                finally { reloadCts.Dispose(); reloadCts = null; reload.Text = "↻ Neue Rezepte"; }
+            };
+            pnlStyleBar.Controls.Add(reload);
+
+            lblMasterCeiling = new Label
+            {
+                Text = "", ForeColor = Color.Orange, AutoSize = true,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            };
+            knobMasterVol.Parent?.Controls.Add(lblMasterCeiling);
+            lblMasterCeiling.Location = new Point(knobMasterVol.Left, knobMasterVol.Bottom + 2);
+            lblMasterCeiling.BringToFront();
+
+            var history = new Button
+            {
+                Text = "↶ Style", Location = new Point(444, 8), Size = new Size(84, 38),
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            };
+            history.Click += (_, _) => ShowStyleHistory();
+            pnlStyleBar.Controls.Add(history);
 
             var hint = new Label
             {
-                Text = "Style antippen, Vorschau spielt sofort. A/B vergleichen, Übernehmen oder Zurück.",
-                ForeColor = Color.FromArgb(159, 179, 200), Location = new Point(452, 18), AutoSize = true,
+                Text = "Style antippen = Vorschau. A/B, Übernehmen oder Zurück.",
+                ForeColor = Color.FromArgb(159, 179, 200), Location = new Point(536, 18), AutoSize = true,
                 Font = new Font("Segoe UI", 9.5F),
             };
             pnlStyleBar.Controls.Add(hint);
@@ -142,6 +194,8 @@ namespace audiosynth
 
         /// <summary>Style popup with picture cards (Josef, 2026-12-19: no scrolling).
         /// Kids green, beginner blue, own recipes after. Click closes and previews.</summary>
+        private const int StylesPerPage = 15;
+
         private void ShowStylePopup()
         {
             RecipeLibrary library;
@@ -154,7 +208,7 @@ namespace audiosynth
             using var form = new Form
             {
                 Text = "Was willst du spielen?",
-                Size = new Size(1080, 780),
+                Size = new Size(1080, 700),
                 StartPosition = FormStartPosition.CenterParent,
                 BackColor = Color.FromArgb(20, 25, 34),
             };
@@ -164,26 +218,79 @@ namespace audiosynth
                 ForeColor = Color.White, Font = new Font("Segoe UI", 22F, FontStyle.Bold),
             };
             form.Controls.Add(title);
-            for (var i = 0; i < library.Entries.Count; i++)
+            // Pages ◀ ▶ with 15 cards each, still no scrolling (josy, #28).
+            var cards = new System.Collections.Generic.List<Button>();
+            var pageCount = Math.Max(1, (library.Entries.Count + StylesPerPage - 1) / StylesPerPage);
+            var page = 0;
+            var btnPrev = new Button { Text = "◀", Location = new Point(24, 596), Size = new Size(90, 48) };
+            var btnNext = new Button { Text = "▶", Location = new Point(950, 596), Size = new Size(90, 48) };
+            var lblPage = new Label
             {
-                var entry = library.Entries[i];
-                var kids = entry.Recipe.Intent.Audience == "kids";
-                var bpm = entry.Recipe.Music?.Bpm;
-                var card = new Button
-                {
-                    Text = $"{StyleEmoji(entry.Id)}\r\n{entry.Recipe.Title}\r\n{(bpm != null ? bpm.Value.ToString("0") + " BPM" : "")} · {entry.SourceLabel}",
-                    Location = new Point(24 + (i % 4) * 258, 72 + (i / 4) * 218),
-                    Size = new Size(242, 202),
-                    FlatStyle = FlatStyle.Flat,
-                    ForeColor = Color.White,
-                    BackColor = kids ? Color.FromArgb(30, 77, 51) : Color.FromArgb(38, 54, 92),
-                    Font = new Font("Segoe UI", 15F, FontStyle.Bold),
-                    TabStop = false,
-                };
-                card.FlatAppearance.BorderSize = 0;
-                card.Click += (_, _) => { form.DialogResult = DialogResult.OK; form.Close(); StartPreview(entry); };
-                form.Controls.Add(card);
+                AutoSize = false, Location = new Point(120, 606), Size = new Size(824, 32),
+                TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.FromArgb(159, 179, 200),
+                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+            };
+            foreach (var nav in new[] { btnPrev, btnNext })
+            {
+                nav.FlatStyle = FlatStyle.Flat;
+                nav.ForeColor = Color.White;
+                nav.BackColor = Color.FromArgb(52, 64, 96);
+                nav.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+                nav.TabStop = false;
+                nav.FlatAppearance.BorderSize = 0;
+                nav.Visible = pageCount > 1;
+                form.Controls.Add(nav);
             }
+            lblPage.Visible = pageCount > 1;
+            form.Controls.Add(lblPage);
+
+            void ShowPage(int newPage)
+            {
+                page = Math.Clamp(newPage, 0, pageCount - 1);
+                foreach (var old in cards)
+                {
+                    form.Controls.Remove(old);
+                    old.Image?.Dispose(); // #28 GDI
+                    old.Dispose();
+                }
+                cards.Clear();
+                var first = page * StylesPerPage;
+                for (var i = first; i < Math.Min(library.Entries.Count, first + StylesPerPage); i++)
+                {
+                    var entry = library.Entries[i];
+                    var slot = i - first;
+                    var kids = entry.Recipe.Intent.Audience == "kids";
+                    var bpm = entry.Recipe.Music?.Bpm;
+                    var card = new Button
+                    {
+                        Text = $"{entry.Recipe.Title}\r\n{(bpm != null ? bpm.Value.ToString("0") + " BPM" : "")} · {entry.SourceLabel}",
+                        Location = new Point(24 + (slot % 5) * 208, 72 + (slot / 5) * 168),
+                        Size = new Size(196, 156),
+                        FlatStyle = FlatStyle.Flat,
+                        ForeColor = Color.White,
+                        BackColor = kids ? Color.FromArgb(30, 77, 51) : Color.FromArgb(38, 54, 92),
+                        Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                        TabStop = false,
+                    };
+                    card.FlatAppearance.BorderSize = 0;
+                    card.Image = StyleCardImage(entry.Id);
+                    card.TextImageRelation = TextImageRelation.ImageAboveText;
+                    card.Click += (_, _) => { form.DialogResult = DialogResult.OK; form.Close(); StartPreview(entry); };
+                    cards.Add(card);
+                    form.Controls.Add(card);
+                }
+                lblPage.Text = $"Seite {page + 1} von {pageCount}";
+                btnPrev.Enabled = page > 0;
+                btnNext.Enabled = page < pageCount - 1;
+            }
+            btnPrev.Click += (_, _) => ShowPage(page - 1);
+            btnNext.Click += (_, _) => ShowPage(page + 1);
+            ShowPage(0);
+            form.FormClosed += (_, _) =>
+            {
+                foreach (var c in cards) c.Image?.Dispose(); // #28 GDI
+            };
+            ClickFlash.Attach(form);
             form.ShowDialog(this);
         }
 
@@ -219,9 +326,12 @@ namespace audiosynth
                     entry.Recipe.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            presetBeforePreview = System.Text.Json.JsonSerializer.Serialize(
+                CaptureCurrentPreset("Vor Style"), PresetManager.JsonOptions);
             SyncStateFromKnobs();
             enginePatternBefore = synthEngine.Sequencer.ExportPattern(synthEngine.Sequencer.CurrentPatternChoice);
             engineDrumsBefore = synthEngine.Drums.ExportGridFlat();
+            engineKitBefore = synthEngine.Drums.Kit;
             engineRootBefore = synthEngine.Sequencer.BaseRootFrequency;
 
             var plan = recipeApplier.Preview(previewResolved);
@@ -259,6 +369,11 @@ namespace audiosynth
 
         private void CommitPreviewUi()
         {
+            if (presetBeforePreview != null && previewEntry != null)
+            {
+                var error = styleHistory.Save(presetBeforePreview, previewEntry.Recipe.Title);
+                if (error != null) lblStatusBar.Text = "History: " + error;
+            }
             if (!previewIsB && previewResolved != null) ToggleAB();
             recipeApplier.CommitPreview();
             pnlPreviewCard.Visible = false;
@@ -274,6 +389,55 @@ namespace audiosynth
             pnlPreviewCard.Visible = false;
             previewEntry = null;
             previewIsB = false;
+        }
+
+        private void ShowStyleHistory()
+        {
+            var entries = styleHistory.Entries();
+            if (entries.Count == 0)
+            {
+                MessageBox.Show(this, "Noch keine Style-History.", "↶ Style");
+                return;
+            }
+            using var form = new Form
+            {
+                Text = "↶ Style — zurück zu",
+                Size = new Size(420, 80 + entries.Count * 44),
+                StartPosition = FormStartPosition.CenterParent,
+                BackColor = Color.FromArgb(20, 25, 34),
+            };
+            for (var i = entries.Count - 1; i >= 0; i--)
+            {
+                var entry = entries[i];
+                var b = new Button
+                {
+                    Text = $"{entry.Time:HH:mm} · vor {entry.BeforeStyle}",
+                    Location = new Point(16, 16 + (entries.Count - 1 - i) * 44),
+                    Size = new Size(372, 38), FlatStyle = FlatStyle.Flat,
+                    ForeColor = Color.White, BackColor = Color.FromArgb(52, 64, 96),
+                    Font = new Font("Segoe UI", 11F, FontStyle.Bold), TabStop = false,
+                };
+                b.Click += (_, _) =>
+                {
+                    var json = styleHistory.LoadStateJson(entry);
+                    if (json != null)
+                    {
+                        var preset = System.Text.Json.JsonSerializer.Deserialize<GrooveboxPreset>(
+                            json, PresetManager.JsonOptions);
+                        if (preset != null)
+                        {
+                            var master = knobMasterVol.Value;
+                            ApplyPreset(preset);
+                            knobMasterVol.Value = master; // D17
+                            masterCeilingDb = null;
+                            ApplyMasterCeiling();
+                        }
+                    }
+                    form.Close();
+                };
+                form.Controls.Add(b);
+            }
+            form.ShowDialog(this);
         }
 
         private void OwnStart()
@@ -292,6 +456,7 @@ namespace audiosynth
                 synthEngine.Sequencer.ImportPattern(synthEngine.Sequencer.CurrentPatternChoice, enginePatternBefore);
             if (engineDrumsBefore != null)
                 synthEngine.Drums.ImportGridFlat(engineDrumsBefore);
+            if (engineKitBefore != null) SetDrumKit(engineKitBefore); // Zurück also restores the kit (D21)
             synthEngine.Sequencer.BaseRootFrequency = engineRootBefore;
             UpdateAllStepButtons();
         }
@@ -324,12 +489,16 @@ namespace audiosynth
                 Lane(DrumInstrument.Snare, p.Drums.Snare);
                 Lane(DrumInstrument.HiHat, p.Drums.Hat);
                 Lane(DrumInstrument.Clap, p.Drums.Clap);
+                if (DrumKits.Find(p.Drums.Kit) is { } kit) SetDrumKit(kit); // suggested kit (D21)
             }
             UpdateAllStepButtons();
         }
 
         private void ApplyMasterCeiling()
         {
+            if (lblMasterCeiling != null)
+                lblMasterCeiling.Text = masterCeilingDb != null
+                    ? $"Kids-Deckel {masterCeilingDb.Value:0} dB" : "";
             var user = knobMasterVol.Value / 100.0;
             var ceiling = masterCeilingDb is { } db ? Math.Pow(10, db / 20.0) : 1.0;
             synthEngine.Groovebox.MasterVolume = (float)Math.Min(user, ceiling);
@@ -339,21 +508,51 @@ namespace audiosynth
         private void ImportRecipeUi()
         {
             string? json = null;
-            using var dlg = new OpenFileDialog { Filter = "Rezept JSON|*.json|Alle Dateien|*.*", Title = "Rezept importieren (Abbrechen = JSON aus Zwischenablage)" };
-            if (dlg.ShowDialog(this) == DialogResult.OK)
-                json = System.IO.File.ReadAllText(dlg.FileName);
-            else if (Clipboard.ContainsText())
-                json = Clipboard.GetText();
+            using var dlg = new OpenFileDialog { Filter = "Rezept JSON|*.json|Alle Dateien|*.*", Title = "Rezept importieren" };
+            try
+            {
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                {
+                    if (new System.IO.FileInfo(dlg.FileName).Length > 256 * 1024)
+                    {
+                        MessageBox.Show(this, "Datei zu groß (max. 256 KB).", "Import geht nicht");
+                        return;
+                    }
+                    json = System.IO.File.ReadAllText(dlg.FileName);
+                }
+                else if (Clipboard.ContainsText() && MessageBox.Show(this,
+                    "JSON aus der Zwischenablage importieren?", "Import",
+                    MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    json = Clipboard.GetText();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Import geht nicht",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             if (string.IsNullOrWhiteSpace(json)) return;
-            var result = RecipeImport.ImportJson(json, RecipeFolders.Default().OwnFolder);
+            RecipeImportResult result;
+            try { result = RecipeImport.ImportJson(json, RecipeFolders.Default().OwnFolder, TakenRecipeIds()); }
+            catch (Exception ex) { result = new RecipeImportResult(false, null, null, Array.Empty<string>(), new[] { ex.Message }); }
             if (!result.Success)
             {
                 MessageBox.Show(this, string.Join("\r\n", result.Errors), "Import geht nicht",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            var renamed = result.Warnings.FirstOrDefault(w => w.Contains("gab es schon"));
+            if (renamed != null) lblStatusBar.Text = renamed;
             StartPreview(new RecipeLibraryEntry(result.Recipe!, RecipeSource.Own,
                 result.FilePath!, result.Warnings, Array.Empty<RecipeSource>()));
+        }
+
+        /// <summary>Ids of all styles (shipped, examples, own), so an own recipe never
+        /// replaces or hides one of them (#28: auto-number instead).</summary>
+        private static System.Collections.Generic.IEnumerable<string> TakenRecipeIds()
+        {
+            try { return RecipeLibrary.Load(RecipeFolders.Default()).Entries.Select(e => e.Id).ToList(); }
+            catch (Exception) { return Array.Empty<string>(); }
         }
 
         private string PromptText(string label, string initial)
@@ -370,13 +569,33 @@ namespace audiosynth
 
         private void SaveOwnUi()
         {
+            SyncStateFromKnobs(); // #28 save what you hear
             var title = PromptText("Titel für dein Rezept:", "Mein Loop");
             if (string.IsNullOrWhiteSpace(title)) return;
             var explanation = PromptText("Was macht dein Loop? (Erklärung)", "Mein eigener Loop.");
-            var result = RecipeImport.SaveOwn(title, explanation, grooveboxState,
-                RecipeFolders.Default().OwnFolder);
+            var enginePattern = synthEngine.Sequencer.ExportPattern(
+                synthEngine.Sequencer.CurrentPatternChoice);
+            var grid = synthEngine.Drums.ExportGridFlat();
+            double[] Lane(int offset) => Enumerable.Range(0, 16)
+                .Select(i => grid[offset + i] ? 0.9 : 0.0).ToArray();
+            var enginePatterns = new PatternState(
+                new RecipeStepLane(true, enginePattern.Select(s => new RecipeStep(
+                    s.Active ? s.NoteOffset : null, s.GateLength, s.Accent, s.Slide, 0.8)).ToList()),
+                null,
+                new RecipeDrums(true, Lane(0), Lane(16), Lane(32), Lane(48), synthEngine.Drums.Kit.Id),
+                null,
+                (int)Math.Round(69 + 12 * Math.Log2(synthEngine.Sequencer.BaseRootFrequency / 440.0)),
+                grooveboxState.Patterns.Scale);
+            RecipeImportResult result;
+            try
+            {
+                result = RecipeImport.SaveOwn(title, explanation, grooveboxState,
+                    RecipeFolders.Default().OwnFolder, enginePatterns: enginePatterns, takenIds: TakenRecipeIds());
+            }
+            catch (Exception ex) { result = new RecipeImportResult(false, null, null, Array.Empty<string>(), new[] { ex.Message }); }
+            var renamed = result.Warnings.FirstOrDefault(w => w.Contains("gab es schon"));
             MessageBox.Show(this, result.Success
-                ? $"Gespeichert: {result.FilePath}\r\nNach Neustart steht es in der Style-Leiste."
+                ? (renamed != null ? renamed + "\r\n" : "") + $"Gespeichert: {result.FilePath}\r\nSteht jetzt im Style-Popup."
                 : string.Join("\r\n", result.Errors),
                 "Eigenes Rezept", MessageBoxButtons.OK,
                 result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
