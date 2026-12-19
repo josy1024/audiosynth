@@ -78,8 +78,6 @@ namespace audiosynth.Core
                             $"Unknown capability '{req}' ignored; the rest of the recipe applies."));
                         break;
                 }
-            }
-
                 if (subs.Count == before)
                     subs.Add(new Substitution(req, ResolveGrade.Reduced, "capability-not-used",
                         "Ein Teil fehlt noch, der Rest spielt.",
