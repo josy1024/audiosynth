@@ -28,7 +28,6 @@ namespace audiosynth
         private bool[]? engineDrumsBefore;
         private double engineRootBefore;
         private double? masterCeilingDb;
-        private readonly StyleHistory styleHistory = new();
         private string? presetBeforePreview;
         private Label lblMasterCeiling = null!;
 
@@ -61,7 +60,7 @@ namespace audiosynth
             styles.Click += (_, _) => ShowStylePopup();
             pnlStyleBar.Controls.Add(styles);
 
-            // D22: one save system in the top bar: Styles · Save · Open · Import · Export (· ↶ ↷ with #46).
+            // D22: one save system in the top bar: Styles · Save · Open · Import · Export · ↶ ↷ (D24).
             TopBarButton("💾 Save", 126, 92, SaveOwnUi, "Save the complete sound as an own recipe (📂 Open → Own).");
             TopBarButton("📂 Open", 224, 92, ShowOpenPopup, "Open a built-in or own sound, or start empty.");
             TopBarButton("⬇ Import", 322, 92, ImportRecipeUi, "Import a recipe or preset JSON from a file or the clipboard into Own.");
@@ -77,7 +76,7 @@ namespace audiosynth
             lblMasterCeiling.Location = new Point(knobMasterVol.Right + 6, knobMasterVol.Top + 32);
             lblMasterCeiling.BringToFront();
 
-            TopBarButton("↶ Style", 518, 84, ShowStyleHistory, "Go back to the sound before a style or Open.");
+            BuildUndoButtons(518);
 
             var hint = new Label
             {
@@ -372,11 +371,7 @@ namespace audiosynth
 
         private void CommitPreviewUi()
         {
-            if (presetBeforePreview != null && previewEntry != null)
-            {
-                var error = styleHistory.Save(presetBeforePreview, previewEntry.Recipe.Title);
-                if (error != null) lblStatusBar.Text = "History: " + error;
-            }
+            if (previewEntry != null) undoHistory.SetNextLabel("Style: " + previewEntry.Recipe.Title); // one ↶ step (D24)
             if (!previewIsB && previewResolved != null) ToggleAB();
             recipeApplier.CommitPreview();
             previewFullState = null;
@@ -395,55 +390,6 @@ namespace audiosynth
             pnlPreviewCard.Visible = false;
             previewEntry = null;
             previewIsB = false;
-        }
-
-        private void ShowStyleHistory()
-        {
-            var entries = styleHistory.Entries();
-            if (entries.Count == 0)
-            {
-                MessageBox.Show(this, "Noch keine Style-History.", "↶ Style");
-                return;
-            }
-            using var form = new Form
-            {
-                Text = "↶ Style — zurück zu",
-                Size = new Size(420, 80 + entries.Count * 44),
-                StartPosition = FormStartPosition.CenterParent,
-                BackColor = Color.FromArgb(20, 25, 34),
-            };
-            for (var i = entries.Count - 1; i >= 0; i--)
-            {
-                var entry = entries[i];
-                var b = new Button
-                {
-                    Text = $"{entry.Time:HH:mm} · vor {entry.BeforeStyle}",
-                    Location = new Point(16, 16 + (entries.Count - 1 - i) * 44),
-                    Size = new Size(372, 38), FlatStyle = FlatStyle.Flat,
-                    ForeColor = Color.White, BackColor = Color.FromArgb(52, 64, 96),
-                    Font = new Font("Segoe UI", 11F, FontStyle.Bold), TabStop = false,
-                };
-                b.Click += (_, _) =>
-                {
-                    var json = styleHistory.LoadStateJson(entry);
-                    if (json != null)
-                    {
-                        var preset = System.Text.Json.JsonSerializer.Deserialize<GrooveboxPreset>(
-                            json, PresetManager.JsonOptions);
-                        if (preset != null)
-                        {
-                            var master = knobMasterVol.Value;
-                            ApplyPreset(preset);
-                            knobMasterVol.Value = master; // D17
-                            masterCeilingDb = null;
-                            ApplyMasterCeiling();
-                        }
-                    }
-                    form.Close();
-                };
-                form.Controls.Add(b);
-            }
-            form.ShowDialog(this);
         }
 
         private void OwnStart()

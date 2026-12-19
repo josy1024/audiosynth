@@ -161,18 +161,14 @@ namespace audiosynth
             form.ShowDialog(this);
         }
 
-        /// <summary>Remember the sound before Open replaces it, so ↶ Style can go back.</summary>
-        private void SaveHistoryBefore(string what)
-        {
-            var error = styleHistory.Save(CurrentSoundJson("Before " + what), what);
-            if (error != null) lblStatusBar.Text = "History: " + error;
-        }
+        /// <summary>Name the ↶ step that Open makes (D24).</summary>
+        private void SaveHistoryBefore(string what) => undoHistory.SetNextLabel(what);
 
         private void OpenBuiltIn(int index)
         {
             if (recipeApplier.PreviewActive) RevertPreviewUi();
             var sound = PresetManager.GetFactoryPreset(index);
-            SaveHistoryBefore(sound.Name);
+            SaveHistoryBefore("Open: " + sound.Name);
             masterCeilingDb = null;
             ApplyFullStateKeepMaster(sound);
             lblStatusBar.Text = $"Opened: {sound.Name}";

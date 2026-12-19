@@ -65,6 +65,7 @@ namespace audiosynth
             string audio = synthEngine.AudioStatus;
             ShowSettingsMessage(string.IsNullOrEmpty(loaded) ? audio : $"{audio} · {loaded}", warnings);
             StartAutosave();
+            StartUndo();
         }
 
         private void ShowSettingsMessage(string message, List<string> warnings)

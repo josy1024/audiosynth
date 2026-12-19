@@ -19,7 +19,7 @@ namespace audiosynth
             "Right-click a knob = off / bypass (e.g. DRUMS, CHORDS, CHORUS). Double-click = default.\r\n\r\n" +
             "Steps: pick the track BASS or DRUMS. BASS lanes NOTE / GATE / ACCENT / SLIDE / OCT choose what the 16 buttons edit. " +
             "DRUMS: pick KICK / SNARE / HAT / CLAP; 2 = play it, 3 = ● REC on / off, hold 3 (or ● REC) 1 s = clear that drum.\r\n\r\n" +
-            "Loops: 1 = note loop (REC → PLAY → DUB, hold 1 s = clear), 5 = mic loop (same), Ctrl+Z / ↶ = undo the last pass. " +
+            "Loops: 1 = note loop (REC → PLAY → DUB, hold 1 s = clear), 5 = mic loop (same), Ctrl+Z / ↶ = undo (while a loop records: its last pass), Ctrl+Y / ↷ = redo, right-click ↶ = list of steps. " +
             "Loops start on the next bar and belong to Pattern A / B.\r\n\r\n" +
             "Mixer: BASS = sequencer bass line, KEYS/MIDI = notes you play live, then drums, chords, mic loop and master.";
 
