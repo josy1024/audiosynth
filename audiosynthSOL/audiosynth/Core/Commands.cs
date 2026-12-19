@@ -45,12 +45,20 @@ namespace audiosynth.Core
             this.applyValue = applyValue;
         }
 
+        private int applyDepth;
+
+        /// <summary>True while values are pushed to the engine/UI. A UI control that echoes
+        /// such a value back (knob ValueChanged → Execute) is ignored, so undo, redo and
+        /// previews never create new entries or clear redo (#28).</summary>
+        public bool IsApplying => applyDepth > 0;
+
         public bool CanUndo => undoStack.Count > 0;
         public bool CanRedo => redoStack.Count > 0;
         public string? LastCommandName => undoStack.Count > 0 ? undoStack.Peek().Command.Name : null;
 
         public void Execute(GrooveboxCommand command)
         {
+            if (IsApplying) return; // echo from a control we are just setting
             var now = DateTimeOffset.UtcNow;
             var coalesce = undoStack.Count > 0
                 && redoStack.Count == 0
@@ -62,25 +70,40 @@ namespace audiosynth.Core
                 undoStack.Push(new Entry(command, state.Snapshot()));
             redoStack.Clear();
 
-            foreach (var change in command.Changes)
-                applyValue(change.Key, state.Set(change.Key, change.Value));
+            ApplyAll(command.Changes);
         }
 
         /// <summary>Preview changes: applied to state/engine, kept out of undo (spec D7).</summary>
         public void ApplyWithoutUndo(IReadOnlyDictionary<string, double> changes)
         {
-            foreach (var change in changes)
-                applyValue(change.Key, state.Set(change.Key, change.Value));
+            ApplyAll(changes);
         }
 
         /// <summary>Execute plus a pattern change, one snapshot, one undo step.</summary>
         public void Execute(GrooveboxCommand command, Action applyExtra)
         {
+            if (IsApplying) return;
             undoStack.Push(new Entry(command, state.Snapshot()));
             redoStack.Clear();
-            foreach (var change in command.Changes)
-                applyValue(change.Key, state.Set(change.Key, change.Value));
-            applyExtra();
+            applyDepth++;
+            try
+            {
+                foreach (var change in command.Changes)
+                    applyValue(change.Key, state.Set(change.Key, change.Value));
+                applyExtra();
+            }
+            finally { applyDepth--; }
+        }
+
+        private void ApplyAll(IReadOnlyDictionary<string, double> changes)
+        {
+            applyDepth++;
+            try
+            {
+                foreach (var change in changes)
+                    applyValue(change.Key, state.Set(change.Key, change.Value));
+            }
+            finally { applyDepth--; }
         }
 
         public bool Undo()
@@ -110,8 +133,13 @@ namespace audiosynth.Core
                     changed.Add((definition.Address, snapshot.Get(definition.Address)));
             }
             state.RestoreFrom(snapshot);
-            foreach (var (address, value) in changed)
-                applyValue(address, value);
+            applyDepth++;
+            try
+            {
+                foreach (var (address, value) in changed)
+                    applyValue(address, value);
+            }
+            finally { applyDepth--; }
         }
 
         private static bool SameSingleAddress(GrooveboxCommand a, GrooveboxCommand b)

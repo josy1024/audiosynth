@@ -6,6 +6,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ## [Unreleased]
 
 ### Added
+- **AGENTS.md:** working agreement and PR checklist for all coding agents (josy decides, claim first, red test, app starts, check merges for dropped lines).
 - **Sound Recipe foundation (P1.0, #6):** spec [docs/specs/sound-recipe.md](docs/specs/sound-recipe.md) (ready for phases 1–2, decisions D11–D16), open JSON schema `recipes/sound-recipe.schema.json` and 12 style recipes in `recipes/style/` (kids first, then beginner, German explanations with try-next tips). CI validates every recipe against the schema; a broken recipe fails the build. Recipes are explained, editable patches — click, play, understand why it grooves. Keep room for creativity; AI may not be necessary at all.
 - **Architecture frame (P1.0b, #7):** `GrooveboxState` as single source of truth, parameter registry with stable addresses (`transport.bpm`, `bass.filter.cutoff`, …) carrying range, default, unit, plain kids name, technical name, capability and safety flag, commands with snapshot/undo as the only change path, and the app capability set (`acidCore, noteLoop, micLoop, drums, chords, chorus`). The cutoff knob is the proof slice and now changes the engine only via registry + command; audible behaviour unchanged. 
 - **Recipe model (P1.1):** `SoundRecipe` model and `RecipeLoader`: structural errors reject in plain language, numbers clamp with warnings, scale lock folds notes with warnings. All 12 style recipes load.
@@ -20,6 +21,12 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 - **Recipe library (P1.2):** `RecipeLibrary` shows bundled recipes (`recipes/style/`, now shipped next to the exe), downloaded ones (`%APPDATA%\AudioSynth\recipes-cache\`, read only) and own ones (`%APPDATA%\AudioSynth\recipes\`) in one list. Same id: own beats downloaded beats bundled, and each entry carries its source (Mitgeliefert / Heruntergeladen / Eigenes). Order: style recipes kids → beginner in `INDEX.md` order, own recipes after them. Broken, invalid, unreadable or oversized files are skipped with a note; missing folders are normal. Master volume is preserved by recipes (spec D17).
 
 ---
+
+### Fixed
+- **Startup crash (#33):** the click flash ring set a transparent background on a WinForms control, which throws in the window constructor. The ring is now a small click-through window; CI starts the published exe as a smoke test.
+- **Undo, redo and previews (#28):** a knob set in code no longer echoes a new undo entry or clears redo; the guard now lives in `CommandHistory` (`IsApplying`) for every knob.
+- **Own recipes (#28, D20):** saving or importing a used name becomes "Mein Loop 2" instead of overwriting; the style popup pages ◀ ▶ (15 per page).
+- **Einfach mode (#28):** Klang slider is logarithmic, the sliders follow the knobs without writing back, the big steps show the playhead.
 
 ## [v0.4.0] — GUI prerelease
 First step of the GUI refactor: a new layout that groups what belongs together. The bigger refactor items in [ROADMAP.md](ROADMAP.md) (panels, transport bar, dark theme, undo) follow.

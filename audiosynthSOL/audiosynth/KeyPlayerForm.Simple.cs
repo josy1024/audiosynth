@@ -18,6 +18,9 @@ namespace audiosynth
         private TrackBar trkSimpleTempo = null!;
         private TrackBar trkSimpleKlang = null!;
         private TrackBar trkSimpleVolume = null!;
+        private bool syncingSimple;          // true while the sliders follow the knobs (no echo back)
+        private int simpleDrawnStep = int.MinValue;
+        private int simpleDrawnBits = -1;
 
         private void BuildSimpleMode()
         {
@@ -73,7 +76,7 @@ namespace audiosynth
                 simpleSteps[i].Click += (_, _) =>
                 {
                     synthEngine.Sequencer.ToggleStepActive(idx);
-                    RefreshSimpleSteps();
+                    RefreshSimpleSteps(force: true);
                     UpdateAllStepButtons();
                 };
                 pnlSimple.Controls.Add(simpleSteps[i]);
@@ -81,21 +84,23 @@ namespace audiosynth
 
             trkSimpleTempo = SimpleSlider("Tempo", 430, 60, 200, (int)knobBpm.Value,
                 v => { knobBpm.Value = v; });
-            trkSimpleKlang = SimpleSlider("Klang", 510, 40, 5000, (int)knobCutoff.Value,
-                v => { knobCutoff.Value = v; });
+            trkSimpleKlang = SimpleSlider("Klang", 510, 0, Core.SimpleScale.Steps,
+                Core.SimpleScale.ToPosition(knobCutoff.Value),
+                v => { knobCutoff.Value = (float)Core.SimpleScale.ToHz(v); });
             trkSimpleVolume = SimpleSlider("Lautstärke", 590, 0, 100, (int)knobMasterVol.Value,
                 v => { knobMasterVol.Value = v; });
 
             Controls.Add(pnlSimple);
-            var refresh = new System.Windows.Forms.Timer { Interval = 250 };
+            // Follow styles, knobs, undo and the playhead while Einfach is shown (#28).
+            var refresh = new System.Windows.Forms.Timer { Interval = 50 };
             refresh.Tick += (_, _) =>
             {
                 if (!simpleMode) return;
                 RefreshSimpleSteps();
-                trkSimpleTempo.Value = Math.Clamp((int)knobBpm.Value, 60, 200);
-                trkSimpleVolume.Value = Math.Clamp((int)knobMasterVol.Value, 0, 100);
+                SyncSimpleSliders();
             };
             refresh.Start();
+            FormClosed += (_, _) => { refresh.Stop(); refresh.Dispose(); };
         }
 
         private TrackBar SimpleSlider(string label, int top, int min, int max, int value, Action<int> apply)
@@ -112,18 +117,50 @@ namespace audiosynth
                 Minimum = min, Maximum = max, Value = Math.Clamp(value, min, max),
                 TickStyle = TickStyle.None,
             };
-            trk.ValueChanged += (_, _) => apply(trk.Value);
+            trk.ValueChanged += (_, _) => { if (!syncingSimple) apply(trk.Value); };
             pnlSimple.Controls.Add(trk);
             return trk;
         }
 
-        private void RefreshSimpleSteps()
+        /// <summary>Sliders show the knob values without writing them back (no rounding of
+        /// BPM, no extra undo entries).</summary>
+        private void SyncSimpleSliders()
         {
+            syncingSimple = true;
+            try
+            {
+                SetIfDifferent(trkSimpleTempo, (int)Math.Round(knobBpm.Value));
+                SetIfDifferent(trkSimpleKlang, Core.SimpleScale.ToPosition(knobCutoff.Value));
+                SetIfDifferent(trkSimpleVolume, (int)Math.Round(knobMasterVol.Value));
+            }
+            finally { syncingSimple = false; }
+        }
+
+        private static void SetIfDifferent(TrackBar trk, int value)
+        {
+            value = Math.Clamp(value, trk.Minimum, trk.Maximum);
+            if (trk.Value != value) trk.Value = value;
+        }
+
+        /// <summary>Big steps: on/off plus the playhead while the loop runs.
+        /// Redraws only when a step or the playhead changed.</summary>
+        private void RefreshSimpleSteps(bool force = false)
+        {
+            var bits = 0;
+            for (var i = 0; i < 16; i++)
+                if (synthEngine.Sequencer.IsStepActive(i)) bits |= 1 << i;
+            var playhead = synthEngine.Sequencer.IsRunning ? synthEngine.Groovebox.ActiveStepIndex : -1;
+            if (!force && bits == simpleDrawnBits && playhead == simpleDrawnStep) return;
+            simpleDrawnBits = bits;
+            simpleDrawnStep = playhead;
             for (var i = 0; i < 16; i++)
             {
-                var active = synthEngine.Sequencer.IsStepActive(i);
-                simpleSteps[i].BackColor = active
-                    ? Color.FromArgb(46, 125, 82) : Color.FromArgb(42, 48, 60);
+                var active = (bits & (1 << i)) != 0;
+                var here = i == playhead;
+                // Same playhead as the main step grid (lime, black text).
+                simpleSteps[i].BackColor = here ? Color.FromArgb(80, 255, 120)
+                    : active ? Color.FromArgb(46, 125, 82) : Color.FromArgb(42, 48, 60);
+                simpleSteps[i].ForeColor = here ? Color.Black : Color.White;
                 simpleSteps[i].Text = active ? "●" : "○";
             }
         }
@@ -133,10 +170,8 @@ namespace audiosynth
             simpleMode = simple;
             if (simple)
             {
-                trkSimpleTempo.Value = Math.Clamp((int)knobBpm.Value, 60, 200);
-                trkSimpleKlang.Value = Math.Clamp((int)knobCutoff.Value, 40, 5000);
-                trkSimpleVolume.Value = Math.Clamp((int)knobMasterVol.Value, 0, 100);
-                RefreshSimpleSteps();
+                SyncSimpleSliders();
+                RefreshSimpleSteps(force: true);
             }
             pnlSimple.Visible = simple;
             if (simple) pnlSimple.BringToFront();

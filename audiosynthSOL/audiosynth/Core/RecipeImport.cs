@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace audiosynth.Core
@@ -19,19 +20,65 @@ namespace audiosynth.Core
     /// </summary>
     public static class RecipeImport
     {
-        public static RecipeImportResult ImportJson(string json, string ownFolder)
+        /// <summary>Validates and stores a recipe in the own folder. Never overwrites:
+        /// if the id is already used (own file or <paramref name="takenIds"/>, e.g. a shipped
+        /// style), it is saved as "&lt;id&gt;-2", title "&lt;title&gt; 2", and so on (josy, #28).</summary>
+        public static RecipeImportResult ImportJson(string json, string ownFolder,
+            IEnumerable<string>? takenIds = null)
         {
             var loaded = RecipeLoader.Load(json, "import");
             if (!loaded.Success)
                 return new RecipeImportResult(false, null, null, loaded.Warnings, loaded.Errors);
             Directory.CreateDirectory(ownFolder);
-            var path = Path.Combine(ownFolder, loaded.Recipe!.Id + ".json");
+            var taken = new HashSet<string>(takenIds ?? Array.Empty<string>(), StringComparer.Ordinal);
+            bool IsTaken(string id) => taken.Contains(id) || File.Exists(Path.Combine(ownFolder, id + ".json"));
+
+            var recipe = loaded.Recipe!;
+            var warnings = loaded.Warnings.ToList();
+            if (IsTaken(recipe.Id))
+            {
+                var (id, n) = FreeId(recipe.Id, IsTaken);
+                var node = JsonNode.Parse(json, documentOptions: new JsonDocumentOptions
+                {
+                    CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true,
+                })!.AsObject();
+                var oldTitle = recipe.Title;
+                var title = $"{oldTitle} {n}";
+                node["id"] = id;
+                node["title"] = title;
+                json = node.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+                loaded = RecipeLoader.Load(json, "import");
+                if (!loaded.Success)
+                    return new RecipeImportResult(false, null, null, loaded.Warnings, loaded.Errors);
+                recipe = loaded.Recipe!;
+                warnings.Add($"\"{oldTitle}\" gab es schon: gespeichert als \"{title}\".");
+            }
+            var path = Path.Combine(ownFolder, recipe.Id + ".json");
             File.WriteAllText(path, json, Encoding.UTF8);
-            return new RecipeImportResult(true, path, loaded.Recipe, loaded.Warnings, loaded.Errors);
+            return new RecipeImportResult(true, path, recipe, warnings, loaded.Errors);
         }
 
-        public static RecipeImportResult ImportFile(string file, string ownFolder) =>
-            ImportJson(File.ReadAllText(file), ownFolder);
+        /// <summary>First free "&lt;id&gt;-n" (n ≥ 2), kept within the 64-character id limit.</summary>
+        public static (string Id, int N) FreeId(string id, Func<string, bool> isTaken)
+        {
+            var baseId = id;
+            for (var n = 2; ; n++)
+            {
+                var suffix = "-" + n;
+                var stem = baseId.Length + suffix.Length > 64 ? baseId[..(64 - suffix.Length)].TrimEnd('-') : baseId;
+                var candidate = stem + suffix;
+                if (!isTaken(candidate)) return (candidate, n);
+            }
+        }
+
+        public static RecipeImportResult ImportFile(string file, string ownFolder,
+            IEnumerable<string>? takenIds = null)
+        {
+            if (new FileInfo(file).Length > RecipeLibrary.MaxFileBytes)
+                return new RecipeImportResult(false, null, null, Array.Empty<string>(),
+                    new[] { "Datei zu groß (max. 256 KB)." });
+            return ImportJson(File.ReadAllText(file), ownFolder, takenIds);
+        }
 
         public static string Slugify(string title)
         {
@@ -46,7 +93,7 @@ namespace audiosynth.Core
         /// the player; everything else is read from the state, never invented.</summary>
         public static RecipeImportResult SaveOwn(string title, string explanation,
             GrooveboxState state, string ownFolder, string audience = "beginner",
-            PatternState? enginePatterns = null)
+            PatternState? enginePatterns = null, IEnumerable<string>? takenIds = null)
         {
             var id = Slugify(title);
             var p = enginePatterns ?? state.Patterns; // #28: save what you hear
@@ -115,7 +162,7 @@ namespace audiosynth.Core
             };
             var json = JsonSerializer.Serialize(recipe,
                 new JsonSerializerOptions { WriteIndented = true });
-            return ImportJson(json, ownFolder);
+            return ImportJson(json, ownFolder, takenIds);
         }
     }
 }
