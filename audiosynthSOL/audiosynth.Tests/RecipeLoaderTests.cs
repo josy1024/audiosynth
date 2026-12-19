@@ -91,7 +91,7 @@ public class RecipeLoaderTests
         var json = MinimalRecipe(
             music: """{"bpm":100,"rootMidi":36,"scale":"minorPentatonic","swingPercent":50}""",
             safety: """{"kidsMode":true,"maxMasterDb":-12,"scaleLock":true}""",
-            lanes: $$"""{"bass":{"enabled":true,"steps":[{{steps}}]}}""");
+            lanes: "{\"bass\":{\"enabled\":true,\"steps\":[" + steps + "]}}");
         var result = RecipeLoader.Load(json);
         Assert.True(result.Success, string.Join("; ", result.Errors));
         Assert.Equal(0, result.Recipe!.Lanes!.Bass!.Steps[0].Note);
