@@ -5,6 +5,10 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Added
+- **Listen in from the style popup (D33):** in "Was willst du spielen?" a right-click or holding a card for 0.5 s plays that style right away; the popup stays open, so the next card can be heard too. A normal click still chooses.
+- **◀ ▶ styles in Simple (D34):** two buttons next to Simple apply the previous / next style directly (↶ undoes it), in the order of the style popup.
+
 ## [v0.5.0] — Sound recipes, styles, ROOM, HIGH Vox, Natural drums
 
 ### Added

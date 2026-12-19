@@ -197,6 +197,26 @@ namespace audiosynth
                 ForeColor = Color.White, Font = new Font("Segoe UI", 22F, FontStyle.Bold),
             };
             form.Controls.Add(title);
+            // D33: right-click or hold = listen in, the popup stays open.
+            form.Controls.Add(new Label
+            {
+                Text = "Rechtsklick oder gedrückt halten = reinhören", Location = new Point(560, 30), AutoSize = true,
+                ForeColor = Color.FromArgb(159, 179, 200), Font = new Font("Segoe UI", 11F),
+            });
+            Button? listening = null;
+            var holdTimer = new System.Windows.Forms.Timer { Interval = HoldClick.HoldMs };
+            Action? onHold = null;
+            holdTimer.Tick += (_, _) => { holdTimer.Stop(); onHold?.Invoke(); };
+            form.FormClosed += (_, _) => holdTimer.Dispose();
+            void ListenIn(RecipeLibraryEntry entry, Button card)
+            {
+                if (listening != null && !listening.IsDisposed) listening.FlatAppearance.BorderSize = 0;
+                StartPreview(entry);
+                if (!recipeApplier.PreviewActive) return; // blocked for kids: StartPreview said why
+                listening = card;
+                card.FlatAppearance.BorderColor = Color.Gold;
+                card.FlatAppearance.BorderSize = 4;
+            }
             // Pages ◀ ▶ with 15 cards each, still no scrolling (josy, #28).
             var cards = new System.Collections.Generic.List<Button>();
             var pageCount = Math.Max(1, (library.Entries.Count + StylesPerPage - 1) / StylesPerPage);
@@ -270,7 +290,29 @@ namespace audiosynth
                     card.FlatAppearance.BorderSize = 0;
                     card.Image = StyleCardImage(entry.Id);
                     card.TextImageRelation = TextImageRelation.ImageAboveText;
-                    card.Click += (_, _) => { form.DialogResult = DialogResult.OK; form.Close(); StartPreview(entry); };
+                    var hold = new HoldClick();
+                    card.MouseDown += (_, e) =>
+                    {
+                        if (e.Button != MouseButtons.Left) return;
+                        hold.Pressed();
+                        onHold = () => { if (hold.TimerElapsed()) ListenIn(entry, card); };
+                        holdTimer.Stop();
+                        holdTimer.Start();
+                    };
+                    card.MouseUp += (_, e) =>
+                    {
+                        if (e.Button == MouseButtons.Right) { ListenIn(entry, card); return; }
+                        hold.Released();
+                        holdTimer.Stop();
+                    };
+                    card.Click += (_, _) =>
+                    {
+                        if (hold.SwallowClick()) return; // it was a hold: keep listening, popup stays
+                        form.DialogResult = DialogResult.OK;
+                        form.Close();
+                        StartPreview(entry);
+                    };
+                    keyTips.SetToolTip(card, "Click = choose · right-click or hold = listen in");
                     cards.Add(card);
                     form.Controls.Add(card);
                 }
@@ -338,7 +380,8 @@ namespace audiosynth
             previewFullState = RecipeImport.FullState(entry.Recipe);
             if (previewFullState != null) ApplyFullStateKeepMaster(previewFullState);
             previewIsB = true;
-            if (!synthEngine.Sequencer.IsRunning) btnSeqPlayStop.PerformClick();
+            // Direct call: PerformClick does nothing while the style popup (modal) is open (D33).
+            if (!synthEngine.Sequencer.IsRunning) btnSeqPlayStop_Click(this, EventArgs.Empty);
 
             var subs = previewResolved.Substitutions
                 .Select(s => entry.Recipe.Intent.Audience == "kids" ? s.MessageKids : s.MessageBeginner);
@@ -376,6 +419,7 @@ namespace audiosynth
             if (!previewIsB && previewResolved != null) ToggleAB();
             recipeApplier.CommitPreview();
             if (previewEntry != null) SetSoundName(previewEntry.Recipe.Title); // title bar (D27)
+            if (previewEntry != null) currentStyleId = previewEntry.Id; // ◀ ▶ in SIMPLE go on from here (D34)
             previewFullState = null;
             pnlPreviewCard.Visible = false;
             previewEntry = null;
