@@ -4,6 +4,14 @@
 
 **Direction:** a playable, user-friendly acid groovebox — click, play, understand why it grooves. A sound playground for kids and groovebox beginners on a solid, transparent, forgiving, robust base. Make it stable and fast first (latency, audio device, mix bus), then make it sound like acid (accent/slide), then make it easy to use (GUI refactor, style buttons) and grow it (drums, modulation, FX). Keep room for creativity; AI may not be necessary at all.
 
+## Phases at a glance (for Claude + Muse)
+* Phase 1 Sound Recipes: DONE in code (P1.0-P1.8), kids test open
+* Phase 2 Sound enablers: reverb, noise, delay, HIGH pling, FM metal
+* Phase 3 Loops+: more mic loops, save/load loop audio, mix WAV export (#55, #56)
+* Phase 4 GUI finish: BPM to MASTER (#53), scope/spectrum normalize (#54), transport, dark, 150%
+* Bug first: audio output headset (#52)
+* Later only if needed: text AI, voice, MCP (D15)
+
 ## Now (Needs Fix / In Progress)
 Bugs and active work for the next release (log completed changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)):
 - [x] **Fix:** Bypass to normal mode activates knob input shaping *(v0.1.1 branch: bypass only on knobs with a clear "effect off")*
