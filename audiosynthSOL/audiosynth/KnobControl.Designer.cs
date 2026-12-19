@@ -10,6 +10,7 @@ namespace audiosynth
             {
                 components.Dispose();
             }
+            if (disposing) DisposeFlash();
             base.Dispose(disposing);
         }
 
