@@ -183,7 +183,7 @@
             labelWaveform.Name = "labelWaveform";
             labelWaveform.Size = new Size(144, 13);
             labelWaveform.TabIndex = 3;
-            labelWaveform.Text = "Waveform (Press X to cycle):";
+            labelWaveform.Text = "Waveform (Tab / Shift+Tab):";
 
             // 
             // comboBoxWaveType

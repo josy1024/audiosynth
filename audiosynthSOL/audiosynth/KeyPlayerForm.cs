@@ -394,12 +394,6 @@ namespace audiosynth
                 return;
             }
 
-            if (e.KeyCode == Keys.X)
-            {
-                CycleWaveType();
-                return;
-            }
-
             if (e.KeyCode == Keys.MediaPreviousTrack || e.KeyCode == Keys.OemMinus || e.KeyCode == Keys.Subtract)
             {
                 CurrentOctave--;
@@ -449,12 +443,6 @@ namespace audiosynth
                 keyHistory.Enqueue((keyName, timestamp));
                 UpdateKeyHistoryDisplay();
             }
-        }
-
-        private void CycleWaveType()
-        {
-            int nextIndex = (comboBoxWaveType.SelectedIndex + 1) % comboBoxWaveType.Items.Count;
-            comboBoxWaveType.SelectedIndex = nextIndex;
         }
 
         private void KeyPlayerForm_KeyUp(object sender, KeyEventArgs e)
