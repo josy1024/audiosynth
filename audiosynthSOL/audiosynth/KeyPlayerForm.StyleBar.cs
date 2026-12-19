@@ -86,37 +86,6 @@ namespace audiosynth
             };
             save.Click += (_, _) => SaveOwnUi();
             pnlStyleBar.Controls.Add(save);
-            var reload = new Button
-            {
-                Text = "↻ Neue Rezepte", Location = new Point(1062, 8), Size = new Size(132, 38),
-                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-            };
-            CancellationTokenSource? reloadCts = null;
-            reload.Click += async (_, _) =>
-            {
-                if (reloadCts != null) { reloadCts.Cancel(); return; }
-                reloadCts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-                reload.Text = "Abbrechen";
-                try
-                {
-                    var progress = new Progress<(int Done, int Total)>(pr =>
-                        reload.Text = $"Abbrechen {pr.Done} / {pr.Total}");
-                    var result = await RecipeDownload.ReloadAsync(
-                        RecipeFolders.Default().DownloadedFolder, ct: reloadCts.Token, progress: progress);
-                    MessageBox.Show(this, result.Error != null
-                        ? "Geht nicht: " + result.Error + "\r\nMitgelieferte Rezepte gehen weiter."
-                        : $"{result.Downloaded} Rezepte geholt." +
-                          (result.Skipped.Count > 0 ? $" Übersprungen: {string.Join(", ", result.Skipped)}" : "") +
-                          "\r\nStehen jetzt im Style-Popup.", "Neue Rezepte");
-                }
-                catch (OperationCanceledException)
-                {
-                    MessageBox.Show(this, "Abgebrochen. Mitgelieferte Rezepte gehen weiter.", "Neue Rezepte");
-                }
-                finally { reloadCts.Dispose(); reloadCts = null; reload.Text = "↻ Neue Rezepte"; }
-            };
-            pnlStyleBar.Controls.Add(reload);
 
             lblMasterCeiling = new Label
             {
@@ -124,7 +93,8 @@ namespace audiosynth
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
             };
             knobMasterVol.Parent?.Controls.Add(lblMasterCeiling);
-            lblMasterCeiling.Location = new Point(knobMasterVol.Left, knobMasterVol.Bottom + 2);
+            // Right of MASTER in the mixer row (D19 + bottom mixer row).
+            lblMasterCeiling.Location = new Point(knobMasterVol.Right + 6, knobMasterVol.Top + 32);
             lblMasterCeiling.BringToFront();
 
             var history = new Button
@@ -146,31 +116,69 @@ namespace audiosynth
 
             pnlPreviewCard = new Panel
             {
-                Location = new Point(14, ClientSize.Height - 128),
-                Size = new Size(ClientSize.Width - 28, 114),
+                // Over the visualizers (top), so the mixer row stays usable during a preview.
+                Location = new Point(14, 58 + 6),
+                Size = new Size(1003, 100),
                 BackColor = Color.FromArgb(24, 38, 32),
                 BorderStyle = BorderStyle.FixedSingle,
                 Visible = false,
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left,
             };
             lblPreviewText = new Label
             {
-                Location = new Point(12, 8), Size = new Size(pnlPreviewCard.Width - 190, 98),
+                Location = new Point(12, 6), Size = new Size(pnlPreviewCard.Width - 190, 86),
                 ForeColor = Color.White, Font = new Font("Segoe UI", 9.5F),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
             };
             pnlPreviewCard.Controls.Add(lblPreviewText);
-            btnPreviewAB = CardButton("A / B", 8, (_, _) => ToggleAB());
-            btnPreviewApply = CardButton("Übernehmen", 42, (_, _) => CommitPreviewUi());
-            btnPreviewBack = CardButton("Zurück", 76, (_, _) => RevertPreviewUi());
+            btnPreviewAB = CardButton("A / B", 4, (_, _) => ToggleAB());
+            btnPreviewApply = CardButton("Übernehmen", 34, (_, _) => CommitPreviewUi());
+            btnPreviewBack = CardButton("Zurück", 64, (_, _) => RevertPreviewUi());
             Controls.Add(pnlPreviewCard);
+        }
+
+        private CancellationTokenSource? reloadCts;
+
+        /// <summary>P1.7 explicit recipe download (Muse, #37/#39), started from the style
+        /// popup (josy 2026-12-19). Click again = cancel; 30 s overall timeout.
+        /// Returns true when recipes were downloaded.</summary>
+        private async Task<bool> ReloadRecipesAsync(Button button, IWin32Window owner)
+        {
+            if (reloadCts != null) { reloadCts.Cancel(); return false; }
+            reloadCts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            var idle = button.Text;
+            button.Text = "Abbrechen";
+            try
+            {
+                var progress = new Progress<(int Done, int Total)>(pr =>
+                    button.Text = $"Abbrechen {pr.Done} / {pr.Total}");
+                var result = await RecipeDownload.ReloadAsync(
+                    RecipeFolders.Default().DownloadedFolder, ct: reloadCts.Token, progress: progress);
+                MessageBox.Show(owner, result.Error != null
+                    ? "Geht nicht: " + result.Error + "\r\nMitgelieferte Rezepte gehen weiter."
+                    : $"{result.Downloaded} Rezepte geholt." +
+                      (result.Skipped.Count > 0 ? $" Übersprungen: {string.Join(", ", result.Skipped)}" : ""),
+                    "Neue Rezepte");
+                return result.Error == null && result.Downloaded > 0;
+            }
+            catch (OperationCanceledException)
+            {
+                MessageBox.Show(owner, "Abgebrochen. Mitgelieferte Rezepte gehen weiter.", "Neue Rezepte");
+                return false;
+            }
+            finally
+            {
+                reloadCts.Dispose();
+                reloadCts = null;
+                if (!button.IsDisposed) button.Text = idle;
+            }
         }
 
         private Button CardButton(string text, int top, EventHandler click)
         {
             var b = new Button
             {
-                Text = text, Size = new Size(150, 30), FlatStyle = FlatStyle.Flat,
+                Text = text, Size = new Size(150, 28), FlatStyle = FlatStyle.Flat,
                 ForeColor = Color.White, BackColor = Color.FromArgb(38, 92, 64),
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold), TabStop = false,
                 Location = new Point(pnlPreviewCard.Width - 166, top),
@@ -226,7 +234,7 @@ namespace audiosynth
             var btnNext = new Button { Text = "▶", Location = new Point(950, 596), Size = new Size(90, 48) };
             var lblPage = new Label
             {
-                AutoSize = false, Location = new Point(120, 606), Size = new Size(824, 32),
+                AutoSize = false, Location = new Point(120, 606), Size = new Size(640, 32),
                 TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.FromArgb(159, 179, 200),
                 Font = new Font("Segoe UI", 13F, FontStyle.Bold),
             };
@@ -243,6 +251,22 @@ namespace audiosynth
             }
             lblPage.Visible = pageCount > 1;
             form.Controls.Add(lblPage);
+
+            // P1.7: fetch new styles from the repo, right where they appear (josy 2026-12-19).
+            var reload = new Button
+            {
+                Text = "↻ Neue Rezepte", Location = new Point(770, 596), Size = new Size(170, 48),
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
+                BackColor = Color.FromArgb(38, 92, 64), Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+            };
+            reload.FlatAppearance.BorderSize = 0;
+            var reopen = false;
+            reload.Click += async (_, _) =>
+            {
+                if (await ReloadRecipesAsync(reload, form)) { reopen = true; form.Close(); }
+            };
+            form.Controls.Add(reload);
+            form.FormClosed += (_, _) => reloadCts?.Cancel();
 
             void ShowPage(int newPage)
             {
@@ -292,6 +316,7 @@ namespace audiosynth
             };
             ClickFlash.Attach(form);
             form.ShowDialog(this);
+            if (reopen) BeginInvoke(new Action(ShowStylePopup)); // show the new styles
         }
 
         /// <summary>State must mirror the player's knobs before preview, else Zurück
