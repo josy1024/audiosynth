@@ -1,0 +1,249 @@
+{
+  "recipeVersion": 1,
+  "id": "nachtzug",
+  "title": "Nachtzug",
+  "intent": {
+    "prompt": "Ein Zug fährt durch die Nacht, Räder rattern im Takt",
+    "language": "de-AT",
+    "audience": "beginner",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Ratternde Hats, dunkler Bass, Fahrtwind.",
+    "changes": [
+      "108 BPM, Hats rattern wie Räder auf Schienen",
+      "Bass bleibt dunkel und gleichmäßig",
+      "Luft-Rauschen als Fahrtwind",
+      "Snare markiert die Schwellen"
+    ],
+    "tryNext": [
+      "Schnellerer Zug: BPM rauf",
+      "Mehr Wind: Noise lauter",
+      "Cutoff rauf: Zug kommt aus dem Tunnel"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": false,
+    "maxMasterDb": -6,
+    "scaleLock": true
+  },
+  "music": {
+    "bpm": 108,
+    "swingPercent": 51,
+    "rootMidi": 38,
+    "scale": "minor"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 3,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 5,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 3,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "drums": {
+      "enabled": true,
+      "kick": [
+        1.0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0
+      ],
+      "hat": [
+        0.7,
+        0.35,
+        0.7,
+        0.35,
+        0.7,
+        0.35,
+        0.7,
+        0.35,
+        0.7,
+        0.35,
+        0.7,
+        0.35,
+        0.7,
+        0.35,
+        0.7,
+        0.35
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "chords": {
+      "enabled": false
+    },
+    "noise": {
+      "enabled": true,
+      "type": "air",
+      "amount": 0.3,
+      "filterHz": 700,
+      "movement": 0.5,
+      "volumeDb": -28
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "saw",
+      "cutoffHz": 900,
+      "resonance": 0.35,
+      "drive": 0.2,
+      "subAmount": 0.45,
+      "accentAmount": 0.4,
+      "slideMs": 45,
+      "filterEnvAmount": 0.4,
+      "amp": {
+        "attackMs": 3,
+        "decayMs": 240,
+        "sustain": 0.35,
+        "releaseMs": 120
+      },
+      "filterEnv": {
+        "attackMs": 3,
+        "decayMs": 240,
+        "sustain": 0.2,
+        "releaseMs": 120
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": false,
+      "mix": 0
+    },
+    "delay": {
+      "enabled": true,
+      "mix": 0.12,
+      "time": "3/16",
+      "feedback": 0.3
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.14,
+      "size": 0.55
+    }
+  },
+  "mixer": {
+    "bassDb": -9,
+    "drumsDb": -11,
+    "masterDb": -8
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "noise",
+    "delay",
+    "reverb"
+  ]
+}

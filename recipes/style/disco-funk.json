@@ -1,0 +1,244 @@
+{
+  "recipeVersion": 1,
+  "id": "disco-funk",
+  "title": "Disco Funk",
+  "intent": {
+    "prompt": "Tanzbarer Funk mit hüpfendem Bass und Klatschen",
+    "language": "de-AT",
+    "audience": "beginner",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Oktav-Bass, Offbeat-Hats, Klatschen. Sofort tanzbar.",
+    "changes": [
+      "116 BPM mit Swing, damit es groovt statt marschiert",
+      "Bass hüpft in Oktaven",
+      "Hats auf den Zwischenschlägen",
+      "Clap und Akkorde geben den Disco-Glanz"
+    ],
+    "tryNext": [
+      "Swing verändern und Groove spüren",
+      "Eigene Bass-Hüpfer setzen",
+      "Chorus rauf: mehr Glanz"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": false,
+    "maxMasterDb": -6,
+    "scaleLock": true
+  },
+  "music": {
+    "bpm": 116,
+    "swingPercent": 58,
+    "rootMidi": 41,
+    "scale": "dorian"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.45
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 12,
+          "gate": 0.45
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.45
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 10,
+          "gate": 0.45
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.45
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 12,
+          "gate": 0.45
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 3,
+          "gate": 0.45
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 5,
+          "gate": 0.45
+        },
+        {
+          "note": 7,
+          "gate": 0.45
+        }
+      ]
+    },
+    "drums": {
+      "enabled": true,
+      "kick": [
+        1.0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0
+      ],
+      "hat": [
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0.7,
+        0
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0
+      ]
+    },
+    "chords": {
+      "enabled": true,
+      "mode": "acidFifths",
+      "volumeDb": -20
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "saw",
+      "cutoffHz": 1600,
+      "resonance": 0.45,
+      "drive": 0.18,
+      "subAmount": 0.35,
+      "accentAmount": 0.5,
+      "slideMs": 40,
+      "filterEnvAmount": 0.4,
+      "amp": {
+        "attackMs": 2,
+        "decayMs": 200,
+        "sustain": 0.3,
+        "releaseMs": 110
+      },
+      "filterEnv": {
+        "attackMs": 2,
+        "decayMs": 200,
+        "sustain": 0.2,
+        "releaseMs": 110
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": true,
+      "mix": 0.3
+    },
+    "delay": {
+      "enabled": false,
+      "mix": 0,
+      "time": "3/16",
+      "feedback": 0.3
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.14,
+      "size": 0.5
+    }
+  },
+  "mixer": {
+    "bassDb": -9,
+    "drumsDb": -11,
+    "masterDb": -8
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "chords",
+    "chorus",
+    "reverb"
+  ]
+}

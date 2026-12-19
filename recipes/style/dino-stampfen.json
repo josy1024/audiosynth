@@ -1,0 +1,241 @@
+{
+  "recipeVersion": 1,
+  "id": "dino-stampfen",
+  "title": "Dino Stampfen",
+  "intent": {
+    "prompt": "Ein großer Dino stampft langsam durch den Wald",
+    "language": "de-AT",
+    "audience": "kids",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Tief, langsam, schwer. Jeder Schritt wackelt ein bisschen.",
+    "changes": [
+      "82 BPM und ganz tiefer Grundton",
+      "Kick und Bass stampfen zusammen",
+      "Kurze dunkle Töne, viel Sub-Bass",
+      "Pausen sind wichtig: Stampfen braucht Luft"
+    ],
+    "tryNext": [
+      "Noch tiefer: Grundton runter",
+      "Schneller stampfen: BPM rauf",
+      "Accent auf einen Schritt setzen: Dino springt"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": true,
+    "maxMasterDb": -12,
+    "scaleLock": true
+  },
+  "music": {
+    "bpm": 82,
+    "swingPercent": 50,
+    "rootMidi": 31,
+    "scale": "minor"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.75,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.75,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 3,
+          "gate": 0.75
+        },
+        {
+          "note": 0,
+          "gate": 0.75,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 5,
+          "gate": 0.75,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 3,
+          "gate": 0.75
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "drums": {
+      "enabled": true,
+      "kick": [
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0
+      ],
+      "hat": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "chords": {
+      "enabled": false
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "square",
+      "cutoffHz": 520,
+      "resonance": 0.25,
+      "drive": 0.25,
+      "subAmount": 0.85,
+      "accentAmount": 0.6,
+      "slideMs": 60,
+      "filterEnvAmount": 0.4,
+      "amp": {
+        "attackMs": 3,
+        "decayMs": 300,
+        "sustain": 0.35,
+        "releaseMs": 180
+      },
+      "filterEnv": {
+        "attackMs": 3,
+        "decayMs": 300,
+        "sustain": 0.2,
+        "releaseMs": 180
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": false,
+      "mix": 0
+    },
+    "delay": {
+      "enabled": false,
+      "mix": 0,
+      "time": "3/16",
+      "feedback": 0.3
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.18,
+      "size": 0.6
+    }
+  },
+  "mixer": {
+    "bassDb": -9,
+    "drumsDb": -11,
+    "masterDb": -12
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "reverb"
+  ]
+}

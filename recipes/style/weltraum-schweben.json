@@ -1,0 +1,323 @@
+{
+  "recipeVersion": 1,
+  "id": "weltraum-schweben",
+  "title": "Weltraum Schweben",
+  "intent": {
+    "prompt": "Langsam durch den Weltraum schweben, Sterne blinken",
+    "language": "de-AT",
+    "audience": "kids",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Langsame Töne, viel Echo, Sterne als kurze hohe Plings.",
+    "changes": [
+      "84 BPM, Töne dürfen lange ausklingen",
+      "Echo wiederholt jeden Ton wie im All",
+      "Hohe kurze Töne sind die Sterne",
+      "Fast keine Drums, nur ein Herzschlag"
+    ],
+    "tryNext": [
+      "Mehr Echo: Delay-Mix rauf",
+      "Sterne schneller: BPM rauf",
+      "Vokal der Vox-Stimme langsam drehen"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": true,
+    "maxMasterDb": -12,
+    "scaleLock": true
+  },
+  "music": {
+    "bpm": 84,
+    "swingPercent": 55,
+    "rootMidi": 41,
+    "scale": "dorian"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.9
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.9
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 3,
+          "gate": 0.9
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 10,
+          "gate": 0.9
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "drums": {
+      "enabled": true,
+      "kick": [
+        0.7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "hat": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "high": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 24,
+          "gate": 0.3
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 27,
+          "gate": 0.3
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 22,
+          "gate": 0.3
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 24,
+          "gate": 0.3
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 29,
+          "gate": 0.3
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "chords": {
+      "enabled": false
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "sine",
+      "cutoffHz": 1400,
+      "resonance": 0.1,
+      "drive": 0,
+      "subAmount": 0.3,
+      "accentAmount": 0.1,
+      "slideMs": 220,
+      "filterEnvAmount": 0.4,
+      "amp": {
+        "attackMs": 120,
+        "decayMs": 900,
+        "sustain": 0.5,
+        "releaseMs": 1200
+      },
+      "filterEnv": {
+        "attackMs": 50,
+        "decayMs": 900,
+        "sustain": 0.2,
+        "releaseMs": 1200
+      }
+    },
+    "high": {
+      "waveform": "vox",
+      "cutoffHz": 3600,
+      "resonance": 0.05,
+      "drive": 0,
+      "subAmount": 0,
+      "accentAmount": 0.1,
+      "slideMs": 80,
+      "filterEnvAmount": 0.4,
+      "amp": {
+        "attackMs": 180,
+        "decayMs": 700,
+        "sustain": 0.4,
+        "releaseMs": 1000
+      },
+      "filterEnv": {
+        "attackMs": 50,
+        "decayMs": 700,
+        "sustain": 0.2,
+        "releaseMs": 1000
+      },
+      "vox": {
+        "vowel": 0.85,
+        "vibrato": 0.2,
+        "brightness": 0.45,
+        "harmony": "fifth"
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": false,
+      "mix": 0
+    },
+    "delay": {
+      "enabled": true,
+      "mix": 0.38,
+      "time": "3/8",
+      "feedback": 0.45
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.45,
+      "size": 0.8
+    }
+  },
+  "mixer": {
+    "bassDb": -9,
+    "drumsDb": -11,
+    "masterDb": -12
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "highVox",
+    "delay",
+    "reverb"
+  ]
+}

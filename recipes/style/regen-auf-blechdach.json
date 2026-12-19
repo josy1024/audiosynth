@@ -1,0 +1,326 @@
+{
+  "recipeVersion": 1,
+  "id": "regen-auf-blechdach",
+  "title": "Regen auf Blechdach",
+  "intent": {
+    "prompt": "Freundlicher Regen, der auf ein Blechdach tropft",
+    "language": "de-AT",
+    "audience": "kids",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Tropfen, Plätschern und eine warme Basslinie darunter.",
+    "changes": [
+      "96 BPM, freundliche Tonleiter, nichts klingt falsch",
+      "Regen-Rauschen als Dach, Hats als einzelne Tropfen",
+      "Hohe kurze Töne plingen wie Tropfen in einer Pfütze",
+      "Weicher Bass hält alles warm"
+    ],
+    "tryNext": [
+      "Mehr Regen: Noise lauter",
+      "Cutoff runter: Regen wird dumpfer",
+      "Eigene Tropfen auf der HIGH-Spur setzen"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": true,
+    "maxMasterDb": -12,
+    "scaleLock": true
+  },
+  "music": {
+    "bpm": 96,
+    "swingPercent": 58,
+    "rootMidi": 43,
+    "scale": "majorPentatonic"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 4,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 2,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 9,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "drums": {
+      "enabled": true,
+      "kick": [
+        0.7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "hat": [
+        0,
+        0,
+        0.35,
+        0,
+        0,
+        0,
+        0.35,
+        0,
+        0,
+        0,
+        0.35,
+        0,
+        0,
+        0,
+        0.35,
+        0
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "high": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 24,
+          "gate": 0.35
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 21,
+          "gate": 0.35
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 19,
+          "gate": 0.35
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 24,
+          "gate": 0.35
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "chords": {
+      "enabled": false
+    },
+    "noise": {
+      "enabled": true,
+      "type": "rain",
+      "amount": 0.5,
+      "filterHz": 3800,
+      "movement": 0.35,
+      "volumeDb": -27
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "triangle",
+      "cutoffHz": 1100,
+      "resonance": 0.15,
+      "drive": 0.05,
+      "subAmount": 0.25,
+      "accentAmount": 0.2,
+      "slideMs": 120,
+      "filterEnvAmount": 0.4,
+      "amp": {
+        "attackMs": 20,
+        "decayMs": 500,
+        "sustain": 0.4,
+        "releaseMs": 500
+      },
+      "filterEnv": {
+        "attackMs": 20,
+        "decayMs": 500,
+        "sustain": 0.2,
+        "releaseMs": 500
+      }
+    },
+    "high": {
+      "waveform": "sine",
+      "cutoffHz": 5000,
+      "resonance": 0.05,
+      "drive": 0,
+      "subAmount": 0,
+      "accentAmount": 0.1,
+      "slideMs": 40,
+      "filterEnvAmount": 0.4,
+      "amp": {
+        "attackMs": 2,
+        "decayMs": 180,
+        "sustain": 0.05,
+        "releaseMs": 220
+      },
+      "filterEnv": {
+        "attackMs": 2,
+        "decayMs": 180,
+        "sustain": 0.2,
+        "releaseMs": 220
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": false,
+      "mix": 0
+    },
+    "delay": {
+      "enabled": false,
+      "mix": 0,
+      "time": "3/16",
+      "feedback": 0.3
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.3,
+      "size": 0.45
+    }
+  },
+  "mixer": {
+    "bassDb": -9,
+    "drumsDb": -11,
+    "masterDb": -12
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "highVox",
+    "noise",
+    "reverb"
+  ]
+}

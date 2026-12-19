@@ -1,0 +1,240 @@
+{
+  "recipeVersion": 1,
+  "id": "unterwasser",
+  "title": "Unterwasser",
+  "intent": {
+    "prompt": "Blubbern und Schweben unter Wasser",
+    "language": "de-AT",
+    "audience": "kids",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Alles klingt rund und weit weg, wie durch Wasser gehört.",
+    "changes": [
+      "76 BPM, Töne gleiten statt zu springen",
+      "Filter macht alles dumpf und rund",
+      "Chorus lässt den Sound schwimmen",
+      "Wenige Drums, wie ein ferner Herzschlag"
+    ],
+    "tryNext": [
+      "Cutoff rauf: auftauchen",
+      "Mehr Chorus: mehr Schwimmen",
+      "Slides auf eigene Töne setzen"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": true,
+    "maxMasterDb": -12,
+    "scaleLock": true
+  },
+  "music": {
+    "bpm": 76,
+    "swingPercent": 60,
+    "rootMidi": 43,
+    "scale": "major"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.9
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 4,
+          "gate": 0.9,
+          "slide": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.9
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 9,
+          "gate": 0.9
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.9,
+          "slide": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 4,
+          "gate": 0.9
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "drums": {
+      "enabled": true,
+      "kick": [
+        0.7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "hat": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.35,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.35,
+        0
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "chords": {
+      "enabled": false
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "sine",
+      "cutoffHz": 650,
+      "resonance": 0.18,
+      "drive": 0,
+      "subAmount": 0.35,
+      "accentAmount": 0.1,
+      "slideMs": 320,
+      "filterEnvAmount": 0.4,
+      "amp": {
+        "attackMs": 80,
+        "decayMs": 800,
+        "sustain": 0.5,
+        "releaseMs": 1000
+      },
+      "filterEnv": {
+        "attackMs": 50,
+        "decayMs": 800,
+        "sustain": 0.2,
+        "releaseMs": 1000
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": true,
+      "mix": 0.55
+    },
+    "delay": {
+      "enabled": false,
+      "mix": 0,
+      "time": "3/16",
+      "feedback": 0.3
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.38,
+      "size": 0.7
+    }
+  },
+  "mixer": {
+    "bassDb": -9,
+    "drumsDb": -11,
+    "masterDb": -12
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "chorus",
+    "reverb"
+  ]
+}

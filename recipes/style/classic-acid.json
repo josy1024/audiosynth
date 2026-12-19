@@ -1,0 +1,251 @@
+{
+  "recipeVersion": 1,
+  "id": "classic-acid",
+  "title": "Classic Acid",
+  "intent": {
+    "prompt": "Der klassische Acid-Bass, der quietscht und gleitet",
+    "language": "de-AT",
+    "audience": "beginner",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Der Sound, für den die Groovebox gebaut ist: Accents, Slides, Resonanz.",
+    "changes": [
+      "132 BPM in Moll, Basslinie mit Accents und Slides",
+      "Sägezahn mit hoher Resonanz, Filter geht bei Accents auf",
+      "Drive macht es dreckig, aber nicht kaputt",
+      "Vier Kick-Schläge tragen alles"
+    ],
+    "tryNext": [
+      "Resonanz rauf: mehr Quietschen",
+      "Cutoff langsam drehen und zuhören",
+      "Accent-Schritte umsetzen"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": false,
+    "maxMasterDb": -6,
+    "scaleLock": true
+  },
+  "music": {
+    "bpm": 132,
+    "swingPercent": 52,
+    "rootMidi": 36,
+    "scale": "minor"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.55,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.55
+        },
+        {
+          "note": 3,
+          "gate": 0.55,
+          "slide": true
+        },
+        {
+          "note": 0,
+          "gate": 0.55,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 10,
+          "gate": 0.55
+        },
+        {
+          "note": 12,
+          "gate": 0.55
+        },
+        {
+          "note": 0,
+          "gate": 0.55,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.55
+        },
+        {
+          "note": 3,
+          "gate": 0.55,
+          "slide": true
+        },
+        {
+          "note": 5,
+          "gate": 0.55
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 10,
+          "gate": 0.55,
+          "accent": true
+        },
+        {
+          "note": 12,
+          "gate": 0.55,
+          "slide": true
+        }
+      ]
+    },
+    "drums": {
+      "enabled": true,
+      "kick": [
+        1.0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0
+      ],
+      "hat": [
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0.7,
+        0
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "chords": {
+      "enabled": false
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "saw",
+      "cutoffHz": 1800,
+      "resonance": 0.78,
+      "drive": 0.35,
+      "subAmount": 0.3,
+      "accentAmount": 0.85,
+      "slideMs": 70,
+      "filterEnvAmount": 0.8,
+      "amp": {
+        "attackMs": 2,
+        "decayMs": 220,
+        "sustain": 0.3,
+        "releaseMs": 100
+      },
+      "filterEnv": {
+        "attackMs": 2,
+        "decayMs": 220,
+        "sustain": 0.2,
+        "releaseMs": 100
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": false,
+      "mix": 0
+    },
+    "delay": {
+      "enabled": true,
+      "mix": 0.14,
+      "time": "3/16",
+      "feedback": 0.3
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.1,
+      "size": 0.5
+    }
+  },
+  "mixer": {
+    "bassDb": -9,
+    "drumsDb": -11,
+    "masterDb": -8
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "delay",
+    "reverb"
+  ]
+}

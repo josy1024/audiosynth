@@ -1,0 +1,247 @@
+## Spec: Sound Recipe (Style Buttons, AI Prompts, Voice, MCP)
+
+- **Status:** `ready` for phases 1-2 *(grilled 2026-12-17, Q1-Q6 decided or deferred, D11-D16; schema and 12 style recipes validated, no code yet; phases 3-5 optional adapters, D14-D16)*
+- **Schema:** [`recipes/sound-recipe.schema.json`](../../recipes/sound-recipe.schema.json)
+- **Style recipes:** [`recipes/style/`](../../recipes/style/INDEX.md) *(12 recipes, kids first, then beginner)*
+- **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
+- **Target Release:** proposal — phase 1 in the next minor after the v0.4 GUI work; later phases each shippable on their own
+
+## Goal
+
+Click, play, understand why it grooves.
+
+AudioSynth is a sound playground for kids and groovebox beginners on top of a
+real acid groovebox: click and have fun, solid base, transparent, forgiving
+of mistakes, robust. A **Sound Recipe** is the shared format for every way of
+asking for a sound:
+
+> Wish in plain language → visible recipe → editable loop → explanation of
+> what changed.
+
+Style buttons, text AI, speech and an MCP interface all produce the same
+recipe. AI is a translator into editable parameters and patterns, never a
+black box that outputs finished audio. The loop always belongs to the player.
+
+Examples: "make a beat that sounds completely like a robot, tinny and iron"
+and "like cherry leaves blowing in the wind" are both style recipes in
+`recipes/style/` (`robot-iron.json`, `cherry-blossom-wind.json`).
+
+## Phases
+
+| Phase | Delivers | Why this order |
+| --- | --- | --- |
+| 1 | Recipe core: load/validate/apply, capability resolver with fallbacks, preview A/B, undo snapshot, 12 style buttons | Offline, instant, no AI cost or privacy question; proves the format |
+| 2 | Sound enablers in recipe-impact order: simple one-knob reverb (12/12 recipes), noise lane (6), delay (6), HIGH pling voice before full Vox (4), FM metal (2) | Each step makes existing recipes sound more like their name |
+| 3 | Text AI: prompt → recipe → preview + explanation + follow-ups (more wind, darker, faster) | Needs phase 1 validation and preview; provider/privacy decision first |
+| 4 | Voice: push-to-talk, simple commands direct, creative wishes as text to phase 3 | Thin input on top of text; transcript visible and editable |
+| 5 | MCP server for experimenting: read state, propose recipe, render preview, apply with snapshot/undo and log | For agents and power users; read/propose by default |
+
+Each phase is shippable on its own.
+
+## Non-Goals
+
+- AI-generated finished audio. Recipes stay editable parameters and patterns.
+- A DAW: no piano roll, no timeline, no arranging.
+- Always-listening voice input. Push-to-talk only.
+- Cloud accounts, ads or tracking, especially in kids mode.
+- Recipes addressing files, devices, accounts or deletions. The schema has
+  no fields for that, on purpose.
+- Artist imitation prompts ("sounds like <artist>") in the AI layer.
+
+## Grill Log (Resolved Decisions)
+
+- **D1:** A recipe is a **partial patch**, not a preset. Missing sections mean
+  "leave unchanged". A preset remains the complete state; applying a recipe
+  and saving the result creates a preset.
+- **D2:** `explanation` is **required**: summary, concrete changes, and
+  "try next" tips. No recipe without a reason a kid or beginner can follow.
+- **D3:** `intent` records the original wish, audience (`kids` / `beginner` /
+  `pro`) and source (`style` / `text-ai` / `voice` / `mcp` / `manual` /
+  `import`), so every loop keeps its provenance.
+- **D4:** Notes are **semitone offsets from the root** (`rootMidi` + `scale`),
+  `null` is a rest. Same idea as the note loop pitch rule in the loop-pedal
+  spec (D12). *(Your answer, Q1 decided 2026-12-17: offsets; MIDI export
+  computes rootMidi + offset.)*
+- **D5:** Units are musical where it helps (BPM, ms, Hz, dB, MIDI), otherwise
+  normalized 0–1 for knobs. The app maps to internal knob ranges.
+- **D6:** `safety` and `apply.preserve` are part of the format: kids mode,
+  master volume cap, scale lock; mic loop, master volume, audio device and
+  user presets are protected even under `replaceAll`.
+- **D7:** Preview is mandatory: A/B against the current loop, changes listed,
+  affected knobs marked/animated, substitutions shown. Apply starts at the
+  next bar by default, always after a snapshot, always undoable.
+- **D8:** Missing capabilities never silently mutilate and never reject a
+  recipe. The resolver substitutes by fixed rules (below) and reports it.
+  `blocked` exists only for safety: if kids volume cap or scale lock cannot
+  be guaranteed, do not apply.
+- **D9:** The original recipe stays unchanged in the session. After an app
+  update adds a capability, the same recipe sounds fuller without editing.
+- **D10:** Style recipes are plain JSON files in the repo
+  (`recipes/style/*.json`) and feed the style buttons directly. Open: see Q2.
+
+- **D11. Three recipe sources, one library view.** *(Your answer, Q2 decided
+  2026-12-17: `recipes/` in repo root; recipes may be reloaded over Git;
+  own recipes live in AppData.)*
+  1. **Bundled:** `recipes/` in repo root, shipped with the app, works
+     offline, is the fallback that always exists.
+  2. **Downloaded:** optional reload from the Git repo (raw files or a
+     release asset, no Git client needed on the user machine) into a cache
+     under `%AppData%/AudioSynth/recipes-cache/`. New style recipes arrive
+     without an app update. Download is explicit or a quiet check with a
+     visible "new recipes" hint, never a silent swap mid-session.
+  3. **Own:** `%AppData%/AudioSynth/recipes/` for user/AI/voice/MCP-created
+     recipes. Writable, survives app updates, easy to back up and share as
+     plain JSON files.
+  Merge order for identical `id`: own wins over downloaded wins over
+  bundled, and the UI shows the source (Mitgeliefert / Heruntergeladen /
+  Eigenes). Downloaded and own recipes pass the same schema validation and
+  safety clamps as bundled ones; a recipe is data only, never code, so a
+  hostile recipe can at worst sound bad within the volume cap. A broken
+  download or invalid file is skipped with a note, the bundled library
+  keeps working.
+
+- **D12. Style bar at the top, always visible.** *(Your answer, Q3 decided
+  2026-12-17.)* One row of large buttons (icon + name) above the groovebox,
+  collapsible for experienced users. Click starts preview, then apply or
+  back. A later Play level reuses the same library as large tiles; the bar
+  is not throwaway code.
+
+- **D13. German recipe texts first, schema ready for more languages.**
+  *(Your answer, Q4 decided 2026-12-17.)* Field names and specs stay
+  English; recipe title, explanation and try-next tips are written in the
+  audience's language, German first, with `intent.language` naming it.
+  Optional per-language blocks (e.g. `explanation.en`) may be added later
+  without a schema break; the UI picks the app language, else the first
+  available text.
+
+- **D14. Open JSON first, built-in text AI later.** *(Your answer, Q5
+  deferred 2026-12-17: "wenn das json offen bekannt ist kann ich auch extern
+  jsons generieren".)* The schema is public in the repo, so any external
+  tool or AI (chat, script, agent) can generate recipe JSON; the app only
+  needs import: drop a `.json` file, paste JSON, or place it in the AppData
+  recipes folder (D11), then validate, preview, apply, undo like any style
+  recipe. No provider, key, account, server or kids-cloud question in
+  phases 1-2. A built-in text prompt (phase 3) becomes an optional adapter
+  that produces the same JSON, decided later with real usage behind it.
+
+- **D15. Keep room for creativity; AI may not be necessary at all.**
+  *(Your addition, 2026-12-17: "Raum für Kreativität behalten. Vielleicht
+  ist das mit KI gar nicht notwendig?!?")* The core is playing: clicking,
+  turning, looping, surprising yourself. Recipes are starting points and
+  explanations, never a feed of finished results and never a replacement
+  for the player's own idea. Concretely: a blank/own start is always one
+  click away, every recipe stays fully editable with try-next tips instead
+  of a next prompt, mutate/surprise works offline without AI, and no AI
+  surface (text, voice, MCP) may crowd the playing surface or become a
+  requirement for any core flow. If style recipes, import and manual play
+  already deliver the fun, phases 3-5 simply never happen, and that is a
+  success, not a missing feature.
+
+- **D16. MCP later, creativity first.** *(Your answer, Q6 decided
+  2026-12-17.)* No MCP server in phases 1-2; external JSON generation plus
+  import (D14) covers experimenting without a live interface, transport or
+  token surface in the app. If a live agent loop ever earns its place, MCP
+  proposes the same recipe JSON for preview, read/propose before apply,
+  and stays optional per D15.
+
+## Open Questions
+
+None blocking phases 1-2. Q5 (built-in text AI) and Q6 (MCP) are
+deferred by decision, see D14-D16; revisit only if manual play, style
+recipes and JSON import leave a real gap.
+
+> Q1 decided 2026-12-17: note offsets from root (see D4).
+> Q2 decided 2026-12-17: `recipes/` in repo root, plus Git reload and
+> AppData user recipes (see D11).
+> Q3 decided 2026-12-17: style bar at the top, always visible (see D12).
+> Q4 decided 2026-12-17: German recipe texts first, schema i18n-ready (D13).
+> Q5 deferred 2026-12-17: no built-in text AI for now; the open JSON is
+> generated externally and imported (see D14). Q5 does not block `ready`
+> for phases 1-2.
+> Q6 deferred 2026-12-17: MCP later, creativity first (see D15/D16).
+
+2. **Recipe library path (D10):** `recipes/style/` in repo root, or under
+   `presets/` next to the existing factory presets?
+3. **Style UI:** where do 12 style buttons live without crowding the v0.4
+   layout — own row, dialog, or a "Play" level above the groovebox?
+- `fmMetal` → square wave, resonance +0.15 (max 0.95), drive +0.2,
+  cutoff ×1.4, decay ×0.7.
+- `chorus` → release ×1.2 plus chord pad if present.
+- `chords` → layer omitted; optional root/fifth as quiet bass notes in free
+  steps when the bass line is sparse.
+- Drum velocity without velocity support → threshold: <0.25 off, >0.8 accent.
+- `acidCore` missing (old version) → notes and gate play, accent/slide
+  ignored and reported.
+- `midiIn` / `micLoop` → computer keyboard / pattern input. A preserved mic
+  loop is protected even without mic capability.
+
+Kids messages stay in plain words, e.g. "Die Sing-Stimme übt noch, die Töne
+plingen erst einmal." Beginner messages name the substitution technically.
+
+### Current state against the 12 style recipes
+
+Native today: `acidCore, noteLoop, micLoop, drums, chords, chorus`.
+Missing: `reverb` in 12/12 recipes, `noise` 6, `delay` 6, `highVox` 4,
+`fmMetal` 2. None blocked; all 12 are clickable today and fun, some just do
+not sound fully like their name yet. That count is the phase-2 build order.
+
+### UI
+
+- Style buttons in recipe order: kids and wonder first (Regenbogen Hüpfen,
+  Dino Stampfen, Regen auf Blechdach, Wald am Morgen, Kirschblätter im Wind,
+  Unterwasser, Weltraum Schweben, Feuerwerk), then beginner groove (Roboter
+  aus Eisen, Nachtzug, Disco Funk, Classic Acid).
+- Preview card: title, summary, changes, substitutions, try-next tips,
+  A/B toggle, Apply, Discard. Affected knobs highlight and animate on apply.
+- Three levels, same state, nothing lost when switching: Play (big buttons,
+  loop, surprise), Discover (one concept per mission), Groovebox (full acid
+  machine). Missions teach basics by cause and effect, no quiz, no points.
+
+### Text AI, voice, MCP (phases 3–5)
+
+- Text AI returns a recipe validated against the schema, never free-form
+  settings. Invalid output is repaired or rejected before preview.
+- Voice is push-to-talk with visible transcript. Simple commands (faster,
+  darker, record loop, stop) execute directly; creative wishes become text
+  prompts.
+- MCP tools: read state, explain state, propose recipe, render preview,
+  apply recipe (snapshot + undo + log), undo, export WAV, create mission.
+  Default is read/propose; apply is local, token-guarded, no file or delete
+  rights.
+
+## Implementation Plan
+
+### Phase 1 — Recipe core and style buttons
+
+- `SoundRecipe` model + JSON load, schema validation in tests
+  (all `recipes/style/*.json` must validate in CI).
+- Capability set + resolver producing effective recipe and report; unit tests
+  per substitution rule.
+- Apply path onto existing state (patterns, voices, mixer) with snapshot,
+  next-bar start, preserve and safety enforcement.
+- Style buttons + preview card with A/B, explanation, substitutions.
+- CHANGELOG entry under `[Unreleased]`.
+
+### Phase 2 — Sound enablers
+
+- One-knob reverb, noise lane with filter (noise generator already exists as
+  a waveform), delay, HIGH pling voice, FM metal — in that order.
+- Each enabler removes its fallback and updates the resolver tests.
+
+### Phases 3–5
+
+- Text AI behind provider/privacy decision (Q5), voice push-to-talk, MCP
+  server behind transport decision (Q6).
+
+## Verification / Acceptance Criteria
+
+- Builds cleanly (`dotnet build`), tests pass (`dotnet test`, also in CI).
+- All 12 style recipes validate against the schema in CI.
+- Clicking any style button previews within a second, A/B is audible, Apply
+  lands on the next bar, Undo restores the exact prior loop.
+- Kids recipes never exceed −12 dB master and never leave the scale.
+- A recipe needing missing capabilities still plays, shows every substitution
+  in plain words, and keeps its original form for later updates.
+- Mic loop, master volume, audio device and user presets survive every apply.
+- A kid can start a loop in under a minute and point to the knob that makes
+  it faster, deeper or sharper.

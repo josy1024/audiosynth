@@ -1,0 +1,599 @@
+{
+  "$defs": {
+    "db": {
+      "maximum": 6,
+      "minimum": -60,
+      "type": "number"
+    },
+    "envelope": {
+      "additionalProperties": false,
+      "properties": {
+        "attackMs": {
+          "maximum": 4000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "decayMs": {
+          "maximum": 8000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "releaseMs": {
+          "maximum": 8000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "sustain": {
+          "$ref": "#/$defs/unit"
+        }
+      },
+      "type": "object"
+    },
+    "fxBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "mix": {
+          "$ref": "#/$defs/unit"
+        }
+      },
+      "type": "object"
+    },
+    "step": {
+      "additionalProperties": false,
+      "properties": {
+        "accent": {
+          "type": "boolean"
+        },
+        "gate": {
+          "maximum": 0.95,
+          "minimum": 0.05,
+          "type": "number"
+        },
+        "note": {
+          "maximum": 36,
+          "minimum": -24,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "slide": {
+          "type": "boolean"
+        },
+        "velocity": {
+          "$ref": "#/$defs/unit"
+        }
+      },
+      "required": [
+        "note"
+      ],
+      "type": "object"
+    },
+    "stepLane": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "maxItems": 16,
+          "minItems": 16,
+          "type": "array"
+        }
+      },
+      "required": [
+        "steps"
+      ],
+      "type": "object"
+    },
+    "unit": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "velocityLane": {
+      "items": {
+        "$ref": "#/$defs/unit"
+      },
+      "maxItems": 16,
+      "minItems": 16,
+      "type": "array"
+    },
+    "voice": {
+      "additionalProperties": false,
+      "properties": {
+        "accentAmount": {
+          "$ref": "#/$defs/unit"
+        },
+        "amp": {
+          "$ref": "#/$defs/envelope"
+        },
+        "cutoffHz": {
+          "maximum": 18000,
+          "minimum": 40,
+          "type": "number"
+        },
+        "drive": {
+          "$ref": "#/$defs/unit"
+        },
+        "filterEnv": {
+          "$ref": "#/$defs/envelope"
+        },
+        "filterEnvAmount": {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        },
+        "fm": {
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/unit"
+            },
+            "ratio": {
+              "maximum": 16,
+              "minimum": 0.25,
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "resonance": {
+          "$ref": "#/$defs/unit"
+        },
+        "slideMs": {
+          "maximum": 500,
+          "minimum": 5,
+          "type": "number"
+        },
+        "subAmount": {
+          "$ref": "#/$defs/unit"
+        },
+        "vox": {
+          "additionalProperties": false,
+          "properties": {
+            "brightness": {
+              "$ref": "#/$defs/unit"
+            },
+            "harmony": {
+              "enum": [
+                "unison",
+                "third",
+                "fifth",
+                "triad"
+              ]
+            },
+            "vibrato": {
+              "$ref": "#/$defs/unit"
+            },
+            "vowel": {
+              "$ref": "#/$defs/unit"
+            }
+          },
+          "type": "object"
+        },
+        "waveform": {
+          "enum": [
+            "sine",
+            "triangle",
+            "saw",
+            "square",
+            "fm",
+            "vox"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/josy1024/audiosynth/schemas/sound-recipe-1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A partial, editable, explainable patch. Style buttons, text AI, speech and MCP all produce this format. Missing sections mean: leave unchanged.",
+  "properties": {
+    "apply": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "merge",
+            "replaceLane",
+            "replaceAll"
+          ]
+        },
+        "preserve": {
+          "items": {
+            "enum": [
+              "micLoop",
+              "masterVolume",
+              "audioDevice",
+              "userPresets"
+            ]
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "startAt": {
+          "enum": [
+            "nextBar",
+            "immediate"
+          ]
+        },
+        "targetSlot": {
+          "enum": [
+            "current",
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "startAt"
+      ],
+      "type": "object"
+    },
+    "explanation": {
+      "additionalProperties": false,
+      "properties": {
+        "changes": {
+          "items": {
+            "maxLength": 180,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "type": "array"
+        },
+        "summary": {
+          "maxLength": 240,
+          "minLength": 1,
+          "type": "string"
+        },
+        "tryNext": {
+          "items": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 4,
+          "type": "array"
+        }
+      },
+      "required": [
+        "summary",
+        "changes"
+      ],
+      "type": "object"
+    },
+    "fx": {
+      "additionalProperties": false,
+      "properties": {
+        "chorus": {
+          "$ref": "#/$defs/fxBlock"
+        },
+        "delay": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "mix": {
+              "$ref": "#/$defs/unit"
+            },
+            "time": {
+              "enum": [
+                "1/16",
+                "1/8",
+                "3/16",
+                "1/4",
+                "3/8",
+                "1/2"
+              ]
+            },
+            "feedback": {
+              "$ref": "#/$defs/unit"
+            }
+          }
+        },
+        "reverb": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "mix": {
+              "$ref": "#/$defs/unit"
+            },
+            "size": {
+              "$ref": "#/$defs/unit"
+            }
+          }
+        }
+      },
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "type": "string"
+    },
+    "intent": {
+      "additionalProperties": false,
+      "properties": {
+        "audience": {
+          "enum": [
+            "kids",
+            "beginner",
+            "pro"
+          ]
+        },
+        "language": {
+          "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+          "type": "string"
+        },
+        "prompt": {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "style",
+            "text-ai",
+            "voice",
+            "mcp",
+            "manual",
+            "import"
+          ]
+        }
+      },
+      "required": [
+        "prompt",
+        "audience",
+        "source"
+      ],
+      "type": "object"
+    },
+    "lanes": {
+      "additionalProperties": false,
+      "properties": {
+        "bass": {
+          "$ref": "#/$defs/stepLane"
+        },
+        "chords": {
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "mode": {
+              "enum": [
+                "minorPad",
+                "acidFifths",
+                "deepSeventhPad",
+                "octaveUnison"
+              ]
+            },
+            "volumeDb": {
+              "maximum": 6,
+              "minimum": -60,
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "drums": {
+          "additionalProperties": false,
+          "properties": {
+            "clap": {
+              "$ref": "#/$defs/velocityLane"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "hat": {
+              "$ref": "#/$defs/velocityLane"
+            },
+            "kick": {
+              "$ref": "#/$defs/velocityLane"
+            },
+            "snare": {
+              "$ref": "#/$defs/velocityLane"
+            }
+          },
+          "type": "object"
+        },
+        "high": {
+          "$ref": "#/$defs/stepLane"
+        },
+        "noise": {
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/unit"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "filterHz": {
+              "maximum": 16000,
+              "minimum": 80,
+              "type": "number"
+            },
+            "movement": {
+              "$ref": "#/$defs/unit"
+            },
+            "type": {
+              "enum": [
+                "wind",
+                "rain",
+                "metal",
+                "air"
+              ]
+            },
+            "volumeDb": {
+              "maximum": 6,
+              "minimum": -60,
+              "type": "number"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "meta": {
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "maxLength": 80,
+          "type": "string"
+        },
+        "createdAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "license": {
+          "maxLength": 40,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "mixer": {
+      "additionalProperties": false,
+      "properties": {
+        "bassDb": {
+          "$ref": "#/$defs/db"
+        },
+        "chordsDb": {
+          "$ref": "#/$defs/db"
+        },
+        "drumsDb": {
+          "$ref": "#/$defs/db"
+        },
+        "keysDb": {
+          "$ref": "#/$defs/db"
+        },
+        "masterDb": {
+          "$ref": "#/$defs/db"
+        },
+        "micDb": {
+          "$ref": "#/$defs/db"
+        }
+      },
+      "type": "object"
+    },
+    "music": {
+      "additionalProperties": false,
+      "properties": {
+        "bpm": {
+          "maximum": 240,
+          "minimum": 40,
+          "type": "number"
+        },
+        "rootMidi": {
+          "maximum": 84,
+          "minimum": 24,
+          "type": "integer"
+        },
+        "scale": {
+          "enum": [
+            "major",
+            "minor",
+            "majorPentatonic",
+            "minorPentatonic",
+            "dorian",
+            "phrygian",
+            "chromatic"
+          ]
+        },
+        "swingPercent": {
+          "maximum": 75,
+          "minimum": 50,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "recipeVersion": {
+      "const": 1
+    },
+    "requires": {
+      "items": {
+        "enum": [
+          "acidCore",
+          "noteLoop",
+          "micLoop",
+          "highVox",
+          "drums",
+          "chords",
+          "noise",
+          "fmMetal",
+          "chorus",
+          "delay",
+          "reverb",
+          "midiIn"
+        ]
+      },
+      "maxItems": 16,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "safety": {
+      "additionalProperties": false,
+      "properties": {
+        "kidsMode": {
+          "type": "boolean"
+        },
+        "maxMasterDb": {
+          "maximum": 0,
+          "minimum": -24,
+          "type": "number"
+        },
+        "scaleLock": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "title": {
+      "maxLength": 80,
+      "minLength": 1,
+      "type": "string"
+    },
+    "voices": {
+      "additionalProperties": false,
+      "properties": {
+        "bass": {
+          "$ref": "#/$defs/voice"
+        },
+        "high": {
+          "$ref": "#/$defs/voice"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "recipeVersion",
+    "id",
+    "title",
+    "intent",
+    "explanation",
+    "apply"
+  ],
+  "title": "AudioSynth Sound Recipe v1",
+  "type": "object"
+}

@@ -1,0 +1,244 @@
+{
+  "recipeVersion": 1,
+  "id": "regenbogen-huepfen",
+  "title": "Regenbogen Hüpfen",
+  "intent": {
+    "prompt": "Fröhlich hüpfen wie auf einem Regenbogen",
+    "language": "de-AT",
+    "audience": "kids",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Hell, hüpfend, jeder Ton darf mitmachen.",
+    "changes": [
+      "118 BPM in einer Tonleiter, in der nichts falsch klingt",
+      "Bass hüpft zwischen tief und hoch",
+      "Klatschen auf den geraden Schlägen",
+      "Kurze Töne, viel Luft dazwischen"
+    ],
+    "tryNext": [
+      "Eigene Hüpfer auf freie Steps setzen",
+      "Swing rauf: Hüpfen wird Wippen",
+      "Tempo rauf für Wettrennen"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": true,
+    "maxMasterDb": -12,
+    "scaleLock": true
+  },
+  "music": {
+    "bpm": 118,
+    "swingPercent": 57,
+    "rootMidi": 48,
+    "scale": "majorPentatonic"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.45
+        },
+        {
+          "note": 12,
+          "gate": 0.45
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.45
+        },
+        {
+          "note": 0,
+          "gate": 0.45
+        },
+        {
+          "note": 12,
+          "gate": 0.45
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 9,
+          "gate": 0.45
+        },
+        {
+          "note": 0,
+          "gate": 0.45
+        },
+        {
+          "note": 12,
+          "gate": 0.45
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.45
+        },
+        {
+          "note": 4,
+          "gate": 0.45
+        },
+        {
+          "note": 7,
+          "gate": 0.45
+        },
+        {
+          "note": 9,
+          "gate": 0.45
+        },
+        {
+          "note": 12,
+          "gate": 0.45
+        }
+      ]
+    },
+    "drums": {
+      "enabled": true,
+      "kick": [
+        0.7,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0
+      ],
+      "hat": [
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0.7,
+        0
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0
+      ]
+    },
+    "chords": {
+      "enabled": false
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "triangle",
+      "cutoffHz": 2200,
+      "resonance": 0.2,
+      "drive": 0.05,
+      "subAmount": 0.15,
+      "accentAmount": 0.35,
+      "slideMs": 50,
+      "filterEnvAmount": 0.4,
+      "amp": {
+        "attackMs": 3,
+        "decayMs": 220,
+        "sustain": 0.3,
+        "releaseMs": 140
+      },
+      "filterEnv": {
+        "attackMs": 3,
+        "decayMs": 220,
+        "sustain": 0.2,
+        "releaseMs": 140
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": false,
+      "mix": 0
+    },
+    "delay": {
+      "enabled": false,
+      "mix": 0,
+      "time": "3/16",
+      "feedback": 0.3
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.16,
+      "size": 0.5
+    }
+  },
+  "mixer": {
+    "bassDb": -9,
+    "drumsDb": -11,
+    "masterDb": -12
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "reverb"
+  ]
+}

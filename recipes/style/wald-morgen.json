@@ -1,0 +1,339 @@
+{
+  "recipeVersion": 1,
+  "id": "wald-morgen",
+  "title": "Wald am Morgen",
+  "intent": {
+    "prompt": "Vögel zwitschern, Sonne kommt durch die Blätter",
+    "language": "de-AT",
+    "audience": "kids",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Kurze Zwitscher-Töne über einem warmen, ruhigen Bass.",
+    "changes": [
+      "92 BPM, warme Dur-Töne",
+      "HIGH-Stimme zwitschert kurz und hell",
+      "Leiser Wind in den Blättern",
+      "Akkorde wie Sonnenlicht"
+    ],
+    "tryNext": [
+      "Mehr Vögel: HIGH lauter",
+      "Vokal drehen: anderer Vogel",
+      "Wind lauter: Blätter rascheln"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": true,
+    "maxMasterDb": -12,
+    "scaleLock": true
+  },
+  "music": {
+    "bpm": 92,
+    "swingPercent": 59,
+    "rootMidi": 45,
+    "scale": "major"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 4,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 5,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 9,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "drums": {
+      "enabled": true,
+      "kick": [
+        0.7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "hat": [
+        0,
+        0,
+        0,
+        0,
+        0.35,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.35,
+        0,
+        0,
+        0
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "high": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 24,
+          "gate": 0.3
+        },
+        {
+          "note": 26,
+          "gate": 0.3
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 28,
+          "gate": 0.3
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 26,
+          "gate": 0.3
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 24,
+          "gate": 0.3
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 21,
+          "gate": 0.3
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 24,
+          "gate": 0.3
+        },
+        {
+          "note": 26,
+          "gate": 0.3
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "chords": {
+      "enabled": true,
+      "mode": "minorPad",
+      "volumeDb": -24
+    },
+    "noise": {
+      "enabled": true,
+      "type": "wind",
+      "amount": 0.25,
+      "filterHz": 900,
+      "movement": 0.65,
+      "volumeDb": -30
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "triangle",
+      "cutoffHz": 1300,
+      "resonance": 0.12,
+      "drive": 0.03,
+      "subAmount": 0.25,
+      "accentAmount": 0.15,
+      "slideMs": 100,
+      "filterEnvAmount": 0.4,
+      "amp": {
+        "attackMs": 25,
+        "decayMs": 550,
+        "sustain": 0.45,
+        "releaseMs": 600
+      },
+      "filterEnv": {
+        "attackMs": 25,
+        "decayMs": 550,
+        "sustain": 0.2,
+        "releaseMs": 600
+      }
+    },
+    "high": {
+      "waveform": "vox",
+      "cutoffHz": 4200,
+      "resonance": 0.05,
+      "drive": 0,
+      "subAmount": 0,
+      "accentAmount": 0.2,
+      "slideMs": 30,
+      "filterEnvAmount": 0.4,
+      "amp": {
+        "attackMs": 15,
+        "decayMs": 160,
+        "sustain": 0.1,
+        "releaseMs": 200
+      },
+      "filterEnv": {
+        "attackMs": 15,
+        "decayMs": 160,
+        "sustain": 0.2,
+        "releaseMs": 200
+      },
+      "vox": {
+        "vowel": 0.15,
+        "vibrato": 0.35,
+        "brightness": 0.6,
+        "harmony": "unison"
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": false,
+      "mix": 0
+    },
+    "delay": {
+      "enabled": false,
+      "mix": 0,
+      "time": "3/16",
+      "feedback": 0.3
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.28,
+      "size": 0.5
+    }
+  },
+  "mixer": {
+    "bassDb": -9,
+    "drumsDb": -11,
+    "masterDb": -12
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "highVox",
+    "chords",
+    "noise",
+    "reverb"
+  ]
+}

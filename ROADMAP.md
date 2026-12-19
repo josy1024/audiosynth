@@ -2,7 +2,7 @@
 
 > **Connected Workflow:** [Ideas (`docs/ideas/`)](docs/ideas/README.md) → [Specs & Grilling (`docs/specs/`)](docs/specs/README.md) → **Roadmap** → [Changelog (`CHANGELOG.md`)](CHANGELOG.md) → [Releasing (`RELEASING.md`)](RELEASING.md)
 
-**Direction:** a playable, user-friendly acid groovebox. Make it stable and fast first (latency, audio device, mix bus), then make it sound like acid (accent/slide), then make it easy to use (GUI refactor) and grow it (drums, modulation, FX).
+**Direction:** a playable, user-friendly acid groovebox — click, play, understand why it grooves. A sound playground for kids and groovebox beginners on a solid, transparent, forgiving, robust base. Make it stable and fast first (latency, audio device, mix bus), then make it sound like acid (accent/slide), then make it easy to use (GUI refactor, style buttons) and grow it (drums, modulation, FX). Keep room for creativity; AI may not be necessary at all.
 
 ## Now (Needs Fix / In Progress)
 Bugs and active work for the next release (log completed changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)):
@@ -68,6 +68,16 @@ Goal: easy to understand at first sight, easier to extend.
 - [ ] Undo/redo, `*` for unsaved changes, recent presets
 - [ ] Consistent dark theme, check at 150% display scaling
 - [ ] GUI: link to project (version label → GitHub)
+
+### Sound Recipe — Style Buttons and Open JSON Import
+Spec: [docs/specs/sound-recipe.md](docs/specs/sound-recipe.md) *(ready for phases 1–2, Q1–Q6 decided 2026-12-17)* · Architecture: [docs/architecture-frame.md](docs/architecture-frame.md) · Work packages: [docs/phase1-work-packages.md](docs/phase1-work-packages.md) · Issues: [#6](https://github.com/josy1024/audiosynth/issues/6) (P1.0), [#7](https://github.com/josy1024/audiosynth/issues/7) (P1.0b)
+Goal: click a style, hear a preview, understand what changed, keep playing. A recipe is an explained, editable patch — never finished audio, never a feed of results. Keep room for creativity; AI may not be necessary at all (D15).
+- [ ] **Architecture frame first (P1.0b, #7):** GrooveboxState as single truth, parameter registry with stable addresses, commands + snapshot/undo as the only change path, capability set, versioned formats with golden files
+- [ ] **Recipe core:** schema (`recipes/sound-recipe.schema.json`), validation, capability resolver with fallbacks ([docs/sound-recipe-fallbacks.md](docs/sound-recipe-fallbacks.md)), preview A/B, undo snapshot
+- [ ] **12 style recipes** in `recipes/style/`, kids first, then beginner, offline and instant, each with explanation and try-next tips; style bar on top, always visible, collapsible (D12)
+- [ ] **Open JSON import:** recipes generated externally (chat, script, agent) import through the same validation, preview and undo; own recipes in `%AppData%/AudioSynth/recipes/`, Git refresh into an AppData cache (D11, D14)
+- [ ] **Sound enablers by recipe impact:** one-knob reverb (12/12 recipes), noise lane (6), delay (6), HIGH pling voice before full Vox (4), FM metal (2)
+- [ ] **Later, only if playing alone does not deliver the fun:** built-in text AI, voice push-to-talk and MCP as thin adapters producing the same recipe JSON (D14–D16)
 
 ### v0.4.1 — HIGH Vox Lane
 Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 3 *(grilling)*
