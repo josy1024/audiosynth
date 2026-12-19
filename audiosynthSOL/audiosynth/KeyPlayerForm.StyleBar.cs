@@ -86,6 +86,25 @@ namespace audiosynth
             };
             save.Click += (_, _) => SaveOwnUi();
             pnlStyleBar.Controls.Add(save);
+            var reload = new Button
+            {
+                Text = "↻ Neue Rezepte", Location = new Point(560, 8), Size = new Size(132, 38),
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            };
+            reload.Click += async (_, _) =>
+            {
+                reload.Enabled = false; reload.Text = "Lädt …";
+                var folders = RecipeFolders.Default();
+                var result = await RecipeDownload.ReloadAsync(folders.CacheFolder);
+                reload.Enabled = true; reload.Text = "↻ Neue Rezepte";
+                MessageBox.Show(this, result.Error != null
+                    ? "Geht nicht: " + result.Error + "\r\nMitgelieferte Rezepte gehen weiter."
+                    : $"{result.Downloaded} Rezepte geholt." +
+                      (result.Skipped.Count > 0 ? $" Übersprungen: {string.Join(", ", result.Skipped)}" : "") +
+                      "\r\nStehen jetzt im Style-Popup.", "Neue Rezepte");
+            };
+            pnlStyleBar.Controls.Add(reload);
 
             lblMasterCeiling = new Label
             {
