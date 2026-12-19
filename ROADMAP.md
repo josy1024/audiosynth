@@ -17,7 +17,7 @@
 * Phase 1 DONE: Q1 note offsets, Q2 three sources own>downloaded>bundled, Q3 style popup D18 no scroll, Q4 German first, Q5 open JSON external, Q6 MCP later, D15 creativity/AI maybe unnecessary, D17 master preserved, D19 preview immediate/history, D20 number suffix/clipboard choice/smaller cards, D21 drum kits
 * Phase 2: reverb 12/12 done (#65: ROOM knob, stereo, saved, undo; hover details size/decay/mix/predelay still open), noise 6, delay 6, HIGH Vox 4, FM metal 2; each removes fallback, resolver test. Natural drums (D28): per-hit velocity variation (#68), Feel, real filters, 808 hat, stereo + room, drum bus + sidechain done behind one "Natural" amount, 0 = today's sound (D21 golden tests stay); still open: velocity/accent/ghosts per step, pitch/decay variation, click-free re-trigger, snare/kick/clap detail
 * Phase 3: more mic loops, save/load loop audio, mix WAV export #55 #56; HIGH Vox grilling Q2-Q4 open
-* Phase 4: BPM to MASTER done (#63, next to MASTER in the mixer row), scope/spectrum normalize done (#54), GUI split/transport/dark/150%; UI cleanup D22-D27 done (#45-#48), left: recent sounds, shorter footer help (the `?` dialog has it), debug log file
+* Phase 4: BPM to MASTER done (#63, next to MASTER in the mixer row), scope/spectrum normalize done (#54), MASTER right-click mute done, GUI split/transport/dark/150%; UI cleanup D22-D27 done (#45-#48), left: recent sounds, shorter footer help (the `?` dialog has it), debug log file
 * Phase 5 optional: text AI, voice push-to-talk, MCP read/propose, only if playing alone not fun
 
 ## Now (Needs Fix / In Progress)

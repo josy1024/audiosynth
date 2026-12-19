@@ -21,7 +21,8 @@ namespace audiosynth
             "DRUMS: pick KICK / SNARE / HAT / CLAP; 2 = play it, 3 = ● REC on / off, hold 3 (or ● REC) 1 s = clear that drum. HAT steps: click = closed ● → open O → off.\r\n\r\n" +
             "Loops: 1 = note loop (REC → PLAY → DUB, hold 1 s = clear), 5 = mic loop (same), Ctrl+Z / ↶ = undo (while a loop records: its last pass), Ctrl+Y / ↷ = redo, right-click ↶ = list of steps. " +
             "Loops start on the next bar and belong to Pattern A / B.\r\n\r\n" +
-            "Mixer: BASS = sequencer bass line, KEYS/MIDI = notes you play live, then drums, chords, mic loop and master.";
+            "Mixer: BASS = sequencer bass line, KEYS/MIDI = notes you play live, then drums, chords, mic loop and master. " +
+            "Right-click MASTER = mute everything (red OFF, volume stays), right-click again = sound back.";
 
         private void BuildLayout()
         {

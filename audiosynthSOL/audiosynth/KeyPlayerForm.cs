@@ -624,7 +624,8 @@ namespace audiosynth
             foreach (var knob in new[]
             {
                 knobCutoff, knobResonance, knobEnvMod, knobSub1Mix, knobSub2Mix,
-                knobDrumMasterVol, knobKickVol, knobSnareVol, knobHatVol, knobClapVol, knobChorusDepth
+                knobDrumMasterVol, knobKickVol, knobSnareVol, knobHatVol, knobClapVol, knobChorusDepth,
+                knobMasterVol // right-click MASTER = mute everything (josy 2026-12-19)
             })
             {
                 knob.CanBypass = true;
@@ -1223,6 +1224,11 @@ namespace audiosynth
         private void knobMasterVol_ValueChanged(object? sender, EventArgs e)
         {
             ApplyMasterCeiling(); // D17: user value, kids ceiling on top
+            // Right-click MASTER = mute: separate flag, knob value unchanged, dragging while
+            // muted updates the value and stays silent until right-click unmutes. Also runs
+            // after Reset Audio, so a fresh engine inherits the mute the knob shows.
+            synthEngine.Groovebox.MasterMuted = knobMasterVol.IsBypassed;
+            RefreshSimpleMuteLabel();
         }
 
         // =============================================================
