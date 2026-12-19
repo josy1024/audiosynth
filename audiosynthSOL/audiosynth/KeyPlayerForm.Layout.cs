@@ -89,12 +89,22 @@ namespace audiosynth
             }
             btnModeHat.Text = "HAT";
 
-            // --- 4. Mixer column on the right (#26: window fits 1280x752) ---
+            // --- 4. Mixer row at the bottom (josy 2026-12-19, replaces the column of #26:
+            // ACID and MIC LOOP covered it). Visualizers get 28 px flatter, the three
+            // columns and the preset bar move up, ACID + MIC start at the top right.
+            const int up = 28;
+            waveformViewer.Height -= up;
+            spectrumViewer.Height -= up;
+            foreach (var c in new Control[] { lblStatusBar, grpSynth, grpSequencer, grpBackingFx, pnlArrangePresets })
+                c.Top -= up;
+            grpAcid.Location = new Point(1026, 10);   // 10 … 282
+            grpMic.Location = new Point(1026, 286);   // 286 … 520 (height set below)
+
             grpMixer = new GroupBox
             {
                 Text = "MIXER",
-                Location = new Point(1030, 14),
-                Size = new Size(166, 640),
+                Location = new Point(14, 556),
+                Size = new Size(1182, 104),
                 ForeColor = grpSynth.ForeColor,
                 Font = grpSynth.Font
             };
@@ -119,15 +129,15 @@ namespace audiosynth
                 var k = strip[i];
                 k.Parent?.Controls.Remove(k);
                 k.Size = new Size(76, 80);
-                k.Location = new Point(45, 24 + i * 92);
+                k.Location = new Point(12 + i * 96, 18);
                 grpMixer.Controls.Add(k);
             }
 
             btnHelp = new Button
             {
                 Text = "? Keys and help",
-                Location = new Point(13, 612),
-                Size = new Size(140, 24),
+                Location = new Point(760, 60),
+                Size = new Size(140, 28),
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = Color.White,
@@ -137,7 +147,7 @@ namespace audiosynth
             btnHelp.FlatAppearance.BorderSize = 0;
             btnHelp.Click += (_, _) => MessageBox.Show(this, HelpText, "Keys and help", MessageBoxButtons.OK, MessageBoxIcon.Information);
             grpMixer.Controls.Add(btnHelp);
-            BuildKeyLayoutButton(grpMixer, new Point(13, 586), new Size(140, 24)); // above "? Keys and help"; below the kids cap label under MASTER (y 566–582)
+            BuildKeyLayoutButton(grpMixer, new Point(760, 24), new Size(140, 28)); // above "? Keys and help", right of the knobs and the kids cap label
 
             // --- 5. The columns without their volume knobs ---
             int dx = 12;
@@ -146,12 +156,15 @@ namespace audiosynth
                 k.Location = new Point(dx, 52);
                 dx += 76;
             }
-            knobChorusDepth.Location = new Point(12, 172);
+            // FX section 34 px lower: room for the drum KIT row (D21) under the drum knobs.
+            foreach (Control c in grpBackingFx.Controls)
+                if (c.Top >= 146) c.Top += 34;
+            knobChorusDepth.Location = new Point(12, 206);
             foreach (Control c in grpBackingFx.Controls)
             {
-                if (c is Label l && l.Text == "Chord progression:") l.Location = new Point(100, 196);
+                if (c is Label l && l.Text == "Chord progression:") l.Location = new Point(100, 230);
             }
-            cboChordProg.Location = new Point(100, 214);
+            cboChordProg.Location = new Point(100, 248);
             cboChordProg.Size = new Size(213, 21);
 
             knobMicFeedback.Location = new Point(88, 48);

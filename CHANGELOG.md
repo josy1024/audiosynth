@@ -29,6 +29,8 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ---
 
 ### Fixed
+- **Mixer row at the bottom (josy):** ACID and MIC LOOP covered the mixer column (#26/#30). The six mixer knobs, ⌨ Keys and ? help are now one row at the bottom; the visualizers are 28 px flatter, ACID and MIC LOOP start at the top right. The style preview card moved to the top, so the mixer stays usable during a preview. The drum KIT row no longer overlaps the FX line.
+- **"↻ Neue Rezepte" moved into the style popup (josy):** it covered the Einfach/Erweitert buttons; after a download the popup reopens with the new styles.
 - **Startup crash (#33):** the click flash ring set a transparent background on a WinForms control, which throws in the window constructor. The ring is now a small click-through window; CI starts the published exe as a smoke test.
 - **Undo, redo and previews (#28):** a knob set in code no longer echoes a new undo entry or clears redo; the guard now lives in `CommandHistory` (`IsApplying`) for every knob.
 - **Own recipes (#28, D20):** saving or importing a used name becomes "Mein Loop 2" instead of overwriting; the style popup pages ◀ ▶ (15 per page).
