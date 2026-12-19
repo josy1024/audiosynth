@@ -20,6 +20,24 @@ namespace audiosynth
             }
             void Circle(float x, float y, float r, Color c)
             { using var b = new SolidBrush(c); g.FillEllipse(b, x - r, y - r, r * 2, r * 2); }
+            void Face(float x, float y, float r)
+            {
+                Circle(x - r * 0.35f, y - r * 0.2f, r * 0.12f, Color.Black);
+                Circle(x + r * 0.35f, y - r * 0.2f, r * 0.12f, Color.Black);
+                using var pen = new Pen(Color.Black, 2.5f);
+                g.DrawArc(pen, x - r * 0.45f, y - r * 0.25f, r * 0.9f, r * 0.7f, 20, 140);
+                Circle(x - r * 0.65f, y + r * 0.15f, r * 0.18f, Color.FromArgb(255, 150, 150));
+                Circle(x + r * 0.65f, y + r * 0.15f, r * 0.18f, Color.FromArgb(255, 150, 150));
+            }
+            void Sun(float x, float y, float r)
+            {
+                for (var a = 0; a < 360; a += 45)
+                    Line(x + r * (float)Math.Cos(a * Math.PI / 180), y + r * (float)Math.Sin(a * Math.PI / 180),
+                         x + r * 1.45f * (float)Math.Cos(a * Math.PI / 180), y + r * 1.45f * (float)Math.Sin(a * Math.PI / 180),
+                         Color.Orange, 4);
+                Circle(x, y, r, Color.Gold);
+                Face(x, y, r);
+            }
             void Line(float x1, float y1, float x2, float y2, Color c, float w = 3)
             { using var p = new Pen(c, w); g.DrawLine(p, x1, y1, x2, y2); }
 
@@ -31,7 +49,7 @@ namespace audiosynth
                     for (var i = 0; i < cols.Length; i++)
                         using (var p = new Pen(cols[i], 8))
                             g.DrawArc(p, 25 + i * 9, 15 + i * 9, 170 - i * 18, 170 - i * 18, 180, 180);
-                    Circle(45, 100, 20, Color.White); Circle(180, 100, 22, Color.White);
+                    Circle(45, 100, 20, Color.White); Circle(180, 100, 22, Color.White); Sun(192, 28, 16);
                     break;
                 case "dino-stampfen":
                     Sky(Color.FromArgb(255, 190, 90), Color.FromArgb(255, 240, 200));
@@ -50,7 +68,7 @@ namespace audiosynth
                     break;
                 case "wald-morgen":
                     Sky(Color.FromArgb(170, 225, 190), Color.FromArgb(240, 255, 230));
-                    Circle(192, 24, 15, Color.Gold);
+                    Sun(192, 28, 17);
                     foreach (var (x, h) in new[] { (35, 75), (80, 95), (125, 82), (168, 100) })
                     {
                         using var b = new SolidBrush(Color.FromArgb(35, 130, 70));
