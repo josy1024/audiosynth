@@ -1,0 +1,115 @@
+using System;
+using System.Collections.Generic;
+
+namespace audiosynth.Core
+{
+    /// <summary>Building blocks the app can actually do today. The recipe resolver (P1.3)
+    /// checks a recipe's <c>requires</c> against this set; missing ones get fallbacks, never silence.</summary>
+    public enum Capability
+    {
+        AcidCore,
+        NoteLoop,
+        MicLoop,
+        Drums,
+        Chords,
+        Chorus,
+    }
+
+    public static class AppCapabilities
+    {
+        public static IReadOnlySet<Capability> Current { get; } = new HashSet<Capability>
+        {
+            Capability.AcidCore, Capability.NoteLoop, Capability.MicLoop,
+            Capability.Drums, Capability.Chords, Capability.Chorus,
+        };
+
+        /// <summary>Wire names as used in recipe JSON (<c>requires</c>).</summary>
+        public static string WireName(Capability capability) => capability switch
+        {
+            Capability.AcidCore => "acidCore",
+            Capability.NoteLoop => "noteLoop",
+            Capability.MicLoop => "micLoop",
+            Capability.Drums => "drums",
+            Capability.Chords => "chords",
+            Capability.Chorus => "chorus",
+            _ => throw new ArgumentOutOfRangeException(nameof(capability)),
+        };
+    }
+
+    /// <summary>One addressable parameter. The address is stable forever: recipes, presets,
+    /// undo, mutate and later MIDI/voice/AI/MCP all speak these addresses, never UI controls.</summary>
+    public sealed record ParameterDefinition(
+        string Address,
+        double Minimum,
+        double Maximum,
+        double Default,
+        string Unit,
+        string PlainName,
+        string TechnicalName,
+        Capability Capability,
+        bool SafetyRelevant = false)
+    {
+        public double Clamp(double value) => Math.Clamp(value, Minimum, Maximum);
+    }
+
+    /// <summary>The parameter registry: every knob that Phase 1 touches, with range, default,
+    /// unit, a plain name for kids and a technical name for beginners. Duplicate addresses are a bug.</summary>
+    public sealed class ParameterRegistry
+    {
+        private readonly Dictionary<string, ParameterDefinition> byAddress = new(StringComparer.Ordinal);
+        private readonly List<ParameterDefinition> ordered = new();
+
+        public IReadOnlyList<ParameterDefinition> All => ordered;
+
+        public ParameterRegistry Register(ParameterDefinition definition)
+        {
+            if (byAddress.ContainsKey(definition.Address))
+                throw new InvalidOperationException($"Duplicate parameter address: {definition.Address}");
+            if (definition.Minimum > definition.Maximum ||
+                definition.Default < definition.Minimum || definition.Default > definition.Maximum)
+                throw new ArgumentException($"Invalid range/default for {definition.Address}");
+            byAddress.Add(definition.Address, definition);
+            ordered.Add(definition);
+            return this;
+        }
+
+        public ParameterDefinition Get(string address) =>
+            byAddress.TryGetValue(address, out var definition)
+                ? definition
+                : throw new KeyNotFoundException($"Unknown parameter address: {address}");
+
+        public bool Contains(string address) => byAddress.ContainsKey(address);
+    }
+
+    /// <summary>The parameters Phase 1 needs. Ranges/defaults mirror the existing knobs and
+    /// preset defaults, so binding a knob here changes no audible behaviour.</summary>
+    public static class DefaultParameters
+    {
+        public const string Bpm = "transport.bpm";
+        public const string Swing = "transport.swing";
+        public const string BassCutoff = "bass.filter.cutoff";
+        public const string BassResonance = "bass.filter.resonance";
+        public const string BassDrive = "bass.drive";
+        public const string BassAccent = "bass.accent";
+        public const string BassSlideMs = "bass.slideMs";
+        public const string BassVolume = "mixer.bassVolume";
+        public const string DrumsVolume = "mixer.drumsVolume";
+        public const string ChordsVolume = "mixer.chordsVolume";
+        public const string ChorusMix = "fx.chorus.mix";
+        public const string MasterVolume = "mixer.masterVolume";
+
+        public static ParameterRegistry CreateRegistry() => new ParameterRegistry()
+            .Register(new(Bpm, 40, 240, 125, "BPM", "Tempo", "Tempo (BPM)", Capability.AcidCore))
+            .Register(new(Swing, 50, 75, 50, "%", "Wippen", "Swing", Capability.AcidCore))
+            .Register(new(BassCutoff, 40, 5000, 1200, "Hz", "Hell oder dunkel", "Filter cutoff", Capability.AcidCore))
+            .Register(new(BassResonance, 0.5, 20, 1.0, "Q", "Pfeifen", "Filter resonance", Capability.AcidCore))
+            .Register(new(BassDrive, 0, 100, 0, "%", "Kratzen", "Drive", Capability.AcidCore))
+            .Register(new(BassAccent, 0, 100, 50, "%", "Betonen", "Accent amount", Capability.AcidCore))
+            .Register(new(BassSlideMs, 10, 200, 60, "ms", "Gleiten", "Slide time", Capability.AcidCore))
+            .Register(new(BassVolume, 0, 100, 100, "%", "Bass laut", "Bass volume", Capability.AcidCore))
+            .Register(new(DrumsVolume, 0, 100, 80, "%", "Trommeln laut", "Drums volume", Capability.Drums))
+            .Register(new(ChordsVolume, 0, 100, 45, "%", "Akkorde laut", "Chords volume", Capability.Chords))
+            .Register(new(ChorusMix, 0, 100, 50, "%", "Breiter Klang", "Chorus mix", Capability.Chorus))
+            .Register(new(MasterVolume, 0, 100, 100, "%", "Gesamt laut", "Master volume", Capability.AcidCore, SafetyRelevant: true));
+    }
+}

@@ -1,0 +1,17 @@
+{
+  "Version": 1,
+  "Values": {
+    "bass.accent": 50,
+    "bass.drive": 0,
+    "bass.filter.cutoff": 1200,
+    "bass.filter.resonance": 1,
+    "bass.slideMs": 60,
+    "fx.chorus.mix": 50,
+    "mixer.bassVolume": 100,
+    "mixer.chordsVolume": 45,
+    "mixer.drumsVolume": 80,
+    "mixer.masterVolume": 100,
+    "transport.bpm": 125,
+    "transport.swing": 50
+  }
+}

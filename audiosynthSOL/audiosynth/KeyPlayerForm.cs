@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using audiosynth.Core;
 using Timer = System.Windows.Forms.Timer;
 
 namespace audiosynth
@@ -13,6 +14,12 @@ namespace audiosynth
     public partial class KeyPlayerForm : Form
     {
         private readonly SynthEngine synthEngine;
+
+        // P1.0b architecture frame: registry + state + commands. The cutoff knob is the
+        // proof slice; further knobs migrate address by address (P1.4/P1.5 build on this).
+        private readonly ParameterRegistry parameterRegistry = DefaultParameters.CreateRegistry();
+        private readonly GrooveboxState grooveboxState;
+        private readonly CommandHistory commandHistory;
 
         private int _currentOctave = 0;
 
@@ -61,6 +68,8 @@ namespace audiosynth
             var settingsWarnings = LoadSettings();
             synthEngine = new SynthEngine(this.waveformViewer, this.spectrumViewer, AudioOptions.From(settings.Audio));
             synthEngine.AudioStatusChanged += ShowAudioStatus;
+            grooveboxState = new GrooveboxState(parameterRegistry);
+            commandHistory = new CommandHistory(grooveboxState, ApplyParameterToEngine);
             EnableKnobBypass();
 
             BuildInteractiveStepButtons();
@@ -692,7 +701,18 @@ namespace audiosynth
 
         private void knobCutoff_ValueChanged(object? sender, EventArgs e)
         {
-            synthEngine.BassVoice.BaseCutoff = knobCutoff.Value;
+            // Proof slice (P1.0b): this knob changes the engine only via registry + command.
+            // Preset/session loads count as Preset source, hand turns coalesce into one undo step.
+            var source = isApplyingPreset ? CommandSource.Preset : CommandSource.Hand;
+            commandHistory.Execute(GrooveboxCommand.Set(DefaultParameters.BassCutoff, knobCutoff.Value, source));
+        }
+
+        /// <summary>Hands one clamped parameter value to the engine. The audio thread only ever
+        /// receives plain values like this — never commands, JSON or file access.</summary>
+        private void ApplyParameterToEngine(string address, double value)
+        {
+            if (address == DefaultParameters.BassCutoff)
+                synthEngine.BassVoice.BaseCutoff = value;
         }
 
         private void knobResonance_ValueChanged(object? sender, EventArgs e)
