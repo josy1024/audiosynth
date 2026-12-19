@@ -28,6 +28,7 @@ namespace audiosynth
         private bool[]? engineDrumsBefore;
         private double engineRootBefore;
         private double? masterCeilingDb;
+        private Label lblMasterCeiling = null!;
 
         private void BuildStyleBar()
         {
@@ -84,10 +85,28 @@ namespace audiosynth
             save.Click += (_, _) => SaveOwnUi();
             pnlStyleBar.Controls.Add(save);
 
+            var undo = new Button
+            {
+                Text = "↩ Undo", Location = new Point(444, 8), Size = new Size(84, 38),
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            };
+            undo.Click += (_, _) => UndoStyle();
+            pnlStyleBar.Controls.Add(undo);
+
+            lblMasterCeiling = new Label
+            {
+                Text = "", ForeColor = Color.Orange, AutoSize = true,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            };
+            knobMasterVol.Parent?.Controls.Add(lblMasterCeiling);
+            lblMasterCeiling.Location = new Point(knobMasterVol.Left, knobMasterVol.Bottom + 2);
+            lblMasterCeiling.BringToFront();
+
             var hint = new Label
             {
                 Text = "Style antippen, Vorschau spielt sofort. A/B vergleichen, Übernehmen oder Zurück.",
-                ForeColor = Color.FromArgb(159, 179, 200), Location = new Point(452, 18), AutoSize = true,
+                ForeColor = Color.FromArgb(159, 179, 200), Location = new Point(536, 18), AutoSize = true,
                 Font = new Font("Segoe UI", 9.5F),
             };
             pnlStyleBar.Controls.Add(hint);
@@ -278,6 +297,22 @@ namespace audiosynth
             previewIsB = false;
         }
 
+        /// <summary>Undo last style/hand command (Josef #18: Ctrl+Z plus button).</summary>
+        private void UndoStyle()
+        {
+            if (previewEntry != null) { RevertPreviewUi(); return; }
+            if (!commandHistory.Undo()) return;
+            var patterns = grooveboxState.Patterns;
+            if (patterns.Bass != null)
+                for (var i = 0; i < 16 && i < patterns.Bass.Count; i++)
+                    synthEngine.Sequencer.SetStep(i, patterns.Bass[i] == null
+                        ? SequencerStep.Empty
+                        : new SequencerStep(patterns.Bass[i]!.Value, 0.65f, false, false));
+            UpdateAllStepButtons();
+            masterCeilingDb = null;
+            ApplyMasterCeiling();
+        }
+
         private void OwnStart()
         {
             if (recipeApplier.PreviewActive) RevertPreviewUi();
@@ -332,6 +367,9 @@ namespace audiosynth
 
         private void ApplyMasterCeiling()
         {
+            if (lblMasterCeiling != null)
+                lblMasterCeiling.Text = masterCeilingDb != null
+                    ? $"Kids-Deckel {masterCeilingDb.Value:0} dB" : "";
             var user = knobMasterVol.Value / 100.0;
             var ceiling = masterCeilingDb is { } db ? Math.Pow(10, db / 20.0) : 1.0;
             synthEngine.Groovebox.MasterVolume = (float)Math.Min(user, ceiling);

@@ -155,6 +155,11 @@ Each phase is shippable on its own.
   Import / Speichern); Styles opens a popup of large picture cards, kids
   first. Simple/extended GUI levels are the same state, later.
 
+- **D19. #18 decisions.** *(josy, 2026-12-19.)* Undo for applied styles:
+  Ctrl+Z plus Undo button in the bar. Preview starts immediately with
+  auto-play (no next-bar wait). Kids master ceiling is shown at the
+  MASTER knob.
+
 ## Open Questions
 
 None blocking phases 1-2. Q5 (built-in text AI) and Q6 (MCP) are

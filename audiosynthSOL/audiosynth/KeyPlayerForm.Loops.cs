@@ -363,7 +363,7 @@ namespace audiosynth
         {
             if (e.Control && e.KeyCode == Keys.Z)
             {
-                UndoLastLoop();
+                if (commandHistory.CanUndo) UndoStyle(); else UndoLastLoop();
                 return true;
             }
             if (e.Control || e.Alt) return false;
