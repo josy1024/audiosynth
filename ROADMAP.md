@@ -12,6 +12,14 @@
 * Bug first: audio output headset (#52)
 * Later only if needed: text AI, voice, MCP (D15)
 
+
+## Phases in detail (grilled)
+* Phase 1 DONE: Q1 note offsets, Q2 three sources own>downloaded>bundled, Q3 style popup D18 no scroll, Q4 German first, Q5 open JSON external, Q6 MCP later, D15 creativity/AI maybe unnecessary, D17 master preserved, D19 preview immediate/history, D20 number suffix/clipboard choice/smaller cards, D21 drum kits
+* Phase 2: reverb 12/12, noise 6, delay 6, HIGH pling 4, FM metal 2; each removes fallback, resolver test
+* Phase 3: more mic loops, save/load loop audio, mix WAV export #55 #56; HIGH Vox grilling Q2-Q4 open
+* Phase 4: BPM to MASTER #53, scope/spectrum normalize #54, GUI split/transport/dark/150%
+* Phase 5 optional: text AI, voice push-to-talk, MCP read/propose, only if playing alone not fun
+
 ## Now (Needs Fix / In Progress)
 Bugs and active work for the next release (log completed changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)):
 - [x] **Fix:** Bypass to normal mode activates knob input shaping *(v0.1.1 branch: bypass only on knobs with a clear "effect off")*
