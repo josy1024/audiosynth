@@ -151,29 +151,101 @@ namespace audiosynth
             ShowSettingsMessage(message, warnings);
         }
 
-        private void btnSettings_Click(object? sender, EventArgs e)
+        private bool editorBusy;
+
+        /// <summary>⚙: settings editor (downloaded on demand, checked before each start), else the file in the text editor.
+        /// Same flow as PraxisRecorder (docs/specs/app-settings.md, decision 14).</summary>
+        private async void btnSettings_Click(object? sender, EventArgs e)
         {
-            string? editor = FindConfigEditor();
-            if (editor != null && File.Exists(settingsPaths.DescriptorFile))
+            if (editorBusy) return;
+            EnsureUserSettingsWatcher();
+            if (!File.Exists(settingsPaths.DescriptorFile))
+            {
+                OpenUserSettingsFile("appsettings.editor.json is missing next to the exe — opened appsettings.local.json.");
+                return;
+            }
+
+            var tool = ConfigEditorTool.CreateDefault(settings.Tools);
+            var plan = tool.Plan();
+            switch (plan.Kind)
+            {
+                case EditorPlanKind.Launch:
+                    StartConfigEditor(plan.Candidates!);
+                    return;
+
+                case EditorPlanKind.NeedsRuntime:
+                    if (MessageBox.Show(this,
+                            $"{plan.Reason}\n\nIt is free from Microsoft and installed once (may need IT / admin rights).\n\n" +
+                            "Open the download page now? Until then the settings open in the text editor.",
+                            "AudioSynth: Settings", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                        OpenUrl(ConfigEditorTool.RuntimeDownloadUrl);
+                    OpenUserSettingsFile(plan.Reason!);
+                    return;
+
+                case EditorPlanKind.Fallback:
+                    OpenUserSettingsFile(plan.Reason!);
+                    return;
+
+                case EditorPlanKind.OfferDownload:
+                    string shared = tool.InstallRoots[0].Path;
+                    if (MessageBox.Show(this,
+                            (plan.Reason != null ? plan.Reason + "\n\n" : "") +
+                            $"The settings have their own editor (json-config-editor {tool.Version}, about 1 MB).\n\n" +
+                            $"Download it from GitHub now? It is checked (SHA256), stored in {shared} and checked again before every start.\n" +
+                            "No = open the settings in the text editor.",
+                            "AudioSynth: Download settings editor?", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                    {
+                        OpenUserSettingsFile("Settings editor not downloaded — opened appsettings.local.json.");
+                        return;
+                    }
+                    editorBusy = true;
+                    try
+                    {
+                        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(2) };
+                        http.DefaultRequestHeaders.UserAgent.ParseAdd("AudioSynth");
+                        var progress = new Progress<long>(bytes => lblStatusBar.Text = $"⬇ Downloading settings editor … {bytes / 1024} KB");
+                        var exes = await tool.DownloadAsync(http, progress, CancellationToken.None);
+                        lblStatusBar.Text = $"Settings editor {tool.Version} downloaded ✓ ({Path.GetDirectoryName(exes[0])})";
+                        StartConfigEditor(exes);
+                    }
+                    catch (Exception ex)
+                    {
+                        OpenUserSettingsFile($"Settings editor not downloaded: {ex.Message} Opened appsettings.local.json.");
+                    }
+                    finally { editorBusy = false; }
+                    return;
+            }
+        }
+
+        /// <summary>
+        /// Start the candidates in order (explicit, bundled, ProgramData, LocalAppData). If application control
+        /// (AppLocker, WDAC, Smart App Control) blocks one place, the next one is tried, last the text editor.
+        /// </summary>
+        private void StartConfigEditor(IReadOnlyList<string> candidates)
+        {
+            var failed = new List<string>();
+            foreach (var exe in candidates)
             {
                 try
                 {
-                    var psi = new ProcessStartInfo(editor) { UseShellExecute = false };
-                    psi.ArgumentList.Add(settingsPaths.DescriptorFile);
-                    psi.ArgumentList.Add("--owner-pid");
-                    psi.ArgumentList.Add(Environment.ProcessId.ToString());
-                    Process.Start(psi);
-                    lblStatusBar.Text = "Settings editor opened — changes apply when it saves.";
-                    EnsureUserSettingsWatcher();
+                    Process.Start(ConfigEditorTool.StartInfo(exe, settingsPaths.DescriptorFile, Environment.ProcessId));
+                    lblStatusBar.Text = failed.Count > 0
+                        ? $"Settings editor started from {Path.GetDirectoryName(exe)} ({failed.Count} other place blocked) — changes apply when it saves."
+                        : "Settings editor opened — changes apply when it saves.";
                     return;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
                 {
-                    lblStatusBar.Text = $"Settings editor failed to start: {ex.Message}";
+                    failed.Add($"{Path.GetDirectoryName(exe)}: {ex.Message}");
                 }
             }
+            OpenUserSettingsFile($"Settings editor does not start (application control? {string.Join("; ", failed)}). Opened appsettings.local.json. " +
+                                 @"Fix: put the editor into <exe folder>\tools\JsonConfigEditor.");
+        }
 
-            // Fallback: open the user file in the default JSON editor
+        /// <summary>Fallback: the user file in the default JSON editor, with the reason in the status bar.</summary>
+        private void OpenUserSettingsFile(string reason)
+        {
             try
             {
                 if (!File.Exists(settingsPaths.UserFile))
@@ -182,13 +254,20 @@ namespace audiosynth
                     File.WriteAllText(settingsPaths.UserFile, "{\n}\n");
                 }
                 EnsureUserSettingsWatcher();
-                Process.Start(new ProcessStartInfo(settingsPaths.UserFile) { UseShellExecute = true });
-                lblStatusBar.Text = "json-config-editor not found — opened appsettings.local.json (set Tools:ConfigEditorPath for the editor).";
+                try { Process.Start(new ProcessStartInfo(settingsPaths.UserFile) { UseShellExecute = true }); }
+                catch (System.ComponentModel.Win32Exception) { Process.Start(new ProcessStartInfo("notepad.exe", $"\"{settingsPaths.UserFile}\"") { UseShellExecute = true }); }
+                lblStatusBar.Text = reason;
             }
             catch (Exception ex)
             {
                 lblStatusBar.Text = $"Cannot open settings: {ex.Message}";
             }
+        }
+
+        private void OpenUrl(string url)
+        {
+            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { lblStatusBar.Text = $"Open {url} in your browser."; }
         }
 
         /// <summary>The %APPDATA%\AudioSynth folder may not exist at startup; watch it once it does.</summary>
@@ -206,28 +285,6 @@ namespace audiosynth
             w.Created += (_, _) => QueueSettingsReload();
             w.Renamed += (_, _) => QueueSettingsReload();
             settingsWatchers.Add(w);
-        }
-
-        /// <summary>Tools:ConfigEditorPath, next to the exe, %LOCALAPPDATA%\Programs\JsonConfigEditor, PATH.</summary>
-        private string? FindConfigEditor()
-        {
-            const string exe = "JsonConfigEditor.exe";
-            var candidates = new List<string>();
-            if (!string.IsNullOrWhiteSpace(settings.Tools.ConfigEditorPath))
-                candidates.Add(Environment.ExpandEnvironmentVariables(settings.Tools.ConfigEditorPath));
-            candidates.Add(Path.Combine(AppContext.BaseDirectory, exe));
-            candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "JsonConfigEditor", exe));
-            foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
-            {
-                try { candidates.Add(Path.Combine(dir.Trim(), exe)); } catch (ArgumentException) { }
-            }
-
-            foreach (var c in candidates)
-            {
-                string path = Directory.Exists(c) ? Path.Combine(c, exe) : c;
-                if (File.Exists(path)) return path;
-            }
-            return null;
         }
 
         // ── Complete state (session) ────────────────────────────────────────────

@@ -106,6 +106,7 @@ Goal: modular feel without patch cables.
 - [ ] MIDI clock (sync in/out), MIDI learn for knobs
 - [ ] Visual patch view (real modular routing)
 - [ ] Multi-language UI (German + English)
+- [ ] **Auto updater** *(idea, not built yet)*: check GitHub Releases at start (opt-in, offline stays fine), show what is new from the CHANGELOG, download the new zip with a pinned / verified hash, replace the exe after closing and keep settings and session; the bundled settings editor updates with it. IT can switch it off via `Locked`.
 
 ## Ideas (Brainstorming)
 Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the idea template](docs/ideas/_template.md):
