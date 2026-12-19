@@ -697,6 +697,7 @@ namespace audiosynth
                 case "bass.drive": synthEngine.BassVoice.Drive = (float)(value / 100.0); knobDrive.Value = (float)value; break;
                 case "bass.accent": synthEngine.BassVoice.AccentAmount = (float)(value / 100.0); knobAccent.Value = (float)value; break;
                 case "bass.slideMs": synthEngine.BassVoice.SlideTimeMs = (float)value; knobSlide.Value = (float)value; break;
+                case "fx.reverb.amount": synthEngine.ReverbAmount = value; break;
                 case "fx.chorus.mix": synthEngine.Chorus.IsEnabled = value > 0; synthEngine.Chorus.WetMix = (float)(value / 100.0); break;
                 case "mixer.bassVolume": knobSeqVol.Value = (float)value; break;
                 case "mixer.drumsVolume": knobDrumMasterVol.Value = (float)value; break;

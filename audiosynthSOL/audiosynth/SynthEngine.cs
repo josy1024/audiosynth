@@ -53,6 +53,7 @@ namespace audiosynth
         public StepSequencer Sequencer => Groovebox.Sequencer;
         public DrumMachine Drums => Groovebox.Drums;
         public StereoChorus Chorus => Groovebox.Chorus;
+        public double ReverbAmount { set => Groovebox.ReverbAmount = value; }
         public PolyChordSynth Chords => Groovebox.Chords;
 
         /// <summary>Last audio status line, e.g. "Audio: WASAPI 30 ms".</summary>
