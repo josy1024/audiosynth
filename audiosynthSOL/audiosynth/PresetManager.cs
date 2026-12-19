@@ -129,13 +129,72 @@ namespace audiosynth
         public string? OutputDevice { get; set; }
         /// <summary>Monitor device picked in the app: "" = first headset, null = never picked.</summary>
         public string? MonitorDevice { get; set; }
+        /// <summary>True when the crash handler wrote this session (D17); the next start says so.</summary>
+        public bool Crashed { get; set; }
 
         public static string DefaultPath => Path.Combine(SettingsPaths.UserDataFolder, "session.json");
 
-        public static void Save(string path, SessionState session)
+        /// <summary>The last good session, kept by every save (D17): "session.bak" next to the session.</summary>
+        public static string BackupPath(string path) => Path.ChangeExtension(path, ".bak");
+
+        public static string Serialize(SessionState session)
         {
             session.State.PresetVersion = GrooveboxPreset.CurrentVersion;
-            PresetManager.WriteAtomic(path, JsonSerializer.Serialize(session, PresetManager.JsonOptions));
+            return JsonSerializer.Serialize(session, PresetManager.JsonOptions);
+        }
+
+        public static void Save(string path, SessionState session) => SaveJson(path, Serialize(session));
+
+        /// <summary>Write session JSON; the file it replaces becomes <see cref="BackupPath"/>.</summary>
+        public static void SaveJson(string path, string json) =>
+            PresetManager.WriteAtomic(path, json, BackupPath(path));
+
+        /// <summary>What the start found: the session (or null), a status line, and whether the crash handler saved it.</summary>
+        public sealed record LoadResult(SessionState? Session, string? Message, bool AfterCrash);
+
+        /// <summary>
+        /// Load the session at start (D17). A broken file is renamed to "session.broken-&lt;time&gt;.json",
+        /// never overwritten, and the backup is loaded instead. Read errors (locked, no access) are reported
+        /// and nothing is renamed.
+        /// </summary>
+        public static LoadResult LoadWithRecovery(string path, DateTime now)
+        {
+            PresetManager.DeleteStaleTemps(path);
+            try
+            {
+                var s = Load(path);
+                return new LoadResult(s, null, s?.Crashed == true);
+            }
+            catch (PresetLoadException ex)
+            {
+                string dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? "";
+                string keptName = $"{Path.GetFileNameWithoutExtension(path)}.broken-{now:yyyy-MM-dd_HH-mm-ss}.json";
+                try
+                {
+                    File.Move(path, Path.Combine(dir, keptName), overwrite: false);
+                }
+                catch (Exception moveEx) when (moveEx is IOException or UnauthorizedAccessException)
+                {
+                    return new LoadResult(null, $"Last session not restored: {ex.Message} (could not keep a copy: {moveEx.Message})", false);
+                }
+
+                string backup = BackupPath(path);
+                try
+                {
+                    var b = Load(backup);
+                    if (b != null)
+                        return new LoadResult(b, $"{ex.Message} — kept as {keptName}, loaded {Path.GetFileName(backup)} (last good save)", b.Crashed);
+                }
+                catch (Exception bex) when (bex is PresetLoadException or IOException or UnauthorizedAccessException)
+                {
+                    return new LoadResult(null, $"{ex.Message} — kept as {keptName}; {Path.GetFileName(backup)} is broken too", false);
+                }
+                return new LoadResult(null, $"{ex.Message} — kept as {keptName}, no backup yet", false);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return new LoadResult(null, $"Last session not restored: {ex.Message}", false);
+            }
         }
 
         /// <summary>Null if there is no session yet; throws <see cref="PresetLoadException"/> if it is broken.</summary>
@@ -189,14 +248,64 @@ namespace audiosynth
             }
         }
 
-        /// <summary>Write to a temp file first, then replace: a crash never leaves half a file.</summary>
-        internal static void WriteAtomic(string filePath, string content)
+        /// <summary>
+        /// Write to a unique temp file, flush it to the disk, then replace the target: a crash or a power
+        /// cut never leaves half a file or an empty one (D17). With <paramref name="backupPath"/> the file
+        /// being replaced is kept there.
+        /// </summary>
+        internal static void WriteAtomic(string filePath, string content, string? backupPath = null)
         {
-            string? dir = Path.GetDirectoryName(Path.GetFullPath(filePath));
+            string full = Path.GetFullPath(filePath);
+            string? dir = Path.GetDirectoryName(full);
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            string tmp = filePath + ".tmp";
-            File.WriteAllText(tmp, content);
-            File.Move(tmp, filePath, overwrite: true);
+            string tmp = $"{full}.{Guid.NewGuid():N}.tmp";
+            try
+            {
+                using (var fs = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                using (var writer = new StreamWriter(fs, new System.Text.UTF8Encoding(false)))
+                {
+                    writer.Write(content);
+                    writer.Flush();
+                    fs.Flush(flushToDisk: true);
+                }
+
+                if (backupPath != null && File.Exists(full))
+                {
+                    try
+                    {
+                        File.Replace(tmp, full, Path.GetFullPath(backupPath), ignoreMetadataErrors: true);
+                        return;
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PlatformNotSupportedException)
+                    {
+                        // Some drives cannot replace (e.g. network shares): copy the backup, then move.
+                        File.Copy(full, Path.GetFullPath(backupPath), overwrite: true);
+                    }
+                }
+                File.Move(tmp, full, overwrite: true);
+            }
+            finally
+            {
+                try { if (File.Exists(tmp)) File.Delete(tmp); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+        }
+
+        /// <summary>Remove temp files a crash left next to <paramref name="filePath"/> (old and new names).</summary>
+        internal static void DeleteStaleTemps(string filePath)
+        {
+            try
+            {
+                string full = Path.GetFullPath(filePath);
+                string? dir = Path.GetDirectoryName(full);
+                if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return;
+                foreach (var f in Directory.GetFiles(dir, Path.GetFileName(full) + ".*tmp"))
+                {
+                    try { File.Delete(f); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
 
         /// <summary>

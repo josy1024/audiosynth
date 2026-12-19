@@ -369,6 +369,7 @@ namespace audiosynth
 
         private void KeyPlayerForm_FormClosing(object sender, FormClosingEventArgs e)
         {
+            StopAutosave();
             SaveSession(SessionState.DefaultPath, quiet: true);
             StopMouseWheelRouting();
             DisposeLoopControls();
