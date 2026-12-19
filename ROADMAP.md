@@ -6,7 +6,7 @@
 
 ## Phases at a glance (for Claude + Muse)
 * Phase 1 Sound Recipes: DONE in code (P1.0-P1.8), kids test open
-* Phase 2 Sound enablers: reverb, noise, delay, HIGH Vox, FM metal, **natural drums** (one "Natural" knob, 0 = today's sound, D28)
+* Phase 2 Sound enablers: ~~reverb~~ ROOM done (#65), noise, delay, HIGH Vox, FM metal, **natural drums** (one "Natural" knob, 0 = today's sound, D28)
 * Phase 3 Loops+: more mic loops, save/load loop audio, mix WAV export (#55, #56)
 * Phase 4 GUI finish: ~~BPM to MASTER~~ done (#63), ~~scope/spectrum normalize~~ done (#54), transport, dark, 150%, UI leftovers (recent sounds, shorter footer help, debug log file)
 * ~~Bug first: audio output headset (#52)~~ fixed in #59
@@ -15,7 +15,7 @@
 
 ## Phases in detail (grilled)
 * Phase 1 DONE: Q1 note offsets, Q2 three sources own>downloaded>bundled, Q3 style popup D18 no scroll, Q4 German first, Q5 open JSON external, Q6 MCP later, D15 creativity/AI maybe unnecessary, D17 master preserved, D19 preview immediate/history, D20 number suffix/clipboard choice/smaller cards, D21 drum kits
-* Phase 2: reverb 12/12, noise 6, delay 6, HIGH Vox 4, FM metal 2; each removes fallback, resolver test. Natural drums (D28): velocity/accent/ghosts, per-hit variation, Feel knob, click-free re-trigger, real filters, 808 hat, snare/kick/clap detail, stereo + room, drum bus + sidechain; all behind one "Natural" amount, 0 = today's sound (D21 golden tests stay)
+* Phase 2: reverb 12/12 done (#65: ROOM knob, stereo, saved, undo; hover details size/decay/mix/predelay still open), noise 6, delay 6, HIGH Vox 4, FM metal 2; each removes fallback, resolver test. Natural drums (D28): velocity/accent/ghosts, per-hit variation, Feel knob, click-free re-trigger, real filters, 808 hat, snare/kick/clap detail, stereo + room, drum bus + sidechain; all behind one "Natural" amount, 0 = today's sound (D21 golden tests stay)
 * Phase 3: more mic loops, save/load loop audio, mix WAV export #55 #56; HIGH Vox grilling Q2-Q4 open
 * Phase 4: BPM to MASTER done (#63, next to MASTER in the mixer row), scope/spectrum normalize done (#54), GUI split/transport/dark/150%; UI cleanup D22-D27 done (#45-#48), left: recent sounds, shorter footer help (the `?` dialog has it), debug log file
 * Phase 5 optional: text AI, voice push-to-talk, MCP read/propose, only if playing alone not fun
@@ -102,7 +102,14 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
 - [x] **Apply (P1.4):** apply path with preview A/B, next bar, preserve, safety, undo (core; engine/UI binding with the style bar in P1.5)
 - [x] **Style bar + preview (P1.5, #13):** style bar at top, preview card A/B, apply/back, engine binding
 - [x] **Open JSON import (P1.6, P1.7):** recipes generated externally (chat, script, agent) import through the same validation, preview and undo; own recipes in `%AppData%/AudioSynth/recipes/`, Git refresh into an AppData cache on explicit click, progress/cancel/30s timeout (D11, D14). Phase 1 done in code; kids test with a real child still open (P1.8)
-- [ ] **Sound enablers by recipe impact:** one-knob reverb (12/12 recipes), noise lane (6), delay (6), HIGH Vox voice (4), FM metal (2)
+- [ ] **Sound enablers by recipe impact** (each removes a fallback, with a resolver test):
+  - [x] One-knob reverb, 12/12 recipes: **ROOM** next to CHORUS WET, stereo, saved with the sound, part of undo *(D29, #65)*
+  - [ ] ROOM hover details in Advanced: size, decay, mix, pre-delay *(D29)*
+  - [ ] Noise lane, 6 recipes: type + amount *(D29)*
+  - [ ] Delay, 6 recipes: ECHO knob, tempo-synced *(D29)*
+  - [ ] HIGH Vox voice, 4 recipes *(D29: Vox directly; grilling Q2–Q4 open)*
+  - [ ] FM metal, 2 recipes *(D29: "METALL" knob; name still to decide under the English UI, D26)*
+  - Open for josy: natural drums as an extra realistic kit (D29) or the "Natural" knob on every kit (D28), or both
 - [ ] **Natural drums (D28):** one "Natural" amount knob, 0 = today's sound (the D21 golden tests guard it), more = more of the list below. Ordered by effect for the effort:
   - [ ] Velocity, accent and ghost notes per drum step, plus ±1–2 dB per hit
   - [ ] Small variation per hit: ±1–2 % pitch, ±5 % decay
@@ -136,7 +143,7 @@ Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 3 *(grilling)*
 ### v0.6.0 — Modulation & FX
 Goal: modular feel without patch cables.
 - [ ] Second LFO, small mod matrix (source → target → amount)
-- [ ] Tempo-synced delay, reverb
+- [ ] Tempo-synced delay *(reverb: ROOM done, #65)*
 
 ### Later
 - [ ] **USB MIDI keyboard input** *(moved from v0.2.1; spec ready: [docs/specs/midi-keyboard-input.md](docs/specs/midi-keyboard-input.md))*: MIDI input service, velocity (→ accent), sustain (CC 64), pitch bend, mono note stack, device in the settings; MIDI foot switch for the loop

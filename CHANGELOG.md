@@ -36,11 +36,11 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 - **Two note key layouts:** note names (C D E F G A B, sharps Q W V T U, as before) or piano row (A S D F G H J K = C…C, black keys W E T Z U), switched live with the new **⌨ Keys** button in the mixer; the session remembers the choice. Both lists are editable in ⚙ Settings (`ComputerKeyboard:NoteBindings` / `PianoBindings`, start value `ComputerKeyboard:Layout`).
 
 ### Changed
+- **Styles with reverb (#65):** all 12 style recipes now get real reverb on ROOM instead of the stand-in (more chorus and a longer release).
 - **Waveform key:** `Tab` / `Shift+Tab` = next / previous waveform instead of `X`, which sat right next to the note key `C`. `X` is free for note bindings.
 
----
-
 ### Fixed
+- **Groove 💾 Save button (#63):** its white text was unreadable on the light group; it has a dark background now.
 - **Mixer row at the bottom (josy):** ACID and MIC LOOP covered the mixer column (#26/#30). The six mixer knobs, ⌨ Keys and ? help are now one row at the bottom; the visualizers are 28 px flatter, ACID and MIC LOOP start at the top right. The style preview card moved to the top, so the mixer stays usable during a preview. The drum KIT row no longer overlaps the FX line.
 - **"↻ Neue Rezepte" moved into the style popup (josy):** it covered the Einfach/Erweitert buttons; after a download the popup reopens with the new styles.
 - **Startup crash (#33):** the click flash ring set a transparent background on a WinForms control, which throws in the window constructor. The ring is now a small click-through window; CI starts the published exe as a smoke test.
