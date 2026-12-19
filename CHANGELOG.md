@@ -5,6 +5,8 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+## [v0.5.0] — Sound recipes, styles, ROOM, HIGH Vox, Natural drums
+
 ### Added
 - **Natural drums (D28):** the NATURAL knob next to ROOM (0 = today's sound, exactly; right-click = off, saved with the sound and the session). More Natural = human Feel timing (deterministic per step, downbeat kicks tight, hats loose up to 5 ms), real filters (hat band-pass 8 kHz, snare high-pass 1.5 kHz, clap band-pass 1.2 kHz), an 808-style hat (six squares into the band-pass, open hat rings longer), stereo placement (hat right, clap left, kick/snare centre) with a short room send, and a drum bus whose kick ducks the bass. Still open from D28: per-step velocity/accent/ghosts, pitch/decay variation, click-free re-trigger, snare/kick/clap detail.
 - **MASTER mute (josy):** right-click MASTER (or Volume in Einfach) mutes everything — bass, drums, chords, mic loop, reverb, monitor — red OFF on the knob, red MUTE in Einfach; the volume value stays, right-click again brings the exact level back. Runtime only, never saved; scope/spectrum show the silence.
@@ -43,6 +45,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 - **Waveform key:** `Tab` / `Shift+Tab` = next / previous waveform instead of `X`, which sat right next to the note key `C`. `X` is free for note bindings.
 
 ### Fixed
+- **No sound on a broken output device (josy, #75):** when Windows cannot open the picked output (e.g. Realtek speakers failing with 0x88890004), the WaveOut fallback now opens the same device instead of the Sound Mapper, which played somewhere else or nowhere. If both fail, the status bar says "No sound: <device> fails in Windows …" and AudioSynth keeps retrying, also right away when Windows reports a device change, so sound comes back by itself.
 - **Knob click flash (josy, #76):** a click on a knob now lights up the knob's own dial ring in green for a moment, instead of a white rectangle around the whole knob with its title and value. Buttons keep the frame.
 - **Groove 💾 Save button (#63):** its white text was unreadable on the light group; it has a dark background now.
 - **Mixer row at the bottom (josy):** ACID and MIC LOOP covered the mixer column (#26/#30). The six mixer knobs, ⌨ Keys and ? help are now one row at the bottom; the visualizers are 28 px flatter, ACID and MIC LOOP start at the top right. The style preview card moved to the top, so the mixer stays usable during a preview. The drum KIT row no longer overlaps the FX line.
