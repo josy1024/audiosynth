@@ -6,6 +6,8 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ## [Unreleased]
 
 ### Added
+- **Audio outputs (josy):** the sound now follows the Windows default output when Windows switches (headset → speakers), without stopping the loop. A picker under Reset Audio chooses "Windows-Standard (folgt)" or a fixed device, saved in the session. MIC LOOP *Monitor* gets its own output that is always a headset ("Auto" = first headset, or pick one); the mic is no longer mixed into the main output, so speakers cannot feed back.
+- **Reversed knobs (josy):** drag down / wheel down now turns a knob up. Setting `Mouse:InvertKnobs` (on by default) switches back.
 - **Phase 1 complete in code (P1.8):** README repositioned (click, play, understand why it grooves), roadmap marks P1.6/P1.7 done. Kids test with a real child still open, not claimed.
 - **Recipe reload (P1.7):** "Neue Rezepte" in the style popup downloads style recipes from the repo into the AppData cache, only on click, with progress, cancel and 30s timeout; broken files skipped, bundled recipes keep working offline.
 - **Settings editor download (like PraxisRecorder):** ⚙ Settings now finds or downloads the real json-config-editor instead of opening an empty `appsettings.local.json`. It asks first, downloads the pinned release 0.4.6 from GitHub, checks the SHA256, stores it in `%ProgramData%\JsonConfigEditor\<version>` (or `%LOCALAPPDATA%\AudioSynth\tools\…`) and checks it again before every start. Missing .NET Desktop Runtime, download off (`Tools:AllowDownload`) or a blocked place fall back to the text editor with the reason in the status bar.

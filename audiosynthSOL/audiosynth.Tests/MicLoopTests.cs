@@ -161,12 +161,31 @@ public class MicLoopTests
     }
 
     [Fact]
-    public void Monitor_passes_the_mic_through()
+    public void Monitor_sends_the_mic_to_the_headset_ring_never_to_the_main_mix()
+    {
+        // josy 2026-12-19: the monitor is its own output (headset), so speakers cannot feed back.
+        var r = new Rig();
+        var ring = new FloatRingBuffer(Rate);
+        r.Box.MonitorRing = ring;
+        r.Box.MicMonitor = true;
+        Assert.Equal(0.0, r.Run(1000, 0.3f), 6);
+        Assert.Equal(1000, ring.Count);
+        var got = new float[1000];
+        ring.Read(got);
+        Assert.All(got, v => Assert.Equal(MathF.Tanh(0.3f), v, 4));
+    }
+
+    [Fact]
+    public void Monitor_off_or_without_headset_output_is_silent_everywhere()
     {
         var r = new Rig();
+        var ring = new FloatRingBuffer(Rate);
+        r.Box.MonitorRing = ring;
         Assert.Equal(0.0, r.Run(1000, 0.3f), 6);
+        Assert.Equal(0, ring.Count); // monitor off: nothing for the headset
+        r.Box.MonitorRing = null;
         r.Box.MicMonitor = true;
-        Assert.True(r.Run(1000, 0.3f) > 100);
+        Assert.Equal(0.0, r.Run(1000, 0.3f), 6); // on, but no headset output: still nothing on the main mix
     }
 
     [Fact]
@@ -229,15 +248,18 @@ public class MicLevelTests
     }
 
     [Fact]
-    public void Mic_monitor_reaches_the_output_without_the_bus_headroom_loss()
+    public void Mic_monitor_reaches_the_headset_at_full_level()
     {
-        var box = new MasterGrooveboxProvider(44100) { MicMonitor = true, MicGain = 1f };
+        var ring = new FloatRingBuffer(4096);
+        var box = new MasterGrooveboxProvider(44100) { MicMonitor = true, MicGain = 1f, MonitorRing = ring };
         box.Drums.IsEnabled = false;
         var input = Enumerable.Repeat(0.1f, 256).ToArray();
         box.MicRing.Write(input);
         var buf = new float[512];
         box.Read(buf, 0, buf.Length);
-        Assert.Equal(MathF.Tanh(0.1f), buf[100], 3); // 0.1 in → ~0.1 out, not 0.05
+        var mon = new float[256];
+        ring.Read(mon);
+        Assert.Equal(MathF.Tanh(0.1f), mon[100], 3); // 0.1 in → ~0.1 out, not 0.05
     }
 }
 

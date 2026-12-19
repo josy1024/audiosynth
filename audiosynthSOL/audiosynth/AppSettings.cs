@@ -13,11 +13,21 @@ namespace audiosynth
 
     public sealed class AudioSettings
     {
+        /// <summary>Main mix device; "" = the Windows default, followed live. The in-app picker
+        /// (saved in the session) wins over this start value.</summary>
         public string OutputDeviceName { get; set; } = "";
+        /// <summary>Mic monitor device; "" = the first headset. Never the speakers.</summary>
+        public string MonitorDeviceName { get; set; } = "";
         public int SampleRateHz { get; set; } = 44100;
         public int LatencyMs { get; set; } = 30;
         /// <summary>Mic loop timing correction on top of the automatic latency compensation (-200 … 200 ms).</summary>
         public int MicOffsetMs { get; set; } = 0;
+    }
+
+    public sealed class MouseSettings
+    {
+        /// <summary>Knobs: drag down / wheel down = more (josy 2026-12-19). false = up = more.</summary>
+        public bool InvertKnobs { get; set; } = true;
     }
 
     public sealed class UserInterfaceSettings
@@ -76,6 +86,7 @@ namespace audiosynth
         public StartupSettings Startup { get; set; } = new();
         public AudioSettings Audio { get; set; } = new();
         public UserInterfaceSettings UserInterface { get; set; } = new();
+        public MouseSettings Mouse { get; set; } = new();
         public ComputerKeyboardSettings ComputerKeyboard { get; set; } = new();
         public MidiSettings Midi { get; set; } = new();
         public ToolsSettings Tools { get; set; } = new();
@@ -110,10 +121,12 @@ namespace audiosynth
             Startup ??= new();
             Audio ??= new();
             UserInterface ??= new();
+            Mouse ??= new();
             ComputerKeyboard ??= new();
             Midi ??= new();
             Tools ??= new();
             Audio.OutputDeviceName ??= "";
+            Audio.MonitorDeviceName ??= "";
             Tools.ConfigEditorPath ??= "";
             Tools.ConfigEditorVersion ??= "";
             Tools.ConfigEditorSha256 ??= "";

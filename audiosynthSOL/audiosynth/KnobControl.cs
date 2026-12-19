@@ -26,6 +26,10 @@ namespace audiosynth
         private bool isBypassed = false;
         private bool isDragging = false;
         private int lastMouseY = 0;
+
+        /// <summary>Setting Mouse:InvertKnobs (josy 2026-12-19, default on): drag down and
+        /// wheel down turn every knob up. One switch for all knobs.</summary>
+        public static bool InvertDirection { get; set; } // set from the settings at start (default on)
         private float rawDragValue = 50f;
 
         public event EventHandler? ValueChanged;
@@ -203,6 +207,7 @@ namespace audiosynth
 
             if (isBypassed) return;
             int deltaY = lastMouseY - e.Y;
+            if (InvertDirection) deltaY = -deltaY;
             lastMouseY = e.Y;
 
             if (deltaY != 0)
@@ -235,6 +240,7 @@ namespace audiosynth
             if (isBypassed || wheelDelta == 0) return;
             bool fineMode = (ModifierKeys & (Keys.Shift | Keys.Control)) != 0;
             int dir = wheelDelta > 0 ? 1 : -1;
+            if (InvertDirection) dir = -dir;
 
             if (SnapToInteger)
             {
