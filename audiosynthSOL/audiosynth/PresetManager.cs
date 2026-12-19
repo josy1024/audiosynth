@@ -103,6 +103,8 @@ namespace audiosynth
         public bool[]? DrumOpenHat { get; set; }
         /// <summary>Drum kit id (D21); null or unknown = "standard" (presets before the kits).</summary>
         public string? DrumKit { get; set; }
+        /// <summary>HIGH Vox line and sound (D25); null (older presets, no HIGH) = silent.</summary>
+        public Core.HighVoxPreset? HighVox { get; set; }
 
         // FX & Chords
         public bool ChorusEnabled { get; set; } = false;
