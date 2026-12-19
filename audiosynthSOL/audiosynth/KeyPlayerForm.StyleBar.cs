@@ -96,7 +96,7 @@ namespace audiosynth
             {
                 reload.Enabled = false; reload.Text = "Lädt …";
                 var folders = RecipeFolders.Default();
-                var result = await RecipeDownload.ReloadAsync(folders.CacheFolder);
+                var result = await RecipeDownload.ReloadAsync(folders.DownloadedFolder);
                 reload.Enabled = true; reload.Text = "↻ Neue Rezepte";
                 MessageBox.Show(this, result.Error != null
                     ? "Geht nicht: " + result.Error + "\r\nMitgelieferte Rezepte gehen weiter."
