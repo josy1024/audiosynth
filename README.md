@@ -23,7 +23,7 @@
 * main tones CDEFGA(H|B)
 * half tones with strg/alt (CDFGA) => 12 buttons
 * octave switching with controlled by previous track and next track
-* UX - simpler user input use with key / waveform switching (by pressing x)
+* UX - waveform switching with Tab / Shift+Tab; two note layouts (note names or piano row), switched with the ⌨ button
 * visualizer
 
 ## planned

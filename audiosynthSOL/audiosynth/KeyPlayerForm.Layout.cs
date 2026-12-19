@@ -13,8 +13,8 @@ namespace audiosynth
         private Button btnHelp = null!;
         private readonly ToolTip keyTips = new() { InitialDelay = 300 };
 
-        private const string HelpText =
-            "Play: C D E F G A B, sharps Q W V T U · octave [-] / [+] · X = next waveform · overlapping keys glide.\r\n\r\n" +
+        /// <summary>Help after the play line; the play line depends on the key layout (KeyPlayerForm.Keys.cs).</summary>
+        private const string HelpTextRest =
             "Knobs and steps: mouse wheel, or drag up / down with the left or right button. Shift / Ctrl = fine. " +
             "Right-click a knob = off / bypass (e.g. DRUMS, CHORDS, CHORUS). Double-click = default.\r\n\r\n" +
             "Steps: pick the track BASS or DRUMS. BASS lanes NOTE / GATE / ACCENT / SLIDE / OCT choose what the 16 buttons edit. " +
@@ -125,8 +125,8 @@ namespace audiosynth
             btnHelp = new Button
             {
                 Text = "? Keys and help",
-                Location = new Point(848, 44),
-                Size = new Size(140, 30),
+                Location = new Point(848, 62),
+                Size = new Size(140, 28),
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = Color.White,
@@ -136,6 +136,7 @@ namespace audiosynth
             btnHelp.FlatAppearance.BorderSize = 0;
             btnHelp.Click += (_, _) => MessageBox.Show(this, HelpText, "Keys and help", MessageBoxButtons.OK, MessageBoxIcon.Information);
             grpMixer.Controls.Add(btnHelp);
+            BuildKeyLayoutButton(grpMixer, new Point(848, 28), new Size(140, 28));
 
             // --- 5. The columns without their volume knobs ---
             int dx = 12;

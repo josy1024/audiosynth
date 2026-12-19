@@ -99,7 +99,7 @@ public sealed class SettingsAndStateTests : IDisposable
     public void Key_map_skips_unknown_reserved_and_out_of_range_keys()
     {
         var s = new AppSettings();
-        s.ComputerKeyboard.NoteBindings = new() { ["C"] = 48, ["x"] = 50, ["Banana"] = 51, ["K"] = 200, ["oemcomma"] = 60 };
+        s.ComputerKeyboard.NoteBindings = new() { ["C"] = 48, ["tab"] = 50, ["Banana"] = 51, ["K"] = 200, ["oemcomma"] = 60 };
         var warnings = new List<string>();
 
         var map = s.BuildKeyMap(warnings);
@@ -108,6 +108,55 @@ public sealed class SettingsAndStateTests : IDisposable
         Assert.Equal(60, map[Keys.Oemcomma]);
         Assert.Equal(2, map.Count);
         Assert.Equal(3, warnings.Count);
+    }
+
+    [Fact]
+    public void X_is_free_for_notes_and_Tab_is_reserved()
+    {
+        var s = new AppSettings();
+        s.ComputerKeyboard.NoteBindings = new() { ["X"] = 48, ["Tab"] = 49 };
+        var warnings = new List<string>();
+        var map = s.BuildKeyMap(warnings);
+        Assert.Equal(48, map[Keys.X]);
+        Assert.Single(map);
+        Assert.Single(warnings);
+    }
+
+    [Fact]
+    public void Piano_row_layout_is_one_octave_like_a_piano()
+    {
+        var s = new AppSettings();
+        s.Sanitize(new());
+        var warnings = new List<string>();
+        var map = s.BuildKeyMap(KeyboardLayout.PianoRow, warnings);
+        Assert.Empty(warnings);
+        Assert.Equal(13, map.Count);
+        Assert.Equal(48, map[Keys.A]);   // C3
+        Assert.Equal(49, map[Keys.W]);   // C#3
+        Assert.Equal(56, map[Keys.Z]);   // G#3 (QWERTZ)
+        Assert.Equal(60, map[Keys.K]);   // C4
+        Assert.False(map.ContainsKey(Keys.C));
+        Assert.False(map.ContainsKey(Keys.X));
+    }
+
+    [Fact]
+    public void Layout_setting_picks_the_start_list_and_a_typo_falls_back_with_one_warning()
+    {
+        var s = new AppSettings();
+        s.ComputerKeyboard.Layout = "pianorow";
+        var warnings = new List<string>();
+        s.Sanitize(warnings);
+        Assert.Empty(warnings);
+        Assert.Equal(KeyboardLayout.PianoRow, s.ComputerKeyboard.StartLayout);
+        Assert.Equal(60, s.BuildKeyMap(new())[Keys.K]);
+
+        var typo = new AppSettings();
+        typo.ComputerKeyboard.Layout = "Piano";
+        var typoWarnings = new List<string>();
+        typo.Sanitize(typoWarnings);
+        Assert.Single(typoWarnings);
+        Assert.Equal(KeyboardLayout.NoteNames, typo.ComputerKeyboard.StartLayout);
+        Assert.Equal(48, typo.BuildKeyMap(new())[Keys.C]);
     }
 
     [Fact]
@@ -128,6 +177,7 @@ public sealed class SettingsAndStateTests : IDisposable
         Assert.NotNull(r.Settings.DefaultPreset);
         Assert.Equal("Clean Raw Saw", r.Settings.DefaultPreset!.Name);
         Assert.Equal(12, r.Settings.BuildKeyMap(new()).Count);
+        Assert.Equal(13, r.Settings.BuildKeyMap(KeyboardLayout.PianoRow, new()).Count);
     }
 
     private static string FindRepoFile(string relative, [System.Runtime.CompilerServices.CallerFilePath] string sourceFile = "")
@@ -210,12 +260,13 @@ public sealed class SettingsAndStateTests : IDisposable
             ClapVol = 12f, DrumGridFlat = Enumerable.Range(0, 64).Select(i => i % 3 == 0).ToArray()
         };
 
-        SessionState.Save(file, new SessionState { State = state, WindowBounds = new[] { 10, 20, 1034, 710 } });
+        SessionState.Save(file, new SessionState { State = state, WindowBounds = new[] { 10, 20, 1034, 710 }, KeyLayout = "PianoRow" });
         var loaded = SessionState.Load(file)!;
 
         Assert.Equal(GrooveboxPreset.CurrentVersion, loaded.State.PresetVersion);
         Assert.Equal(JsonSerializer.Serialize(state), JsonSerializer.Serialize(loaded.State));
         Assert.Equal(new[] { 10, 20, 1034, 710 }, loaded.WindowBounds);
+        Assert.Equal("PianoRow", loaded.KeyLayout);
         Assert.False(File.Exists(file + ".tmp"));
     }
 
