@@ -54,6 +54,11 @@ also save, and a consistent English UI that shows what is off and what happened.
   opened).
   - *Built in #48:* texts in `Core/UiText.cs`; kit names Sanft → Soft, Metall → Metal (ids stay).
     The title name comes from Open, Apply (style), Save and Export; Empty clears it.
+- **D28. Natural drums** (josy 2026-12-19). Part of Phase 2 (sound enablers), not a phase of its
+  own. One **"Natural"** amount knob: 0 = today's sound, so every kit including "standard" keeps
+  its D21 sound and the golden tests stay; more = velocity and ghosts, per-hit variation, Feel
+  (humanize), click-free re-trigger, real filters, 808 hat, snare/kick/clap detail, stereo + room,
+  drum bus + sidechain. The list with numbers is in ROADMAP.md.
 
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug
