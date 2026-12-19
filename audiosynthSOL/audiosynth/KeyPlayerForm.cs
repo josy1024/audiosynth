@@ -76,6 +76,7 @@ namespace audiosynth
             BuildAcidControls();
             BuildLoopControls();
             BuildLayout();
+            BuildStyleBar();
             ApplyAcidKnobsToEngine();
             ApplyMicSettingsToEngine();
             isApplyingPreset = true;
@@ -711,8 +712,20 @@ namespace audiosynth
         /// receives plain values like this — never commands, JSON or file access.</summary>
         private void ApplyParameterToEngine(string address, double value)
         {
-            if (address == DefaultParameters.BassCutoff)
-                synthEngine.BassVoice.BaseCutoff = value;
+            switch (address)
+            {
+                case DefaultParameters.BassCutoff: synthEngine.BassVoice.BaseCutoff = value; break;
+                case "transport.bpm": synthEngine.Sequencer.BPM = value; knobBpm.Value = (float)value; break;
+                case "transport.swing": synthEngine.Sequencer.Swing = value / 100.0; knobSwing.Value = (float)value; break;
+                case "bass.filter.resonance": synthEngine.BassVoice.Resonance = value; knobResonance.Value = (float)value; break;
+                case "bass.drive": synthEngine.BassVoice.Drive = (float)(value / 100.0); break;
+                case "bass.accent": synthEngine.BassVoice.AccentAmount = (float)(value / 100.0); break;
+                case "bass.slideMs": synthEngine.BassVoice.SlideTimeMs = (float)value; break;
+                case "fx.chorus.mix": synthEngine.Chorus.IsEnabled = value > 0; synthEngine.Chorus.WetMix = (float)(value / 100.0); break;
+                case "mixer.bassVolume": knobSeqVol.Value = (float)value; break;
+                case "mixer.drumsVolume": knobDrumMasterVol.Value = (float)value; break;
+                case "mixer.chordsVolume": knobChordVol.Value = (float)value; break;
+            }
         }
 
         private void knobResonance_ValueChanged(object? sender, EventArgs e)
@@ -1288,7 +1301,7 @@ namespace audiosynth
 
         private void knobMasterVol_ValueChanged(object? sender, EventArgs e)
         {
-            synthEngine.Groovebox.MasterVolume = knobMasterVol.Value / 100.0f;
+            ApplyMasterCeiling(); // D17: user value, kids ceiling on top
         }
 
         // =============================================================
