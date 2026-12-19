@@ -1,8 +1,9 @@
 # audiosynth
 
-* audiosynth is a simple keyboard pressed audio tone generator
-* play and tryout different sounds - playground/sandboxing
-* it uses simple software synthisizer technics creating audio with the Naudio Library
+* Draufklicken. Spielen. Verstehen, warum es groovt.
+* a loop-first acid groovebox for kids and groovebox beginners: click a style picture, hear it, change it, make it yours
+* solid, transparent, forgiving, robust - no account, no feed, offline by default; AI may not be necessary at all
+* open Sound Recipes (JSON): explained, editable patches, import your own, save your loop as a recipe
 
 * transparency and open - i want to share progess
 

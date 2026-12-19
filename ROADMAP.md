@@ -78,7 +78,7 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
 - [x] **Resolver (P1.3):** capability resolver with fallbacks ([docs/sound-recipe-fallbacks.md](docs/sound-recipe-fallbacks.md)), substitution report with kids/beginner texts, all 12 style recipes resolve, none blocked
 - [x] **Apply (P1.4):** apply path with preview A/B, next bar, preserve, safety, undo (core; engine/UI binding with the style bar in P1.5)
 - [x] **Style bar + preview (P1.5, #13):** style bar at top, preview card A/B, apply/back, engine binding
-- [ ] **Open JSON import:** recipes generated externally (chat, script, agent) import through the same validation, preview and undo; own recipes in `%AppData%/AudioSynth/recipes/`, Git refresh into an AppData cache (D11, D14)
+- [x] **Open JSON import (P1.6, P1.7):** recipes generated externally (chat, script, agent) import through the same validation, preview and undo; own recipes in `%AppData%/AudioSynth/recipes/`, Git refresh into an AppData cache on explicit click, progress/cancel/30s timeout (D11, D14). Phase 1 done in code; kids test with a real child still open (P1.8)
 - [ ] **Sound enablers by recipe impact:** one-knob reverb (12/12 recipes), noise lane (6), delay (6), HIGH pling voice before full Vox (4), FM metal (2)
 - [ ] **Later, only if playing alone does not deliver the fun:** built-in text AI, voice push-to-talk and MCP as thin adapters producing the same recipe JSON (D14–D16)
 
