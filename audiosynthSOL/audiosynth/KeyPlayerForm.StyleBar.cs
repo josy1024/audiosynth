@@ -1,0 +1,400 @@
+using System;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using audiosynth.Core;
+
+namespace audiosynth
+{
+    /// <summary>
+    /// P1.5 style bar + preview card (D12/D15). One row of large style buttons at the top,
+    /// always visible, collapsible. Click = preview (A/B), card shows title, summary,
+    /// substitutions in plain language and try-next tips. Übernehmen commits as one undo
+    /// step, Zurück restores exactly. Empty/own start stays one click away.
+    /// </summary>
+    public partial class KeyPlayerForm
+    {
+        private RecipeApplier recipeApplier = null!;
+        private Panel pnlStyleBar = null!;
+        private Panel pnlPreviewCard = null!;
+        private Label lblPreviewText = null!;
+        private Button btnPreviewApply = null!;
+        private Button btnPreviewBack = null!;
+        private Button btnPreviewAB = null!;
+        private RecipeLibraryEntry? previewEntry;
+        private ResolvedRecipe? previewResolved;
+        private bool previewIsB;
+        private SequencerStep[]? enginePatternBefore;
+        private bool[]? engineDrumsBefore;
+        private double engineRootBefore;
+        private double? masterCeilingDb;
+        private Label lblMasterCeiling = null!;
+
+        private void BuildStyleBar()
+        {
+            recipeApplier = new RecipeApplier(grooveboxState, commandHistory);
+
+            // Make room at the top without touching the designer layout.
+            foreach (Control c in Controls.Cast<Control>().ToList())
+                c.Top += 58;
+            ClientSize = new Size(ClientSize.Width, ClientSize.Height + 58);
+
+            pnlStyleBar = new Panel
+            {
+                Location = new Point(0, 0),
+                Size = new Size(ClientSize.Width, 54),
+                BackColor = Color.FromArgb(28, 32, 40),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+            };
+            Controls.Add(pnlStyleBar);
+            pnlStyleBar.BringToFront();
+
+            var styles = new Button
+            {
+                Text = "🎵 Styles", Location = new Point(8, 8), Size = new Size(110, 38),
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
+                BackColor = Color.FromArgb(38, 92, 64),
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+            };
+            styles.Click += (_, _) => ShowStylePopup();
+            pnlStyleBar.Controls.Add(styles);
+
+            var empty = new Button
+            {
+                Text = "✎ Eigenes", Location = new Point(126, 8), Size = new Size(92, 38),
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            };
+            empty.Click += (_, _) => OwnStart();
+            pnlStyleBar.Controls.Add(empty);
+
+            var import = new Button
+            {
+                Text = "⬇ Import", Location = new Point(226, 8), Size = new Size(92, 38),
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            };
+            import.Click += (_, _) => ImportRecipeUi();
+            pnlStyleBar.Controls.Add(import);
+            var save = new Button
+            {
+                Text = "💾 Speichern", Location = new Point(326, 8), Size = new Size(110, 38),
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            };
+            save.Click += (_, _) => SaveOwnUi();
+            pnlStyleBar.Controls.Add(save);
+
+            lblMasterCeiling = new Label
+            {
+                Text = "", ForeColor = Color.Orange, AutoSize = true,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            };
+            knobMasterVol.Parent?.Controls.Add(lblMasterCeiling);
+            lblMasterCeiling.Location = new Point(knobMasterVol.Left, knobMasterVol.Bottom + 2);
+            lblMasterCeiling.BringToFront();
+
+            var hint = new Label
+            {
+                Text = "Style antippen, Vorschau spielt sofort. A/B vergleichen, Übernehmen oder Zurück.",
+                ForeColor = Color.FromArgb(159, 179, 200), Location = new Point(452, 18), AutoSize = true,
+                Font = new Font("Segoe UI", 9.5F),
+            };
+            pnlStyleBar.Controls.Add(hint);
+
+            pnlPreviewCard = new Panel
+            {
+                Location = new Point(14, ClientSize.Height - 128),
+                Size = new Size(ClientSize.Width - 28, 114),
+                BackColor = Color.FromArgb(24, 38, 32),
+                BorderStyle = BorderStyle.FixedSingle,
+                Visible = false,
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+            };
+            lblPreviewText = new Label
+            {
+                Location = new Point(12, 8), Size = new Size(pnlPreviewCard.Width - 190, 98),
+                ForeColor = Color.White, Font = new Font("Segoe UI", 9.5F),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+            };
+            pnlPreviewCard.Controls.Add(lblPreviewText);
+            btnPreviewAB = CardButton("A / B", 8, (_, _) => ToggleAB());
+            btnPreviewApply = CardButton("Übernehmen", 42, (_, _) => CommitPreviewUi());
+            btnPreviewBack = CardButton("Zurück", 76, (_, _) => RevertPreviewUi());
+            Controls.Add(pnlPreviewCard);
+        }
+
+        private Button CardButton(string text, int top, EventHandler click)
+        {
+            var b = new Button
+            {
+                Text = text, Size = new Size(150, 30), FlatStyle = FlatStyle.Flat,
+                ForeColor = Color.White, BackColor = Color.FromArgb(38, 92, 64),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold), TabStop = false,
+                Location = new Point(pnlPreviewCard.Width - 166, top),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+            };
+            b.Click += click;
+            pnlPreviewCard.Controls.Add(b);
+            return b;
+        }
+
+        private static string StyleEmoji(string id) => id switch
+        {
+            "regenbogen-huepfen" => "🌈", "dino-stampfen" => "🦖",
+            "regen-auf-blechdach" => "🌧️", "wald-morgen" => "🌲",
+            "cherry-blossom-wind" => "🌸", "unterwasser" => "🐠",
+            "weltraum-schweben" => "🚀", "feuerwerk" => "🎆",
+            "robot-iron" => "🤖", "nachtzug" => "🚂",
+            "disco-funk" => "🪩", "classic-acid" => "🧪",
+            _ => "🎵",
+        };
+
+        /// <summary>Style popup with picture cards (Josef, 2026-12-19: no scrolling).
+        /// Kids green, beginner blue, own recipes after. Click closes and previews.</summary>
+        private void ShowStylePopup()
+        {
+            RecipeLibrary library;
+            try { library = RecipeLibrary.Load(RecipeFolders.Default()); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Rezepte", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            using var form = new Form
+            {
+                Text = "Was willst du spielen?",
+                Size = new Size(1080, 780),
+                StartPosition = FormStartPosition.CenterParent,
+                BackColor = Color.FromArgb(20, 25, 34),
+            };
+            var title = new Label
+            {
+                Text = "Was willst du spielen?", Location = new Point(24, 16), AutoSize = true,
+                ForeColor = Color.White, Font = new Font("Segoe UI", 22F, FontStyle.Bold),
+            };
+            form.Controls.Add(title);
+            for (var i = 0; i < library.Entries.Count; i++)
+            {
+                var entry = library.Entries[i];
+                var kids = entry.Recipe.Intent.Audience == "kids";
+                var bpm = entry.Recipe.Music?.Bpm;
+                var card = new Button
+                {
+                    Text = $"{entry.Recipe.Title}\r\n{(bpm != null ? bpm.Value.ToString("0") + " BPM" : "")} · {entry.SourceLabel}",
+                    Location = new Point(24 + (i % 4) * 258, 72 + (i / 4) * 218),
+                    Size = new Size(242, 202),
+                    FlatStyle = FlatStyle.Flat,
+                    ForeColor = Color.White,
+                    BackColor = kids ? Color.FromArgb(30, 77, 51) : Color.FromArgb(38, 54, 92),
+                    Font = new Font("Segoe UI", 15F, FontStyle.Bold),
+                    TabStop = false,
+                };
+                card.FlatAppearance.BorderSize = 0;
+                card.Image = StyleCardImage(entry.Id);
+                card.TextImageRelation = TextImageRelation.ImageAboveText;
+                card.Click += (_, _) => { form.DialogResult = DialogResult.OK; form.Close(); StartPreview(entry); };
+                form.Controls.Add(card);
+            }
+            form.ShowDialog(this);
+        }
+
+        /// <summary>State must mirror the player's knobs before preview, else Zurück
+        /// restores registry defaults instead of the player's values (#18).</summary>
+        private void SyncStateFromKnobs()
+        {
+            var values = new System.Collections.Generic.Dictionary<string, double>
+            {
+                ["transport.bpm"] = knobBpm.Value,
+                ["transport.swing"] = knobSwing.Value,
+                ["bass.filter.cutoff"] = knobCutoff.Value,
+                ["bass.filter.resonance"] = knobResonance.Value,
+                ["bass.drive"] = knobDrive.Value,
+                ["bass.accent"] = knobAccent.Value,
+                ["bass.slideMs"] = knobSlide.Value,
+                ["mixer.bassVolume"] = knobSeqVol.Value,
+                ["mixer.drumsVolume"] = knobDrumMasterVol.Value,
+                ["mixer.chordsVolume"] = knobChordVol.Value,
+                ["mixer.masterVolume"] = knobMasterVol.Value,
+            };
+            commandHistory.ApplyWithoutUndo(values);
+        }
+
+        private void StartPreview(RecipeLibraryEntry entry)
+        {
+            if (recipeApplier.PreviewActive) RevertPreviewUi();
+            previewEntry = entry;
+            previewResolved = RecipeResolver.Resolve(entry.Recipe);
+            if (previewResolved.Blocked)
+            {
+                MessageBox.Show(this, "Dieses Rezept ist für Kinder nicht sicher genug und wird nicht gespielt.",
+                    entry.Recipe.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            SyncStateFromKnobs();
+            enginePatternBefore = synthEngine.Sequencer.ExportPattern(synthEngine.Sequencer.CurrentPatternChoice);
+            engineDrumsBefore = synthEngine.Drums.ExportGridFlat();
+            engineRootBefore = synthEngine.Sequencer.BaseRootFrequency;
+
+            var plan = recipeApplier.Preview(previewResolved);
+            ApplyPlanToEngine(plan);
+            previewIsB = true;
+            if (!synthEngine.Sequencer.IsRunning) btnSeqPlayStop.PerformClick();
+
+            var subs = previewResolved.Substitutions
+                .Select(s => entry.Recipe.Intent.Audience == "kids" ? s.MessageKids : s.MessageBeginner);
+            lblPreviewText.Text =
+                $"{entry.Recipe.Title}  ({entry.SourceLabel})\r\n{entry.Recipe.Explanation.Summary}\r\n" +
+                (subs.Any() ? string.Join(" ", subs) + "\r\n" : "") +
+                "Probier: " + string.Join(" · ", entry.Recipe.Explanation.TryNext);
+            pnlPreviewCard.Visible = true;
+            pnlPreviewCard.BringToFront();
+        }
+
+        private void ToggleAB()
+        {
+            if (previewEntry == null || previewResolved == null) return;
+            if (previewIsB)
+            {
+                recipeApplier.RevertPreview();
+                RestoreEngineBefore();
+                previewIsB = false;
+            }
+            else
+            {
+                var plan = recipeApplier.Preview(previewResolved);
+                ApplyPlanToEngine(plan);
+                previewIsB = true;
+            }
+            btnPreviewAB.Text = previewIsB ? "A / B: B" : "A / B: A";
+        }
+
+        private void CommitPreviewUi()
+        {
+            if (!previewIsB && previewResolved != null) ToggleAB();
+            recipeApplier.CommitPreview();
+            pnlPreviewCard.Visible = false;
+            previewEntry = null;
+        }
+
+        private void RevertPreviewUi()
+        {
+            recipeApplier.RevertPreview();
+            RestoreEngineBefore();
+            masterCeilingDb = null;
+            ApplyMasterCeiling();
+            pnlPreviewCard.Visible = false;
+            previewEntry = null;
+            previewIsB = false;
+        }
+
+        private void OwnStart()
+        {
+            if (recipeApplier.PreviewActive) RevertPreviewUi();
+            synthEngine.Sequencer.ClearPattern(synthEngine.Sequencer.CurrentPatternChoice);
+            synthEngine.Drums.ImportGridFlat(new bool[64]);
+            masterCeilingDb = null;
+            ApplyMasterCeiling();
+            UpdateAllStepButtons();
+        }
+
+        private void RestoreEngineBefore()
+        {
+            if (enginePatternBefore != null)
+                synthEngine.Sequencer.ImportPattern(synthEngine.Sequencer.CurrentPatternChoice, enginePatternBefore);
+            if (engineDrumsBefore != null)
+                synthEngine.Drums.ImportGridFlat(engineDrumsBefore);
+            synthEngine.Sequencer.BaseRootFrequency = engineRootBefore;
+            UpdateAllStepButtons();
+        }
+
+        private void ApplyPlanToEngine(RecipeApplyPlan plan)
+        {
+            foreach (var (address, value) in plan.ParameterChanges)
+                ApplyParameterToEngine(address, value);
+            masterCeilingDb = plan.MasterCeilingDb;
+            ApplyMasterCeiling();
+
+            var p = plan.Patterns;
+            if (p.RootMidi is { } root)
+                synthEngine.Sequencer.BaseRootFrequency = 440.0 * Math.Pow(2, (root - 69) / 12.0);
+            if (p.Bass != null)
+            {
+                var steps = p.Bass.Steps.Select(s => s.Note == null
+                    ? SequencerStep.Empty
+                    : new SequencerStep(true, s.Note.Value, (float)(s.Gate ?? 0.65), s.Accent, s.Slide)).ToArray();
+                synthEngine.Sequencer.ImportPattern(synthEngine.Sequencer.CurrentPatternChoice, steps);
+            }
+            if (p.Drums != null)
+            {
+                void Lane(DrumInstrument inst, System.Collections.Generic.IReadOnlyList<double>? lane)
+                {
+                    if (lane != null)
+                        synthEngine.Drums.ImportLane(inst, lane.Select(v => v >= 0.05).ToArray()); // ghost notes stay audible (#18)
+                }
+                Lane(DrumInstrument.Kick, p.Drums.Kick);
+                Lane(DrumInstrument.Snare, p.Drums.Snare);
+                Lane(DrumInstrument.HiHat, p.Drums.Hat);
+                Lane(DrumInstrument.Clap, p.Drums.Clap);
+            }
+            UpdateAllStepButtons();
+        }
+
+        private void ApplyMasterCeiling()
+        {
+            if (lblMasterCeiling != null)
+                lblMasterCeiling.Text = masterCeilingDb != null
+                    ? $"Kids-Deckel {masterCeilingDb.Value:0} dB" : "";
+            var user = knobMasterVol.Value / 100.0;
+            var ceiling = masterCeilingDb is { } db ? Math.Pow(10, db / 20.0) : 1.0;
+            synthEngine.Groovebox.MasterVolume = (float)Math.Min(user, ceiling);
+        }
+
+        // P1.6 import / save-own (D14: open JSON, no built-in AI needed)
+        private void ImportRecipeUi()
+        {
+            string? json = null;
+            using var dlg = new OpenFileDialog { Filter = "Rezept JSON|*.json|Alle Dateien|*.*", Title = "Rezept importieren (Abbrechen = JSON aus Zwischenablage)" };
+            if (dlg.ShowDialog(this) == DialogResult.OK)
+                json = System.IO.File.ReadAllText(dlg.FileName);
+            else if (Clipboard.ContainsText())
+                json = Clipboard.GetText();
+            if (string.IsNullOrWhiteSpace(json)) return;
+            var result = RecipeImport.ImportJson(json, RecipeFolders.Default().OwnFolder);
+            if (!result.Success)
+            {
+                MessageBox.Show(this, string.Join("\r\n", result.Errors), "Import geht nicht",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            StartPreview(new RecipeLibraryEntry(result.Recipe!, RecipeSource.Own,
+                result.FilePath!, result.Warnings, Array.Empty<RecipeSource>()));
+        }
+
+        private string PromptText(string label, string initial)
+        {
+            using var form = new Form { Text = "Eigenes Rezept speichern", Size = new Size(420, 150), StartPosition = FormStartPosition.CenterParent };
+            var lbl = new Label { Text = label, Location = new Point(12, 12), AutoSize = true };
+            var txt = new TextBox { Text = initial, Location = new Point(12, 40), Size = new Size(380, 24) };
+            var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(220, 76), Size = new Size(80, 28) };
+            var cancel = new Button { Text = "Abbrechen", DialogResult = DialogResult.Cancel, Location = new Point(312, 76), Size = new Size(80, 28) };
+            form.Controls.AddRange(new Control[] { lbl, txt, ok, cancel });
+            form.AcceptButton = ok; form.CancelButton = cancel;
+            return form.ShowDialog(this) == DialogResult.OK ? txt.Text : "";
+        }
+
+        private void SaveOwnUi()
+        {
+            var title = PromptText("Titel für dein Rezept:", "Mein Loop");
+            if (string.IsNullOrWhiteSpace(title)) return;
+            var explanation = PromptText("Was macht dein Loop? (Erklärung)", "Mein eigener Loop.");
+            var result = RecipeImport.SaveOwn(title, explanation, grooveboxState,
+                RecipeFolders.Default().OwnFolder);
+            MessageBox.Show(this, result.Success
+                ? $"Gespeichert: {result.FilePath}\r\nNach Neustart steht es in der Style-Leiste."
+                : string.Join("\r\n", result.Errors),
+                "Eigenes Rezept", MessageBoxButtons.OK,
+                result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+        }
+    }
+}

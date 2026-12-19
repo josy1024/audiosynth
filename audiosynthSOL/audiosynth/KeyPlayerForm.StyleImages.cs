@@ -1,0 +1,136 @@
+using System;
+using System.Drawing;
+
+namespace audiosynth
+{
+    /// <summary>Drawn preview pictures for style popup cards, no image files needed.
+    /// One small scene per bundled recipe id; unknown ids get a music note scene.</summary>
+    public partial class KeyPlayerForm
+    {
+        private static Bitmap StyleCardImage(string id)
+        {
+            var bmp = new Bitmap(220, 118);
+            using var g = Graphics.FromImage(bmp);
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            void Sky(Color top, Color bottom)
+            {
+                using var brush = new System.Drawing.Drawing2D.LinearGradientBrush(
+                    new Rectangle(0, 0, 220, 118), top, bottom, 90f);
+                g.FillRectangle(brush, 0, 0, 220, 118);
+            }
+            void Circle(float x, float y, float r, Color c)
+            { using var b = new SolidBrush(c); g.FillEllipse(b, x - r, y - r, r * 2, r * 2); }
+            void Line(float x1, float y1, float x2, float y2, Color c, float w = 3)
+            { using var p = new Pen(c, w); g.DrawLine(p, x1, y1, x2, y2); }
+
+            switch (id)
+            {
+                case "regenbogen-huepfen":
+                    Sky(Color.FromArgb(80, 160, 255), Color.FromArgb(200, 235, 255));
+                    var cols = new[] { Color.Red, Color.Orange, Color.Gold, Color.Green, Color.Blue, Color.Purple };
+                    for (var i = 0; i < cols.Length; i++)
+                        using (var p = new Pen(cols[i], 8))
+                            g.DrawArc(p, 25 + i * 9, 15 + i * 9, 170 - i * 18, 170 - i * 18, 180, 180);
+                    Circle(45, 100, 20, Color.White); Circle(180, 100, 22, Color.White);
+                    break;
+                case "dino-stampfen":
+                    Sky(Color.FromArgb(255, 190, 90), Color.FromArgb(255, 240, 200));
+                    using (var b = new SolidBrush(Color.FromArgb(90, 160, 70))) g.FillRectangle(b, 0, 95, 220, 23);
+                    Circle(105, 70, 38, Color.FromArgb(60, 150, 70)); Circle(160, 48, 24, Color.FromArgb(60, 150, 70));
+                    Circle(168, 42, 4, Color.Black);
+                    using (var b = new SolidBrush(Color.FromArgb(50, 130, 60)))
+                    { g.FillRectangle(b, 82, 92, 16, 24); g.FillRectangle(b, 128, 92, 16, 24); }
+                    break;
+                case "regen-auf-blechdach":
+                    Sky(Color.FromArgb(70, 90, 130), Color.FromArgb(160, 190, 220));
+                    using (var b = new SolidBrush(Color.FromArgb(150, 60, 50)))
+                        g.FillPolygon(b, new[] { new Point(15, 118), new Point(110, 55), new Point(205, 118) });
+                    for (var x = 15; x < 220; x += 24)
+                        for (var y = 8; y < 60; y += 26) Line(x, y, x - 6, y + 15, Color.FromArgb(220, 240, 255), 2.5f);
+                    break;
+                case "wald-morgen":
+                    Sky(Color.FromArgb(170, 225, 190), Color.FromArgb(240, 255, 230));
+                    Circle(192, 24, 15, Color.Gold);
+                    foreach (var (x, h) in new[] { (35, 75), (80, 95), (125, 82), (168, 100) })
+                    {
+                        using var b = new SolidBrush(Color.FromArgb(35, 130, 70));
+                        g.FillPolygon(b, new[] { new Point(x - 26, 118), new Point(x, 118 - h), new Point(x + 26, 118) });
+                    }
+                    break;
+                case "cherry-blossom-wind":
+                    Sky(Color.FromArgb(255, 205, 225), Color.FromArgb(255, 240, 248));
+                    Line(0, 105, 95, 55, Color.FromArgb(90, 60, 50), 7); Line(95, 55, 175, 35, Color.FromArgb(90, 60, 50), 5);
+                    var rnd = new Random(3);
+                    for (var i = 0; i < 42; i++) Circle(rnd.Next(220), rnd.Next(95), rnd.Next(3, 8), Color.FromArgb(255, 150, 190));
+                    break;
+                case "unterwasser":
+                    Sky(Color.FromArgb(20, 90, 160), Color.FromArgb(60, 190, 220));
+                    using (var b = new SolidBrush(Color.FromArgb(255, 150, 50))) g.FillEllipse(b, 75, 45, 85, 42);
+                    using (var b = new SolidBrush(Color.FromArgb(255, 120, 40)))
+                        g.FillPolygon(b, new[] { new Point(78, 66), new Point(45, 42), new Point(45, 90) });
+                    Circle(142, 60, 4, Color.Black);
+                    foreach (var (x, y, r) in new[] { (35, 30, 7), (185, 35, 6), (200, 75, 4), (60, 95, 5) })
+                        using (var p = new Pen(Color.FromArgb(220, 250, 255), 2)) g.DrawEllipse(p, x - r, y - r, r * 2, r * 2);
+                    break;
+                case "weltraum-schweben":
+                    Sky(Color.FromArgb(15, 20, 60), Color.FromArgb(60, 40, 110));
+                    var rnd2 = new Random(5);
+                    for (var i = 0; i < 45; i++) Circle(rnd2.Next(220), rnd2.Next(118), 1.5f, Color.White);
+                    using (var b = new SolidBrush(Color.FromArgb(240, 240, 245))) g.FillEllipse(b, 92, 14, 36, 68);
+                    Circle(110, 38, 8, Color.FromArgb(90, 180, 255));
+                    using (var b = new SolidBrush(Color.FromArgb(230, 60, 60)))
+                    {
+                        g.FillPolygon(b, new[] { new Point(93, 68), new Point(72, 98), new Point(96, 88) });
+                        g.FillPolygon(b, new[] { new Point(127, 68), new Point(148, 98), new Point(124, 88) });
+                    }
+                    using (var b = new SolidBrush(Color.Orange))
+                        g.FillPolygon(b, new[] { new Point(100, 84), new Point(110, 112), new Point(120, 84) });
+                    break;
+                case "feuerwerk":
+                    Sky(Color.FromArgb(20, 20, 50), Color.FromArgb(50, 30, 80));
+                    foreach (var (cx, cy, c) in new[] { (60, 42, Color.FromArgb(255, 90, 90)), (155, 34, Color.Gold), (110, 72, Color.FromArgb(120, 220, 255)) })
+                        for (var a = 0; a < 360; a += 30)
+                            Line(cx, cy, cx + 32 * (float)Math.Cos(a * Math.PI / 180),
+                                 cy + 32 * (float)Math.Sin(a * Math.PI / 180), c, 2.5f);
+                    break;
+                case "robot-iron":
+                    Sky(Color.FromArgb(90, 100, 120), Color.FromArgb(180, 195, 215));
+                    using (var b = new SolidBrush(Color.FromArgb(170, 180, 195))) g.FillRectangle(b, 72, 32, 76, 56);
+                    using (var b = new SolidBrush(Color.FromArgb(140, 150, 170))) g.FillRectangle(b, 84, 88, 52, 30);
+                    Line(110, 32, 110, 14, Color.FromArgb(80, 80, 90), 3); Circle(110, 11, 6, Color.Red);
+                    Circle(92, 55, 8, Color.FromArgb(60, 220, 255)); Circle(128, 55, 8, Color.FromArgb(60, 220, 255));
+                    using (var b = new SolidBrush(Color.FromArgb(70, 80, 95))) g.FillRectangle(b, 92, 74, 36, 6);
+                    break;
+                case "nachtzug":
+                    Sky(Color.FromArgb(30, 40, 80), Color.FromArgb(110, 130, 180));
+                    Circle(195, 24, 13, Color.FromArgb(245, 245, 220));
+                    using (var b = new SolidBrush(Color.FromArgb(50, 90, 160))) g.FillRectangle(b, 25, 50, 155, 46);
+                    using (var b = new SolidBrush(Color.FromArgb(255, 225, 140)))
+                        for (var x = 38; x < 165; x += 28) g.FillRectangle(b, x, 60, 19, 17);
+                    foreach (var x in new[] { 55, 105, 155 }) Circle(x, 102, 11, Color.FromArgb(30, 30, 35));
+                    break;
+                case "disco-funk":
+                    Sky(Color.FromArgb(70, 30, 110), Color.FromArgb(150, 60, 180));
+                    Line(110, 0, 110, 20, Color.FromArgb(220, 220, 230), 2);
+                    Circle(110, 52, 33, Color.FromArgb(210, 215, 230));
+                    for (var x = 88; x <= 132; x += 11) Line(x, 24, x, 80, Color.FromArgb(150, 155, 180), 1.5f);
+                    for (var y = 32; y <= 74; y += 11) Line(80, y, 140, y, Color.FromArgb(150, 155, 180), 1.5f);
+                    Circle(42, 96, 13, Color.FromArgb(255, 90, 180)); Circle(178, 96, 13, Color.FromArgb(255, 90, 180));
+                    break;
+                case "classic-acid":
+                    Sky(Color.FromArgb(25, 60, 45), Color.FromArgb(70, 140, 90));
+                    using (var b = new SolidBrush(Color.FromArgb(120, 230, 140)))
+                        g.FillPolygon(b, new[] { new Point(100, 48), new Point(120, 48), new Point(155, 110), new Point(65, 110) });
+                    using (var b = new SolidBrush(Color.FromArgb(190, 240, 210))) g.FillRectangle(b, 100, 14, 20, 36);
+                    Circle(98, 92, 7, Color.FromArgb(230, 255, 235)); Circle(122, 80, 5, Color.FromArgb(230, 255, 235));
+                    break;
+                default:
+                    Sky(Color.FromArgb(52, 64, 96), Color.FromArgb(90, 110, 150));
+                    using (var font = new Font("Segoe UI", 44F, FontStyle.Bold))
+                        g.DrawString("♪", font, Brushes.White, 82, 26);
+                    break;
+            }
+            return bmp;
+        }
+    }
+}
