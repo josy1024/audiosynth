@@ -59,6 +59,15 @@ also save, and a consistent English UI that shows what is off and what happened.
   its D21 sound and the golden tests stay; more = velocity and ghosts, per-hit variation, Feel
   (humanize), click-free re-trigger, real filters, 808 hat, snare/kick/clap detail, stereo + room,
   drum bus + sidechain. The list with numbers is in ROADMAP.md.
+- **D30. One Play/Stop** (josy 2026-12-20). START SEQUENCER becomes a plain **Play / Stop** for
+  everything that runs on the clock: bass, drums, HIGH and chords. Drums no longer free-run while
+  stopped, so bass and drums always share step 1. The step lights run only while playing. Muting
+  stays in the mixer (right-click BASS, DRUMS, CHORDS).
+- **D31. Metronome** (josy 2026-12-20). An optional click on the four beats, accent on "1", with an
+  on/off switch (off by default). Where the switch sits, its sound, its key and whether it also
+  counts in before a loop recording: to decide before building.
+- **D32. Placement stays** (josy 2026-12-20). Bass and drum steps stay behind the track switch in
+  box 2 (`BASS | HIGH | DRUMS`, D19); no stacked always-visible lanes for now.
 
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug
