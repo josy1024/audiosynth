@@ -49,7 +49,7 @@ Reverb. Kids-Text: „Das Echo hüpft als leise Noten hinterher.“
   vorhanden. Bewegung (`movement`) entfällt, bis ein LFO da ist.
 Kids-Text: „Wind und Regen machen wir vorerst mit leisen Trommel-Tropfen.“
 
-### highVox → approx, sonst reduced
+### highVox → approx, sonst reduced *(bis #71; seit HIGH Vox D25 ist `highVox` nativ: Styles spielen ihre HIGH-Spur mit der Vox-Stimme)*
 Stufe 1 (bevorzugt): HIGH-Spur spielt mit vorhandener Keys-/Pad-Stimme als
 Sine oder Triangle, Harmonie und Vibrato aus, Vokal entfällt. Vögel, Tropfen
 und Sterne bleiben da, nur weniger „singend“.

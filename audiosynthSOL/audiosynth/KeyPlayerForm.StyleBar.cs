@@ -329,6 +329,7 @@ namespace audiosynth
             enginePatternBefore = synthEngine.Sequencer.ExportPattern(synthEngine.Sequencer.CurrentPatternChoice);
             engineDrumsBefore = synthEngine.Drums.ExportGridFlat();
             engineKitBefore = synthEngine.Drums.Kit;
+            engineHighBefore = (synthEngine.Groovebox.High.Line, synthEngine.Groovebox.High.Settings);
             engineRootBefore = synthEngine.Sequencer.BaseRootFrequency;
 
             var plan = recipeApplier.Preview(previewResolved);
@@ -398,6 +399,7 @@ namespace audiosynth
             if (recipeApplier.PreviewActive) RevertPreviewUi();
             synthEngine.Sequencer.ClearPattern(synthEngine.Sequencer.CurrentPatternChoice);
             synthEngine.Drums.ImportGridFlat(new bool[64]);
+            SetHighVox((null, VoxSettings.Default));
             masterCeilingDb = null;
             ApplyMasterCeiling();
             UpdateAllStepButtons();
@@ -410,6 +412,7 @@ namespace audiosynth
             if (engineDrumsBefore != null)
                 synthEngine.Drums.ImportGridFlat(engineDrumsBefore);
             if (engineKitBefore != null) SetDrumKit(engineKitBefore); // Zurück also restores the kit (D21)
+            if (engineHighBefore is { } high) SetHighVox(high);
             synthEngine.Sequencer.BaseRootFrequency = engineRootBefore;
             UpdateAllStepButtons();
         }
@@ -422,6 +425,8 @@ namespace audiosynth
             ApplyMasterCeiling();
 
             var p = plan.Patterns;
+            // HIGH Vox (D25): no HIGH controls yet, so a style without a HIGH line also ends one.
+            SetHighVox((HighVoxMapping.LineFromRecipe(p.High), HighVoxMapping.SettingsFromRecipe(p.HighVoice, p.Scale)));
             if (p.RootMidi is { } root)
                 synthEngine.Sequencer.BaseRootFrequency = 440.0 * Math.Pow(2, (root - 69) / 12.0);
             if (p.Bass != null)
@@ -445,6 +450,15 @@ namespace audiosynth
                 if (DrumKits.Find(p.Drums.Kit) is { } kit) SetDrumKit(kit); // suggested kit (D21)
             }
             UpdateAllStepButtons();
+        }
+
+        private (HighStep[]? Line, VoxSettings Settings)? engineHighBefore;
+
+        private void SetHighVox((HighStep[]? Line, VoxSettings Settings) high)
+        {
+            synthEngine.Groovebox.High.Settings = high.Settings;
+            synthEngine.Groovebox.High.Line = high.Line;
+            if (high.Line == null) synthEngine.Groovebox.High.ReleaseAll();
         }
 
         private void ApplyMasterCeiling()
