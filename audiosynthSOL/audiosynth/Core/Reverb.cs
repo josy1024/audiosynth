@@ -27,6 +27,10 @@ namespace audiosynth.Core
 
         /// <summary>0-100 (ROOM). Set from the UI thread, read on the audio thread.</summary>
         public double Amount { get; set; }
+        public double Size { get; set; } = 50;
+        public double Decay { get; set; } = 50;
+        public double Mix { get; set; } = 50;
+        public double PredelayMs { get; set; }
 
         public Reverb(int sampleRate = 44100, int channel = 0)
         {
@@ -52,7 +56,7 @@ namespace audiosynth.Core
             empty = false;
 
             // Feedback follows the knob, but not to 0 while the room fades out.
-            float feedback = 0.55f + Math.Max(amount, mix / MaxMix) * 0.35f;
+            float feedback = (0.4f + (float)Math.Clamp(Decay,0,100)/100f*0.5f) * (0.7f+Math.Max(amount,mix/MaxMix)*0.3f);
             float wet = 0f;
             for (int i = 0; i < combs.Length; i++)
             {
