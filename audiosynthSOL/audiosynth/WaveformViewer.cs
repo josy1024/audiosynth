@@ -2,6 +2,7 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using audiosynth.Core;
 
 namespace audiosynth
 {
@@ -15,6 +16,9 @@ namespace audiosynth
     public partial class WaveformViewer : UserControl
     {
         private float[]? displayPoints = null;
+        // Display-only auto-gain (#54): quiet traces fill the height, loud ones
+        // stop short of the edge. Never touches the audio signal.
+        private readonly DisplayGain displayGain = new DisplayGain(targetPeak: 0.85f, initialGain: 2.0f);
         private readonly float[] sampleHistory = new float[8192];
         private int historyWriteIndex = 0;
 
@@ -68,22 +72,39 @@ namespace audiosynth
                 }
             }
 
-            if (zeroCrossIndex != -1)
+            // No zero crossing (silence, DC): show the latest window instead of
+            // keeping a stale trace, so silence reads as a flat line (#54).
+            int startIndex = zeroCrossIndex;
+            if (startIndex == -1)
             {
-                // To display ~8-10 full waves of a bass note (~100 Hz = 441 samples/wave -> 10 waves = ~4410 samples)
-                // across displayPoints.Length pixels (e.g. 325 px), step is ~10-12 samples per pixel.
-                float step = 10.0f;
-                float gain = 2.0f; // High amplitude filling ~80-85% height
-
-                for (int x = 0; x < displayPoints.Length; x++)
-                {
-                    int sampleIdx = (zeroCrossIndex + (int)(x * step)) % sampleHistory.Length;
-                    float val = sampleHistory[sampleIdx] * gain;
-                    displayPoints[x] = Math.Clamp(val, -1.0f, 1.0f);
-                }
-
-                Invalidate();
+                startIndex = (historyWriteIndex - displayPoints.Length * 10) % sampleHistory.Length;
+                if (startIndex < 0) startIndex += sampleHistory.Length;
             }
+
+            // To display ~8-10 full waves of a bass note (~100 Hz = 441 samples/wave -> 10 waves = ~4410 samples)
+            // across displayPoints.Length pixels (e.g. 325 px), step is ~10-12 samples per pixel.
+            float step = 10.0f;
+
+            float peak = 0f;
+            for (int x = 0; x < displayPoints.Length; x++)
+            {
+                int sampleIdx = (startIndex + (int)(x * step)) % sampleHistory.Length;
+                peak = Math.Max(peak, Math.Abs(sampleHistory[sampleIdx]));
+            }
+
+            // Auto-normalize the display only: smoothed gain aims the peak at
+            // ~85% of the half-height, whatever the actual level is.
+            double elapsedSeconds = (count / stride) / 44100.0;
+            float gain = displayGain.Update(peak, elapsedSeconds);
+
+            for (int x = 0; x < displayPoints.Length; x++)
+            {
+                int sampleIdx = (startIndex + (int)(x * step)) % sampleHistory.Length;
+                float val = sampleHistory[sampleIdx] * gain;
+                displayPoints[x] = Math.Clamp(val, -1.0f, 1.0f);
+            }
+
+            Invalidate();
         }
 
         protected override void OnPaint(PaintEventArgs e)
