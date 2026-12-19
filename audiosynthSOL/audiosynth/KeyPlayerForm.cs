@@ -77,6 +77,7 @@ namespace audiosynth
             BuildLoopControls();
             BuildLayout();
             BuildStyleBar();
+            BuildSimpleMode();
             ApplyAcidKnobsToEngine();
             ApplyMicSettingsToEngine();
             isApplyingPreset = true;
