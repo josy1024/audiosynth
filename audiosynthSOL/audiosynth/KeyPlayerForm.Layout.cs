@@ -25,6 +25,7 @@ namespace audiosynth
 
         private void BuildLayout()
         {
+            ClientSize = new Size(1210, 664); // +58 style bar + title = 752 (#26)
             // --- 1. Clutter out: key log, footer help, arp range, mode label ---
             textBoxHistory.Visible = false;
             lblFooterInfo.Visible = false;
@@ -88,12 +89,12 @@ namespace audiosynth
             }
             btnModeHat.Text = "HAT";
 
-            // --- 4. Mixer row: every volume in one place (right-click = mute / off) ---
+            // --- 4. Mixer column on the right (#26: window fits 1280x752) ---
             grpMixer = new GroupBox
             {
                 Text = "MIXER",
-                Location = new Point(14, 584),
-                Size = new Size(1003, 114),
+                Location = new Point(1030, 14),
+                Size = new Size(166, 640),
                 ForeColor = grpSynth.ForeColor,
                 Font = grpSynth.Font
             };
@@ -118,14 +119,14 @@ namespace audiosynth
                 var k = strip[i];
                 k.Parent?.Controls.Remove(k);
                 k.Size = new Size(76, 80);
-                k.Location = new Point(16 + i * 112, 24);
+                k.Location = new Point(45, 24 + i * 92);
                 grpMixer.Controls.Add(k);
             }
 
             btnHelp = new Button
             {
                 Text = "? Keys and help",
-                Location = new Point(848, 44),
+                Location = new Point(13, 584),
                 Size = new Size(140, 30),
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
