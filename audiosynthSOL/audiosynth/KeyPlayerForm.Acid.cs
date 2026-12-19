@@ -72,7 +72,7 @@ namespace audiosynth
                 new Point(88, 100), canBypass: true);
             knobBpm = MakeKnob(grpAcid, "BPM", (float)StepSequencer.MinBpm, (float)StepSequencer.MaxBpm, 125f, "{0:F0}", Color.LimeGreen,
                 "Tempo 60–200 BPM. Wheel or drag up/down, Shift/Ctrl = fine, double-click = 125.",
-                new Point(46, 182), snap: true);
+                new Point(46, 182), snap: true); // moved into the mixer row by BuildLayout (#63)
             // MASTER VOL lives here now (column 4); the designer creates it
             grpBackingFx.Controls.Remove(knobMasterVol);
             knobMasterVol.Location = new Point(88, 182);
