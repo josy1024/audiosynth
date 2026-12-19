@@ -278,3 +278,6 @@ not sound fully like their name yet. That count is the phase-2 build order.
 - Mic loop, master volume, audio device and user presets survive every apply.
 - A kid can start a loop in under a minute and point to the knob that makes
   it faster, deeper or sharper.
+
+
+- **D22. Phase 2 grilling (josy, 2026-12-19).** Reverb: RAUM knob, hover detail layer in Erweitert (size/decay/mix/predelay). Noise: type + amount. Delay: ECHO knob tempo-synced. HIGH: Vox directly, no pling first. FM: METALL knob.
