@@ -6,6 +6,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ## [Unreleased]
 
 ### Added
+- **Crash-safe saving (josy, #43, app-settings D17):** the session saves itself 3 s after a change (at the latest every 60 s), not only on close. Writes are flushed to disk through a unique temp file and keep the previous good file as `session.bak`. A broken `session.json` is kept as `session.broken-<time>.json` and the backup is loaded. A crash saves the session, writes `%APPDATA%\AudioSynth\logs\crash-<time>.txt` (last 10 kept) and the next start says "Nach Absturz wiederhergestellt". Starting AudioSynth a second time brings the open window to the front.
 - **Audio outputs (josy):** the sound now follows the Windows default output when Windows switches (headset → speakers), without stopping the loop. A picker under Reset Audio chooses "Windows-Standard (folgt)" or a fixed device, saved in the session. MIC LOOP *Monitor* gets its own output that is always a headset ("Auto" = first headset, or pick one); the mic is no longer mixed into the main output, so speakers cannot feed back.
 - **Reversed knobs (josy):** drag down / wheel down now turns a knob up. Setting `Mouse:InvertKnobs` (on by default) switches back.
 - **Phase 1 complete in code (P1.8):** README repositioned (click, play, understand why it grooves), roadmap marks P1.6/P1.7 done. Kids test with a real child still open, not claimed.

@@ -23,22 +23,20 @@ namespace audiosynth
         {
             string loaded = "";
             SessionState? session = null;
+            bool afterCrash = false;
             if (settings.Startup.RestoreLastSession)
             {
-                try
-                {
-                    session = SessionState.Load(SessionState.DefaultPath);
-                }
-                catch (Exception ex) when (ex is PresetLoadException or IOException or UnauthorizedAccessException)
-                {
-                    warnings.Add($"Last session not restored: {ex.Message}");
-                }
+                // D17: a broken session is kept aside and session.bak is loaded instead.
+                var r = SessionState.LoadWithRecovery(SessionState.DefaultPath, DateTime.Now);
+                session = r.Session;
+                afterCrash = r.AfterCrash;
+                if (r.Message != null) warnings.Add(r.Message);
             }
 
             if (session != null)
             {
                 ApplyPreset(session.State);
-                loaded = "Last session restored";
+                loaded = afterCrash ? "Nach Absturz wiederhergestellt" : "Last session restored";
             }
             else if (settings.Startup.LoadDefaultPreset && settings.DefaultPreset != null)
             {
@@ -66,6 +64,7 @@ namespace audiosynth
 
             string audio = synthEngine.AudioStatus;
             ShowSettingsMessage(string.IsNullOrEmpty(loaded) ? audio : $"{audio} · {loaded}", warnings);
+            StartAutosave();
         }
 
         private void ShowSettingsMessage(string message, List<string> warnings)
@@ -316,25 +315,111 @@ namespace audiosynth
             }
         }
 
+        private SessionState CaptureSession()
+        {
+            var bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            return new SessionState
+            {
+                State = CaptureCurrentPreset("Session"),
+                WindowBounds = new[] { bounds.X, bounds.Y, bounds.Width, bounds.Height },
+                KeyLayout = keyLayout.ToString(),
+                OutputDevice = outputChoice,
+                MonitorDevice = monitorChoice
+            };
+        }
+
         private void SaveSession(string path, bool quiet)
         {
             try
             {
-                var bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
-                SessionState.Save(path, new SessionState
-                {
-                    State = CaptureCurrentPreset("Session"),
-                    WindowBounds = new[] { bounds.X, bounds.Y, bounds.Width, bounds.Height },
-                    KeyLayout = keyLayout.ToString(),
-                    OutputDevice = outputChoice,
-                    MonitorDevice = monitorChoice
-                });
+                string json = SessionState.Serialize(CaptureSession());
+                SessionState.SaveJson(path, json);
+                autosave.Saved(json);
                 if (!quiet) lblStatusBar.Text = $"State saved to {path}";
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 if (!quiet) lblStatusBar.Text = $"State not saved: {ex.Message}";
                 Debug.WriteLine($"Session save failed: {ex.Message}");
+            }
+        }
+
+        // ── Autosave and crash save (D17) ───────────────────────────────────────
+
+        private readonly Core.AutosaveScheduler autosave = new();
+        private readonly System.Windows.Forms.Timer autosaveTimer = new() { Interval = 1000 };
+        /// <summary>Last captured session, for the crash handler when the UI cannot be read.</summary>
+        private volatile SessionState? lastCapturedSession;
+        private bool autosaveFailedShown;
+
+        /// <summary>After the start restore: from now on the state is worth saving.</summary>
+        private void StartAutosave()
+        {
+            autosaveTimer.Tick += (_, _) => AutosaveTick();
+            AutosaveTick(); // baseline: the state the app started with
+            autosaveTimer.Start();
+        }
+
+        private void AutosaveTick()
+        {
+            SessionState session;
+            string json;
+            try
+            {
+                session = CaptureSession();
+                json = SessionState.Serialize(session);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or NotSupportedException)
+            {
+                Debug.WriteLine($"Autosave capture failed: {ex.Message}");
+                return;
+            }
+            lastCapturedSession = session;
+            if (!autosave.Observe(json, DateTime.Now)) return;
+            try
+            {
+                SessionState.SaveJson(SessionState.DefaultPath, json);
+                autosave.Saved(json);
+                autosaveFailedShown = false;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Debug.WriteLine($"Autosave failed: {ex.Message}");
+                if (!autosaveFailedShown) lblStatusBar.Text = $"⚠ Autosave failed: {ex.Message}";
+                autosaveFailedShown = true; // retried on the next tick, shown once
+            }
+        }
+
+        private void StopAutosave()
+        {
+            autosaveTimer.Stop();
+            autosaveTimer.Dispose();
+        }
+
+        /// <summary>
+        /// Crash handler (D17): save the session marked as crashed. On the UI thread the current state is
+        /// read; otherwise (or if that fails) the last autosave capture, at most about a second old.
+        /// Before the start restore finished nothing is saved, so a crash at start never overwrites a good session.
+        /// </summary>
+        internal bool EmergencySave(bool onUiThread)
+        {
+            SessionState? session = null;
+            if (onUiThread && lastCapturedSession != null)
+            {
+                try { session = CaptureSession(); }
+                catch (Exception) { session = null; }
+            }
+            session ??= lastCapturedSession;
+            if (session == null) return false;
+            try
+            {
+                session.Crashed = true;
+                SessionState.Save(SessionState.DefaultPath, session);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
             }
         }
     }
