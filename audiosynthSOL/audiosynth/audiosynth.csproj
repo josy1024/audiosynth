@@ -19,4 +19,9 @@
     <None Update="appsettings.editor.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- Bundled style recipes (spec D11): shipped next to the exe as recipes/style/, read by RecipeLibrary. -->
+  <ItemGroup>
+    <None Include="..\..\recipes\style\*.json;..\..\recipes\style\INDEX.md" LinkBase="recipes\style" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
