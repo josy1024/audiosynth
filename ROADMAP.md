@@ -6,18 +6,18 @@
 
 ## Phases at a glance (for Claude + Muse)
 * Phase 1 Sound Recipes: DONE in code (P1.0-P1.8), kids test open
-* Phase 2 Sound enablers: reverb, noise, delay, HIGH pling, FM metal
+* Phase 2 Sound enablers: reverb, noise, delay, HIGH Vox, FM metal, **natural drums** (one "Natural" knob, 0 = today's sound, D28)
 * Phase 3 Loops+: more mic loops, save/load loop audio, mix WAV export (#55, #56)
-* Phase 4 GUI finish: BPM to MASTER (#53), scope/spectrum normalize (#54), transport, dark, 150%
-* Bug first: audio output headset (#52)
+* Phase 4 GUI finish: ~~BPM to MASTER~~ done (#63), scope/spectrum normalize (#54), transport, dark, 150%, UI leftovers (recent sounds, shorter footer help, debug log file)
+* ~~Bug first: audio output headset (#52)~~ fixed in #59
 * Later only if needed: text AI, voice, MCP (D15)
 
 
 ## Phases in detail (grilled)
 * Phase 1 DONE: Q1 note offsets, Q2 three sources own>downloaded>bundled, Q3 style popup D18 no scroll, Q4 German first, Q5 open JSON external, Q6 MCP later, D15 creativity/AI maybe unnecessary, D17 master preserved, D19 preview immediate/history, D20 number suffix/clipboard choice/smaller cards, D21 drum kits
-* Phase 2: reverb 12/12, noise 6, delay 6, HIGH pling 4, FM metal 2; each removes fallback, resolver test
+* Phase 2: reverb 12/12, noise 6, delay 6, HIGH Vox 4, FM metal 2; each removes fallback, resolver test. Natural drums (D28): velocity/accent/ghosts, per-hit variation, Feel knob, click-free re-trigger, real filters, 808 hat, snare/kick/clap detail, stereo + room, drum bus + sidechain; all behind one "Natural" amount, 0 = today's sound (D21 golden tests stay)
 * Phase 3: more mic loops, save/load loop audio, mix WAV export #55 #56; HIGH Vox grilling Q2-Q4 open
-* Phase 4: BPM to MASTER #53, scope/spectrum normalize #54, GUI split/transport/dark/150%
+* Phase 4: BPM to MASTER done (#63, next to MASTER in the mixer row), scope/spectrum normalize #54, GUI split/transport/dark/150%; UI cleanup D22-D27 done (#45-#48), left: recent sounds, shorter footer help (the `?` dialog has it), debug log file
 * Phase 5 optional: text AI, voice push-to-talk, MCP read/propose, only if playing alone not fun
 
 ## Now (Needs Fix / In Progress)
@@ -47,7 +47,7 @@ Spec: [docs/specs/app-settings.md](docs/specs/app-settings.md) *(shipped in v0.3
 - [x] `appsettings.editor.json` descriptor (labels, units, dropdowns) for [json-config-editor](https://github.com/josy1024/json-config-editor)
 - [x] ⚙ button opens the editor with `--owner-pid`
 - [x] Presets: `PresetVersion` field, clamp values on load, tolerate missing fields
-- [x] Complete state: preset v2 holds everything (gates, sound shaping, all bypasses, octave); Save / Restore State buttons; session restored at start
+- [x] Complete state: preset v2 holds everything (gates, sound shaping, all bypasses, octave); session restored at start *(Save / Restore State buttons replaced by autosave in D22, #45)*
 
 ### v0.3.0 — Acid Core
 Spec: [docs/specs/acid-core.md](docs/specs/acid-core.md) *(shipped in v0.3.0)*
@@ -75,13 +75,20 @@ Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 2 *(shipped in 
 Goal: easy to understand at first sight, easier to extend.
 *v0.4.0 GUI prerelease shipped: mixer row (incl. KEYS/MIDI), BASS/DRUMS track switch, one color per sound source, chain in the sequencer, `?` help. The items below stay open for the next v0.4.x.*
 - [ ] Split `KeyPlayerForm` (about 2,600 lines with the designer) into `UserControl` panels plus a `GrooveboxState` model (presets, MIDI, settings and undo work against the model)
-- [ ] **Transport bar** at the top: Play/Stop, BPM, swing, pattern A/B, arrangement, preset
+- [ ] **Transport bar** at the top: Play/Stop, swing, pattern A/B, arrangement, preset *(BPM stays in the mixer next to MASTER, #63)*
 - [ ] Knobs grouped in signal order: OSC → FILTER → ENV → AMP, colored section headers
-- [ ] Visible bypass state per knob (on/off dot, dimmed knob)
-- [ ] Readable units (`2 ms` instead of `0,002 s`, Hz/kHz for the cutoff)
-- [ ] Clickable piano strip that lights up *(the key log is gone in v0.4.0)*; debug log behind F3
+- [x] Visible bypass state per knob (on/off dot, dimmed knob), still turnable *(D27, #48)*
+- [x] Readable units (`2 ms` instead of `0,002 s`, Hz/kHz for the cutoff) *(D27, #48)*
+- [x] Piano strip *(josy: covered by the piano-row key layout, #15)*
+- [x] Status history behind F3 / click on the status bar *(D27, #48)*; a debug log file is still open
 - [x] "?" help instead of the permanent help text *(v0.4.0: `? Keys and help` dialog)*
-- [ ] Undo/redo, `*` for unsaved changes, recent presets
+- [x] Undo/redo for every change, ↶ ↷ in the top bar *(D24, #46)*
+- [x] Unsaved changes: `•` and the sound name in the title bar *(D27, #48)*
+- [ ] Recent sounds in 📂 Open
+- [ ] Shorter footer help: the three-line help text repeats the `?` dialog
+- [x] One save system: Save · Open · Import · Export in the top bar, own sounds keep the full sound *(D22/D23, #45)*
+- [x] English UI, texts in one place (`Core/UiText.cs`) *(D26, #48)*
+- [x] Crash-safe saving: autosave, `session.bak`, crash log, single instance *(app-settings 17, #43)*
 - [ ] Consistent dark theme, check at 150% display scaling
 - [ ] GUI: link to project (version label → GitHub)
 
@@ -95,7 +102,20 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
 - [x] **Apply (P1.4):** apply path with preview A/B, next bar, preserve, safety, undo (core; engine/UI binding with the style bar in P1.5)
 - [x] **Style bar + preview (P1.5, #13):** style bar at top, preview card A/B, apply/back, engine binding
 - [x] **Open JSON import (P1.6, P1.7):** recipes generated externally (chat, script, agent) import through the same validation, preview and undo; own recipes in `%AppData%/AudioSynth/recipes/`, Git refresh into an AppData cache on explicit click, progress/cancel/30s timeout (D11, D14). Phase 1 done in code; kids test with a real child still open (P1.8)
-- [ ] **Sound enablers by recipe impact:** one-knob reverb (12/12 recipes), noise lane (6), delay (6), HIGH pling voice before full Vox (4), FM metal (2)
+- [ ] **Sound enablers by recipe impact:** one-knob reverb (12/12 recipes), noise lane (6), delay (6), HIGH Vox voice (4), FM metal (2)
+- [ ] **Natural drums (D28):** one "Natural" amount knob, 0 = today's sound (the D21 golden tests guard it), more = more of the list below. Ordered by effect for the effort:
+  - [ ] Velocity, accent and ghost notes per drum step, plus ±1–2 dB per hit
+  - [ ] Small variation per hit: ±1–2 % pitch, ±5 % decay
+  - [ ] Humanize timing ±2–5 ms as a kid-friendly "Feel" knob next to swing
+  - [ ] No clicks on re-trigger: two voices with a 2–3 ms fade; the closed hat cuts the open hat
+  - [ ] Real filters (`StateVariableFilter`): hats band-pass 7–10 kHz, snare noise high-pass 1–2 kHz, clap band-pass ~1.2 kHz
+  - [ ] 808-style hat: six square oscillators (~205, 304, 370, 523, 540, 800 Hz) into a band-pass
+  - [ ] Snare: two tones with their own decays, a noise envelope apart from the tone, a small pitch drop
+  - [ ] Kick: a short pitched blip (1–3 kHz) as the click, a short hold before the decay
+  - [ ] Clap: uneven, slightly random burst gaps and a tiny room tail
+  - [ ] Stereo and space: hats a bit right, clap a bit left, kick and snare centred, a short room send
+  - [ ] Drum bus: gentle saturation, kick ducks the bass (sidechain "pump")
+  - [x] Open hat per step *(D25, #47)*
 - [ ] **Later, only if playing alone does not deliver the fun:** built-in text AI, voice push-to-talk and MCP as thin adapters producing the same recipe JSON (D14–D16)
 
 ### v0.4.1 — HIGH Vox Lane
@@ -106,8 +126,10 @@ Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 3 *(grilling)*
 
 ### v0.5.0 — Drums+ & Export
 - [ ] All drum lanes visible at once (4 × 16 grid: KICK / SNARE / HAT / CLAP)
-- [ ] Per-step velocity, probability, ratchets
-- [x] Five drum kits (Standard, Boom, Acid, Sanft, Metall), suggested by recipes (D21)
+- [ ] Per-step probability and ratchets *(velocity, accent and ghosts: Natural drums, D28)*
+- [x] Five drum kits (Standard, Boom, Acid, Soft, Metal), suggested by recipes (D21)
+- [x] Six more grooves (Disco, Hip-Hop, Reggaeton, Techno, Rock, Shuffle), open hat per step, save own grooves *(D25, #47)*
+- [ ] Natural drums: see Sound enablers (D28)
 - [ ] Tune and decay per drum voice
 - [ ] **Export the whole loop (mix) as WAV**, reusing the WAV writer from v0.3.2
 
@@ -121,7 +143,7 @@ Goal: modular feel without patch cables.
 - [ ] 8 pattern banks with copy/paste
 - [ ] MIDI clock (sync in/out), MIDI learn for knobs
 - [ ] Visual patch view (real modular routing)
-- [ ] Multi-language UI (German + English)
+- [ ] Multi-language UI (German + English) *(the UI is English since D26; a German set would be a second `UiText`)*
 - [ ] **Auto updater** *(idea, not built yet)*: check GitHub Releases at start (opt-in, offline stays fine), show what is new from the CHANGELOG, download the new zip with a pinned / verified hash, replace the exe after closing and keep settings and session; the bundled settings editor updates with it. IT can switch it off via `Locked`.
 
 ## Ideas (Brainstorming)

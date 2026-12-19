@@ -100,8 +100,9 @@ namespace audiosynth
             spectrumViewer.Height -= up;
             foreach (var c in new Control[] { lblStatusBar, grpSynth, grpSequencer, grpBackingFx })
                 c.Top -= up;
-            grpAcid.Location = new Point(1026, 10);   // 10 … 282
-            grpMic.Location = new Point(1026, 286);   // 286 … 520 (height set below)
+            grpAcid.Location = new Point(1026, 10);   // 10 … 200: BPM moved to the mixer (#63)
+            grpAcid.Height = 190;
+            grpMic.Location = new Point(1026, 204);   // 204 … 520 (height set below)
 
             grpMixer = new GroupBox
             {
@@ -126,7 +127,8 @@ namespace audiosynth
             knobMicVol.Title = "MIC LOOP";
             knobMasterVol.Title = "MASTER";
 
-            var strip = new[] { knobSeqVol, knobKeysVol, knobDrumMasterVol, knobChordVol, knobMicVol, knobMasterVol };
+            // #63 (josy 2026-12-19): BPM sits in the mixer row, right next to MASTER
+            var strip = new[] { knobSeqVol, knobKeysVol, knobDrumMasterVol, knobChordVol, knobMicVol, knobBpm, knobMasterVol };
             for (int i = 0; i < strip.Length; i++)
             {
                 var k = strip[i];
@@ -179,9 +181,9 @@ namespace audiosynth
             knobMicFeedback.Location = new Point(88, 48);
             chkMicFollow.Location = new Point(8, 152);
             chkMicMonitor.Location = new Point(8, 174);
-            grpMic.Size = new Size(170, 234);
+            grpMic.Size = new Size(170, 316);
             btnMicExport.Location = new Point(8, 200);
-            grpMic.Height = 234;
+            grpMic.Height = 316; // 204 … 520: the room ACID gave up (#63), free for more mic loops (#55)
 
             // --- 6. Key hints ---
             keyTips.SetToolTip(btnLoop, "Note loop — key 1 (hold 1 s = clear)");
