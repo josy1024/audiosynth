@@ -45,10 +45,11 @@ namespace audiosynth.Core
         /// <summary>Current state + loop as an own recipe. Title and explanation come from
         /// the player; everything else is read from the state, never invented.</summary>
         public static RecipeImportResult SaveOwn(string title, string explanation,
-            GrooveboxState state, string ownFolder, string audience = "beginner")
+            GrooveboxState state, string ownFolder, string audience = "beginner",
+            PatternState? enginePatterns = null)
         {
             var id = Slugify(title);
-            var p = state.Patterns;
+            var p = enginePatterns ?? state.Patterns; // #28: save what you hear
             object? Lane(RecipeStepLane? lane) => lane == null ? null : new
             {
                 enabled = lane.Enabled ?? true,
