@@ -77,7 +77,10 @@ The first release is deliberately small: the loop-pedal feel on the bass, nothin
 - **D16:** Two note lanes play together: **BASS** (existing mono bass voice) and **HIGH**. *(Your answer.)*
 - **D17:** HIGH sounds like a **vocal background**: a synthetic choir / "aah-ooh" pad. *(Your answer.)*
 - **D18 — Vox voice:** saw oscillators (2 slightly detuned per note, like the chord pad) → **formant filter** (3 band-pass peaks per vowel) → amp envelope. Knobs: `VOWEL` (A → E → I → O → U, smooth morph), `ATTACK` (default 120 ms), `RELEASE` (default 300 ms), `VIBRATO` (depth, ~5 Hz), `BRIGHTNESS` (breath noise + upper formant level), `VOX VOL`. Built-in ensemble chorus on by default.
-- **D19 (assumed) — Lane switch:** the step grid gets `BASS | HIGH` (like the drum lanes). Recording, step clicks and **live playing** go to the selected lane.
+- **D19 — Lane switch** *(josy, 2026-12-19, answers Q2)*: the track switch above the steps becomes `BASS | HIGH | DRUMS`. Step clicks and **live playing** go to the selected track (DRUMS keeps today's behaviour). No keyboard split.
+- **D25 — First slice is the voice only** *(josy, 2026-12-19, Phase 2 of the sound-recipe roadmap)*: the Vox voice (D18) plus a HIGH line that plays with the bass, filled only by styles (`lanes.high`, `voices.high`), saved with the sound and part of undo. No step editing, no live playing, no knobs, no HIGH loop recording in this slice; D19, D26 and the slot model come after.
+- **D26 — Vox knobs** *(josy, 2026-12-19)*: with HIGH selected, box "1. Bass Sound" becomes "1. HIGH Vox" and shows `VOWEL`, `VIBRATO`, `BRIGHTNESS`, `ATTACK`, `RELEASE` and `HARMONY` instead of the bass knobs. `VOX VOL` joins the mixer row.
+- **D27 — Chords pad stays** *(josy, 2026-12-19, answers Q4)*: CHORDS stays a separate layer next to the HIGH Vox; decide again after hearing both.
 
 ### Mic loop (phase 2)
 
@@ -92,9 +95,9 @@ The first release is deliberately small: the loop-pedal feel on the bass, nothin
 > Phases 1 and 2 were built with the proposals for Q1, Q5–Q9 (2026-12-16). Q2–Q4 belong to phase 3 and stay open.
 
 1. **Pitch range (D12):** keep any recorded offset, or clamp to a range (proposal: −24 … +36 semitones, out-of-range notes folded by octaves)?
-2. **Lane selection (D19):** lane switch before recording *(proposal)*, or a keyboard split so BASS and HIGH can be recorded in one pass?
+2. ~~**Lane selection (D19):**~~ answered: track switch `BASS | HIGH | DRUMS` (D19).
 3. **Harmony on HIGH:** a `HARMONY` choice that adds voices on playback — `Unison` / `+3rd` / `+5th` / `Triad (1-3-5)`, minor key by default. OK, or different choices?
-4. **Chord pad vs. Vox:** keep the existing CHORDS layer next to the Vox lane *(proposal)*, or turn CHORDS into a "Pad / Vox" switch?
+4. ~~**Chord pad vs. Vox:**~~ answered: keep both (D27).
 5. **Mic latency:** the mic arrives ~30–60 ms late. Proposal: automatic offset from the known buffer sizes **plus** a `MIC OFFSET` setting (ms) in the v0.2.0 settings for fine-tuning. Or a one-time calibration (click → mic)?
 6. **Mic overdub:** sum new takes on top, older layers fade by `FEEDBACK` (proposal default −1 dB per pass, 0 dB = no fade)?
 7. **Follow slot:** can a mic loop keep playing when the slot switches (one vocal over A and B)? Proposal: per mic loop toggle `FOLLOW SLOT`, default on.
