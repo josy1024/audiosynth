@@ -150,6 +150,11 @@ Each phase is shippable on its own.
   Open for P1.4: how the kids cap (`maxMasterDb`) is enforced without
   touching the master knob.
 
+- **D18. Style popup with picture cards, no scrolling.** *(josy, 2026-12-19:
+  "Definitiv nicht scrollen".)* The style bar stays slim (Styles / Eigenes /
+  Import / Speichern); Styles opens a popup of large picture cards, kids
+  first. Simple/extended GUI levels are the same state, later.
+
 ## Open Questions
 
 None blocking phases 1-2. Q5 (built-in text AI) and Q6 (MCP) are
