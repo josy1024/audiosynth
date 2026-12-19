@@ -144,6 +144,7 @@ namespace audiosynth.Core
                         enabled = p.Drums.Enabled ?? true,
                         kick = p.Drums.Kick, snare = p.Drums.Snare,
                         hat = p.Drums.Hat, clap = p.Drums.Clap,
+                        kit = p.Drums.Kit,
                     },
                 },
                 ["voices"] = new

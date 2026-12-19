@@ -213,7 +213,23 @@ namespace audiosynth.Core
             if (!lanes.TryGetProperty("drums", out var el) || el.ValueKind != JsonValueKind.Object) return null;
             return new RecipeDrums(OptionalBool(el, "enabled"),
                 VelocityLane(el, "kick", warnings, errors), VelocityLane(el, "snare", warnings, errors),
-                VelocityLane(el, "hat", warnings, errors), VelocityLane(el, "clap", warnings, errors));
+                VelocityLane(el, "hat", warnings, errors), VelocityLane(el, "clap", warnings, errors),
+                DrumKitId(el, warnings));
+        }
+
+        /// <summary>Suggested kit (D21). An unknown kit is a warning, never an error:
+        /// a newer recipe still plays, with the kit the player has.</summary>
+        private static string? DrumKitId(JsonElement drums, List<string> warnings)
+        {
+            var id = OptionalString(drums, "kit");
+            if (id == null) return null;
+            var kit = DrumKits.Find(id);
+            if (kit == null)
+            {
+                warnings.Add($"lanes.drums.kit: unknown kit \"{id}\", the current kit stays");
+                return null;
+            }
+            return kit.Id;
         }
 
         private static IReadOnlyList<double>? VelocityLane(JsonElement drums, string name,

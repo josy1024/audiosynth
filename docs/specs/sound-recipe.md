@@ -164,6 +164,18 @@ Each phase is shippable on its own.
   it is saved as `<id>-2`, title "<Titel> 2", and so on. The style popup
   shows 15 cards per page with ◀ ▶ page buttons, still no scrolling (D18).
   Rules for all agents live in `AGENTS.md`.
+- **D21. Drum kits.** *(josy, 2026-12-19.)* Five synthesized kits, no
+  samples: **Standard** (the original sound), **Boom** (deep, long kick),
+  **Acid** (tight kick, bright hats), **Sanft** (soft kick, brushy snare,
+  quiet hats), **Metall** (clangy snare, metallic hats). A recipe suggests
+  one in `lanes.drums.kit`; it is applied with the preview, Zurück restores
+  the kit, Übernehmen keeps it, and it is part of presets, the session and
+  the style history. An unknown kit is a warning; the current kit stays.
+  The player switches with "KIT ◀ Name ▶" in the drum group, and in
+  Einfach with one big KIT button (click = next kit).
+  Style mapping: Boom for Dino, Nachtzug, Weltraum; Acid for Classic Acid,
+  Disco Funk; Sanft for Kirschblätter, Wald, Unterwasser; Metall for
+  Roboter, Regen auf Blechdach; Standard for Feuerwerk, Regenbogen.
 
 ## Open Questions
 

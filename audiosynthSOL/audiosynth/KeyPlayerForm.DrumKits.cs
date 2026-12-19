@@ -1,0 +1,83 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+using audiosynth.Core;
+
+namespace audiosynth
+{
+    /// <summary>
+    /// Drum kits (D21, josy 2026-12-19): five synthesized kits. "KIT ◀ Name ▶" sits in the
+    /// drum group under the drum volume knobs; Einfach shows one big KIT button that steps
+    /// to the next kit. A recipe's suggested kit is applied with the preview.
+    /// </summary>
+    public partial class KeyPlayerForm
+    {
+        private Label lblDrumKitName = null!;
+        private Button btnSimpleKit = null!;
+        private DrumKit? engineKitBefore;
+
+        private void BuildDrumKitControls()
+        {
+            var caption = new Label
+            {
+                Text = "KIT", Location = new Point(12, 144), AutoSize = true,
+                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                ForeColor = UiColors.Drums,
+            };
+            var prev = KitArrow("◀", new Point(48, 138), -1);
+            lblDrumKitName = new Label
+            {
+                Location = new Point(80, 138), Size = new Size(197, 28),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                ForeColor = Color.White, BackColor = Color.FromArgb(36, 40, 48),
+            };
+            var next = KitArrow("▶", new Point(281, 138), +1);
+            grpBackingFx.Controls.AddRange(new Control[] { caption, prev, lblDrumKitName, next });
+
+            btnSimpleKit = new Button
+            {
+                Location = new Point(200, 30), Size = new Size(300, 64),
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White,
+                BackColor = Color.FromArgb(52, 64, 96),
+                Font = new Font("Segoe UI", 16F, FontStyle.Bold), TabStop = false,
+            };
+            btnSimpleKit.FlatAppearance.BorderSize = 0;
+            btnSimpleKit.Click += (_, _) => SetDrumKit(DrumKits.Step(synthEngine.Drums.Kit.Id, +1));
+            pnlSimple.Controls.Add(btnSimpleKit);
+
+            RefreshDrumKitUi();
+        }
+
+        private Button KitArrow(string text, Point location, int direction)
+        {
+            var b = new Button
+            {
+                Text = text, Location = location, Size = new Size(28, 28),
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White,
+                BackColor = Color.FromArgb(52, 64, 96),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold), TabStop = false,
+            };
+            b.FlatAppearance.BorderSize = 0;
+            b.Click += (_, _) => SetDrumKit(DrumKits.Step(synthEngine.Drums.Kit.Id, direction));
+            return b;
+        }
+
+        /// <summary>Switches the kit while the loop keeps playing.</summary>
+        private void SetDrumKit(DrumKit kit)
+        {
+            synthEngine.Drums.Kit = kit;
+            RefreshDrumKitUi();
+        }
+
+        private void RefreshDrumKitUi()
+        {
+            if (lblDrumKitName == null) return; // before BuildDrumKitControls
+            var kit = synthEngine.Drums.Kit;
+            lblDrumKitName.Text = kit.Name;
+            btnSimpleKit.Text = $"Kit: {kit.Name} ▶";
+            keyTips.SetToolTip(lblDrumKitName, kit.Description);
+            keyTips.SetToolTip(btnSimpleKit, kit.Description + " Klick = nächstes Kit.");
+        }
+    }
+}

@@ -33,8 +33,9 @@ namespace audiosynth.Core
 
     public sealed record RecipeStep(int? Note, double? Gate, bool Accent, bool Slide, double? Velocity);
     public sealed record RecipeStepLane(bool? Enabled, IReadOnlyList<RecipeStep> Steps);
+    /// <param name="Kit">Suggested drum kit id (D21), e.g. "boom"; null keeps the current kit.</param>
     public sealed record RecipeDrums(bool? Enabled, IReadOnlyList<double>? Kick, IReadOnlyList<double>? Snare,
-        IReadOnlyList<double>? Hat, IReadOnlyList<double>? Clap);
+        IReadOnlyList<double>? Hat, IReadOnlyList<double>? Clap, string? Kit = null);
     public sealed record RecipeChords(bool? Enabled, string? Mode, double? VolumeDb);
     public sealed record RecipeNoise(bool? Enabled, string? Type, double? Amount, double? FilterHz,
         double? Movement, double? VolumeDb);
