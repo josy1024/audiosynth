@@ -40,6 +40,11 @@ also save, and a consistent English UI that shows what is off and what happened.
   Rock, Shuffle). The open hi-hat is chosen **per step** (an open-hat lane) instead of always on
   steps 3/7/11/15. **Save groove** next to *Drum Groove* stores only the 4×16 grid (plus open
   hats) under a name in `%APPDATA%\AudioSynth\grooves`; own grooves appear in the Drum Groove list.
+  - *Built in #47, proposed by Claude, josy to confirm in the PR:* on the HAT lane a click on a
+    step goes off → closed ● → open O → off (right-click still plays the drum). Old grooves and
+    presets keep their open hats on 3/7/11/15, so they sound as before. Own grooves show as
+    `★ Name` below the built-ins; 💾 Save sits right of the Drum Groove list. Groove files are
+    readable text lanes (`"hat": "x.o.x.o."`, o = open); a used name becomes `Name 2`.
 - **D26. English UI.** All app texts (buttons, labels, status bar, dialogs, the crash message
   box) are English and live in one place. Style and recipe texts stay German: they are content.
 - **D27. UI polish.** Click the status bar (or `F3`) for the last 30 messages with time.
@@ -47,6 +52,8 @@ also save, and a consistent English UI that shows what is off and what happened.
   **can still be turned**: the value changes and applies when it is switched back on. The title
   bar shows the current sound, e.g. `AudioSynth — Mein Loop 2 •` (• = changed since saved or
   opened).
+  - *Built in #48:* texts in `Core/UiText.cs`; kit names Sanft → Soft, Metall → Metal (ids stay).
+    The title name comes from Open, Apply (style), Save and Export; Empty clears it.
 
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug

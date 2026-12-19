@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using audiosynth.Core;
 
 namespace audiosynth
 {
@@ -13,7 +14,7 @@ namespace audiosynth
     /// </summary>
     public partial class KeyPlayerForm
     {
-        private const string WindowsDefaultItem = "Windows-Standard (folgt)";
+        private const string WindowsDefaultItem = UiText.WindowsDefaultOutput;
         private const string AutoHeadsetItem = "Auto"; // = first headset
 
         private ComboBox cboOutput = null!;
@@ -41,7 +42,7 @@ namespace audiosynth
             Controls.Add(cboOutput);
             cboOutput.BringToFront();
             keyTips.SetToolTip(cboOutput,
-                "Audio-Ausgang. \"Windows-Standard\" wechselt mit, wenn Windows umschaltet (z. B. Kopfhörer → Lautsprecher).");
+                UiText.OutputTip);
 
             // MIC LOOP, right of the Monitor checkbox.
             cboMonitor = new ComboBox
@@ -69,9 +70,9 @@ namespace audiosynth
         {
             FillPicker(cboMonitor, AutoHeadsetItem, synthEngine.MonitorDeviceName);
             if (cboMonitor == null) return;
-            string now = synthEngine.MonitorDeviceInUse is { } d ? $"Jetzt: {d}." : "Monitor aus.";
+            string now = synthEngine.MonitorDeviceInUse is { } d ? UiText.MonitorNow(d) : UiText.MonitorOff;
             keyTips.SetToolTip(cboMonitor,
-                $"Monitor-Ausgang: nur das Mikro, immer auf den Kopfhörer — nie über Lautsprecher. \"Auto\" = erster Kopfhörer. {now}");
+                UiText.MonitorTip(now));
         }
 
         private void FillPicker(ComboBox box, string firstItem, string current)

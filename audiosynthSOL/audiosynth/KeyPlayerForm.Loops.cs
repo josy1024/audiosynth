@@ -74,7 +74,7 @@ namespace audiosynth
                 TabStop = false
             };
             btnLoopUndo.FlatAppearance.BorderSize = 0;
-            btnLoopUndo.Click += (_, _) => UndoLastLoop();
+            btnLoopUndo.Click += (_, _) => GlobalUndo(); // one undo (D24)
             grpSequencer.Controls.Add(btnLoopUndo);
 
             BuildMicControls();
@@ -300,6 +300,11 @@ namespace audiosynth
                 if (!synthEngine.Sequencer.IsRunning) btnSeqPlayStop_Click(this, EventArgs.Empty);
             }
 
+            // A mic pass or clear is a ↶ step (D24); the bass loop shows up as a pattern change.
+            if (target == LoopTarget.MicLoop && kind == LoopCommandKind.Clear) RecordMicLoopStep("Mic loop cleared");
+            else if (target == LoopTarget.MicLoop && kind == LoopCommandKind.Toggle && !synthEngine.Groovebox.CurrentMicLoop.IsRecording)
+                RecordMicLoopStep("Mic loop pass");
+
             synthEngine.Groovebox.Enqueue(new LoopCommand { Kind = kind, Target = target, MicBars = SelectedMicBars });
 
             if (kind == LoopCommandKind.Clear)
@@ -362,9 +367,20 @@ namespace audiosynth
         /// 3 = drum ● REC (hold 1 s = clear the selected drum), Ctrl+Z = undo.</summary>
         private bool HandleLoopKeyDown(KeyEventArgs e)
         {
+            if (e.KeyCode == Keys.F3 && !e.Control && !e.Alt) // status history (D27)
+            {
+                ShowStatusHistory();
+                return true;
+            }
+            // One undo (D24): Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z; a recording loop takes back its last pass.
             if (e.Control && e.KeyCode == Keys.Z)
             {
-                UndoLastLoop();
+                if (e.Shift) GlobalRedo(); else GlobalUndo();
+                return true;
+            }
+            if (e.Control && e.KeyCode == Keys.Y)
+            {
+                GlobalRedo();
                 return true;
             }
             if (e.Control || e.Alt) return false;

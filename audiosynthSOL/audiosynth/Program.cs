@@ -49,10 +49,9 @@ namespace audiosynth
                 try
                 {
                     MessageBox.Show(
-                        "AudioSynth hatte einen Fehler und wird beendet.\n\n" +
-                        (saved ? "Deine Sitzung ist gespeichert und kommt beim nächsten Start wieder.\n\n"
-                               : "Die Sitzung konnte nicht gespeichert werden.\n\n") +
-                        (log != null ? $"Bericht: {log}" : exception.Message),
+                        Core.UiText.CrashHeadline + "\n\n" +
+                        (saved ? Core.UiText.CrashSaved : Core.UiText.CrashNotSaved) + "\n\n" +
+                        (log != null ? Core.UiText.CrashReport(log) : exception.Message),
                         "AudioSynth", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 catch (Exception) { /* no UI left to show it */ }

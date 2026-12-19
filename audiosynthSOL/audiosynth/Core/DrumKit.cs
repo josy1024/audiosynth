@@ -35,28 +35,28 @@ namespace audiosynth.Core
             ClapBursts: 3, ClapBurstMs: 10, ClapTailMs: 174, ClapBrightness: 0.55, ClapLevel: 1.0);
 
         public static readonly DrumKit Boom = new(
-            "boom", "Boom", "Tiefe, lange Kick, die stampft und schwebt.",
+            "boom", "Boom", "Deep, long kick that stomps and floats.",
             KickStartHz: 150, KickEndHz: 42, KickSweepMs: 45, KickDecayMs: 950, KickDrive: 1.3, KickClick: 0.08, KickLevel: 1.0,
             SnareToneHz: 160, SnareToneMix: 0.45, SnareRing: 0, SnareDecayMs: 260, SnareBrightness: 0.3, SnareLevel: 0.9,
             HatClosedMs: 70, HatOpenMs: 260, HatBrightness: 0.6, HatMetal: 0, HatLevel: 0.85,
             ClapBursts: 3, ClapBurstMs: 12, ClapTailMs: 230, ClapBrightness: 0.45, ClapLevel: 0.95);
 
         public static readonly DrumKit Acid = new(
-            "acid", "Acid", "Kurze, harte Kick und helle Hi-Hats für Acid und Disco.",
+            "acid", "Acid", "Short, hard kick and bright hi-hats for acid and disco.",
             KickStartHz: 270, KickEndHz: 55, KickSweepMs: 12, KickDecayMs: 300, KickDrive: 2.6, KickClick: 0.35, KickLevel: 1.0,
             SnareToneHz: 205, SnareToneMix: 0.3, SnareRing: 0, SnareDecayMs: 150, SnareBrightness: 0.55, SnareLevel: 1.0,
             HatClosedMs: 40, HatOpenMs: 180, HatBrightness: 0.85, HatMetal: 0.25, HatLevel: 1.0,
             ClapBursts: 3, ClapBurstMs: 8, ClapTailMs: 140, ClapBrightness: 0.65, ClapLevel: 1.0);
 
         public static readonly DrumKit Sanft = new(
-            "sanft", "Sanft", "Weiche Kick, Besen-Snare, leise Hi-Hats.",
+            "sanft", "Soft", "Soft kick, brush snare, quiet hi-hats.",
             KickStartHz: 140, KickEndHz: 60, KickSweepMs: 25, KickDecayMs: 260, KickDrive: 1.0, KickClick: 0.03, KickLevel: 0.85,
             SnareToneHz: 170, SnareToneMix: 0.2, SnareRing: 0, SnareDecayMs: 140, SnareBrightness: 0.15, SnareLevel: 0.7,
             HatClosedMs: 45, HatOpenMs: 150, HatBrightness: 0.4, HatMetal: 0, HatLevel: 0.6,
             ClapBursts: 2, ClapBurstMs: 14, ClapTailMs: 120, ClapBrightness: 0.3, ClapLevel: 0.7);
 
         public static readonly DrumKit Metall = new(
-            "metall", "Metall", "Klirrende Snare und blecherne Hi-Hats, wie ein Roboter.",
+            "metall", "Metal", "Clanking snare and tinny hi-hats, like a robot.",
             KickStartHz: 240, KickEndHz: 58, KickSweepMs: 10, KickDecayMs: 220, KickDrive: 3.0, KickClick: 0.45, KickLevel: 0.95,
             SnareToneHz: 330, SnareToneMix: 0.4, SnareRing: 0.5, SnareDecayMs: 180, SnareBrightness: 0.6, SnareLevel: 0.95,
             HatClosedMs: 60, HatOpenMs: 320, HatBrightness: 0.8, HatMetal: 0.7, HatLevel: 0.9,

@@ -99,6 +99,8 @@ namespace audiosynth
         public float ClapVol { get; set; } = 85f;
         public bool ClapBypassed { get; set; } = false;
         public bool[]? DrumGridFlat { get; set; }
+        /// <summary>D25: 16 open-hat flags; null (older presets) = steps 3/7/11/15.</summary>
+        public bool[]? DrumOpenHat { get; set; }
         /// <summary>Drum kit id (D21); null or unknown = "standard" (presets before the kits).</summary>
         public string? DrumKit { get; set; }
 
@@ -131,6 +133,9 @@ namespace audiosynth
         public string? MonitorDevice { get; set; }
         /// <summary>True when the crash handler wrote this session (D17); the next start says so.</summary>
         public bool Crashed { get; set; }
+        /// <summary>D27: the name in the title bar, and whether the sound changed since it was opened or saved.</summary>
+        public string? SoundName { get; set; }
+        public bool SoundChanged { get; set; }
 
         public static string DefaultPath => Path.Combine(SettingsPaths.UserDataFolder, "session.json");
 
@@ -401,13 +406,14 @@ namespace audiosynth
             p.SeqVol = Clamp(p.SeqVol, 0f, 100f, 100f);
             p.KeysVol = Clamp(p.KeysVol, 0f, 100f, 100f);
 
-            p.DrumPattern = Math.Clamp(p.DrumPattern, 0, 5);
+            p.DrumPattern = Math.Clamp(p.DrumPattern, 0, (int)DrumPatternType.Shuffle);
             p.DrumMasterVol = Clamp(p.DrumMasterVol, 0f, 100f, 80f);
             p.KickVol = Clamp(p.KickVol, 0f, 100f, 100f);
             p.SnareVol = Clamp(p.SnareVol, 0f, 100f, 80f);
             p.HatVol = Clamp(p.HatVol, 0f, 100f, 65f);
             p.ClapVol = Clamp(p.ClapVol, 0f, 100f, 85f);
             p.DrumGridFlat = Length(p.DrumGridFlat, 64);
+            p.DrumOpenHat = Length(p.DrumOpenHat, 16);
             p.DrumKit = Core.DrumKits.Find(p.DrumKit)?.Id; // unknown → null = "standard"
 
             p.ChorusWet = Clamp(p.ChorusWet, 0f, 100f, 50f);

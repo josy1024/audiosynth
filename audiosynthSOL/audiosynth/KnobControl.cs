@@ -88,6 +88,15 @@ namespace audiosynth
             set { valueFormat = value; Invalidate(); }
         }
 
+        /// <summary>Readable units (D27), e.g. <c>Core.Units.Seconds</c>; wins over <see cref="ValueFormat"/>.</summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public Func<float, string>? ValueFormatter
+        {
+            get => valueFormatter;
+            set { valueFormatter = value; Invalidate(); }
+        }
+        private Func<float, string>? valueFormatter;
+
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string Description
         {
@@ -137,7 +146,7 @@ namespace audiosynth
 
         private string FormatValueText()
         {
-            if (isBypassed) return "[BYPASSED]";
+            if (valueFormatter != null) return valueFormatter(currentValue);
             if (SnapToInteger && Math.Abs(currentValue - MathF.Round(currentValue)) > 0.01f)
             {
                 return string.Format("{0:+0.0;-0.0;0.0} st", currentValue);
@@ -148,7 +157,8 @@ namespace audiosynth
 
         private string BuildStatusText()
         {
-            string val = FormatValueText();
+            // D27: a bypassed knob still shows (and changes) its value; it applies when switched on.
+            string val = isBypassed ? $"{FormatValueText()} ({Core.UiText.BypassNote})" : FormatValueText();
             return string.IsNullOrEmpty(description)
                 ? $"{title}: {val}"
                 : $"{title}: {val} — {description}";
@@ -205,8 +215,7 @@ namespace audiosynth
                 lastMouseY = dragStartY;
             }
 
-            if (isBypassed) return;
-            int deltaY = lastMouseY - e.Y;
+            int deltaY = lastMouseY - e.Y; // D27: turning works while bypassed too
             if (InvertDirection) deltaY = -deltaY;
             lastMouseY = e.Y;
 
@@ -237,7 +246,7 @@ namespace audiosynth
         /// </summary>
         public void Nudge(int wheelDelta)
         {
-            if (isBypassed || wheelDelta == 0) return;
+            if (wheelDelta == 0) return;
             bool fineMode = (ModifierKeys & (Keys.Shift | Keys.Control)) != 0;
             int dir = wheelDelta > 0 ? 1 : -1;
             if (InvertDirection) dir = -dir;
@@ -260,11 +269,10 @@ namespace audiosynth
         protected override void OnDoubleClick(EventArgs e)
         {
             base.OnDoubleClick(e);
-            if (!isBypassed)
-            {
-                Value = defaultValue;
-            }
+            Value = defaultValue;
         }
+
+        private static Color Dim(Color c) => Color.FromArgb(c.R / 3 + 40, c.G / 3 + 40, c.B / 3 + 40);
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -278,7 +286,7 @@ namespace audiosynth
             if (w <= 0 || h <= 0) return;
 
             // 1. Draw Title Text
-            Color titleColor = isBypassed ? Color.FromArgb(165, 45, 45) : Color.FromArgb(55, 65, 80);
+            Color titleColor = isBypassed ? Color.FromArgb(140, 146, 156) : Color.FromArgb(55, 65, 80);
             using (var titleBrush = new SolidBrush(titleColor))
             using (var titleFont = new Font("Segoe UI", 7.0f, FontStyle.Bold))
             {
@@ -307,19 +315,10 @@ namespace audiosynth
                 g.DrawArc(trackPen, arcRect, startAngle, totalSweep);
             }
 
-            // 3. Active Arc or Bypassed Indicator
-            if (isBypassed)
+            // 3. Active arc; bypassed = the same arc, dimmed (D27)
+            if (currentSweep > 1f)
             {
-                // Muted red dashed bypass ring
-                using (var bypassPen = new Pen(Color.FromArgb(160, 50, 50), 2.5f))
-                {
-                    bypassPen.DashStyle = DashStyle.Dot;
-                    g.DrawArc(bypassPen, arcRect, startAngle, totalSweep);
-                }
-            }
-            else if (currentSweep > 1f)
-            {
-                using (var activePen = new Pen(ArcColor, 3.2f))
+                using (var activePen = new Pen(isBypassed ? Dim(ArcColor) : ArcColor, 3.2f))
                 {
                     activePen.StartCap = LineCap.Round;
                     activePen.EndCap = LineCap.Round;
@@ -329,15 +328,15 @@ namespace audiosynth
 
             // 4. Center Knob Cap
             var knobRect = new RectangleF(knobX, knobY, knobDiameter, knobDiameter);
-            Color topGrad = isBypassed ? Color.FromArgb(40, 30, 30) : Color.FromArgb(50, 56, 68);
-            Color btmGrad = isBypassed ? Color.FromArgb(25, 18, 18) : Color.FromArgb(22, 25, 32);
+            Color topGrad = isBypassed ? Color.FromArgb(38, 40, 46) : Color.FromArgb(50, 56, 68);
+            Color btmGrad = isBypassed ? Color.FromArgb(24, 25, 29) : Color.FromArgb(22, 25, 32);
 
             using (var knobBrush = new LinearGradientBrush(knobRect, topGrad, btmGrad, LinearGradientMode.ForwardDiagonal))
             {
                 g.FillEllipse(knobBrush, knobRect);
             }
 
-            Color borderCol = isBypassed ? Color.FromArgb(120, 45, 45) : Color.FromArgb(75, 85, 100);
+            Color borderCol = isBypassed ? Color.FromArgb(60, 64, 72) : Color.FromArgb(75, 85, 100);
             using (var borderPen = new Pen(borderCol, 1f))
             {
                 g.DrawEllipse(borderPen, knobRect);
@@ -350,17 +349,6 @@ namespace audiosynth
             float centerX = knobX + knobDiameter * 0.5f;
             float centerY = knobY + knobDiameter * 0.5f;
 
-            if (isBypassed)
-            {
-                // Draw small red "BYPASS" text across knob
-                using (var bBrush = new SolidBrush(Color.FromArgb(230, 80, 80)))
-                using (var bFont = new Font("Segoe UI", 6.5f, FontStyle.Bold))
-                {
-                    var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                    g.DrawString("BYPASS", bFont, bBrush, centerX, centerY, sf);
-                }
-            }
-            else
             {
                 float innerRadius = knobDiameter * 0.15f;
                 float outerRadius = knobDiameter * 0.44f;
@@ -370,7 +358,7 @@ namespace audiosynth
                 float p2X = centerX + outerRadius * (float)Math.Cos(angleRad);
                 float p2Y = centerY + outerRadius * (float)Math.Sin(angleRad);
 
-                using (var ptrPen = new Pen(Color.White, 2.0f))
+                using (var ptrPen = new Pen(isBypassed ? Color.FromArgb(120, 125, 135) : Color.White, 2.0f))
                 {
                     ptrPen.StartCap = LineCap.Round;
                     ptrPen.EndCap = LineCap.Round;
@@ -378,10 +366,24 @@ namespace audiosynth
                 }
             }
 
-            // 6. Value text at bottom
-            string valText = isBypassed ? "[OFF]" : FormatValueText();
+            // 5b. OFF dot (D27): a red dot at the top right of the knob, "OFF" low in the cap
+            if (isBypassed)
+            {
+                var dot = new RectangleF(knobX + knobDiameter - 5, knobY - 5, 9, 9);
+                using (var dotBrush = new SolidBrush(Color.FromArgb(220, 60, 60)))
+                    g.FillEllipse(dotBrush, dot);
+                using (var offBrush = new SolidBrush(Color.FromArgb(225, 85, 85)))
+                using (var offFont = new Font("Segoe UI", 6f, FontStyle.Bold))
+                {
+                    var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+                    g.DrawString("OFF", offFont, offBrush, centerX, centerY + knobDiameter * 0.24f, sf);
+                }
+            }
 
-            Color valColor = isBypassed ? Color.FromArgb(180, 45, 45) : Color.FromArgb(25, 32, 45);
+            // 6. Value text at bottom (dimmed when bypassed: the value stays visible)
+            string valText = FormatValueText();
+
+            Color valColor = isBypassed ? Color.FromArgb(130, 136, 146) : Color.FromArgb(25, 32, 45);
             using (var valBrush = new SolidBrush(valColor))
             using (var valFont = new Font("Segoe UI", 7.5f, FontStyle.Bold))
             {

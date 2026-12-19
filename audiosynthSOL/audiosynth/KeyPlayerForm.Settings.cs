@@ -36,7 +36,10 @@ namespace audiosynth
             if (session != null)
             {
                 ApplyPreset(session.State);
-                loaded = afterCrash ? "Nach Absturz wiederhergestellt" : "Last session restored";
+                loaded = afterCrash ? "Restored after a crash" : "Last session restored";
+                soundName = session.SoundName;
+                soundChangedForced = session.SoundChanged;
+                cleanPending = true;
             }
             else if (settings.Startup.LoadDefaultPreset && settings.DefaultPreset != null)
             {
@@ -65,6 +68,7 @@ namespace audiosynth
             string audio = synthEngine.AudioStatus;
             ShowSettingsMessage(string.IsNullOrEmpty(loaded) ? audio : $"{audio} · {loaded}", warnings);
             StartAutosave();
+            StartUndo();
         }
 
         private void ShowSettingsMessage(string message, List<string> warnings)
@@ -303,7 +307,9 @@ namespace audiosynth
                 WindowBounds = new[] { bounds.X, bounds.Y, bounds.Width, bounds.Height },
                 KeyLayout = keyLayout.ToString(),
                 OutputDevice = outputChoice,
-                MonitorDevice = monitorChoice
+                MonitorDevice = monitorChoice,
+                SoundName = soundName,
+                SoundChanged = SoundChanged,
             };
         }
 

@@ -70,7 +70,7 @@ public class Issue28FixTests : IDisposable
         Assert.Equal("mein-loop-2", second.Recipe!.Id);
         Assert.Equal("Mein Loop 2", second.Recipe.Title);
         Assert.Equal("mein-loop-3", third.Recipe!.Id);
-        Assert.Contains(second.Warnings, w => w.Contains("gab es schon"));
+        Assert.Contains(second.Warnings, w => w.Contains(UiText.AlreadyExistedMarker));
         Assert.Equal(3, Directory.GetFiles(own, "*.json").Length);
         Assert.Contains("eins", File.ReadAllText(first.FilePath!));
     }

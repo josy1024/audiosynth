@@ -28,7 +28,6 @@ namespace audiosynth
         private bool[]? engineDrumsBefore;
         private double engineRootBefore;
         private double? masterCeilingDb;
-        private readonly StyleHistory styleHistory = new();
         private string? presetBeforePreview;
         private Label lblMasterCeiling = null!;
 
@@ -61,7 +60,7 @@ namespace audiosynth
             styles.Click += (_, _) => ShowStylePopup();
             pnlStyleBar.Controls.Add(styles);
 
-            // D22: one save system in the top bar: Styles · Save · Open · Import · Export (· ↶ ↷ with #46).
+            // D22: one save system in the top bar: Styles · Save · Open · Import · Export · ↶ ↷ (D24).
             TopBarButton("💾 Save", 126, 92, SaveOwnUi, "Save the complete sound as an own recipe (📂 Open → Own).");
             TopBarButton("📂 Open", 224, 92, ShowOpenPopup, "Open a built-in or own sound, or start empty.");
             TopBarButton("⬇ Import", 322, 92, ImportRecipeUi, "Import a recipe or preset JSON from a file or the clipboard into Own.");
@@ -77,7 +76,7 @@ namespace audiosynth
             lblMasterCeiling.Location = new Point(knobMasterVol.Right + 6, knobMasterVol.Top + 32);
             lblMasterCeiling.BringToFront();
 
-            TopBarButton("↶ Style", 518, 84, ShowStyleHistory, "Go back to the sound before a style or Open.");
+            BuildUndoButtons(518);
 
             var hint = new Label
             {
@@ -105,8 +104,8 @@ namespace audiosynth
             };
             pnlPreviewCard.Controls.Add(lblPreviewText);
             btnPreviewAB = CardButton("A / B", 4, (_, _) => ToggleAB());
-            btnPreviewApply = CardButton("Übernehmen", 34, (_, _) => CommitPreviewUi());
-            btnPreviewBack = CardButton("Zurück", 64, (_, _) => RevertPreviewUi());
+            btnPreviewApply = CardButton(UiText.Apply, 34, (_, _) => CommitPreviewUi());
+            btnPreviewBack = CardButton(UiText.Back, 64, (_, _) => RevertPreviewUi());
             Controls.Add(pnlPreviewCard);
         }
 
@@ -120,23 +119,22 @@ namespace audiosynth
             if (reloadCts != null) { reloadCts.Cancel(); return false; }
             reloadCts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
             var idle = button.Text;
-            button.Text = "Abbrechen";
+            button.Text = UiText.Cancel;
             try
             {
                 var progress = new Progress<(int Done, int Total)>(pr =>
-                    button.Text = $"Abbrechen {pr.Done} / {pr.Total}");
+                    button.Text = UiText.CancelProgress(pr.Done, pr.Total));
                 var result = await RecipeDownload.ReloadAsync(
                     RecipeFolders.Default().DownloadedFolder, ct: reloadCts.Token, progress: progress);
                 MessageBox.Show(owner, result.Error != null
-                    ? "Geht nicht: " + result.Error + "\r\nMitgelieferte Rezepte gehen weiter."
-                    : $"{result.Downloaded} Rezepte geholt." +
-                      (result.Skipped.Count > 0 ? $" Übersprungen: {string.Join(", ", result.Skipped)}" : ""),
-                    "Neue Rezepte");
+                    ? UiText.DownloadFailed(result.Error)
+                    : UiText.Downloaded(result.Downloaded, string.Join(", ", result.Skipped)),
+                    UiText.NewRecipesTitle);
                 return result.Error == null && result.Downloaded > 0;
             }
             catch (OperationCanceledException)
             {
-                MessageBox.Show(owner, "Abgebrochen. Mitgelieferte Rezepte gehen weiter.", "Neue Rezepte");
+                MessageBox.Show(owner, UiText.DownloadCancelled, UiText.NewRecipesTitle);
                 return false;
             }
             finally
@@ -183,7 +181,7 @@ namespace audiosynth
             try { library = RecipeLibrary.Load(RecipeFolders.Default()); }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "Rezepte", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, ex.Message, UiText.RecipesTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             using var form = new Form
@@ -228,7 +226,7 @@ namespace audiosynth
             // P1.7: fetch new styles from the repo, right where they appear (josy 2026-12-19).
             var reload = new Button
             {
-                Text = "↻ Neue Rezepte", Location = new Point(770, 596), Size = new Size(170, 48),
+                Text = UiText.NewRecipes, Location = new Point(770, 596), Size = new Size(170, 48),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
                 BackColor = Color.FromArgb(38, 92, 64), Font = new Font("Segoe UI", 11F, FontStyle.Bold),
             };
@@ -320,7 +318,7 @@ namespace audiosynth
             previewResolved = RecipeResolver.Resolve(entry.Recipe);
             if (previewResolved.Blocked)
             {
-                MessageBox.Show(this, "Dieses Rezept ist für Kinder nicht sicher genug und wird nicht gespielt.",
+                MessageBox.Show(this, UiText.NotSafeForKids,
                     entry.Recipe.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -372,13 +370,10 @@ namespace audiosynth
 
         private void CommitPreviewUi()
         {
-            if (presetBeforePreview != null && previewEntry != null)
-            {
-                var error = styleHistory.Save(presetBeforePreview, previewEntry.Recipe.Title);
-                if (error != null) lblStatusBar.Text = "History: " + error;
-            }
+            if (previewEntry != null) undoHistory.SetNextLabel("Style: " + previewEntry.Recipe.Title); // one ↶ step (D24)
             if (!previewIsB && previewResolved != null) ToggleAB();
             recipeApplier.CommitPreview();
+            if (previewEntry != null) SetSoundName(previewEntry.Recipe.Title); // title bar (D27)
             previewFullState = null;
             pnlPreviewCard.Visible = false;
             previewEntry = null;
@@ -395,55 +390,6 @@ namespace audiosynth
             pnlPreviewCard.Visible = false;
             previewEntry = null;
             previewIsB = false;
-        }
-
-        private void ShowStyleHistory()
-        {
-            var entries = styleHistory.Entries();
-            if (entries.Count == 0)
-            {
-                MessageBox.Show(this, "Noch keine Style-History.", "↶ Style");
-                return;
-            }
-            using var form = new Form
-            {
-                Text = "↶ Style — zurück zu",
-                Size = new Size(420, 80 + entries.Count * 44),
-                StartPosition = FormStartPosition.CenterParent,
-                BackColor = Color.FromArgb(20, 25, 34),
-            };
-            for (var i = entries.Count - 1; i >= 0; i--)
-            {
-                var entry = entries[i];
-                var b = new Button
-                {
-                    Text = $"{entry.Time:HH:mm} · vor {entry.BeforeStyle}",
-                    Location = new Point(16, 16 + (entries.Count - 1 - i) * 44),
-                    Size = new Size(372, 38), FlatStyle = FlatStyle.Flat,
-                    ForeColor = Color.White, BackColor = Color.FromArgb(52, 64, 96),
-                    Font = new Font("Segoe UI", 11F, FontStyle.Bold), TabStop = false,
-                };
-                b.Click += (_, _) =>
-                {
-                    var json = styleHistory.LoadStateJson(entry);
-                    if (json != null)
-                    {
-                        var preset = System.Text.Json.JsonSerializer.Deserialize<GrooveboxPreset>(
-                            json, PresetManager.JsonOptions);
-                        if (preset != null)
-                        {
-                            var master = knobMasterVol.Value;
-                            ApplyPreset(preset);
-                            knobMasterVol.Value = master; // D17
-                            masterCeilingDb = null;
-                            ApplyMasterCeiling();
-                        }
-                    }
-                    form.Close();
-                };
-                form.Controls.Add(b);
-            }
-            form.ShowDialog(this);
         }
 
         private void OwnStart()
@@ -551,7 +497,7 @@ namespace audiosynth
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            var renamed = result.Warnings.FirstOrDefault(w => w.Contains("gab es schon"));
+            var renamed = result.Warnings.FirstOrDefault(w => w.Contains(UiText.AlreadyExistedMarker));
             lblStatusBar.Text = renamed ?? $"Imported \"{result.Recipe!.Title}\": now in 📂 Open → Own.";
             StartPreview(new RecipeLibraryEntry(result.Recipe!, RecipeSource.Own,
                 result.FilePath!, result.Warnings, Array.Empty<RecipeSource>()));
@@ -592,9 +538,12 @@ namespace audiosynth
                     takenIds: TakenRecipeIds(), fullState: CaptureCurrentPreset(title));
             }
             catch (Exception ex) { result = new RecipeImportResult(false, null, null, Array.Empty<string>(), new[] { ex.Message }); }
-            var renamed = result.Warnings.FirstOrDefault(w => w.Contains("gab es schon"));
+            var renamed = result.Warnings.FirstOrDefault(w => w.Contains(UiText.AlreadyExistedMarker));
             if (result.Success)
+            {
                 lblStatusBar.Text = (renamed != null ? renamed + " " : "") + $"Saved \"{result.Recipe!.Title}\": in 📂 Open → Own.";
+                SetSoundName(result.Recipe!.Title);
+            }
             else
                 MessageBox.Show(this, string.Join("\r\n", result.Errors), "Not saved",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using Timer = System.Windows.Forms.Timer;
+using audiosynth.Core;
 
 namespace audiosynth
 {
@@ -103,7 +104,7 @@ namespace audiosynth
             followTimer.Stop();
             if (!FollowsWindowsDefault) return; // a picked device stays
             RestartOutput();
-            SetStatus($"Windows-Standard gewechselt — {AudioStatus}");
+            SetStatus(UiText.WindowsDefaultChanged(AudioStatus));
         }
 
         private void OnDevicesChanged()
@@ -135,7 +136,7 @@ namespace audiosynth
             var device = AudioDevices.FindOutput(name);
             if (device == null)
             {
-                SetStatus("Monitor: kein Kopfhörer gefunden — Monitor bleibt aus (keine Rückkopplung über Lautsprecher).");
+                SetStatus(UiText.MonitorNoHeadset);
                 return false;
             }
             try
@@ -147,14 +148,14 @@ namespace audiosynth
                 monitorOutput = player;
                 MonitorDeviceInUse = device.FriendlyName;
                 Groovebox.MonitorRing = ring;
-                SetStatus($"Monitor auf {device.FriendlyName}");
+                SetStatus(UiText.MonitorOn(device.FriendlyName));
                 return true;
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"Monitor output failed: {ex.Message}");
                 DisposeMonitor();
-                SetStatus($"Monitor geht nicht auf {device.FriendlyName}: {ex.Message}");
+                SetStatus(UiText.MonitorFailed(device.FriendlyName, ex.Message));
                 return false;
             }
         }

@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using audiosynth.Core;
 
 namespace audiosynth
 {
@@ -26,7 +27,7 @@ namespace audiosynth
         {
             btnSimpleToggle = new Button
             {
-                Text = "Einfach", Location = new Point(ClientSize.Width - 220, 8),
+                Text = UiText.Simple, Location = new Point(ClientSize.Width - 220, 8),
                 Size = new Size(100, 38), FlatStyle = FlatStyle.Flat,
                 ForeColor = Color.White, BackColor = Color.FromArgb(52, 64, 96),
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold), TabStop = false,
@@ -36,7 +37,7 @@ namespace audiosynth
             pnlStyleBar.Controls.Add(btnSimpleToggle);
             var ext = new Button
             {
-                Text = "Erweitert", Location = new Point(ClientSize.Width - 112, 8),
+                Text = UiText.Advanced, Location = new Point(ClientSize.Width - 112, 8),
                 Size = new Size(104, 38), FlatStyle = FlatStyle.Flat,
                 ForeColor = Color.White, BackColor = Color.FromArgb(38, 92, 64),
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold), TabStop = false,
@@ -82,12 +83,12 @@ namespace audiosynth
                 pnlSimple.Controls.Add(simpleSteps[i]);
             }
 
-            trkSimpleTempo = SimpleSlider("Tempo", 430, 60, 200, (int)knobBpm.Value,
+            trkSimpleTempo = SimpleSlider(UiText.Tempo, 430, 60, 200, (int)knobBpm.Value,
                 v => { knobBpm.Value = v; });
-            trkSimpleKlang = SimpleSlider("Klang", 510, 0, Core.SimpleScale.Steps,
+            trkSimpleKlang = SimpleSlider(UiText.Sound, 510, 0, Core.SimpleScale.Steps,
                 Core.SimpleScale.ToPosition(knobCutoff.Value),
                 v => { knobCutoff.Value = (float)Core.SimpleScale.ToHz(v); });
-            trkSimpleVolume = SimpleSlider("Lautstärke", 590, 0, 100, (int)knobMasterVol.Value,
+            trkSimpleVolume = SimpleSlider(UiText.Volume, 590, 0, 100, (int)knobMasterVol.Value,
                 v => { knobMasterVol.Value = v; });
 
             Controls.Add(pnlSimple);
