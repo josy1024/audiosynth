@@ -159,6 +159,11 @@ Each phase is shippable on its own.
   history (#22, last 10 states, ↶ Style button + list); Ctrl+Z stays loop
   undo, no extra key. Preview starts immediately with auto-play. Kids
   master ceiling is shown at the MASTER knob.
+- **D20. #28 decisions.** *(josy, 2026-12-19.)* Saving or importing an own
+  recipe with an id that is already used (own or shipped) never overwrites:
+  it is saved as `<id>-2`, title "<Titel> 2", and so on. The style popup
+  shows 15 cards per page with ◀ ▶ page buttons, still no scrolling (D18).
+  Rules for all agents live in `AGENTS.md`.
 
 ## Open Questions
 

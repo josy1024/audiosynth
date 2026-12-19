@@ -194,6 +194,8 @@ namespace audiosynth
 
         /// <summary>Style popup with picture cards (Josef, 2026-12-19: no scrolling).
         /// Kids green, beginner blue, own recipes after. Click closes and previews.</summary>
+        private const int StylesPerPage = 15;
+
         private void ShowStylePopup()
         {
             RecipeLibrary library;
@@ -216,32 +218,77 @@ namespace audiosynth
                 ForeColor = Color.White, Font = new Font("Segoe UI", 22F, FontStyle.Bold),
             };
             form.Controls.Add(title);
-            for (var i = 0; i < library.Entries.Count; i++)
+            // Pages ◀ ▶ with 15 cards each, still no scrolling (josy, #28).
+            var cards = new System.Collections.Generic.List<Button>();
+            var pageCount = Math.Max(1, (library.Entries.Count + StylesPerPage - 1) / StylesPerPage);
+            var page = 0;
+            var btnPrev = new Button { Text = "◀", Location = new Point(24, 596), Size = new Size(90, 48) };
+            var btnNext = new Button { Text = "▶", Location = new Point(950, 596), Size = new Size(90, 48) };
+            var lblPage = new Label
             {
-                var entry = library.Entries[i];
-                var kids = entry.Recipe.Intent.Audience == "kids";
-                var bpm = entry.Recipe.Music?.Bpm;
-                var card = new Button
-                {
-                    Text = $"{entry.Recipe.Title}\r\n{(bpm != null ? bpm.Value.ToString("0") + " BPM" : "")} · {entry.SourceLabel}",
-                    Location = new Point(24 + (i % 5) * 208, 72 + (i / 5) * 168),
-                    Size = new Size(196, 156),
-                    FlatStyle = FlatStyle.Flat,
-                    ForeColor = Color.White,
-                    BackColor = kids ? Color.FromArgb(30, 77, 51) : Color.FromArgb(38, 54, 92),
-                    Font = new Font("Segoe UI", 12F, FontStyle.Bold),
-                    TabStop = false,
-                };
-                card.FlatAppearance.BorderSize = 0;
-                card.Image = StyleCardImage(entry.Id);
-                card.TextImageRelation = TextImageRelation.ImageAboveText;
-                card.Click += (_, _) => { form.DialogResult = DialogResult.OK; form.Close(); StartPreview(entry); };
-                form.Controls.Add(card);
+                AutoSize = false, Location = new Point(120, 606), Size = new Size(824, 32),
+                TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.FromArgb(159, 179, 200),
+                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+            };
+            foreach (var nav in new[] { btnPrev, btnNext })
+            {
+                nav.FlatStyle = FlatStyle.Flat;
+                nav.ForeColor = Color.White;
+                nav.BackColor = Color.FromArgb(52, 64, 96);
+                nav.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+                nav.TabStop = false;
+                nav.FlatAppearance.BorderSize = 0;
+                nav.Visible = pageCount > 1;
+                form.Controls.Add(nav);
             }
+            lblPage.Visible = pageCount > 1;
+            form.Controls.Add(lblPage);
+
+            void ShowPage(int newPage)
+            {
+                page = Math.Clamp(newPage, 0, pageCount - 1);
+                foreach (var old in cards)
+                {
+                    form.Controls.Remove(old);
+                    old.Image?.Dispose(); // #28 GDI
+                    old.Dispose();
+                }
+                cards.Clear();
+                var first = page * StylesPerPage;
+                for (var i = first; i < Math.Min(library.Entries.Count, first + StylesPerPage); i++)
+                {
+                    var entry = library.Entries[i];
+                    var slot = i - first;
+                    var kids = entry.Recipe.Intent.Audience == "kids";
+                    var bpm = entry.Recipe.Music?.Bpm;
+                    var card = new Button
+                    {
+                        Text = $"{entry.Recipe.Title}\r\n{(bpm != null ? bpm.Value.ToString("0") + " BPM" : "")} · {entry.SourceLabel}",
+                        Location = new Point(24 + (slot % 5) * 208, 72 + (slot / 5) * 168),
+                        Size = new Size(196, 156),
+                        FlatStyle = FlatStyle.Flat,
+                        ForeColor = Color.White,
+                        BackColor = kids ? Color.FromArgb(30, 77, 51) : Color.FromArgb(38, 54, 92),
+                        Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                        TabStop = false,
+                    };
+                    card.FlatAppearance.BorderSize = 0;
+                    card.Image = StyleCardImage(entry.Id);
+                    card.TextImageRelation = TextImageRelation.ImageAboveText;
+                    card.Click += (_, _) => { form.DialogResult = DialogResult.OK; form.Close(); StartPreview(entry); };
+                    cards.Add(card);
+                    form.Controls.Add(card);
+                }
+                lblPage.Text = $"Seite {page + 1} von {pageCount}";
+                btnPrev.Enabled = page > 0;
+                btnNext.Enabled = page < pageCount - 1;
+            }
+            btnPrev.Click += (_, _) => ShowPage(page - 1);
+            btnNext.Click += (_, _) => ShowPage(page + 1);
+            ShowPage(0);
             form.FormClosed += (_, _) =>
             {
-                foreach (Control c in form.Controls)
-                    if (c is Button b) b.Image?.Dispose(); // #28 GDI
+                foreach (var c in cards) c.Image?.Dispose(); // #28 GDI
             };
             ClickFlash.Attach(form);
             form.ShowDialog(this);
@@ -482,15 +529,27 @@ namespace audiosynth
                 return;
             }
             if (string.IsNullOrWhiteSpace(json)) return;
-            var result = RecipeImport.ImportJson(json, RecipeFolders.Default().OwnFolder);
+            RecipeImportResult result;
+            try { result = RecipeImport.ImportJson(json, RecipeFolders.Default().OwnFolder, TakenRecipeIds()); }
+            catch (Exception ex) { result = new RecipeImportResult(false, null, null, Array.Empty<string>(), new[] { ex.Message }); }
             if (!result.Success)
             {
                 MessageBox.Show(this, string.Join("\r\n", result.Errors), "Import geht nicht",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            var renamed = result.Warnings.FirstOrDefault(w => w.Contains("gab es schon"));
+            if (renamed != null) lblStatusBar.Text = renamed;
             StartPreview(new RecipeLibraryEntry(result.Recipe!, RecipeSource.Own,
                 result.FilePath!, result.Warnings, Array.Empty<RecipeSource>()));
+        }
+
+        /// <summary>Ids of all styles (shipped, examples, own), so an own recipe never
+        /// replaces or hides one of them (#28: auto-number instead).</summary>
+        private static System.Collections.Generic.IEnumerable<string> TakenRecipeIds()
+        {
+            try { return RecipeLibrary.Load(RecipeFolders.Default()).Entries.Select(e => e.Id).ToList(); }
+            catch (Exception) { return Array.Empty<string>(); }
         }
 
         private string PromptText(string label, string initial)
@@ -524,10 +583,16 @@ namespace audiosynth
                 null,
                 (int)Math.Round(69 + 12 * Math.Log2(synthEngine.Sequencer.BaseRootFrequency / 440.0)),
                 grooveboxState.Patterns.Scale);
-            var result = RecipeImport.SaveOwn(title, explanation, grooveboxState,
-                RecipeFolders.Default().OwnFolder, enginePatterns: enginePatterns);
+            RecipeImportResult result;
+            try
+            {
+                result = RecipeImport.SaveOwn(title, explanation, grooveboxState,
+                    RecipeFolders.Default().OwnFolder, enginePatterns: enginePatterns, takenIds: TakenRecipeIds());
+            }
+            catch (Exception ex) { result = new RecipeImportResult(false, null, null, Array.Empty<string>(), new[] { ex.Message }); }
+            var renamed = result.Warnings.FirstOrDefault(w => w.Contains("gab es schon"));
             MessageBox.Show(this, result.Success
-                ? $"Gespeichert: {result.FilePath}\r\nSteht jetzt im Style-Popup."
+                ? (renamed != null ? renamed + "\r\n" : "") + $"Gespeichert: {result.FilePath}\r\nSteht jetzt im Style-Popup."
                 : string.Join("\r\n", result.Errors),
                 "Eigenes Rezept", MessageBoxButtons.OK,
                 result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
