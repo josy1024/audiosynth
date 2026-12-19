@@ -8,7 +8,7 @@
 * Phase 1 Sound Recipes: DONE in code (P1.0-P1.8), kids test open
 * Phase 2 Sound enablers: reverb, noise, delay, HIGH Vox, FM metal, **natural drums** (one "Natural" knob, 0 = today's sound, D28)
 * Phase 3 Loops+: more mic loops, save/load loop audio, mix WAV export (#55, #56)
-* Phase 4 GUI finish: ~~BPM to MASTER~~ done (#63), scope/spectrum normalize (#54), transport, dark, 150%, UI leftovers (recent sounds, shorter footer help, debug log file)
+* Phase 4 GUI finish: ~~BPM to MASTER~~ done (#63), ~~scope/spectrum normalize~~ done (#54), transport, dark, 150%, UI leftovers (recent sounds, shorter footer help, debug log file)
 * ~~Bug first: audio output headset (#52)~~ fixed in #59
 * Later only if needed: text AI, voice, MCP (D15)
 
@@ -17,7 +17,7 @@
 * Phase 1 DONE: Q1 note offsets, Q2 three sources own>downloaded>bundled, Q3 style popup D18 no scroll, Q4 German first, Q5 open JSON external, Q6 MCP later, D15 creativity/AI maybe unnecessary, D17 master preserved, D19 preview immediate/history, D20 number suffix/clipboard choice/smaller cards, D21 drum kits
 * Phase 2: reverb 12/12, noise 6, delay 6, HIGH Vox 4, FM metal 2; each removes fallback, resolver test. Natural drums (D28): velocity/accent/ghosts, per-hit variation, Feel knob, click-free re-trigger, real filters, 808 hat, snare/kick/clap detail, stereo + room, drum bus + sidechain; all behind one "Natural" amount, 0 = today's sound (D21 golden tests stay)
 * Phase 3: more mic loops, save/load loop audio, mix WAV export #55 #56; HIGH Vox grilling Q2-Q4 open
-* Phase 4: BPM to MASTER done (#63, next to MASTER in the mixer row), scope/spectrum normalize #54, GUI split/transport/dark/150%; UI cleanup D22-D27 done (#45-#48), left: recent sounds, shorter footer help (the `?` dialog has it), debug log file
+* Phase 4: BPM to MASTER done (#63, next to MASTER in the mixer row), scope/spectrum normalize done (#54), GUI split/transport/dark/150%; UI cleanup D22-D27 done (#45-#48), left: recent sounds, shorter footer help (the `?` dialog has it), debug log file
 * Phase 5 optional: text AI, voice push-to-talk, MCP read/propose, only if playing alone not fun
 
 ## Now (Needs Fix / In Progress)
