@@ -171,7 +171,7 @@ namespace audiosynth
                 var bpm = entry.Recipe.Music?.Bpm;
                 var card = new Button
                 {
-                    Text = $"{StyleEmoji(entry.Id)}\r\n{entry.Recipe.Title}\r\n{(bpm != null ? bpm.Value.ToString("0") + " BPM" : "")} · {entry.SourceLabel}",
+                    Text = $"{entry.Recipe.Title}\r\n{(bpm != null ? bpm.Value.ToString("0") + " BPM" : "")} · {entry.SourceLabel}",
                     Location = new Point(24 + (i % 4) * 258, 72 + (i / 4) * 218),
                     Size = new Size(242, 202),
                     FlatStyle = FlatStyle.Flat,
@@ -181,6 +181,8 @@ namespace audiosynth
                     TabStop = false,
                 };
                 card.FlatAppearance.BorderSize = 0;
+                card.Image = StyleCardImage(entry.Id);
+                card.TextImageRelation = TextImageRelation.ImageAboveText;
                 card.Click += (_, _) => { form.DialogResult = DialogResult.OK; form.Close(); StartPreview(entry); };
                 form.Controls.Add(card);
             }
