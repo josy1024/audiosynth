@@ -75,7 +75,8 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
 - [x] **Foundation (P1.0, #6):** spec, open JSON schema and 12 style recipes in `recipes/style/` (kids first, then beginner) in the repo, CI validates every recipe against the schema
 - [x] **Architecture frame (P1.0b, #7):** GrooveboxState as single truth, parameter registry with stable addresses, commands + snapshot/undo as the only change path, capability set, versioned formats with golden files; cutoff knob as proof slice
 - [x] **Recipe model + library (P1.1, P1.2):** loading and validation (clamp/fold with warnings), library with three sources (bundled / AppData cache / own, own wins), bundled recipes ship next to the exe
-- [ ] **Resolver + apply (P1.3–P1.4):** capability resolver with fallbacks ([docs/sound-recipe-fallbacks.md](docs/sound-recipe-fallbacks.md)), apply path with preview A/B, next bar, preserve, safety, undo
+- [x] **Resolver (P1.3):** capability resolver with fallbacks ([docs/sound-recipe-fallbacks.md](docs/sound-recipe-fallbacks.md)), substitution report with kids/beginner texts, all 12 style recipes resolve, none blocked
+- [ ] **Apply (P1.4):** apply path with preview A/B, next bar, preserve, safety, undo
 - [ ] **Style bar (P1.5):** the 12 style recipes as buttons on top, always visible, collapsible (D12), offline and instant, preview card with explanation and try-next tips
 - [ ] **Open JSON import:** recipes generated externally (chat, script, agent) import through the same validation, preview and undo; own recipes in `%AppData%/AudioSynth/recipes/`, Git refresh into an AppData cache (D11, D14)
 - [ ] **Sound enablers by recipe impact:** one-knob reverb (12/12 recipes), noise lane (6), delay (6), HIGH pling voice before full Vox (4), FM metal (2)

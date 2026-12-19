@@ -23,6 +23,10 @@ namespace audiosynth.Core
             Capability.Drums, Capability.Chords, Capability.Chorus,
         };
 
+        /// <summary>Current capabilities as wire names, for the recipe resolver.</summary>
+        public static IReadOnlySet<string> WireNames { get; } =
+            new HashSet<string>(System.Linq.Enumerable.Select(Current, WireName));
+
         /// <summary>Wire names as used in recipe JSON (<c>requires</c>).</summary>
         public static string WireName(Capability capability) => capability switch
         {
