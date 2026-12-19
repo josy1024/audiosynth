@@ -40,7 +40,14 @@ namespace audiosynth
 
     public sealed class ToolsSettings
     {
+        /// <summary>Explicit JsonConfigEditor.exe; empty = bundled or downloaded (see <see cref="ConfigEditorTool"/>).</summary>
         public string ConfigEditorPath { get; set; } = "";
+        /// <summary>json-config-editor release loaded from GitHub on demand (pinned, like PraxisRecorder).</summary>
+        public string ConfigEditorVersion { get; set; } = "0.4.6";
+        /// <summary>SHA256 of the release zip; a download that does not match is discarded.</summary>
+        public string ConfigEditorSha256 { get; set; } = "a0335031ce000cda997a07bfb996f541fb0986b7b5e74af55fc7a53b6655ce38";
+        /// <summary>false = never download (IT); then only a bundled editor or the text editor.</summary>
+        public bool AllowDownload { get; set; } = true;
     }
 
     /// <summary>App behavior on this PC. Sound state lives in <see cref="GrooveboxPreset"/>.</summary>
@@ -82,6 +89,8 @@ namespace audiosynth
             Tools ??= new();
             Audio.OutputDeviceName ??= "";
             Tools.ConfigEditorPath ??= "";
+            Tools.ConfigEditorVersion ??= "";
+            Tools.ConfigEditorSha256 ??= "";
 
             int octave = Math.Clamp(Startup.StartOctaveOffset, -3, 4);
             if (octave != Startup.StartOctaveOffset)
