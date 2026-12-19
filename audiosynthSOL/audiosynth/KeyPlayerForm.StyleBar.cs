@@ -28,6 +28,7 @@ namespace audiosynth
         private bool[]? engineDrumsBefore;
         private double engineRootBefore;
         private double? masterCeilingDb;
+        private Label lblMasterCeiling = null!;
 
         private void BuildStyleBar()
         {
@@ -83,6 +84,15 @@ namespace audiosynth
             };
             save.Click += (_, _) => SaveOwnUi();
             pnlStyleBar.Controls.Add(save);
+
+            lblMasterCeiling = new Label
+            {
+                Text = "", ForeColor = Color.Orange, AutoSize = true,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            };
+            knobMasterVol.Parent?.Controls.Add(lblMasterCeiling);
+            lblMasterCeiling.Location = new Point(knobMasterVol.Left, knobMasterVol.Bottom + 2);
+            lblMasterCeiling.BringToFront();
 
             var hint = new Label
             {
@@ -332,6 +342,9 @@ namespace audiosynth
 
         private void ApplyMasterCeiling()
         {
+            if (lblMasterCeiling != null)
+                lblMasterCeiling.Text = masterCeilingDb != null
+                    ? $"Kids-Deckel {masterCeilingDb.Value:0} dB" : "";
             var user = knobMasterVol.Value / 100.0;
             var ceiling = masterCeilingDb is { } db ? Math.Pow(10, db / 20.0) : 1.0;
             synthEngine.Groovebox.MasterVolume = (float)Math.Min(user, ceiling);
