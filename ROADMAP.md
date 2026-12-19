@@ -6,7 +6,7 @@
 
 ## Phases at a glance (for Claude + Muse)
 * Phase 1 Sound Recipes: DONE in code (P1.0-P1.8), kids test open
-* Phase 2 Sound enablers: reverb, noise, delay, HIGH pling, FM metal
+* Phase 2 Sound enablers: reverb, noise, delay, HIGH Vox, FM metal
 * Phase 3 Loops+: more mic loops, save/load loop audio, mix WAV export (#55, #56)
 * Phase 4 GUI finish: BPM to MASTER (#53), scope/spectrum normalize (#54), transport, dark, 150%
 * Bug first: audio output headset (#52)
@@ -15,7 +15,7 @@
 
 ## Phases in detail (grilled)
 * Phase 1 DONE: Q1 note offsets, Q2 three sources own>downloaded>bundled, Q3 style popup D18 no scroll, Q4 German first, Q5 open JSON external, Q6 MCP later, D15 creativity/AI maybe unnecessary, D17 master preserved, D19 preview immediate/history, D20 number suffix/clipboard choice/smaller cards, D21 drum kits
-* Phase 2: reverb 12/12, noise 6, delay 6, HIGH pling 4, FM metal 2; each removes fallback, resolver test
+* Phase 2: reverb 12/12, noise 6, delay 6, HIGH Vox 4, FM metal 2; each removes fallback, resolver test
 * Phase 3: more mic loops, save/load loop audio, mix WAV export #55 #56; HIGH Vox grilling Q2-Q4 open
 * Phase 4: BPM to MASTER #53, scope/spectrum normalize #54, GUI split/transport/dark/150%
 * Phase 5 optional: text AI, voice push-to-talk, MCP read/propose, only if playing alone not fun
@@ -95,7 +95,7 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
 - [x] **Apply (P1.4):** apply path with preview A/B, next bar, preserve, safety, undo (core; engine/UI binding with the style bar in P1.5)
 - [x] **Style bar + preview (P1.5, #13):** style bar at top, preview card A/B, apply/back, engine binding
 - [x] **Open JSON import (P1.6, P1.7):** recipes generated externally (chat, script, agent) import through the same validation, preview and undo; own recipes in `%AppData%/AudioSynth/recipes/`, Git refresh into an AppData cache on explicit click, progress/cancel/30s timeout (D11, D14). Phase 1 done in code; kids test with a real child still open (P1.8)
-- [ ] **Sound enablers by recipe impact:** one-knob reverb (12/12 recipes), noise lane (6), delay (6), HIGH pling voice before full Vox (4), FM metal (2)
+- [ ] **Sound enablers by recipe impact:** one-knob reverb (12/12 recipes), noise lane (6), delay (6), HIGH Vox voice before full Vox (4), FM metal (2)
 - [ ] **Later, only if playing alone does not deliver the fun:** built-in text AI, voice push-to-talk and MCP as thin adapters producing the same recipe JSON (D14–D16)
 
 ### v0.4.1 — HIGH Vox Lane
