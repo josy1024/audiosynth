@@ -110,6 +110,12 @@ namespace audiosynth
 
         private void OnDevicesChanged()
         {
+            // A device came back or changed (e.g. the driver was restarted): retry a broken output now (#75).
+            if (recovering)
+            {
+                retryAttempt = 0;
+                TryRecover();
+            }
             // Headset plugged in or out: the monitor finds its device again.
             if (monitorEnabled && MonitorDeviceInUse != AudioDevices.PickMonitorDevice(AudioDevices.OutputNames(), MonitorDeviceName))
                 UpdateMonitor();
@@ -217,7 +223,7 @@ namespace audiosynth
             {
                 Debug.WriteLine($"Audio output failed to start: {ex}");
                 output = null;
-                SetStatus("Audio unavailable — retrying…");
+                SetStatus(ex is AudioOutputException ? ex.Message : "Audio unavailable — retrying…");
                 BeginRecovery();
             }
         }
@@ -225,46 +231,59 @@ namespace audiosynth
         private IWavePlayer CreateOutput(out string status)
         {
             var source = new VisualizationSampleProvider(Groovebox, viewer, spectrumViewer);
-            IWavePlayer player;
-            try
+            var device = FindDevice(Options.OutputDeviceName, out string? deviceNote);
+            // The device the mix must play on, by name, so the WaveOut fallback opens the same one (#75).
+            var target = device ?? DefaultDevice();
+            string targetName = target?.FriendlyName ?? "";
+
+            var player = OutputChain.Open(targetName,
+                () =>
+                {
+                    var wasapi = target != null
+                        ? new WasapiOut(target, AudioClientShareMode.Shared, true, Options.LatencyMs)
+                        : new WasapiOut(AudioClientShareMode.Shared, true, Options.LatencyMs);
+                    try { wasapi.Init(source); }
+                    catch { wasapi.Dispose(); throw; }
+                    return wasapi;
+                },
+                number =>
+                {
+                    var waveOut = new WaveOutEvent { DeviceNumber = number, DesiredLatency = FallbackLatencyMs, NumberOfBuffers = 3 };
+                    try { waveOut.Init(source); }
+                    catch { waveOut.Dispose(); throw; }
+                    return waveOut;
+                },
+                AudioDevices.WaveOutNames(), out var wasapiFailure);
+
+            string where = targetName.Length > 0 ? $" on {targetName}" : "";
+            if (wasapiFailure == null)
             {
-                var device = FindDevice(Options.OutputDeviceName, out string? deviceNote);
-                var wasapi = device != null
-                    ? new WasapiOut(device, AudioClientShareMode.Shared, true, Options.LatencyMs)
-                    : new WasapiOut(AudioClientShareMode.Shared, true, Options.LatencyMs);
-                try
-                {
-                    wasapi.Init(source);
-                }
-                catch
-                {
-                    wasapi.Dispose();
-                    throw;
-                }
-                player = wasapi;
-                string where = device != null ? $" on {device.FriendlyName}" : "";
                 status = $"Audio: WASAPI {Options.LatencyMs} ms, {Options.SampleRateHz / 1000.0:0.#} kHz{where}{deviceNote}";
             }
-            catch (Exception ex)
+            else
             {
-                Debug.WriteLine($"WASAPI unavailable, falling back to WaveOut: {ex.Message}");
-                var waveOut = new WaveOutEvent { DesiredLatency = FallbackLatencyMs, NumberOfBuffers = 3 };
-                try
-                {
-                    waveOut.Init(source);
-                }
-                catch
-                {
-                    waveOut.Dispose();
-                    throw;
-                }
-                player = waveOut;
-                status = $"Audio: fallback WaveOut {FallbackLatencyMs} ms (WASAPI failed: {ex.Message})";
+                Debug.WriteLine($"WASAPI unavailable, fell back to WaveOut: {wasapiFailure.Message}");
+                status = $"Audio: fallback WaveOut {FallbackLatencyMs} ms{where} (WASAPI failed: {OutputChain.Describe(wasapiFailure)}){deviceNote}";
             }
 
             player.PlaybackStopped += OnPlaybackStopped;
             player.Play();
             return player;
+        }
+
+        /// <summary>The Windows default output (console role), or null if Windows cannot say.</summary>
+        private static MMDevice? DefaultDevice()
+        {
+            try
+            {
+                var enumerator = new MMDeviceEnumerator(); // #52: do not dispose, device must stay alive for WasapiOut
+                return enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Console);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Default device lookup failed: {ex.Message}");
+                return null;
+            }
         }
 
         /// <summary>Find an active output device by name (exact first, then partial, case-insensitive). Empty name = Windows default.</summary>
@@ -327,6 +346,7 @@ namespace audiosynth
             {
                 Debug.WriteLine($"Audio recovery attempt {retryAttempt} failed: {ex.Message}");
                 output = null;
+                if (ex is AudioOutputException && ex.Message != AudioStatus) SetStatus(ex.Message);
                 ScheduleRetry();
             }
         }
