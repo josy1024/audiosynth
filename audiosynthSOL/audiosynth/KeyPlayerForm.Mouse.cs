@@ -75,12 +75,5 @@ namespace audiosynth
             }
             UpdateStepButtonAppearance(index, index == synthEngine.Groovebox.ActiveStepIndex);
         }
-
-        private void MarkDrumPatternCustom()
-        {
-            isApplyingPreset = true;
-            cboDrumPattern.SelectedIndex = (int)DrumPatternType.Custom;
-            isApplyingPreset = false;
-        }
     }
 }

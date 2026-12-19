@@ -19,7 +19,14 @@ namespace audiosynth
         Breakbeat = 2,
         HalfTime = 3,
         Minimal = 4,
-        Custom = 5
+        Custom = 5,
+        // D25 (#47): more built-in grooves. After Custom, so saved presets keep their numbers.
+        Disco = 6,
+        HipHop = 7,
+        Reggaeton = 8,
+        Techno = 9,
+        Rock = 10,
+        Shuffle = 11
     }
 
     /// <summary>
@@ -102,6 +109,17 @@ namespace audiosynth
         // 4 instruments x 16 steps PO-32 editable grid
         private readonly bool[,] stepGrid = new bool[4, 16];
 
+        /// <summary>D25: the hi-hat on this step plays open. Default = steps 3/7/11/15 (the sound before 0.4).</summary>
+        private readonly bool[] openHat = DefaultOpenHats();
+
+        /// <summary>The open hats every groove had before D25: the off-beats 3, 7, 11, 15.</summary>
+        public static bool[] DefaultOpenHats()
+        {
+            var lane = new bool[16];
+            for (int s = 0; s < 16; s++) lane[s] = s % 4 == 2;
+            return lane;
+        }
+
         // --- Kick Voice State ---
         private double kickPhase;
         private double kickCurrentFreq;
@@ -134,6 +152,8 @@ namespace audiosynth
         public void LoadPatternPreset(DrumPatternType preset)
         {
             Array.Clear(stepGrid, 0, stepGrid.Length);
+            Array.Copy(DefaultOpenHats(), openHat, 16);
+            if (LoadNewGroove(preset)) return;
             for (int s = 0; s < 16; s++)
             {
                 switch (preset)
@@ -173,6 +193,49 @@ namespace audiosynth
                         break;
                 }
             }
+        }
+
+        /// <summary>D25 grooves, written as 16 steps per lane: x = hit, o = open hat (hat lane only).</summary>
+        private bool LoadNewGroove(DrumPatternType preset)
+        {
+            var (kick, snare, hat, clap) = preset switch
+            {
+                DrumPatternType.Disco => ("x...x...x...x...", "....x.......x...", "x.o.x.o.x.o.x.o.", "....x.......x..."),
+                DrumPatternType.HipHop => ("x......x..x.....", "....x.......x...", "x.x.x.x.x.x.x.o.", "................"),
+                DrumPatternType.Reggaeton => ("x...x...x...x...", "...x..x....x..x.", "x.x.x.x.x.x.x.x.", "................"),
+                DrumPatternType.Techno => ("x...x...x...x...", "................", "..o...o...o...o.", "....x.......x..."),
+                DrumPatternType.Rock => ("x.......x.x.....", "....x.......x...", "x.x.x.x.x.x.x.o.", "................"),
+                DrumPatternType.Shuffle => ("x.......x..x....", "....x.......x...", "x..xx..xx..xx..x", "................"),
+                _ => (null as string, "", "", ""),
+            };
+            if (kick == null) return false;
+            for (int s = 0; s < 16; s++)
+            {
+                stepGrid[(int)DrumInstrument.Kick, s] = kick[s] == 'x';
+                stepGrid[(int)DrumInstrument.Snare, s] = snare[s] == 'x';
+                stepGrid[(int)DrumInstrument.HiHat, s] = hat[s] is 'x' or 'o';
+                stepGrid[(int)DrumInstrument.Clap, s] = clap[s] == 'x';
+                openHat[s] = hat[s] == 'o';
+            }
+            return true;
+        }
+
+        /// <summary>D25: does the hi-hat on this step play open?</summary>
+        public bool IsOpenHat(int step) => step is >= 0 and < 16 && openHat[step];
+
+        public void SetOpenHat(int step, bool open)
+        {
+            if (step < 0 || step >= 16) return;
+            openHat[step] = open;
+            _pattern = DrumPatternType.Custom;
+        }
+
+        public bool[] ExportOpenHats() => (bool[])openHat.Clone();
+
+        /// <summary>Null (presets before D25) = the old open hats on steps 3/7/11/15, so they sound as before.</summary>
+        public void ImportOpenHats(bool[]? lane)
+        {
+            Array.Copy(lane is { Length: 16 } ? lane : DefaultOpenHats(), openHat, 16);
         }
 
         public bool GetStep(DrumInstrument inst, int step)
@@ -251,7 +314,7 @@ namespace audiosynth
             int s = stepIndex & 15;
             if (stepGrid[(int)DrumInstrument.Kick, s]) TriggerKick();
             if (stepGrid[(int)DrumInstrument.Snare, s]) TriggerSnare();
-            if (stepGrid[(int)DrumInstrument.HiHat, s]) TriggerHat(isOpen: (s % 4 == 2));
+            if (stepGrid[(int)DrumInstrument.HiHat, s]) TriggerHat(isOpen: openHat[s]);
             if (stepGrid[(int)DrumInstrument.Clap, s]) TriggerClap();
         }
 

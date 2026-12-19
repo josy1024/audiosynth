@@ -79,6 +79,7 @@ namespace audiosynth
             BuildStyleBar();
             BuildSimpleMode();
             BuildDrumKitControls();
+            BuildGrooveSaveButton();
             BuildAudioPickers();
             ClickFlash.Attach(this);
             ApplyAcidKnobsToEngine();
@@ -144,18 +145,6 @@ namespace audiosynth
             cboSub2Wave.SelectedIndex = 0;
         }
 
-        private void PopulateDrumPatternComboBox()
-        {
-            cboDrumPattern.Items.Clear();
-            cboDrumPattern.Items.Add("House (4-on-Floor)");
-            cboDrumPattern.Items.Add("Acid / Electro");
-            cboDrumPattern.Items.Add("Breakbeat");
-            cboDrumPattern.Items.Add("Half-Time");
-            cboDrumPattern.Items.Add("Minimal");
-            cboDrumPattern.Items.Add("Custom (PO-32)");
-            cboDrumPattern.SelectedIndex = 0;
-        }
-
         private void PopulateChordProgComboBox()
         {
             cboChordProg.Items.Clear();
@@ -212,8 +201,7 @@ namespace audiosynth
                     if (e.Button != MouseButtons.Left) return;
                     if (isDrumStepMode)
                     {
-                        synthEngine.Drums.ToggleStep(selectedDrumInst, index);
-                        MarkDrumPatternCustom();
+                        ClickDrumStep(index); // HAT: off → closed → open (D25)
                     }
                     else
                     {
@@ -272,7 +260,8 @@ namespace audiosynth
             if (isDrumStepMode)
             {
                 bool hitActive = synthEngine.Drums.GetStep(selectedDrumInst, i);
-                btn.Text = hitActive ? $"{i + 1}\r\n●" : $"{i + 1}\r\n·";
+                bool open = hitActive && selectedDrumInst == DrumInstrument.HiHat && synthEngine.Drums.IsOpenHat(i);
+                btn.Text = !hitActive ? $"{i + 1}\r\n·" : open ? $"{i + 1}\r\nO" : $"{i + 1}\r\n●"; // O = open hat (D25)
                 btn.FlatAppearance.BorderSize = 1;
                 btn.FlatAppearance.BorderColor = Color.FromArgb(70, 80, 95);
 
@@ -595,6 +584,7 @@ namespace audiosynth
             synthEngine.Drums.IsEnabled = s.DrumsEnabled;
             synthEngine.Drums.Pattern = (DrumPatternType)s.DrumPattern;
             if (s.DrumGridFlat != null) synthEngine.Drums.ImportGridFlat(s.DrumGridFlat);
+            synthEngine.Drums.ImportOpenHats(s.DrumOpenHat);
             synthEngine.Drums.Kit = Core.DrumKits.OrDefault(s.DrumKit);
             RefreshDrumKitUi();
             knobDrumMasterVol_ValueChanged(null, EventArgs.Empty);
@@ -900,9 +890,7 @@ namespace audiosynth
                 if (step >= 0 && step < 16)
                 {
                     synthEngine.Drums.SetStep(inst, step, true);
-                    isApplyingPreset = true;
-                    cboDrumPattern.SelectedIndex = (int)DrumPatternType.Custom;
-                    isApplyingPreset = false;
+                    MarkDrumPatternCustom();
                     UpdateStepButtonAppearance(step, true);
                 }
             }
@@ -982,23 +970,6 @@ namespace audiosynth
         // GROUP 3: BACKING DRUMS & FX EVENT HANDLERS (KNOBS & TOGGLES)
         // =============================================================
 
-        private void cboDrumPattern_SelectedIndexChanged(object? sender, EventArgs e)
-        {
-            if (isApplyingPreset) return;
-
-            synthEngine.Drums.Pattern = cboDrumPattern.SelectedIndex switch
-            {
-                1 => DrumPatternType.AcidElectro,
-                2 => DrumPatternType.Breakbeat,
-                3 => DrumPatternType.HalfTime,
-                4 => DrumPatternType.Minimal,
-                5 => DrumPatternType.Custom,
-                _ => DrumPatternType.House
-            };
-
-            if (isDrumStepMode) UpdateAllStepButtons();
-        }
-
         // =============================================================
         // POLYPHONIC CHORDS, ARRANGEMENT & PRESETS (PHASE 4)
         // =============================================================
@@ -1076,6 +1047,7 @@ namespace audiosynth
                 ClapVol = knobClapVol.Value,
                 ClapBypassed = knobClapVol.IsBypassed,
                 DrumGridFlat = synthEngine.Drums.ExportGridFlat(),
+                DrumOpenHat = synthEngine.Drums.ExportOpenHats(),
                 DrumKit = synthEngine.Drums.Kit.Id,
                 ChorusEnabled = !knobChorusDepth.IsBypassed,
                 ChorusWet = knobChorusDepth.Value,
@@ -1155,9 +1127,11 @@ namespace audiosynth
                 if (stepsB != null) synthEngine.Sequencer.ImportPattern(SequencerPatternChoice.PatternB, stepsB);
 
                 synthEngine.Drums.IsEnabled = p.DrumsEnabled;
-                cboDrumPattern.SelectedIndex = Math.Clamp(p.DrumPattern, 0, 5);
-                synthEngine.Drums.Pattern = (DrumPatternType)cboDrumPattern.SelectedIndex;
+                var grooveType = (DrumPatternType)Math.Clamp(p.DrumPattern, 0, (int)DrumPatternType.Shuffle);
+                SelectGroove(grooveType);
+                synthEngine.Drums.Pattern = grooveType;
                 if (p.DrumGridFlat != null) synthEngine.Drums.ImportGridFlat(p.DrumGridFlat);
+                synthEngine.Drums.ImportOpenHats(p.DrumOpenHat);
                 SetDrumKit(Core.DrumKits.OrDefault(p.DrumKit));
                 knobDrumMasterVol.Value = p.DrumMasterVol;
                 // The knob's bypass is the drums on/off switch now (old presets: either flag means off)
