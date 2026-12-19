@@ -78,6 +78,7 @@ namespace audiosynth
             BuildLayout();
             BuildStyleBar();
             BuildSimpleMode();
+            ClickFlash.Attach(this);
             ApplyAcidKnobsToEngine();
             ApplyMicSettingsToEngine();
             isApplyingPreset = true;
@@ -701,10 +702,8 @@ namespace audiosynth
         // GROUP 1: ROTARY KNOB EVENT HANDLERS
         // =============================================================
 
-        private bool applyingFromHistory;
         private void knobCutoff_ValueChanged(object? sender, EventArgs e)
         {
-            if (applyingFromHistory) return; // #28: history/preview must not re-enter
             // Proof slice (P1.0b): this knob changes the engine only via registry + command.
             // Preset/session loads count as Preset source, hand turns coalesce into one undo step.
             var source = isApplyingPreset ? CommandSource.Preset : CommandSource.Hand;
@@ -717,11 +716,7 @@ namespace audiosynth
         {
             switch (address)
             {
-                case DefaultParameters.BassCutoff:
-                    synthEngine.BassVoice.BaseCutoff = value;
-                    if (Math.Abs(knobCutoff.Value - value) > 0.5)
-                    { applyingFromHistory = true; knobCutoff.Value = (float)value; applyingFromHistory = false; }
-                    break;
+                case DefaultParameters.BassCutoff: synthEngine.BassVoice.BaseCutoff = value; if (Math.Abs(knobCutoff.Value - value) > 0.5) knobCutoff.Value = (float)value; break;
                 case "transport.bpm": synthEngine.Sequencer.BPM = value; knobBpm.Value = (float)value; break;
                 case "transport.swing": synthEngine.Sequencer.Swing = value / 100.0; knobSwing.Value = (float)value; break;
                 case "bass.filter.resonance": synthEngine.BassVoice.Resonance = value; knobResonance.Value = (float)value; break;
