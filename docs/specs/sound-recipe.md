@@ -280,4 +280,4 @@ not sound fully like their name yet. That count is the phase-2 build order.
   it faster, deeper or sharper.
 
 
-- **D22. Phase 2 grilling (josy, 2026-12-19).** Reverb: RAUM knob, hover detail layer in Erweitert (size/decay/mix/predelay). Noise: type + amount. Delay: ECHO knob tempo-synced. HIGH: Vox directly, no pling first. FM: METALL knob.
+- **D22. Phase 2 grilling (josy, 2026-12-19).** Reverb: RAUM knob, hover detail layer in Erweitert (size/decay/mix/predelay). Noise: type + amount. Delay: ECHO knob tempo-synced. HIGH: Vox directly, no pling first. FM: METALL knob. Natural drums kit (realistic acoustic kit) added to Phase 2.
