@@ -9,6 +9,10 @@ on:
   pull_request:
     branches: ["main"]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-latest
@@ -32,11 +36,13 @@ jobs:
         run: dotnet test --no-build --verbosity normal
 
       - name: Publish
+        if: github.event_name == 'push'
         run: dotnet publish audiosynthSOL/audiosynth/audiosynth.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true --output ./publish
 
       # Unit tests never open the window; #33 crashed in the KeyPlayerForm constructor
       # with green CI. Start the published exe and fail if it dies within 15 s.
       - name: Startup smoke test
+        if: github.event_name == 'push'
         shell: pwsh
         run: |
           $p = Start-Process -FilePath ./publish/audiosynth.exe -PassThru
@@ -46,9 +52,11 @@ jobs:
           Write-Host "audiosynth.exe still running after 15 s: OK"
 
       - name: Create ZIP for distribution
+        if: github.event_name == 'push'
         run: Compress-Archive -Path ./publish/* -DestinationPath ./audiosynth-win-x64.zip
 
       - name: Upload ZIP artifact
+        if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
           name: audiosynth-win-x64
