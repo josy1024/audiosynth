@@ -121,6 +121,8 @@ namespace audiosynth
         public GrooveboxPreset State { get; set; } = new();
         /// <summary>x, y, width, height of the main window (normal state).</summary>
         public int[]? WindowBounds { get; set; }
+        /// <summary>Note key layout chosen with the ⌨ button ("NoteNames" / "PianoRow"); null = use the setting.</summary>
+        public string? KeyLayout { get; set; }
 
         public static string DefaultPath => Path.Combine(SettingsPaths.UserDataFolder, "session.json");
 
