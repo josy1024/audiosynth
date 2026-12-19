@@ -573,6 +573,10 @@
       },
       "type": "object"
     },
+    "state": {
+      "description": "Own recipes only (D22): the complete sound as preset data (both patterns, all knobs, drums, chords, chain). Opening the recipe restores it exactly; shipped styles leave it out.",
+      "type": "object"
+    },
     "title": {
       "maxLength": 80,
       "minLength": 1,

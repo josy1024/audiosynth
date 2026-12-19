@@ -1,0 +1,55 @@
+# Spec: One Save System, One Undo, Drum Grooves, English UI
+
+- **Status:** `in-progress`
+- **Roadmap:** [ROADMAP.md](../../ROADMAP.md) (v0.4.x GUI items)
+- **Decided:** josy, 2026-12-19, in chat with Claude (guided decisions)
+- **Issues:** save/open, undo, drum grooves, UI polish (one PR each, linked below when opened)
+
+## Goal
+One way to save and open a sound, one undo for every change, more drum grooves you can
+also save, and a consistent English UI that shows what is off and what happened.
+
+## Non-Goals
+- Undo history across restarts (autosave restores the state, not the history).
+- Redo of a mic loop pass (the audio is not kept twice).
+- Switchable UI language (English now, texts in one place so another language can follow).
+
+## Decisions
+
+- **D22. One save system in the top bar.** The top bar reads
+  `🎵 Styles · 💾 Save · 📂 Open · ⬇ Import · ⬆ Export · ↶ ↷`. Everything you save is an
+  **own recipe** (D11/D20: never overwrites, `<id>-2`). The bottom preset row
+  (Preset ▾, Save JSON…, Load JSON…, Save State, Restore State) goes away: autosave
+  (app-settings 17) replaces Save/Restore State. ⬆ Export writes the current sound as a recipe
+  JSON file anywhere, to share it. **An own recipe keeps the complete sound** (josy: "recipe +
+  full state block"): it gets an optional `state` section with the full preset data (Pattern B,
+  waveform, subs, envelopes, chords, chorus, chain, per-step octaves). Opening it restores
+  everything exactly; explanation, preview A/B and undo stay. Shipped styles stay plain recipes,
+  own recipes without `state` keep working. Start empty (*✎ Eigenes*) moves into 📂 Open as the
+  first built-in entry.
+- **D23. 📂 Open lists everything.** A popup with **Built-in** (today's factory presets) and
+  **Own** (every recipe in `%APPDATA%\AudioSynth\own`). ⬇ Import (a JSON from anywhere, also an
+  old preset JSON) copies it into the own folder, so it stays in the list. An **Open folder**
+  button shows the folder in Explorer.
+- **D24. One undo.** Every change is one step of the **whole state**: knob (one drag = one
+  step), step button, drum hit, style apply, loop pass, Open/Import, clear. ↶ ↷ in the top bar,
+  `Ctrl+Z` / `Ctrl+Y`, 100 steps, this session only. The old *↶ Style* list becomes the history
+  list shown by right-clicking ↶ (jump back to any of the last steps). A **mic loop pass** is a
+  step that ↶ takes back like before; ↷ cannot bring the audio back.
+- **D25. Drum grooves.** About six more built-in grooves (Disco, Hip-Hop, Reggaeton, Techno,
+  Rock, Shuffle). The open hi-hat is chosen **per step** (an open-hat lane) instead of always on
+  steps 3/7/11/15. **Save groove** next to *Drum Groove* stores only the 4×16 grid (plus open
+  hats) under a name in `%APPDATA%\AudioSynth\grooves`; own grooves appear in the Drum Groove list.
+- **D26. English UI.** All app texts (buttons, labels, status bar, dialogs, the crash message
+  box) are English and live in one place. Style and recipe texts stay German: they are content.
+- **D27. UI polish.** Click the status bar (or `F3`) for the last 30 messages with time.
+  Readable units (`2 ms`, `1.4 kHz`, `0.36 s`). A bypassed knob is dimmed with an **OFF** dot and
+  **can still be turned**: the value changes and applies when it is switched back on. The title
+  bar shows the current sound, e.g. `AudioSynth — Mein Loop 2 •` (• = changed since saved or
+  opened).
+
+## Verification
+- [ ] Tests for each decision, red against the old code where it fixes a bug
+- [ ] App starts, fits 1280×752 including the title bar
+- [ ] Manual: Save → appears in Open; Import an old preset JSON → appears in Open; ↶ ↷ through
+      knob, step, style and loop changes; save a groove → appears in Drum Groove

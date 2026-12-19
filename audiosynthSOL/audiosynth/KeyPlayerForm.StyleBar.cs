@@ -61,31 +61,11 @@ namespace audiosynth
             styles.Click += (_, _) => ShowStylePopup();
             pnlStyleBar.Controls.Add(styles);
 
-            var empty = new Button
-            {
-                Text = "✎ Eigenes", Location = new Point(126, 8), Size = new Size(92, 38),
-                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-            };
-            empty.Click += (_, _) => OwnStart();
-            pnlStyleBar.Controls.Add(empty);
-
-            var import = new Button
-            {
-                Text = "⬇ Import", Location = new Point(226, 8), Size = new Size(92, 38),
-                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-            };
-            import.Click += (_, _) => ImportRecipeUi();
-            pnlStyleBar.Controls.Add(import);
-            var save = new Button
-            {
-                Text = "💾 Speichern", Location = new Point(326, 8), Size = new Size(110, 38),
-                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-            };
-            save.Click += (_, _) => SaveOwnUi();
-            pnlStyleBar.Controls.Add(save);
+            // D22: one save system in the top bar: Styles · Save · Open · Import · Export (· ↶ ↷ with #46).
+            TopBarButton("💾 Save", 126, 92, SaveOwnUi, "Save the complete sound as an own recipe (📂 Open → Own).");
+            TopBarButton("📂 Open", 224, 92, ShowOpenPopup, "Open a built-in or own sound, or start empty.");
+            TopBarButton("⬇ Import", 322, 92, ImportRecipeUi, "Import a recipe or preset JSON from a file or the clipboard into Own.");
+            TopBarButton("⬆ Export", 420, 92, ExportSoundUi, "Write the current sound as a recipe JSON file to share.");
 
             lblMasterCeiling = new Label
             {
@@ -97,19 +77,12 @@ namespace audiosynth
             lblMasterCeiling.Location = new Point(knobMasterVol.Right + 6, knobMasterVol.Top + 32);
             lblMasterCeiling.BringToFront();
 
-            var history = new Button
-            {
-                Text = "↶ Style", Location = new Point(444, 8), Size = new Size(84, 38),
-                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-            };
-            history.Click += (_, _) => ShowStyleHistory();
-            pnlStyleBar.Controls.Add(history);
+            TopBarButton("↶ Style", 518, 84, ShowStyleHistory, "Go back to the sound before a style or Open.");
 
             var hint = new Label
             {
-                Text = "Style antippen = Vorschau. A/B, Übernehmen oder Zurück.",
-                ForeColor = Color.FromArgb(159, 179, 200), Location = new Point(536, 18), AutoSize = true,
+                Text = "Click a style = preview. A/B, Apply or Back.",
+                ForeColor = Color.FromArgb(159, 179, 200), Location = new Point(612, 18), AutoSize = true,
                 Font = new Font("Segoe UI", 9.5F),
             };
             pnlStyleBar.Controls.Add(hint);
@@ -361,6 +334,9 @@ namespace audiosynth
 
             var plan = recipeApplier.Preview(previewResolved);
             ApplyPlanToEngine(plan);
+            // D22: an own recipe brings its complete sound (both patterns, subs, envelopes, chords, chain).
+            previewFullState = RecipeImport.FullState(entry.Recipe);
+            if (previewFullState != null) ApplyFullStateKeepMaster(previewFullState);
             previewIsB = true;
             if (!synthEngine.Sequencer.IsRunning) btnSeqPlayStop.PerformClick();
 
@@ -381,12 +357,14 @@ namespace audiosynth
             {
                 recipeApplier.RevertPreview();
                 RestoreEngineBefore();
+                if (previewFullState != null) ApplyPresetJsonKeepMaster(presetBeforePreview);
                 previewIsB = false;
             }
             else
             {
                 var plan = recipeApplier.Preview(previewResolved);
                 ApplyPlanToEngine(plan);
+                if (RecipeImport.FullState(previewEntry.Recipe) is { } sound) ApplyFullStateKeepMaster(sound);
                 previewIsB = true;
             }
             btnPreviewAB.Text = previewIsB ? "A / B: B" : "A / B: A";
@@ -401,6 +379,7 @@ namespace audiosynth
             }
             if (!previewIsB && previewResolved != null) ToggleAB();
             recipeApplier.CommitPreview();
+            previewFullState = null;
             pnlPreviewCard.Visible = false;
             previewEntry = null;
         }
@@ -409,6 +388,8 @@ namespace audiosynth
         {
             recipeApplier.RevertPreview();
             RestoreEngineBefore();
+            if (previewFullState != null) ApplyPresetJsonKeepMaster(presetBeforePreview);
+            previewFullState = null;
             masterCeilingDb = null;
             ApplyMasterCeiling();
             pnlPreviewCard.Visible = false;
@@ -529,30 +510,34 @@ namespace audiosynth
             synthEngine.Groovebox.MasterVolume = (float)Math.Min(user, ceiling);
         }
 
-        // P1.6 import / save-own (D14: open JSON, no built-in AI needed)
+        // P1.6 import / save-own (D14: open JSON, no built-in AI needed); D23: old preset files too.
         private void ImportRecipeUi()
         {
             string? json = null;
-            using var dlg = new OpenFileDialog { Filter = "Rezept JSON|*.json|Alle Dateien|*.*", Title = "Rezept importieren" };
+            using var dlg = new OpenFileDialog
+            {
+                Filter = "Sound recipe or preset (*.json)|*.json|All files|*.*",
+                Title = "Import a sound",
+            };
             try
             {
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                 {
-                    if (new System.IO.FileInfo(dlg.FileName).Length > 256 * 1024)
+                    if (new System.IO.FileInfo(dlg.FileName).Length > RecipeLibrary.MaxFileBytes)
                     {
-                        MessageBox.Show(this, "Datei zu groß (max. 256 KB).", "Import geht nicht");
+                        MessageBox.Show(this, "File too large (max. 256 KB).", "Import failed");
                         return;
                     }
                     json = System.IO.File.ReadAllText(dlg.FileName);
                 }
                 else if (Clipboard.ContainsText() && MessageBox.Show(this,
-                    "JSON aus der Zwischenablage importieren?", "Import",
+                    "Import the JSON from the clipboard?", "Import",
                     MessageBoxButtons.YesNo) == DialogResult.Yes)
                     json = Clipboard.GetText();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "Import geht nicht",
+                MessageBox.Show(this, ex.Message, "Import failed",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -562,12 +547,12 @@ namespace audiosynth
             catch (Exception ex) { result = new RecipeImportResult(false, null, null, Array.Empty<string>(), new[] { ex.Message }); }
             if (!result.Success)
             {
-                MessageBox.Show(this, string.Join("\r\n", result.Errors), "Import geht nicht",
+                MessageBox.Show(this, string.Join("\r\n", result.Errors), "Import failed",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             var renamed = result.Warnings.FirstOrDefault(w => w.Contains("gab es schon"));
-            if (renamed != null) lblStatusBar.Text = renamed;
+            lblStatusBar.Text = renamed ?? $"Imported \"{result.Recipe!.Title}\": now in 📂 Open → Own.";
             StartPreview(new RecipeLibraryEntry(result.Recipe!, RecipeSource.Own,
                 result.FilePath!, result.Warnings, Array.Empty<RecipeSource>()));
         }
@@ -582,48 +567,37 @@ namespace audiosynth
 
         private string PromptText(string label, string initial)
         {
-            using var form = new Form { Text = "Eigenes Rezept speichern", Size = new Size(420, 150), StartPosition = FormStartPosition.CenterParent };
+            using var form = new Form { Text = "AudioSynth", Size = new Size(420, 150), StartPosition = FormStartPosition.CenterParent };
             var lbl = new Label { Text = label, Location = new Point(12, 12), AutoSize = true };
             var txt = new TextBox { Text = initial, Location = new Point(12, 40), Size = new Size(380, 24) };
             var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(220, 76), Size = new Size(80, 28) };
-            var cancel = new Button { Text = "Abbrechen", DialogResult = DialogResult.Cancel, Location = new Point(312, 76), Size = new Size(80, 28) };
+            var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(312, 76), Size = new Size(80, 28) };
             form.Controls.AddRange(new Control[] { lbl, txt, ok, cancel });
             form.AcceptButton = ok; form.CancelButton = cancel;
             return form.ShowDialog(this) == DialogResult.OK ? txt.Text : "";
         }
 
+        /// <summary>💾 Save (D22): the complete sound as an own recipe; it appears in 📂 Open → Own.</summary>
         private void SaveOwnUi()
         {
             SyncStateFromKnobs(); // #28 save what you hear
-            var title = PromptText("Titel für dein Rezept:", "Mein Loop");
+            var title = PromptText("Name of your sound:", "My loop");
             if (string.IsNullOrWhiteSpace(title)) return;
-            var explanation = PromptText("Was macht dein Loop? (Erklärung)", "Mein eigener Loop.");
-            var enginePattern = synthEngine.Sequencer.ExportPattern(
-                synthEngine.Sequencer.CurrentPatternChoice);
-            var grid = synthEngine.Drums.ExportGridFlat();
-            double[] Lane(int offset) => Enumerable.Range(0, 16)
-                .Select(i => grid[offset + i] ? 0.9 : 0.0).ToArray();
-            var enginePatterns = new PatternState(
-                new RecipeStepLane(true, enginePattern.Select(s => new RecipeStep(
-                    s.Active ? s.NoteOffset : null, s.GateLength, s.Accent, s.Slide, 0.8)).ToList()),
-                null,
-                new RecipeDrums(true, Lane(0), Lane(16), Lane(32), Lane(48), synthEngine.Drums.Kit.Id),
-                null,
-                (int)Math.Round(69 + 12 * Math.Log2(synthEngine.Sequencer.BaseRootFrequency / 440.0)),
-                grooveboxState.Patterns.Scale);
+            var explanation = PromptText("What does it do? (short explanation)", "My own loop.");
             RecipeImportResult result;
             try
             {
                 result = RecipeImport.SaveOwn(title, explanation, grooveboxState,
-                    RecipeFolders.Default().OwnFolder, enginePatterns: enginePatterns, takenIds: TakenRecipeIds());
+                    RecipeFolders.Default().OwnFolder, enginePatterns: CurrentEnginePatterns(),
+                    takenIds: TakenRecipeIds(), fullState: CaptureCurrentPreset(title));
             }
             catch (Exception ex) { result = new RecipeImportResult(false, null, null, Array.Empty<string>(), new[] { ex.Message }); }
             var renamed = result.Warnings.FirstOrDefault(w => w.Contains("gab es schon"));
-            MessageBox.Show(this, result.Success
-                ? (renamed != null ? renamed + "\r\n" : "") + $"Gespeichert: {result.FilePath}\r\nSteht jetzt im Style-Popup."
-                : string.Join("\r\n", result.Errors),
-                "Eigenes Rezept", MessageBoxButtons.OK,
-                result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            if (result.Success)
+                lblStatusBar.Text = (renamed != null ? renamed + " " : "") + $"Saved \"{result.Recipe!.Title}\": in 📂 Open → Own.";
+            else
+                MessageBox.Show(this, string.Join("\r\n", result.Errors), "Not saved",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }

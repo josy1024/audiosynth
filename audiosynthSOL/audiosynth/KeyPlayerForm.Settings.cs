@@ -294,27 +294,6 @@ namespace audiosynth
 
         // ── Complete state (session) ────────────────────────────────────────────
 
-        private void btnSaveState_Click(object? sender, EventArgs e) => SaveSession(SessionState.DefaultPath, quiet: false);
-
-        private void btnRestoreState_Click(object? sender, EventArgs e)
-        {
-            try
-            {
-                var session = SessionState.Load(SessionState.DefaultPath);
-                if (session == null)
-                {
-                    lblStatusBar.Text = "No saved state yet — press 💾 Save State first.";
-                    return;
-                }
-                ApplyPreset(session.State);
-                lblStatusBar.Text = $"State restored from {SessionState.DefaultPath}";
-            }
-            catch (Exception ex) when (ex is PresetLoadException or IOException or UnauthorizedAccessException)
-            {
-                lblStatusBar.Text = $"State not restored: {ex.Message}";
-            }
-        }
-
         private SessionState CaptureSession()
         {
             var bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;

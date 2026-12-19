@@ -25,7 +25,8 @@ namespace audiosynth
 
         private void BuildLayout()
         {
-            ClientSize = new Size(1210, 664); // +58 style bar + title = 752 (#26)
+            // 634 + 58 style bar + title fits 752 (#26); the preset row is gone (D22), the mixer moved up 30 px.
+            ClientSize = new Size(1210, 634);
             // --- 1. Clutter out: key log, footer help, arp range, mode label ---
             textBoxHistory.Visible = false;
             lblFooterInfo.Visible = false;
@@ -44,7 +45,9 @@ namespace audiosynth
             cboArrangement.Size = new Size(257, 21);
             grpSequencer.Controls.Add(lblArrange);
             grpSequencer.Controls.Add(cboArrangement);
-            foreach (Control c in pnlArrangePresets.Controls) c.Left -= 340;
+            // The rest of that bar was the preset row: Save / Open live in the top bar now (D22).
+            Controls.Remove(pnlArrangePresets);
+            pnlArrangePresets.Dispose();
 
             // --- 3. Track switch BASS | DRUMS; the row below shows the lanes or the drum pads ---
             btnModeBass.Location = new Point(14, 174);
@@ -95,7 +98,7 @@ namespace audiosynth
             const int up = 28;
             waveformViewer.Height -= up;
             spectrumViewer.Height -= up;
-            foreach (var c in new Control[] { lblStatusBar, grpSynth, grpSequencer, grpBackingFx, pnlArrangePresets })
+            foreach (var c in new Control[] { lblStatusBar, grpSynth, grpSequencer, grpBackingFx })
                 c.Top -= up;
             grpAcid.Location = new Point(1026, 10);   // 10 … 282
             grpMic.Location = new Point(1026, 286);   // 286 … 520 (height set below)
@@ -103,7 +106,7 @@ namespace audiosynth
             grpMixer = new GroupBox
             {
                 Text = "MIXER",
-                Location = new Point(14, 556),
+                Location = new Point(14, 526), // right under MIC LOOP (ends at 520)
                 Size = new Size(1182, 104),
                 ForeColor = grpSynth.ForeColor,
                 Font = grpSynth.Font

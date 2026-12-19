@@ -89,12 +89,6 @@
             pnlArrangePresets = new Panel();
             lblArrange = new Label();
             cboArrangement = new ComboBox();
-            lblPreset = new Label();
-            cboFactoryPreset = new ComboBox();
-            btnSavePreset = new Button();
-            btnLoadPreset = new Button();
-            btnSaveState = new Button();
-            btnRestoreState = new Button();
             btnSettings = new Button();
 
             // Footer
@@ -940,12 +934,6 @@
             pnlArrangePresets.Size = new Size(1003, 34);
             pnlArrangePresets.Controls.Add(lblArrange);
             pnlArrangePresets.Controls.Add(cboArrangement);
-            pnlArrangePresets.Controls.Add(lblPreset);
-            pnlArrangePresets.Controls.Add(cboFactoryPreset);
-            pnlArrangePresets.Controls.Add(btnSavePreset);
-            pnlArrangePresets.Controls.Add(btnLoadPreset);
-            pnlArrangePresets.Controls.Add(btnSaveState);
-            pnlArrangePresets.Controls.Add(btnRestoreState);
 
             lblArrange.AutoSize = true;
             lblArrange.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
@@ -958,52 +946,6 @@
             cboArrangement.Size = new Size(225, 21);
             cboArrangement.TabStop = false;
             cboArrangement.SelectedIndexChanged += cboArrangement_SelectedIndexChanged;
-
-            lblPreset.AutoSize = true;
-            lblPreset.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblPreset.Location = new Point(350, 9);
-            lblPreset.Text = "Preset:";
-
-            cboFactoryPreset.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboFactoryPreset.Font = new Font("Segoe UI", 8.5F);
-            cboFactoryPreset.Location = new Point(400, 6);
-            cboFactoryPreset.Size = new Size(210, 21);
-            cboFactoryPreset.TabStop = false;
-            cboFactoryPreset.SelectedIndexChanged += cboFactoryPreset_SelectedIndexChanged;
-
-            btnSavePreset.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnSavePreset.Location = new Point(620, 5);
-            btnSavePreset.Size = new Size(100, 24);
-            btnSavePreset.TabStop = false;
-            btnSavePreset.Text = "Save JSON...";
-            btnSavePreset.UseVisualStyleBackColor = true;
-            btnSavePreset.Click += btnSavePreset_Click;
-
-            btnLoadPreset.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-            btnLoadPreset.Location = new Point(724, 5);
-            btnLoadPreset.Size = new Size(100, 24);
-            btnLoadPreset.TabStop = false;
-            btnLoadPreset.Text = "Load JSON...";
-            btnLoadPreset.UseVisualStyleBackColor = true;
-            btnLoadPreset.Click += btnLoadPreset_Click;
-
-            btnSaveState.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            btnSaveState.Location = new Point(830, 5);
-            btnSaveState.Name = "btnSaveState";
-            btnSaveState.Size = new Size(84, 24);
-            btnSaveState.TabStop = false;
-            btnSaveState.Text = "Save State";
-            btnSaveState.UseVisualStyleBackColor = true;
-            btnSaveState.Click += btnSaveState_Click;
-
-            btnRestoreState.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            btnRestoreState.Location = new Point(918, 5);
-            btnRestoreState.Name = "btnRestoreState";
-            btnRestoreState.Size = new Size(84, 24);
-            btnRestoreState.TabStop = false;
-            btnRestoreState.Text = "Restore State";
-            btnRestoreState.UseVisualStyleBackColor = true;
-            btnRestoreState.Click += btnRestoreState_Click;
 
             // -------------------------------------------------------------
             // FOOTER: NOTE HISTORY & PERFORMANCE TIPS
@@ -1186,12 +1128,6 @@
         private Panel pnlArrangePresets;
         private Label lblArrange;
         private ComboBox cboArrangement;
-        private Label lblPreset;
-        private ComboBox cboFactoryPreset;
-        private Button btnSavePreset;
-        private Button btnLoadPreset;
-        private Button btnSaveState;
-        private Button btnRestoreState;
         private Button btnSettings;
 
         private TextBox textBoxHistory;
