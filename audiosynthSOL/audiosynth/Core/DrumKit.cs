@@ -63,13 +63,7 @@ namespace audiosynth.Core
             ClapBursts: 4, ClapBurstMs: 7, ClapTailMs: 200, ClapBrightness: 0.75, ClapLevel: 0.95);
 
         /// <summary>In the order the ◀ ▶ buttons step through them.</summary>
-        public static readonly DrumKit Natural = new(
-            "natural", "Natural", "Wie ein echtes Schlagzeug: runde Kick, Holz-Snare, echte Hats.",
-            KickStartHz: 120, KickEndHz: 48, KickSweepMs: 30, KickDecayMs: 380, KickDrive: 1.0, KickClick: 0.05, KickLevel: 0.95,
-            SnareToneHz: 190, SnareToneMix: 0.5, SnareRing: 0.15, SnareDecayMs: 220, SnareBrightness: 0.25, SnareLevel: 0.9,
-            HatClosedMs: 65, HatOpenMs: 300, HatBrightness: 0.5, HatMetal: 0.1, HatLevel: 0.8,
-            ClapBursts: 2, ClapBurstMs: 12, ClapTailMs: 160, ClapBrightness: 0.35, ClapLevel: 0.8);
-        public static IReadOnlyList<DrumKit> All { get; } = new[] { Standard, Boom, Acid, Sanft, Metall, Natural };
+        public static IReadOnlyList<DrumKit> All { get; } = new[] { Standard, Boom, Acid, Sanft, Metall };
 
         public static IReadOnlyList<string> Ids { get; } = All.Select(k => k.Id).ToArray();
 
