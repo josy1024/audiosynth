@@ -85,15 +85,6 @@ namespace audiosynth
             save.Click += (_, _) => SaveOwnUi();
             pnlStyleBar.Controls.Add(save);
 
-            var undo = new Button
-            {
-                Text = "↩ Undo", Location = new Point(444, 8), Size = new Size(84, 38),
-                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-            };
-            undo.Click += (_, _) => UndoStyle();
-            pnlStyleBar.Controls.Add(undo);
-
             lblMasterCeiling = new Label
             {
                 Text = "", ForeColor = Color.Orange, AutoSize = true,
@@ -106,7 +97,7 @@ namespace audiosynth
             var hint = new Label
             {
                 Text = "Style antippen, Vorschau spielt sofort. A/B vergleichen, Übernehmen oder Zurück.",
-                ForeColor = Color.FromArgb(159, 179, 200), Location = new Point(536, 18), AutoSize = true,
+                ForeColor = Color.FromArgb(159, 179, 200), Location = new Point(452, 18), AutoSize = true,
                 Font = new Font("Segoe UI", 9.5F),
             };
             pnlStyleBar.Controls.Add(hint);
@@ -295,22 +286,6 @@ namespace audiosynth
             pnlPreviewCard.Visible = false;
             previewEntry = null;
             previewIsB = false;
-        }
-
-        /// <summary>Undo last style/hand command (Josef #18: Ctrl+Z plus button).</summary>
-        private void UndoStyle()
-        {
-            if (previewEntry != null) { RevertPreviewUi(); return; }
-            if (!commandHistory.Undo()) return;
-            var patterns = grooveboxState.Patterns;
-            if (patterns.Bass != null)
-                for (var i = 0; i < 16 && i < patterns.Bass.Count; i++)
-                    synthEngine.Sequencer.SetStep(i, patterns.Bass[i] == null
-                        ? SequencerStep.Empty
-                        : new SequencerStep(patterns.Bass[i]!.Value, 0.65f, false, false));
-            UpdateAllStepButtons();
-            masterCeilingDb = null;
-            ApplyMasterCeiling();
         }
 
         private void OwnStart()

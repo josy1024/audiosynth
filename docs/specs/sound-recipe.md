@@ -155,10 +155,10 @@ Each phase is shippable on its own.
   Import / Speichern); Styles opens a popup of large picture cards, kids
   first. Simple/extended GUI levels are the same state, later.
 
-- **D19. #18 decisions.** *(josy, 2026-12-19.)* Undo for applied styles:
-  Ctrl+Z plus Undo button in the bar. Preview starts immediately with
-  auto-play (no next-bar wait). Kids master ceiling is shown at the
-  MASTER knob.
+- **D19. #18 decisions.** *(josy, 2026-12-19.)* Style undo is the style
+  history (#22, last 10 states, ↶ Style button + list); Ctrl+Z stays loop
+  undo, no extra key. Preview starts immediately with auto-play. Kids
+  master ceiling is shown at the MASTER knob.
 
 ## Open Questions
 
