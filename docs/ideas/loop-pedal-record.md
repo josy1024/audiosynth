@@ -54,7 +54,7 @@ Open questions:
   - Start from the existing `PolyChordSynth` (4 detuned saw voices, soft attack) and add a **formant filter**: 2–3 band-pass peaks at the vowel frequencies of "aah", "ooh", "eeh". That is what makes a saw sound like a voice.
   - **Vowel knob** (A → E → I → O → U), morphing smoothly between formants.
   - Slow **attack/release** (about 80–300 ms), gentle **vibrato** (about 5 Hz), a little breath noise.
-  - **Chorus on by default** for an ensemble ("several singers") feel; reverb comes with v0.6.0.
+  - **Chorus on by default** for an ensemble ("several singers") feel; reverb came with v0.5.0 (ROOM, #65).
   - Small sound section: `VOWEL`, `ATTACK`, `RELEASE`, `VIBRATO`, `BRIGHTNESS`, `VOX VOL`.
 - [ ] **Harmony:** background vocals sing in harmony. Proposal for v1: the HIGH step stores **one note**; a `HARMONY` choice adds voices on playback: `Unison` / `+3rd` / `+5th` / `Triad (1-3-5)`, in the key of the pattern (minor by default, like the chord pad). Real chords per step come later.
 - [ ] **Overlap with the chord pad:** HIGH Vox and the existing CHORDS layer are both pads. Options: (a) keep both; (b) the chord pad becomes the Vox voice with a "Pad / Vox" switch. Proposal: (a) for v1, decide after hearing it.

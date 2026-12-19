@@ -70,11 +70,11 @@ Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 1 *(shipped in 
 Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 2 *(shipped in v0.3.0; still needs a test with a real microphone)*
 - [x] Microphone loop per pattern A/B: key `L` + `● MIC`, 1/2/4 bars, REC → PLAY → DUB, undo, clear; starts on the next bar
 - [x] Latency compensation, input gain + level meter, loop volume, mic errors in the status bar
-- [x] **Export WAV** of the mic loop (WAV writer reused by v0.5.0)
+- [x] **Export WAV** of the mic loop (WAV writer reused by the mix export, v0.6.0)
 
 ### v0.4.0 — GUI Refactor
 Goal: easy to understand at first sight, easier to extend.
-*v0.4.0 GUI prerelease shipped: mixer row (incl. KEYS/MIDI), BASS/DRUMS track switch, one color per sound source, chain in the sequencer, `?` help. The items below stay open for the next v0.4.x.*
+*v0.4.0 GUI prerelease shipped: mixer row (incl. KEYS/MIDI), BASS/DRUMS track switch, one color per sound source, chain in the sequencer, `?` help. Many items below shipped in v0.5.0; the open ones follow in v0.5.x.*
 - [ ] Split `KeyPlayerForm` (about 2,600 lines with the designer) into `UserControl` panels plus a `GrooveboxState` model (presets, MIDI, settings and undo work against the model)
 - [ ] **Transport bar** at the top: Play/Stop, swing, pattern A/B, arrangement, preset *(BPM stays in the mixer next to MASTER, #63)*
 - [ ] Knobs grouped in signal order: OSC → FILTER → ENV → AMP, colored section headers
@@ -109,7 +109,7 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
   - [ ] Noise lane, 6 recipes: type + amount *(D29)*
   - [ ] Delay, 6 recipes: ECHO knob, tempo-synced *(D29)*
   - [x] HIGH Vox voice, 4 recipes: the four styles play their HIGH line with the Vox voice (formants, vibrato, harmony), saved and undoable *(loop-pedal D25, #71)*
-  - [ ] HIGH next slices: `BASS | HIGH | DRUMS` track switch with step editing and live playing (D19), box 1 shows the Vox knobs + VOX VOL in the mixer (D26), HIGH loop recording and slots (v0.4.1); harmony choices (spec Q3) still open
+  - [ ] HIGH next slices: `BASS | HIGH | DRUMS` track switch with step editing and live playing (D19), box 1 shows the Vox knobs + VOX VOL in the mixer (D26), HIGH loop recording and slots (v0.5.1); harmony choices (spec Q3) still open
   - [ ] FM metal, 2 recipes *(D29: "METALL" knob; name still to decide under the English UI, D26)*
   - Natural form decided: the D28 "Natural" knob on every kit, not a sixth kit (josy, 2026-12-19)
 - [ ] **Natural drums (D28):** one "Natural" amount knob, 0 = today's sound (the D21 golden tests guard it), more = more of the list below. Ordered by effect for the effort:
@@ -127,13 +127,14 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
   - [x] Open hat per step *(D25, #47)*
 - [ ] **Later, only if playing alone does not deliver the fun:** built-in text AI, voice push-to-talk and MCP as thin adapters producing the same recipe JSON (D14–D16)
 
-### v0.4.1 — HIGH Vox Lane
+### v0.5.1 — HIGH Vox Lane
 Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 3 *(grilling)*
 - [ ] Slot model A/B (ready for A–D) with BASS + HIGH per slot; preset v4 with a slot list
-- [ ] Second note lane HIGH with a vocal-background "Vox" voice (formant filter, vowel morph, vibrato, harmony)
+- [x] HIGH Vox voice (formant filter, vowel morph, vibrato, harmony), played by four styles *(#71, v0.5.0)*
+- [ ] Second note lane HIGH: step editing and live playing with the Vox voice
 - [ ] `BASS | HIGH` lane switch, HIGH loop recording
 
-### v0.5.0 — Drums+ & Export
+### v0.6.0 — Drums+ & Export
 *Prepared 2026-12-19 with a different scope: sound recipes and style popup, ROOM, HIGH Vox, Natural drums, MASTER mute (see [CHANGELOG.md](CHANGELOG.md)). The items below stay open for later releases.*
 - [ ] All drum lanes visible at once (4 × 16 grid: KICK / SNARE / HAT / CLAP)
 - [ ] Per-step probability and ratchets *(velocity, accent and ghosts: Natural drums, D28)*
@@ -143,7 +144,7 @@ Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 3 *(grilling)*
 - [ ] Tune and decay per drum voice
 - [ ] **Export the whole loop (mix) as WAV**, reusing the WAV writer from v0.3.2
 
-### v0.6.0 — Modulation & FX
+### v0.7.0 — Modulation & FX
 Goal: modular feel without patch cables.
 - [ ] Second LFO, small mod matrix (source → target → amount)
 - [ ] Tempo-synced delay *(reverb: ROOM done, #65)*
@@ -166,7 +167,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
-- [x] Sound recipes and style popup, one save system, one undo, ROOM reverb, HIGH Vox, Natural drums, MASTER mute, audio output picker and monitor (v0.5.0, prepared 2026-12-19)
+- [x] Sound recipes and style popup, one save system, one undo, ROOM reverb, HIGH Vox, Natural drums, MASTER mute, audio output picker and monitor (v0.5.0, 2026-12-20)
 - [x] GUI prerelease: mixer row with KEYS/MIDI level, BASS/DRUMS track switch, color set, help button (v0.4.0)
 - [x] Acid core (accent, slide, octave, gate, swing, drive), note loop, mic loop with WAV export (v0.3.0)
 - [x] App settings and complete state save/restore (v0.3.0)

@@ -3,7 +3,7 @@
 - **Status:** phase 1 + 2 `shipped` *(v0.3.0, built with the proposals below; keys changed to 1 / 5; manual checks incl. a real microphone still open)*; phase 3 `grilling`
 - **Idea:** [../ideas/loop-pedal-record.md](../ideas/loop-pedal-record.md)
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
-- **Target Release:** three phases — `v0.3.1` note loop (BASS), `v0.3.2` mic loop + WAV export, `v0.4.1` HIGH Vox lane (tracked in [CHANGELOG.md](../../CHANGELOG.md))
+- **Target Release:** three phases — `v0.3.1` note loop (BASS), `v0.3.2` mic loop + WAV export, `v0.5.1` HIGH Vox lane (Vox voice shipped in v0.5.0; tracked in [CHANGELOG.md](../../CHANGELOG.md))
 
 ## Goal
 
@@ -15,7 +15,7 @@ Play a line on the keyboard and keep it, like a loop pedal: one switch records, 
 |---|---|---|---|
 | 1 | v0.3.1 | **Note loop on the BASS lane** into the existing Pattern A/B, switch, undo — no slot refactor, no new preset format (see "Phase 1 scope") | Smallest step, reuses patterns, presets and the v0.1.1 note queue; comes right after accent/slide (v0.3.0), which adds slide to `SequencerStep` |
 | 2 | v0.3.2 | **Mic loop** per pattern (A/B), **WAV export** | Moved up right after the note loop (2026-12-16). Needs audio input, latency compensation, a loop buffer and a WAV writer; uses the same switch logic as phase 1 |
-| 3 | v0.4.1 | **HIGH lane with the Vox voice**, lane switch, harmony | Needs a second voice and a lane switch + Vox knobs; the GUI refactor (v0.4.0) makes room for them |
+| 3 | v0.5.1 | **HIGH lane with the Vox voice**, lane switch, harmony | Needs a second voice and a lane switch + Vox knobs; the GUI refactor (v0.4.0) makes room for them |
 
 Each phase is shippable on its own.
 
@@ -189,9 +189,9 @@ public sealed class LoopSlot              // A, B (later C, D)
 - [x] `WasapiCapture` input service with resampling, ring buffer, privacy/device errors, recovery
 - [x] `MicLoop` per slot: REC/DUB/PLAY/clear/undo, feedback, follow slot, latency offset
 - [x] Mic controls, level meter, monitoring toggle
-- [x] WAV writer (44.1 kHz, 16-bit); v0.5.0 "export the whole loop as WAV" reuses it
+- [x] WAV writer (44.1 kHz, 16-bit); v0.6.0 "export the whole loop as WAV" reuses it
 
-### Phase 3 — HIGH Vox lane (v0.4.1)
+### Phase 3 — HIGH Vox lane (v0.5.1)
 - [ ] `LoopSlot` list in `StepSequencer` (A/B, ready for A–D), old pattern API mapped onto it; arrangement switches slots
 - [ ] Preset format v4 with `Slots`, loading v1–v3 presets
 - [ ] `ISequencerVoice`; sequencer drives BASS and HIGH lanes

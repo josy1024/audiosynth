@@ -24,7 +24,7 @@ Make the bass line sound like acid: steps that **accent** (louder, brighter, "sq
 - MIDI input / velocity → accent (moved to Later with the MIDI spec).
 - Pattern lengths other than 16 steps, pattern banks (Later).
 - A full 303 circuit model; this is "sounds right", not "measures right".
-- Per-step accent/slide for drums (drum velocity/probability is v0.5.0).
+- Per-step accent/slide for drums (drum velocity/probability is v0.6.0).
 
 ## Decisions
 

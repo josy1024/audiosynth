@@ -48,7 +48,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 * Phase 1 Sound Recipes: done in code, kids test with a real child still open
 * Phase 2 sound enablers: ROOM reverb and HIGH Vox done, Natural drums mostly done; still open: noise lane, tempo-synced delay (ECHO), FM metal (METALL) - recipes that ask for those still get an honest fallback, shown in the preview
 * next: more mic loops and whole-loop WAV export, see [ROADMAP](ROADMAP.md)
-* v0.5.0 is prepared, see [CHANGELOG](CHANGELOG.md)
+* v0.5.0 is released, see [CHANGELOG](CHANGELOG.md) and [Releases](https://github.com/josy1024/audiosynth/releases)
 
 ## Documentation
 
