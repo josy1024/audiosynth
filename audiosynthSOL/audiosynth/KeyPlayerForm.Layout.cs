@@ -22,7 +22,8 @@ namespace audiosynth
             "Loops: 1 = note loop (REC → PLAY → DUB, hold 1 s = clear), 5 = mic loop (same), Ctrl+Z / ↶ = undo (while a loop records: its last pass), Ctrl+Y / ↷ = redo, right-click ↶ = list of steps. " +
             "Loops start on the next bar and belong to Pattern A / B.\r\n\r\n" +
             "Mixer: BASS = sequencer bass line, KEYS/MIDI = notes you play live, then drums, chords, mic loop and master. " +
-            "Right-click MASTER = mute everything (red OFF, volume stays), right-click again = sound back.";
+            "Right-click MASTER = mute everything (red OFF, volume stays), right-click again = sound back. " +
+            "NOISE = rain/wind/air/metal bed (button under the knob picks the type); it plays with the transport and fades out on Stop.";
 
         private void BuildLayout()
         {
@@ -165,9 +166,9 @@ namespace audiosynth
             // FX section 34 px lower: room for the drum KIT row (D21) under the drum knobs.
             foreach (Control c in grpBackingFx.Controls)
                 if (c.Top >= 146) c.Top += 34;
-            knobChorusDepth.Location = new Point(12, 206);
+            knobChorusDepth.Location = new Point(8, 206);
             // D29 reverb, named ROOM (josy 2026-12-19): next to CHORUS WET, chord progression one row lower
-            knobRoom = new KnobControl { Location = new Point(96, 206), Size = new Size(76, 80),
+            knobRoom = new KnobControl { Location = new Point(86, 206), Size = new Size(76, 80),
                 Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "ROOM",
                 ValueFormat = "{0:F0}%", ArcColor = UiColors.Fx, CanBypass = true,
                 Description = "Room (reverb): more = a bigger space around the whole mix. Right-click: off." };
@@ -177,19 +178,44 @@ namespace audiosynth
             // D28 Natural drums: one amount knob next to ROOM (free FX-row slot).
             // 0 = today's sound; more = Feel, filters, 808 hat, stereo + room,
             // drum bus + kick sidechain. Right-click = off (back to today).
-            knobNatural = new KnobControl { Location = new Point(180, 206), Size = new Size(76, 80),
+            knobNatural = new KnobControl { Location = new Point(164, 206), Size = new Size(76, 80),
                 Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "NATURAL",
                 ValueFormat = "{0:F0}%", ArcColor = UiColors.Drums, CanBypass = true,
                 Description = "Natural drums: 0 = today's sound. More = human Feel timing, real filters, 808 hat, stereo + room, kick ducks the bass. Right-click: off." };
             knobNatural.ValueChanged += (_, _) => ApplyNatural();
             knobNatural.BypassChanged += (_, _) => ApplyNatural();
             grpBackingFx.Controls.Add(knobNatural);
+            // Phase 2.2 noise lane (D29 type + amount): fourth FX knob, type
+            // button under it. The FX row is now 4 knobs at 78 px pitch inside
+            // the 325 px group; chord progression combo narrows to fit.
+            knobNoise = new KnobControl { Location = new Point(242, 206), Size = new Size(76, 80),
+                Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "NOISE",
+                ValueFormat = "{0:F0}%", ArcColor = UiColors.Fx, CanBypass = true,
+                Description = "Noise bed: rain, wind, air or metal under the loop. Plays with the transport, fades out on Stop. Right-click: off." };
+            knobNoise.ValueChanged += (_, _) => ApplyNoise();
+            knobNoise.BypassChanged += (_, _) => ApplyNoise();
+            grpBackingFx.Controls.Add(knobNoise);
+            btnNoiseType = new Button
+            {
+                Text = "Wind",
+                Location = new Point(242, 288),
+                Size = new Size(76, 20),
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                ForeColor = Color.White,
+                BackColor = UiColors.ButtonOff,
+                TabStop = false
+            };
+            btnNoiseType.FlatAppearance.BorderSize = 0;
+            btnNoiseType.Click += (_, _) => SetNoiseType((Core.NoiseType)(((int)noiseType + 1) % 4));
+            grpBackingFx.Controls.Add(btnNoiseType);
+            keyTips.SetToolTip(btnNoiseType, "Noise type: click cycles Rain / Wind / Air / Metal");
             foreach (Control c in grpBackingFx.Controls)
             {
                 if (c is Label l && l.Text == "Chord progression:") l.Location = new Point(12, 294);
             }
             cboChordProg.Location = new Point(12, 312);
-            cboChordProg.Size = new Size(301, 21);
+            cboChordProg.Size = new Size(222, 21); // room for the noise type button
 
             knobMicFeedback.Location = new Point(88, 48);
             chkMicFollow.Location = new Point(8, 152);
@@ -223,12 +249,43 @@ namespace audiosynth
 
         private KnobControl knobRoom = null!;
         private KnobControl knobNatural = null!;
+        private KnobControl knobNoise = null!;
+        private Button btnNoiseType = null!;
+        private Core.NoiseType noiseType = Core.NoiseType.Wind;
+        private double noiseFilterHz = 1100;
+        private double noiseMovement = 50;   // percent, recipe movement x100
+        private double noiseVolumeDb = -26;
 
         /// <summary>ROOM knob to the engine; bypassed = no reverb.</summary>
         private void ApplyRoom() => synthEngine.ReverbAmount = knobRoom.IsBypassed ? 0 : knobRoom.Value;
 
         /// <summary>NATURAL knob to the drums (D28); bypassed = 0 = today's sound.</summary>
         private void ApplyNatural() => synthEngine.Drums.NaturalAmount = knobNatural.IsBypassed ? 0 : knobNatural.Value;
+
+        /// <summary>NOISE knob + type button to the engine (D29); bypassed = exact silence.</summary>
+        private void ApplyNoise()
+        {
+            var noise = synthEngine.Noise;
+            noise.AmountPercent = knobNoise.IsBypassed ? 0 : knobNoise.Value;
+            noise.Type = noiseType;
+            noise.FilterHz = noiseFilterHz;
+            noise.Movement = noiseMovement / 100.0;
+            noise.VolumeDb = noiseVolumeDb;
+            if (btnNoiseType != null)
+                btnNoiseType.Text = noiseType switch
+                {
+                    Core.NoiseType.Rain => "Rain",
+                    Core.NoiseType.Air => "Air",
+                    Core.NoiseType.Metal => "Metal",
+                    _ => "Wind",
+                };
+        }
+
+        private void SetNoiseType(Core.NoiseType type)
+        {
+            noiseType = type;
+            ApplyNoise();
+        }
 
         private void knobKeysVol_Changed(object? sender, EventArgs e)
         {

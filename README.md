@@ -27,6 +27,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 * drums: kick, snare, hat (closed/open per step), clap; five synthesized kits (Standard, Boom, Acid, Soft, Metal), built-in grooves, save your own groove
 * NATURAL knob: 0 = the classic drum sound, exactly; more = human Feel timing, real drum filters, 808-style hat, stereo placement with room send, kick ducks the bass (sidechain)
 * ROOM reverb knob and stereo chorus; styles with reverb get real reverb
+* NOISE knob with Rain/Wind/Air/Metal type button: styles that ask for weather get their real noise bed
 * HIGH Vox: styles with a high line sing it with a synthetic choir voice (Wald am Morgen, Kirschblätter im Wind, Weltraum Schweben, Regen auf Blechdach)
 * chords/pad layer with progressions
 * note loop and mic loop (REC / PLAY / DUB, undo a pass, mic loop WAV export)
@@ -40,13 +41,14 @@ Style popup: click a picture, hear the style, Apply or Back:
 ## controls worth knowing
 
 * right-click a knob = off / mute (red OFF dot, value stays, turning still works); right-click MASTER = mute everything, right-click again = exact level back
+* NOISE knob + type button (Rain/Wind/Air/Metal): weather bed under the loop, plays with the transport, fades out on Stop
 * drag or mouse wheel turns knobs; a click lights the knob ring
 * `? Keys and help` lists all keys; click the status bar or press F3 for the last messages
 
 ## status
 
 * Phase 1 Sound Recipes: done in code, kids test with a real child still open
-* Phase 2 sound enablers: ROOM reverb and HIGH Vox done, Natural drums mostly done; still open: noise lane, tempo-synced delay (ECHO), FM metal (METALL) - recipes that ask for those still get an honest fallback, shown in the preview
+* Phase 2 sound enablers: ROOM reverb, HIGH Vox and the NOISE lane (Rain/Wind/Air/Metal) done, Natural drums mostly done; still open: tempo-synced delay (ECHO), FM metal (METALL) - recipes that ask for those still get an honest fallback, shown in the preview
 * next: more mic loops and whole-loop WAV export, see [ROADMAP](ROADMAP.md)
 * v0.5.0 is released, see [CHANGELOG](CHANGELOG.md) and [Releases](https://github.com/josy1024/audiosynth/releases)
 

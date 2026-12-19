@@ -17,7 +17,7 @@ einem App-Update automatisch voller klingt.
 
 ## Ablauf
 
-1. App meldet ihre Fähigkeiten, heute `acidCore, noteLoop, micLoop, drums, chords, chorus, reverb, highVox`.
+1. App meldet ihre Fähigkeiten, heute `acidCore, noteLoop, micLoop, drums, chords, chorus, reverb, highVox, noise`.
 2. Resolver vergleicht mit `requires` im Rezept.
 3. Für jeden fehlenden Baustein erzeugt er ein effektives Rezept nach den
    Regeln unten, deterministisch und ohne Zufall ohne Seed.
@@ -40,7 +40,7 @@ Velocity = Original × Mix, bei Feedback über 0,4 ein zweites, noch leiseres
 Echo. Accents werden bei Echos entfernt. Kein freier Step: Chorus wie bei
 Reverb. Kids-Text: „Das Echo hüpft als leise Noten hinterher.“
 
-### noise → approx je Typ
+### noise → approx je Typ *(bis Phase 2.2; seit der NOISE-Spur ist `noise` nativ: Regen/Wind/Luft/Metall als gefiltertes Bett, Typ + Amount nach D29. Der Ersatz unten gilt nur noch für unbekannte Typen bzw. alte App-Versionen)*
 - `rain`: deterministisches Hat-Geister-Muster aus der Rezept-ID als Seed,
   Velocity skaliert mit `amount`. Tropfen bleiben hörbar.
 - `metal`: Clap/Hat-Akzente auf den Accent-Steps des Basses, kurze helle
@@ -84,8 +84,9 @@ schützt einen vorhandenen Mic-Loop immer, auch ohne Mic-Fähigkeit.
 ## Stand heute gegen die 12 Style-Rezepte
 
 Nativ vorhanden: `acidCore, noteLoop, micLoop, drums, chords, chorus, reverb`
-(seit #65, ROOM-Regler) und `highVox` (seit #71, Vox-Stimme).
-Noch fehlend und ersetzt: `noise` in 6 von 12 Rezepten, `delay` 6, `fmMetal` 2.
+(seit #65, ROOM-Regler), `highVox` (seit #71, Vox-Stimme) und `noise`
+(seit Phase 2.2, NOISE-Regler + Typ-Knopf Regen/Wind/Luft/Metall).
+Noch fehlend und ersetzt: `delay` in 6 von 12 Rezepten, `fmMetal` 2.
 
 Kein Rezept ist blocked. Alle 12 sind klickbar und machen Spaß; wo Noise,
 Delay oder FM-Metall die Identität trägt (z. B. Roboter aus Eisen, Feuerwerk,
@@ -95,8 +96,8 @@ Regen, Wind), klingt es noch nach Ersatz statt nach dem Namen.
 
 1. ~~Einfaches Ein-Regler-Reverb~~ done (#65, ROOM): hebt alle 12 Rezepte.
    Offen: Hover-Details Size/Decay/Mix/Predelay in Advanced (D29).
-2. Noise-Spur mit Filter: hebt 6 Rezepte, trägt Regen, Wind, Metall, Luft.
-   Ein Noise-Generator existiert im Code bereits als Wellenform.
+2. ~~Noise-Spur mit Filter~~ done (Phase 2.2, NOISE-Regler): hebt 6 Rezepte,
+   trägt Regen, Wind, Metall, Luft als deterministisches, transport-gegatetes Bett.
 3. Delay: hebt 6 Rezepte, Pattern-Echo überbrückt bis dahin gut.
 4. ~~HIGH-Spur als Formant-Vox~~ done (#71): hebt 4 Rezepte. Offen: HIGH-
    Bedienelemente und Lane (D19/D26), Loop-Aufnahme und Slots.
