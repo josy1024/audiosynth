@@ -44,7 +44,7 @@ namespace audiosynth
         {
             try
             {
-                using var enumerator = new MMDeviceEnumerator();
+                var enumerator = new MMDeviceEnumerator(); // #52: do not dispose, device must stay alive for WasapiOut
                 return enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active)
                     .Select(d => d.FriendlyName).ToList();
             }
@@ -61,7 +61,7 @@ namespace audiosynth
             if (string.IsNullOrWhiteSpace(name)) return null;
             try
             {
-                using var enumerator = new MMDeviceEnumerator();
+                var enumerator = new MMDeviceEnumerator(); // #52: do not dispose, device must stay alive for WasapiOut
                 var devices = enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active).ToList();
                 return devices.FirstOrDefault(d => string.Equals(d.FriendlyName, name, StringComparison.OrdinalIgnoreCase))
                     ?? devices.FirstOrDefault(d => d.FriendlyName.Contains(name, StringComparison.OrdinalIgnoreCase));
