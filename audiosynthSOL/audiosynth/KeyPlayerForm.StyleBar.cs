@@ -70,10 +70,27 @@ namespace audiosynth
             empty.Click += (_, _) => OwnStart();
             pnlStyleBar.Controls.Add(empty);
 
+            var import = new Button
+            {
+                Text = "⬇ Import", Location = new Point(176, 8), Size = new Size(84, 38),
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            };
+            import.Click += (_, _) => ImportRecipeUi();
+            pnlStyleBar.Controls.Add(import);
+            var save = new Button
+            {
+                Text = "💾 Eigenes", Location = new Point(266, 8), Size = new Size(92, 38),
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            };
+            save.Click += (_, _) => SaveOwnUi();
+            pnlStyleBar.Controls.Add(save);
+
             try
             {
                 var library = RecipeLibrary.Load(RecipeFolders.Default());
-                var x = 180;
+                var x = 364;
                 foreach (var entry in library.Entries)
                 {
                     var e = entry;
@@ -97,7 +114,7 @@ namespace audiosynth
                     pnlStyleBar.Controls.Add(new Label
                     {
                         Text = "Keine Rezepte gefunden: " + string.Join(" ", library.Notes),
-                        ForeColor = Color.Orange, Location = new Point(180, 16), AutoSize = true,
+                        ForeColor = Color.Orange, Location = new Point(364, 16), AutoSize = true,
                     });
             }
             catch (Exception ex)
@@ -105,7 +122,7 @@ namespace audiosynth
                 pnlStyleBar.Controls.Add(new Label
                 {
                     Text = "Rezepte konnten nicht geladen werden: " + ex.Message,
-                    ForeColor = Color.Orange, Location = new Point(180, 16), AutoSize = true,
+                    ForeColor = Color.Orange, Location = new Point(364, 16), AutoSize = true,
                 });
             }
 
@@ -270,6 +287,53 @@ namespace audiosynth
             var user = knobMasterVol.Value / 100.0;
             var ceiling = masterCeilingDb is { } db ? Math.Pow(10, db / 20.0) : 1.0;
             synthEngine.Groovebox.MasterVolume = (float)Math.Min(user, ceiling);
+        }
+
+        // P1.6 import / save-own (D14: open JSON, no built-in AI needed)
+        private void ImportRecipeUi()
+        {
+            string? json = null;
+            using var dlg = new OpenFileDialog { Filter = "Rezept JSON|*.json|Alle Dateien|*.*", Title = "Rezept importieren (Abbrechen = JSON aus Zwischenablage)" };
+            if (dlg.ShowDialog(this) == DialogResult.OK)
+                json = System.IO.File.ReadAllText(dlg.FileName);
+            else if (Clipboard.ContainsText())
+                json = Clipboard.GetText();
+            if (string.IsNullOrWhiteSpace(json)) return;
+            var result = RecipeImport.ImportJson(json, RecipeFolders.Default().OwnFolder);
+            if (!result.Success)
+            {
+                MessageBox.Show(this, string.Join("\r\n", result.Errors), "Import geht nicht",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            StartPreview(new RecipeLibraryEntry(result.Recipe!, RecipeSource.Own,
+                result.FilePath!, result.Warnings, Array.Empty<RecipeSource>()));
+        }
+
+        private string PromptText(string label, string initial)
+        {
+            using var form = new Form { Text = "Eigenes Rezept speichern", Size = new Size(420, 150), StartPosition = FormStartPosition.CenterParent };
+            var lbl = new Label { Text = label, Location = new Point(12, 12), AutoSize = true };
+            var txt = new TextBox { Text = initial, Location = new Point(12, 40), Size = new Size(380, 24) };
+            var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(220, 76), Size = new Size(80, 28) };
+            var cancel = new Button { Text = "Abbrechen", DialogResult = DialogResult.Cancel, Location = new Point(312, 76), Size = new Size(80, 28) };
+            form.Controls.AddRange(new Control[] { lbl, txt, ok, cancel });
+            form.AcceptButton = ok; form.CancelButton = cancel;
+            return form.ShowDialog(this) == DialogResult.OK ? txt.Text : "";
+        }
+
+        private void SaveOwnUi()
+        {
+            var title = PromptText("Titel für dein Rezept:", "Mein Loop");
+            if (string.IsNullOrWhiteSpace(title)) return;
+            var explanation = PromptText("Was macht dein Loop? (Erklärung)", "Mein eigener Loop.");
+            var result = RecipeImport.SaveOwn(title, explanation, grooveboxState,
+                RecipeFolders.Default().OwnFolder);
+            MessageBox.Show(this, result.Success
+                ? $"Gespeichert: {result.FilePath}\r\nNach Neustart steht es in der Style-Leiste."
+                : string.Join("\r\n", result.Errors),
+                "Eigenes Rezept", MessageBoxButtons.OK,
+                result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
     }
 }
