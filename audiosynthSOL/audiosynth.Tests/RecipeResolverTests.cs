@@ -47,19 +47,16 @@ public class RecipeResolverTests
         Assert.Equal("fm", recipe.Voices!.Bass!.Waveform);
         Assert.True(recipe.Fx!.Reverb!.Enabled);
         Assert.Equal("square", resolved.Effective.Voices!.Bass!.Waveform);
-        Assert.False(resolved.Effective.Fx!.Reverb!.Enabled);
+        Assert.True(resolved.Effective.Fx!.Reverb!.Enabled); // phase2 native
     }
 
     [Fact]
-    public void ReverbBecomesChorusAndLongerRelease()
+    public void ReverbIsNativePhase2()
     {
         var recipe = Load("dino-stampfen");
         var resolved = RecipeResolver.Resolve(recipe);
-        Assert.Contains(resolved.Substitutions, s => s.Rule == "chorus-release");
-        Assert.True(resolved.Effective.Fx!.Chorus!.Enabled);
-        Assert.True(resolved.Effective.Voices!.Bass!.Amp!.ReleaseMs >
-                    recipe.Voices!.Bass!.Amp!.ReleaseMs);
-        Assert.Equal(ResolveGrade.Approx, resolved.Grade);
+        Assert.DoesNotContain(resolved.Substitutions, s => s.Rule == "chorus-release");
+        Assert.True(resolved.Effective.Fx!.Reverb!.Enabled);
     }
 
     [Fact]

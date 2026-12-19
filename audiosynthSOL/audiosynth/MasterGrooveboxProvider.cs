@@ -18,6 +18,9 @@ namespace audiosynth
         public StepSequencer Sequencer { get; }
         public DrumMachine Drums { get; }
         public StereoChorus Chorus { get; }
+        public Core.Reverb ReverbL { get; }
+        public Core.Reverb ReverbR { get; }
+        public double ReverbAmount { set { ReverbL.Amount=value; ReverbR.Amount=value; } }
         public PolyChordSynth Chords { get; }
 
         /// <summary>Note loop on the BASS lane (v0.3.1).</summary>
@@ -83,6 +86,7 @@ namespace audiosynth
             Sequencer = new StepSequencer(BassVoice, sampleRate);
             Drums = new DrumMachine(sampleRate) { IsEnabled = false };
             Chorus = new StereoChorus(sampleRate) { IsEnabled = false };
+            ReverbL = new Core.Reverb(sampleRate, channel: 0); ReverbR = new Core.Reverb(sampleRate, channel: 1); // stereo room
             Chords = new PolyChordSynth(sampleRate) { IsEnabled = false };
             BassLoop = new NoteLoopRecorder(Sequencer);
 
@@ -285,8 +289,8 @@ namespace audiosynth
                 micSample *= MicBusBoost;
 
                 // 6. Mix bus: headroom -> master -> soft limiter (tanh); the clamp is only a safety net
-                buffer[offset + (i * 2)] = MixBus(leftBass + drumSample + chordSample + micSample, MasterVolume);
-                buffer[offset + (i * 2) + 1] = MixBus(rightBass + drumSample + chordSample + micSample, MasterVolume);
+                buffer[offset + (i * 2)] = MixBus(ReverbL.Process(leftBass + drumSample + chordSample + micSample), MasterVolume);
+                buffer[offset + (i * 2) + 1] = MixBus(ReverbR.Process(rightBass + drumSample + chordSample + micSample), MasterVolume);
             }
 
             monitor?.Write(monitorBlock.AsSpan(0, frames));

@@ -108,6 +108,9 @@ namespace audiosynth
         public bool ChorusEnabled { get; set; } = false;
         public float ChorusWet { get; set; } = 50f;
         public bool ChorusWetBypassed { get; set; } = false;
+        /// <summary>ROOM reverb 0-100 (D29); 0 in presets from before the reverb.</summary>
+        public float ReverbAmount { get; set; } = 0f;
+        public bool ReverbBypassed { get; set; } = false;
         public bool ChordsEnabled { get; set; } = false;
         public int ChordProgression { get; set; } = 0;
         public int ChordVolume { get; set; } = 45;
@@ -417,6 +420,7 @@ namespace audiosynth
             p.DrumKit = Core.DrumKits.Find(p.DrumKit)?.Id; // unknown → null = "standard"
 
             p.ChorusWet = Clamp(p.ChorusWet, 0f, 100f, 50f);
+            p.ReverbAmount = Clamp(p.ReverbAmount, 0f, 100f, 0f);
             p.ChordProgression = Math.Clamp(p.ChordProgression, 0, 3);
             p.ChordVolume = Math.Clamp(p.ChordVolume, 0, 100);
             p.MasterVol = Clamp(p.MasterVol, 0f, 100f, 100f);

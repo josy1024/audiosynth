@@ -75,6 +75,8 @@ namespace audiosynth.Core
             if (r.Mixer?.DrumsDb is { } drumsDb) changes["mixer.drumsVolume"] = DbToPercent(drumsDb);
             if (r.Mixer?.ChordsDb is { } chordsDb) changes["mixer.chordsVolume"] = DbToPercent(chordsDb);
             else if (r.Lanes?.Chords?.VolumeDb is { } laneDb) changes["mixer.chordsVolume"] = DbToPercent(laneDb);
+            if (r.Fx?.Reverb?.Enabled == true && r.Fx.Reverb.Mix is { } reverbMix)
+                changes["fx.reverb.amount"] = Math.Max(0, Math.Min(100, reverbMix * 100));
             if (r.Fx?.Chorus?.Enabled == true && r.Fx.Chorus.Mix is { } chorusMix)
                 changes["fx.chorus.mix"] = Math.Max(0, Math.Min(100, chorusMix * 100));
 

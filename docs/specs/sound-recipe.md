@@ -281,3 +281,4 @@ not sound fully like their name yet. That count is the phase-2 build order.
 
 
 - **D29. Phase 2 grilling (josy, 2026-12-19).** Reverb: RAUM knob, hover detail layer in Erweitert (size/decay/mix/predelay). Noise: type + amount. Delay: ECHO knob tempo-synced. HIGH: Vox directly, no pling first. FM: METALL knob. Natural drums kit (realistic acoustic kit) added to Phase 2.
+  - *Update (josy, 2026-12-19, #65):* the knob is called **ROOM**, not RAUM (English UI, ui-cleanup D26). It sits next to CHORUS WET; the chord progression moved one row lower. Right-click = off. The value is saved with the sound and in the session and is part of undo; a style's reverb moves the knob.

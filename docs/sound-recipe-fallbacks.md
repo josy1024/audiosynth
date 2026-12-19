@@ -28,7 +28,7 @@ einem App-Update automatisch voller klingt.
 
 ## Ersetzungsregeln
 
-### reverb → approx
+### reverb → approx *(bis Phase 2.1; seit #65 ist `reverb` nativ, der ROOM-Regler, kein Ersatz mehr)*
 Chorus-Mix +0,15 (max. 0,5), Release der Stimmen ×1,5, Master −1 dB gegen
 Matsch. Kids-Text: „Der Raum ist noch klein, der Sound bleibt näher bei dir.“
 Beginner-Text: „Reverb fehlt, ersetzt durch Chorus und längere Release.“

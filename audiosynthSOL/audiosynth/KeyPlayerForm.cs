@@ -697,6 +697,7 @@ namespace audiosynth
                 case "bass.drive": synthEngine.BassVoice.Drive = (float)(value / 100.0); knobDrive.Value = (float)value; break;
                 case "bass.accent": synthEngine.BassVoice.AccentAmount = (float)(value / 100.0); knobAccent.Value = (float)value; break;
                 case "bass.slideMs": synthEngine.BassVoice.SlideTimeMs = (float)value; knobSlide.Value = (float)value; break;
+                case "fx.reverb.amount": if (value > 0) knobRoom.IsBypassed = false; knobRoom.Value = (float)value; ApplyRoom(); break;
                 case "fx.chorus.mix": synthEngine.Chorus.IsEnabled = value > 0; synthEngine.Chorus.WetMix = (float)(value / 100.0); break;
                 case "mixer.bassVolume": knobSeqVol.Value = (float)value; break;
                 case "mixer.drumsVolume": knobDrumMasterVol.Value = (float)value; break;
@@ -1053,6 +1054,8 @@ namespace audiosynth
                 ChorusEnabled = !knobChorusDepth.IsBypassed,
                 ChorusWet = knobChorusDepth.Value,
                 ChorusWetBypassed = knobChorusDepth.IsBypassed,
+                ReverbAmount = knobRoom.Value,
+                ReverbBypassed = knobRoom.IsBypassed,
                 ChordsEnabled = !knobChordVol.IsBypassed,
                 ChordProgression = (int)synthEngine.Chords.Progression,
                 ChordVolume = (int)MathF.Round(knobChordVol.Value),
@@ -1149,6 +1152,9 @@ namespace audiosynth
                 synthEngine.Chorus.IsEnabled = p.ChorusEnabled;
                 knobChorusDepth.Value = p.ChorusWet;
                 knobChorusDepth.IsBypassed = !p.ChorusEnabled || p.ChorusWetBypassed;
+                knobRoom.Value = p.ReverbAmount;
+                knobRoom.IsBypassed = p.ReverbBypassed;
+                ApplyRoom();
 
                 synthEngine.Chords.IsEnabled = p.ChordsEnabled;
                 if (!p.ChordsEnabled) synthEngine.Chords.ReleaseAll();

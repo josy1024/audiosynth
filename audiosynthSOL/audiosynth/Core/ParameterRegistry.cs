@@ -13,6 +13,7 @@ namespace audiosynth.Core
         Drums,
         Chords,
         Chorus,
+        Reverb,
     }
 
     public static class AppCapabilities
@@ -20,7 +21,7 @@ namespace audiosynth.Core
         public static IReadOnlySet<Capability> Current { get; } = new HashSet<Capability>
         {
             Capability.AcidCore, Capability.NoteLoop, Capability.MicLoop,
-            Capability.Drums, Capability.Chords, Capability.Chorus,
+            Capability.Drums, Capability.Chords, Capability.Chorus, Capability.Reverb,
         };
 
         /// <summary>Current capabilities as wire names, for the recipe resolver.</summary>
@@ -36,6 +37,7 @@ namespace audiosynth.Core
             Capability.Drums => "drums",
             Capability.Chords => "chords",
             Capability.Chorus => "chorus",
+            Capability.Reverb => "reverb",
             _ => throw new ArgumentOutOfRangeException(nameof(capability)),
         };
     }
@@ -100,6 +102,7 @@ namespace audiosynth.Core
         public const string DrumsVolume = "mixer.drumsVolume";
         public const string ChordsVolume = "mixer.chordsVolume";
         public const string ChorusMix = "fx.chorus.mix";
+        public const string ReverbAmount = "fx.reverb.amount";
         public const string MasterVolume = "mixer.masterVolume";
 
         public static ParameterRegistry CreateRegistry() => new ParameterRegistry()
@@ -114,6 +117,7 @@ namespace audiosynth.Core
             .Register(new(DrumsVolume, 0, 100, 80, "%", "Trommeln laut", "Drums volume", Capability.Drums))
             .Register(new(ChordsVolume, 0, 100, 45, "%", "Akkorde laut", "Chords volume", Capability.Chords))
             .Register(new(ChorusMix, 0, 100, 50, "%", "Breiter Klang", "Chorus mix", Capability.Chorus))
+            .Register(new(ReverbAmount, 0, 100, 0, "%", "Raum", "Reverb amount", Capability.Reverb))
             .Register(new(MasterVolume, 0, 100, 100, "%", "Gesamt laut", "Master volume", Capability.AcidCore, SafetyRelevant: true));
     }
 }
