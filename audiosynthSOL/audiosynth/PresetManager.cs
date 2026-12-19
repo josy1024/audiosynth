@@ -99,6 +99,8 @@ namespace audiosynth
         public float ClapVol { get; set; } = 85f;
         public bool ClapBypassed { get; set; } = false;
         public bool[]? DrumGridFlat { get; set; }
+        /// <summary>Drum kit id (D21); null or unknown = "standard" (presets before the kits).</summary>
+        public string? DrumKit { get; set; }
 
         // FX & Chords
         public bool ChorusEnabled { get; set; } = false;
@@ -293,6 +295,7 @@ namespace audiosynth
             p.HatVol = Clamp(p.HatVol, 0f, 100f, 65f);
             p.ClapVol = Clamp(p.ClapVol, 0f, 100f, 85f);
             p.DrumGridFlat = Length(p.DrumGridFlat, 64);
+            p.DrumKit = Core.DrumKits.Find(p.DrumKit)?.Id; // unknown → null = "standard"
 
             p.ChorusWet = Clamp(p.ChorusWet, 0f, 100f, 50f);
             p.ChordProgression = Math.Clamp(p.ChordProgression, 0, 3);

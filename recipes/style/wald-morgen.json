@@ -105,6 +105,7 @@
       ]
     },
     "drums": {
+      "kit": "sanft",
       "enabled": true,
       "kick": [
         0.7,

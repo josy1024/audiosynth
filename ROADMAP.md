@@ -91,7 +91,8 @@ Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 3 *(grilling)*
 ### v0.5.0 — Drums+ & Export
 - [ ] All drum lanes visible at once (4 × 16 grid: KICK / SNARE / HAT / CLAP)
 - [ ] Per-step velocity, probability, ratchets
-- [ ] Tune and decay per drum voice, more kits
+- [x] Five drum kits (Standard, Boom, Acid, Sanft, Metall), suggested by recipes (D21)
+- [ ] Tune and decay per drum voice
 - [ ] **Export the whole loop (mix) as WAV**, reusing the WAV writer from v0.3.2
 
 ### v0.6.0 — Modulation & FX

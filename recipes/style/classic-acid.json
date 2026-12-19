@@ -118,6 +118,7 @@
       ]
     },
     "drums": {
+      "kit": "acid",
       "enabled": true,
       "kick": [
         1.0,

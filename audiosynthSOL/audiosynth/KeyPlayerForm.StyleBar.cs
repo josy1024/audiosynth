@@ -331,6 +331,7 @@ namespace audiosynth
             SyncStateFromKnobs();
             enginePatternBefore = synthEngine.Sequencer.ExportPattern(synthEngine.Sequencer.CurrentPatternChoice);
             engineDrumsBefore = synthEngine.Drums.ExportGridFlat();
+            engineKitBefore = synthEngine.Drums.Kit;
             engineRootBefore = synthEngine.Sequencer.BaseRootFrequency;
 
             var plan = recipeApplier.Preview(previewResolved);
@@ -455,6 +456,7 @@ namespace audiosynth
                 synthEngine.Sequencer.ImportPattern(synthEngine.Sequencer.CurrentPatternChoice, enginePatternBefore);
             if (engineDrumsBefore != null)
                 synthEngine.Drums.ImportGridFlat(engineDrumsBefore);
+            if (engineKitBefore != null) SetDrumKit(engineKitBefore); // Zurück also restores the kit (D21)
             synthEngine.Sequencer.BaseRootFrequency = engineRootBefore;
             UpdateAllStepButtons();
         }
@@ -487,6 +489,7 @@ namespace audiosynth
                 Lane(DrumInstrument.Snare, p.Drums.Snare);
                 Lane(DrumInstrument.HiHat, p.Drums.Hat);
                 Lane(DrumInstrument.Clap, p.Drums.Clap);
+                if (DrumKits.Find(p.Drums.Kit) is { } kit) SetDrumKit(kit); // suggested kit (D21)
             }
             UpdateAllStepButtons();
         }
@@ -579,7 +582,7 @@ namespace audiosynth
                 new RecipeStepLane(true, enginePattern.Select(s => new RecipeStep(
                     s.Active ? s.NoteOffset : null, s.GateLength, s.Accent, s.Slide, 0.8)).ToList()),
                 null,
-                new RecipeDrums(true, Lane(0), Lane(16), Lane(32), Lane(48)),
+                new RecipeDrums(true, Lane(0), Lane(16), Lane(32), Lane(48), synthEngine.Drums.Kit.Id),
                 null,
                 (int)Math.Round(69 + 12 * Math.Log2(synthEngine.Sequencer.BaseRootFrequency / 440.0)),
                 grooveboxState.Patterns.Scale);

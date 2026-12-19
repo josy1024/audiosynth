@@ -1,4 +1,5 @@
 using System;
+using audiosynth.Core;
 using NAudio.Wave;
 
 namespace audiosynth
@@ -55,6 +56,49 @@ namespace audiosynth
         public float HatVolume { get; set; } = 0.65f;
         public float ClapVolume { get; set; } = 0.85f;
 
+        /// <summary>The kit coefficients for this sample rate. Swapped as one immutable
+        /// object, so the audio thread always reads a complete kit (D21).</summary>
+        private sealed class KitCoefficients
+        {
+            public KitCoefficients(DrumKit kit, int sampleRate)
+            {
+                Kit = kit;
+                KickSweep = DrumKits.SweepPerSample(kit.KickStartHz, kit.KickEndHz, kit.KickSweepMs, sampleRate);
+                KickDecay = DrumKits.DecayPerSample(kit.KickDecayMs, sampleRate);
+                KickClickDecay = DrumKits.DecayPerSample(10.36, sampleRate);
+                SnareDecay = DrumKits.DecayPerSample(kit.SnareDecayMs, sampleRate);
+                HatClosedDecay = DrumKits.DecayPerSample(kit.HatClosedMs, sampleRate);
+                HatOpenDecay = DrumKits.DecayPerSample(kit.HatOpenMs, sampleRate);
+                ClapBurstSamples = Math.Max(1, (int)(kit.ClapBurstMs * sampleRate / 1000.0));
+                ClapBurstDecay = DrumKits.DecayPerSample(783, sampleRate);
+                ClapTailDecay = DrumKits.DecayPerSample(kit.ClapTailMs, sampleRate);
+            }
+            public DrumKit Kit { get; }
+            public double KickSweep { get; }
+            public double KickDecay { get; }
+            public double KickClickDecay { get; }
+            public double SnareDecay { get; }
+            public double HatClosedDecay { get; }
+            public double HatOpenDecay { get; }
+            public int ClapBurstSamples { get; }
+            public double ClapBurstDecay { get; }
+            public double ClapTailDecay { get; }
+        }
+
+        private volatile KitCoefficients kit;
+
+        /// <summary>The drum kit that plays (D21). Changing it never stops the loop.</summary>
+        public DrumKit Kit
+        {
+            get => kit.Kit;
+            set => kit = new KitCoefficients(value ?? DrumKits.Standard, sampleRate);
+        }
+
+        // Metallic hat partials (inharmonic square waves), Hz.
+        private static readonly double[] HatPartials = { 540, 800, 1157, 1505 };
+        private readonly double[] hatPartialPhase = new double[4];
+        private double snareRingPhase;
+
         // 4 instruments x 16 steps PO-32 editable grid
         private readonly bool[,] stepGrid = new bool[4, 16];
 
@@ -72,7 +116,7 @@ namespace audiosynth
         // --- Hi-Hat Voice State ---
         private double hatAmp;
         private double hatNoiseFilter;
-        private double hatDecayRate = 0.9975;
+        private bool hatOpen;
 
         // --- Clap Voice State (808/PO-32 3-burst handclap) ---
         private double clapAmp;
@@ -82,6 +126,7 @@ namespace audiosynth
         public DrumMachine(int sampleRate = 44100)
         {
             this.sampleRate = sampleRate;
+            kit = new KitCoefficients(DrumKits.Standard, sampleRate);
             WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 1);
             LoadPatternPreset(DrumPatternType.House);
         }
@@ -213,7 +258,7 @@ namespace audiosynth
         public void TriggerKick()
         {
             kickPhase = 0.0;
-            kickCurrentFreq = 220.0; // Punchy initial pitch sweep
+            kickCurrentFreq = kit.Kit.KickStartHz; // pitch sweep start
             kickAmp = 1.0;
             kickClickAmp = 1.0;
         }
@@ -221,6 +266,7 @@ namespace audiosynth
         public void TriggerSnare()
         {
             snareTonePhase = 0.0;
+            snareRingPhase = 0.0;
             snareAmp = 1.0;
             snareNoiseFilter = 0.0;
         }
@@ -229,7 +275,7 @@ namespace audiosynth
         {
             hatAmp = isOpen ? 1.0 : 0.85;
             hatNoiseFilter = 0.0;
-            hatDecayRate = isOpen ? 0.99925 : 0.9972;
+            hatOpen = isOpen;
         }
 
         public void TriggerClap()
@@ -245,72 +291,86 @@ namespace audiosynth
             if (!IsEnabled && !anyActive) return 0f;
 
             double mixed = 0.0;
+            var c = kit;      // one complete kit for this sample
+            var k = c.Kit;
 
-            // 1. Kick synthesis (punchy pitch-dropping sine + warm saturation + attack click)
+            // 1. Kick (pitch-dropping sine + soft saturation + attack click)
             if (kickAmp > 0.001)
             {
                 double sine = Math.Sin(2.0 * Math.PI * kickPhase);
                 // Soft saturation adds audible 2nd/3rd harmonics so kick cuts through on all speakers
-                double body = Math.Tanh(sine * 1.8) * kickAmp;
-                // Short beater click transient (~4ms)
-                double click = kickClickAmp > 0.001 ? (random.NextDouble() * 2.0 - 1.0) * 0.25 * kickClickAmp : 0.0;
+                double body = Math.Tanh(sine * k.KickDrive) * kickAmp;
+                double click = kickClickAmp > 0.001 ? (random.NextDouble() * 2.0 - 1.0) * k.KickClick * kickClickAmp : 0.0;
 
-                mixed += (body + click) * 1.35 * KickVolume;
+                mixed += (body + click) * 1.35 * k.KickLevel * KickVolume;
 
                 kickPhase += kickCurrentFreq / sampleRate;
                 if (kickPhase >= 1.0) kickPhase -= 1.0;
 
-                // Exponential drop from 220 Hz down to 52 Hz
-                kickCurrentFreq = Math.Max(52.0, kickCurrentFreq * 0.9982);
-                kickAmp *= 0.99965;      // Body decay
-                kickClickAmp *= 0.985;   // Fast transient click decay
+                kickCurrentFreq = Math.Max(k.KickEndHz, kickCurrentFreq * c.KickSweep);
+                kickAmp *= c.KickDecay;
+                kickClickAmp *= c.KickClickDecay;
             }
 
-            // 2. Snare synthesis (180 Hz tone + high-pass white noise burst)
+            // 2. Snare (tone + optional inharmonic ring + high-passed noise)
             if (snareAmp > 0.001)
             {
                 double whiteNoise = random.NextDouble() * 2.0 - 1.0;
-                // Simple high-pass filter for snap
-                snareNoiseFilter = whiteNoise - snareNoiseFilter * 0.4;
+                snareNoiseFilter = whiteNoise - snareNoiseFilter * k.SnareBrightness;
                 double tone = Math.Sin(2.0 * Math.PI * snareTonePhase);
+                if (k.SnareRing > 0)
+                    tone = tone * (1 - k.SnareRing) + Math.Sin(2.0 * Math.PI * snareRingPhase) * k.SnareRing;
 
-                mixed += (tone * 0.35 + snareNoiseFilter * 0.65) * snareAmp * SnareVolume;
+                mixed += (tone * k.SnareToneMix + snareNoiseFilter * (1 - k.SnareToneMix)) * snareAmp * k.SnareLevel * SnareVolume;
 
-                snareTonePhase += 185.0 / sampleRate;
+                snareTonePhase += k.SnareToneHz / sampleRate;
                 if (snareTonePhase >= 1.0) snareTonePhase -= 1.0;
+                snareRingPhase += k.SnareToneHz * 1.47 / sampleRate;
+                if (snareRingPhase >= 1.0) snareRingPhase -= 1.0;
 
-                snareAmp *= 0.9992;
+                snareAmp *= c.SnareDecay;
             }
 
-            // 3. Hi-Hat synthesis (high-frequency filtered noise with fast decay)
+            // 3. Hi-hat (high-passed noise, optionally metallic square partials)
             if (hatAmp > 0.001)
             {
                 double whiteNoise = random.NextDouble() * 2.0 - 1.0;
-                // High pass filter for metallic sizzle
-                hatNoiseFilter = whiteNoise - hatNoiseFilter * 0.7;
+                double source = whiteNoise;
+                if (k.HatMetal > 0)
+                {
+                    double squares = 0;
+                    for (int i = 0; i < HatPartials.Length; i++)
+                    {
+                        hatPartialPhase[i] += HatPartials[i] / sampleRate;
+                        if (hatPartialPhase[i] >= 1.0) hatPartialPhase[i] -= 1.0;
+                        squares += hatPartialPhase[i] < 0.5 ? 1.0 : -1.0;
+                    }
+                    source = whiteNoise * (1 - k.HatMetal) + squares / HatPartials.Length * k.HatMetal;
+                }
+                hatNoiseFilter = source - hatNoiseFilter * k.HatBrightness;
 
-                mixed += hatNoiseFilter * hatAmp * HatVolume;
-                hatAmp *= hatDecayRate; // Closed or open hat decay
+                mixed += hatNoiseFilter * hatAmp * k.HatLevel * HatVolume;
+                hatAmp *= hatOpen ? c.HatOpenDecay : c.HatClosedDecay;
             }
 
-            // 4. Clap synthesis (3 rapid 10ms micro-bursts + resonant bandpass-like tail)
+            // 4. Clap (rapid noise bursts + filtered tail)
             if (clapAmp > 0.001)
             {
                 double whiteNoise = random.NextDouble() * 2.0 - 1.0;
-                clapFilter = (whiteNoise - clapFilter * 0.55) * 0.85;
+                clapFilter = (whiteNoise - clapFilter * k.ClapBrightness) * 0.85;
 
-                // 3-spike envelope during first ~30ms (at 44100 Hz: 441 samples = 10ms)
-                int burstSamples = sampleRate / 100; // 10ms
+                int burstSamples = c.ClapBurstSamples;
+                bool inBursts = clapSampleCounter < burstSamples * k.ClapBursts;
                 double burstEnv = 1.0;
-                if (clapSampleCounter < burstSamples * 3)
+                if (inBursts)
                 {
                     int posInBurst = clapSampleCounter % burstSamples;
                     burstEnv = 1.0 - (double)posInBurst / burstSamples;
                 }
 
-                mixed += clapFilter * clapAmp * burstEnv * ClapVolume * 1.1;
+                mixed += clapFilter * clapAmp * burstEnv * k.ClapLevel * ClapVolume * 1.1;
                 clapSampleCounter++;
-                clapAmp *= (clapSampleCounter < burstSamples * 3) ? 0.9998 : 0.9991;
+                clapAmp *= inBursts ? c.ClapBurstDecay : c.ClapTailDecay;
             }
 
             return (float)(mixed * MasterVolume);

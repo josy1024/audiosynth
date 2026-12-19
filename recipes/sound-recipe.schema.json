@@ -396,6 +396,11 @@
         "drums": {
           "additionalProperties": false,
           "properties": {
+            "kit": {
+              "description": "Suggested drum kit (D21), applied with the preview; the player can change it any time.",
+              "enum": ["standard", "boom", "acid", "sanft", "metall"],
+              "type": "string"
+            },
             "clap": {
               "$ref": "#/$defs/velocityLane"
             },
