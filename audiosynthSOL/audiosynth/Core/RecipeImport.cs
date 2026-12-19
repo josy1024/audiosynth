@@ -113,7 +113,7 @@ namespace audiosynth.Core
                 ["requires"] = new[] { "acidCore", "drums" },
             };
             var json = JsonSerializer.Serialize(recipe,
-                new JsonSerializerOptions { WriteIndented = true, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
+                new JsonSerializerOptions { WriteIndented = true });
             return ImportJson(json, ownFolder);
         }
     }
