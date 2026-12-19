@@ -9,7 +9,7 @@ namespace audiosynth
     /// never blocks the click.</summary>
     public sealed class ClickFlash : Control
     {
-        private readonly Timer timer = new() { Interval = 15 };
+        private readonly System.Windows.Forms.Timer timer = new() { Interval = 15 };
         private Rectangle ring;
         private int alpha;
 
