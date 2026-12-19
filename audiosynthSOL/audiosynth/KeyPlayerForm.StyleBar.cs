@@ -48,22 +48,19 @@ namespace audiosynth
             Controls.Add(pnlStyleBar);
             pnlStyleBar.BringToFront();
 
-            var collapse = new Button
+            var styles = new Button
             {
-                Text = "Styles ▾", Location = new Point(8, 12), Size = new Size(76, 30),
+                Text = "🎵 Styles", Location = new Point(8, 8), Size = new Size(110, 38),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
+                BackColor = Color.FromArgb(38, 92, 64),
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
             };
-            collapse.Click += (_, _) =>
-            {
-                var show = pnlStyleBar.Height > 30;
-                pnlStyleBar.Height = show ? 28 : 54;
-                collapse.Text = show ? "Styles ▸" : "Styles ▾";
-            };
-            pnlStyleBar.Controls.Add(collapse);
+            styles.Click += (_, _) => ShowStylePopup();
+            pnlStyleBar.Controls.Add(styles);
 
             var empty = new Button
             {
-                Text = "✎ Eigenes", Location = new Point(88, 8), Size = new Size(84, 38),
+                Text = "✎ Eigenes", Location = new Point(126, 8), Size = new Size(92, 38),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
             };
@@ -72,7 +69,7 @@ namespace audiosynth
 
             var import = new Button
             {
-                Text = "⬇ Import", Location = new Point(176, 8), Size = new Size(84, 38),
+                Text = "⬇ Import", Location = new Point(226, 8), Size = new Size(92, 38),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
             };
@@ -80,51 +77,20 @@ namespace audiosynth
             pnlStyleBar.Controls.Add(import);
             var save = new Button
             {
-                Text = "💾 Eigenes", Location = new Point(266, 8), Size = new Size(92, 38),
+                Text = "💾 Speichern", Location = new Point(326, 8), Size = new Size(110, 38),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
             };
             save.Click += (_, _) => SaveOwnUi();
             pnlStyleBar.Controls.Add(save);
 
-            try
+            var hint = new Label
             {
-                var library = RecipeLibrary.Load(RecipeFolders.Default());
-                var x = 364;
-                foreach (var entry in library.Entries)
-                {
-                    var e = entry;
-                    var kids = e.Recipe.Intent.Audience == "kids";
-                    var b = new Button
-                    {
-                        Text = e.Recipe.Title,
-                        Location = new Point(x, 8),
-                        Size = new Size(Math.Max(74, e.Recipe.Title.Length * 7 + 16), 38),
-                        FlatStyle = FlatStyle.Flat,
-                        ForeColor = Color.White,
-                        BackColor = kids ? Color.FromArgb(38, 92, 64) : Color.FromArgb(52, 64, 96),
-                        Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                        TabStop = false,
-                    };
-                    b.Click += (_, _) => StartPreview(e);
-                    pnlStyleBar.Controls.Add(b);
-                    x += b.Width + 6;
-                }
-                if (library.Entries.Count == 0)
-                    pnlStyleBar.Controls.Add(new Label
-                    {
-                        Text = "Keine Rezepte gefunden: " + string.Join(" ", library.Notes),
-                        ForeColor = Color.Orange, Location = new Point(364, 16), AutoSize = true,
-                    });
-            }
-            catch (Exception ex)
-            {
-                pnlStyleBar.Controls.Add(new Label
-                {
-                    Text = "Rezepte konnten nicht geladen werden: " + ex.Message,
-                    ForeColor = Color.Orange, Location = new Point(364, 16), AutoSize = true,
-                });
-            }
+                Text = "Style antippen, Vorschau spielt sofort. A/B vergleichen, Übernehmen oder Zurück.",
+                ForeColor = Color.FromArgb(159, 179, 200), Location = new Point(452, 18), AutoSize = true,
+                Font = new Font("Segoe UI", 9.5F),
+            };
+            pnlStyleBar.Controls.Add(hint);
 
             pnlPreviewCard = new Panel
             {
@@ -163,6 +129,85 @@ namespace audiosynth
             return b;
         }
 
+        private static string StyleEmoji(string id) => id switch
+        {
+            "regenbogen-huepfen" => "🌈", "dino-stampfen" => "🦖",
+            "regen-auf-blechdach" => "🌧️", "wald-morgen" => "🌲",
+            "cherry-blossom-wind" => "🌸", "unterwasser" => "🐠",
+            "weltraum-schweben" => "🚀", "feuerwerk" => "🎆",
+            "robot-iron" => "🤖", "nachtzug" => "🚂",
+            "disco-funk" => "🪩", "classic-acid" => "🧪",
+            _ => "🎵",
+        };
+
+        /// <summary>Style popup with picture cards (Josef, 2026-12-19: no scrolling).
+        /// Kids green, beginner blue, own recipes after. Click closes and previews.</summary>
+        private void ShowStylePopup()
+        {
+            RecipeLibrary library;
+            try { library = RecipeLibrary.Load(RecipeFolders.Default()); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Rezepte", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            using var form = new Form
+            {
+                Text = "Was willst du spielen?",
+                Size = new Size(1080, 780),
+                StartPosition = FormStartPosition.CenterParent,
+                BackColor = Color.FromArgb(20, 25, 34),
+            };
+            var title = new Label
+            {
+                Text = "Was willst du spielen?", Location = new Point(24, 16), AutoSize = true,
+                ForeColor = Color.White, Font = new Font("Segoe UI", 22F, FontStyle.Bold),
+            };
+            form.Controls.Add(title);
+            for (var i = 0; i < library.Entries.Count; i++)
+            {
+                var entry = library.Entries[i];
+                var kids = entry.Recipe.Intent.Audience == "kids";
+                var bpm = entry.Recipe.Music?.Bpm;
+                var card = new Button
+                {
+                    Text = $"{StyleEmoji(entry.Id)}\r\n{entry.Recipe.Title}\r\n{(bpm != null ? bpm.Value.ToString("0") + " BPM" : "")} · {entry.SourceLabel}",
+                    Location = new Point(24 + (i % 4) * 258, 72 + (i / 4) * 218),
+                    Size = new Size(242, 202),
+                    FlatStyle = FlatStyle.Flat,
+                    ForeColor = Color.White,
+                    BackColor = kids ? Color.FromArgb(30, 77, 51) : Color.FromArgb(38, 54, 92),
+                    Font = new Font("Segoe UI", 15F, FontStyle.Bold),
+                    TabStop = false,
+                };
+                card.FlatAppearance.BorderSize = 0;
+                card.Click += (_, _) => { form.DialogResult = DialogResult.OK; form.Close(); StartPreview(entry); };
+                form.Controls.Add(card);
+            }
+            form.ShowDialog(this);
+        }
+
+        /// <summary>State must mirror the player's knobs before preview, else Zurück
+        /// restores registry defaults instead of the player's values (#18).</summary>
+        private void SyncStateFromKnobs()
+        {
+            var values = new System.Collections.Generic.Dictionary<string, double>
+            {
+                ["transport.bpm"] = knobBpm.Value,
+                ["transport.swing"] = knobSwing.Value,
+                ["bass.filter.cutoff"] = knobCutoff.Value,
+                ["bass.filter.resonance"] = knobResonance.Value,
+                ["bass.drive"] = knobDrive.Value,
+                ["bass.accent"] = knobAccent.Value,
+                ["bass.slideMs"] = knobSlide.Value,
+                ["mixer.bassVolume"] = knobSeqVol.Value,
+                ["mixer.drumsVolume"] = knobDrumMasterVol.Value,
+                ["mixer.chordsVolume"] = knobChordVol.Value,
+                ["mixer.masterVolume"] = knobMasterVol.Value,
+            };
+            commandHistory.ApplyWithoutUndo(values);
+        }
+
         private void StartPreview(RecipeLibraryEntry entry)
         {
             if (recipeApplier.PreviewActive) RevertPreviewUi();
@@ -174,6 +219,7 @@ namespace audiosynth
                     entry.Recipe.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            SyncStateFromKnobs();
             enginePatternBefore = synthEngine.Sequencer.ExportPattern(synthEngine.Sequencer.CurrentPatternChoice);
             engineDrumsBefore = synthEngine.Drums.ExportGridFlat();
             engineRootBefore = synthEngine.Sequencer.BaseRootFrequency;
@@ -272,7 +318,7 @@ namespace audiosynth
                 void Lane(DrumInstrument inst, System.Collections.Generic.IReadOnlyList<double>? lane)
                 {
                     if (lane != null)
-                        synthEngine.Drums.ImportLane(inst, lane.Select(v => v >= 0.25).ToArray());
+                        synthEngine.Drums.ImportLane(inst, lane.Select(v => v >= 0.05) // ghost notes stay audible (#18).ToArray());
                 }
                 Lane(DrumInstrument.Kick, p.Drums.Kick);
                 Lane(DrumInstrument.Snare, p.Drums.Snare);
