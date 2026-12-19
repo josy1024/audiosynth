@@ -88,21 +88,33 @@ namespace audiosynth
             pnlStyleBar.Controls.Add(save);
             var reload = new Button
             {
-                Text = "↻ Neue Rezepte", Location = new Point(560, 8), Size = new Size(132, 38),
+                Text = "↻ Neue Rezepte", Location = new Point(1062, 8), Size = new Size(132, 38),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
             };
+            CancellationTokenSource? reloadCts = null;
             reload.Click += async (_, _) =>
             {
-                reload.Enabled = false; reload.Text = "Lädt …";
-                var folders = RecipeFolders.Default();
-                var result = await RecipeDownload.ReloadAsync(folders.DownloadedFolder);
-                reload.Enabled = true; reload.Text = "↻ Neue Rezepte";
-                MessageBox.Show(this, result.Error != null
-                    ? "Geht nicht: " + result.Error + "\r\nMitgelieferte Rezepte gehen weiter."
-                    : $"{result.Downloaded} Rezepte geholt." +
-                      (result.Skipped.Count > 0 ? $" Übersprungen: {string.Join(", ", result.Skipped)}" : "") +
-                      "\r\nStehen jetzt im Style-Popup.", "Neue Rezepte");
+                if (reloadCts != null) { reloadCts.Cancel(); return; }
+                reloadCts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+                reload.Text = "Abbrechen";
+                try
+                {
+                    var progress = new Progress<(int Done, int Total)>(pr =>
+                        reload.Text = $"Abbrechen {pr.Done} / {pr.Total}");
+                    var result = await RecipeDownload.ReloadAsync(
+                        RecipeFolders.Default().DownloadedFolder, ct: reloadCts.Token, progress: progress);
+                    MessageBox.Show(this, result.Error != null
+                        ? "Geht nicht: " + result.Error + "\r\nMitgelieferte Rezepte gehen weiter."
+                        : $"{result.Downloaded} Rezepte geholt." +
+                          (result.Skipped.Count > 0 ? $" Übersprungen: {string.Join(", ", result.Skipped)}" : "") +
+                          "\r\nStehen jetzt im Style-Popup.", "Neue Rezepte");
+                }
+                catch (OperationCanceledException)
+                {
+                    MessageBox.Show(this, "Abgebrochen. Mitgelieferte Rezepte gehen weiter.", "Neue Rezepte");
+                }
+                finally { reloadCts.Dispose(); reloadCts = null; reload.Text = "↻ Neue Rezepte"; }
             };
             pnlStyleBar.Controls.Add(reload);
 
@@ -126,7 +138,7 @@ namespace audiosynth
 
             var hint = new Label
             {
-                Text = "Style antippen, Vorschau spielt sofort. A/B vergleichen, Übernehmen oder Zurück.",
+                Text = "Style antippen = Vorschau. A/B, Übernehmen oder Zurück.",
                 ForeColor = Color.FromArgb(159, 179, 200), Location = new Point(536, 18), AutoSize = true,
                 Font = new Font("Segoe UI", 9.5F),
             };
