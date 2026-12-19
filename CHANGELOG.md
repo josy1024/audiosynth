@@ -8,6 +8,10 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ### Added
 - **Sound Recipe foundation (P1.0, #6):** spec [docs/specs/sound-recipe.md](docs/specs/sound-recipe.md) (ready for phases 1–2, decisions D11–D16), open JSON schema `recipes/sound-recipe.schema.json` and 12 style recipes in `recipes/style/` (kids first, then beginner, German explanations with try-next tips). CI validates every recipe against the schema; a broken recipe fails the build. Recipes are explained, editable patches — click, play, understand why it grooves. Keep room for creativity; AI may not be necessary at all.
 - **Architecture frame (P1.0b, #7):** `GrooveboxState` as single source of truth, parameter registry with stable addresses (`transport.bpm`, `bass.filter.cutoff`, …) carrying range, default, unit, plain kids name, technical name, capability and safety flag, commands with snapshot/undo as the only change path, and the app capability set (`acidCore, noteLoop, micLoop, drums, chords, chorus`). The cutoff knob is the proof slice and now changes the engine only via registry + command; audible behaviour unchanged. Next: P1.1 recipe model, loading, validation.
+- **Recipe model, loading and validation (P1.1):** `SoundRecipe` model for Sound Recipe v1 and `RecipeLoader`. Broken JSON, unknown or missing fields, wrong types, unknown words in fixed lists, lanes without 16 steps and recipes from a newer app are rejected with a plain message and path; out-of-range values are clamped and over-long texts shortened, each with a warning. With the scale lock on, notes outside `music.scale` move to the nearest scale note. Mapping table from recipe units to registry addresses (dB ↔ %, 0–1 ↔ knob range); **master volume is preserved**: a recipe never changes it (D17).
+
+### Changed
+- Parameter registry ranges match the knobs and preset limits: BPM 60–200 (was 40–240), resonance 0.5–14 (was 0.5–20).
 
 ---
 

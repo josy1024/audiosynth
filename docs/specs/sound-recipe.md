@@ -144,6 +144,19 @@ Each phase is shippable on its own.
   proposes the same recipe JSON for preview, read/propose before apply,
   and stays optional per D15.
 
+- **D17. Master volume is preserved.** *(Your answer, 2026-12-19: "Preserve
+  Master vol".)* A recipe never changes the master volume: `masterVolume` in
+  `apply.preserve` wins over `mixer.masterDb` and over `safety.maxMasterDb`.
+  `mixer.masterDb` is only mapped when a recipe leaves `masterVolume` out of
+  `preserve`. Open for P1.4: how the kids cap (`maxMasterDb`) is enforced
+  without touching the master knob.
+- **D18. Recipe units map to registry addresses by a fixed table**
+  (P1.1, `RecipeParameterMap`): BPM, swing, Hz and ms 1:1; 0–1 knob values
+  linear over the registry range (resonance) or to 0–100 % (drive, accent,
+  chorus mix); dB to volume % as `100 · 10^(dB/20)`, matching the app's
+  linear gain. `mixer.chordsDb` wins over `lanes.chords.volumeDb`. Values
+  beyond the app's range are clamped with a note.
+
 ## Open Questions
 
 None blocking phases 1-2. Q5 (built-in text AI) and Q6 (MCP) are
