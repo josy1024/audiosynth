@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using audiosynth.Core;
 
 namespace audiosynth
 {
@@ -23,6 +24,10 @@ namespace audiosynth
 
         private const int PointCount = 128;
         private readonly float[] spectrumLevels = new float[PointCount];
+        private readonly float[] rawLevels = new float[PointCount];
+        // Display-only auto-gain (#54): the mountain peak aims at ~90% height
+        // at any level. Never touches the audio signal.
+        private readonly DisplayGain displayGain = new DisplayGain(targetPeak: 0.90f, initialGain: 1.0f);
         private readonly int[]   binIndices      = new int[PointCount];
         private double cutoffMarkerHz = 0.0;
 
@@ -95,7 +100,21 @@ namespace audiosynth
                 double mag3 = Math.Sqrt(fftReal[nextBin] * fftReal[nextBin] + fftImag[nextBin] * fftImag[nextBin]);
 
                 double avgMag = (mag1 + mag2 * 2.0 + mag3) / 4.0;
-                float  target = Math.Clamp((float)(avgMag / (FftSize * 0.08)), 0f, 1f);
+                // Raw level in display units (1 = full height before normalize).
+                // Clamped at 4 only as a sanity bound; the auto-gain below
+                // scales the whole shape, so relative heights stay intact.
+                rawLevels[i] = Math.Clamp((float)(avgMag / (FftSize * 0.08)), 0f, 4f);
+            }
+
+            float peak = 0f;
+            for (int i = 0; i < PointCount; i++)
+                peak = Math.Max(peak, rawLevels[i]);
+
+            float gain = displayGain.Update(peak, FftSize / 44100.0);
+
+            for (int i = 0; i < PointCount; i++)
+            {
+                float target = Math.Clamp(rawLevels[i] * gain, 0f, 1f);
 
                 if (target > spectrumLevels[i])
                     spectrumLevels[i] = target;
