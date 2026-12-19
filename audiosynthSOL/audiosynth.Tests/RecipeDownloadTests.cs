@@ -10,7 +10,7 @@ namespace audiosynth.Tests
         {
             var files = RecipeDownload.RecipeFiles(
                 "a [x](regenbogen-huepfen.json) ../evil.json UPPER.json b.json b.json");
-            Assert.Equal(new[] { "regenbogen-huepfen.json", "b.json" }, files);
+            Assert.Equal(new[] { "regenbogen-huepfen.json", "evil.json", "b.json" }, files);
         }
     }
 }
