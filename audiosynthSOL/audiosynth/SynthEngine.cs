@@ -35,6 +35,18 @@ namespace audiosynth
         private int retryAttempt;
         private bool recovering;
 
+        // Follow the Windows default output (josy 2026-12-19); debounced, Windows sends bursts.
+        private readonly DeviceWatcher deviceWatcher;
+        private readonly Timer followTimer = new Timer { Interval = 700 };
+
+        // Mic monitor: its own output, always a headset (josy 2026-12-19).
+        private IWavePlayer? monitorOutput;
+        private bool monitorEnabled;
+        /// <summary>Preferred monitor device; "" = the first headset.</summary>
+        public string MonitorDeviceName { get; private set; } = "";
+        /// <summary>Device the monitor plays on, or null.</summary>
+        public string? MonitorDeviceInUse { get; private set; }
+
         public MasterGrooveboxProvider Groovebox { get; private set; }
         public MonoBassVoice BassVoice => Groovebox.BassVoice;
         public StepSequencer Sequencer => Groovebox.Sequencer;
@@ -60,7 +72,102 @@ namespace audiosynth
             Options = options ?? new AudioOptions();
             Groovebox = new MasterGrooveboxProvider(SampleRate);
             retryTimer.Tick += (_, _) => TryRecover();
+            followTimer.Tick += (_, _) => FollowWindowsDefault();
+            deviceWatcher = new DeviceWatcher();
+            deviceWatcher.DefaultOutputChanged += () => { followTimer.Stop(); followTimer.Start(); };
+            deviceWatcher.DevicesChanged += OnDevicesChanged;
             StartOutput();
+        }
+
+        /// <summary>True when the main mix follows the Windows default output.</summary>
+        public bool FollowsWindowsDefault => string.IsNullOrWhiteSpace(Options.OutputDeviceName);
+
+        /// <summary>Play the main mix on another device ("" = Windows default, and follow it).
+        /// Only the output is rebuilt: the loop, patterns and knobs keep running.</summary>
+        public void SwitchOutput(string deviceName)
+        {
+            Options = Options with { OutputDeviceName = deviceName ?? "" };
+            RestartOutput();
+        }
+
+        private void RestartOutput()
+        {
+            retryTimer.Stop();
+            recovering = false;
+            DisposeOutput();
+            StartOutput();
+        }
+
+        private void FollowWindowsDefault()
+        {
+            followTimer.Stop();
+            if (!FollowsWindowsDefault) return; // a picked device stays
+            RestartOutput();
+            SetStatus($"Windows-Standard gewechselt — {AudioStatus}");
+        }
+
+        private void OnDevicesChanged()
+        {
+            // Headset plugged in or out: the monitor finds its device again.
+            if (monitorEnabled && MonitorDeviceInUse != AudioDevices.PickMonitorDevice(AudioDevices.OutputNames(), MonitorDeviceName))
+                UpdateMonitor();
+        }
+
+        /// <summary>Monitor on/off. Returns false (and stays off) when no headset is there.</summary>
+        public bool SetMonitor(bool enabled)
+        {
+            monitorEnabled = enabled;
+            return UpdateMonitor();
+        }
+
+        /// <summary>Pick the monitor device ("" = first headset); applies at once while it is on.</summary>
+        public bool SetMonitorDevice(string deviceName)
+        {
+            MonitorDeviceName = deviceName ?? "";
+            return UpdateMonitor();
+        }
+
+        private bool UpdateMonitor()
+        {
+            DisposeMonitor();
+            if (!monitorEnabled) return true;
+            var name = AudioDevices.PickMonitorDevice(AudioDevices.OutputNames(), MonitorDeviceName);
+            var device = AudioDevices.FindOutput(name);
+            if (device == null)
+            {
+                SetStatus("Monitor: kein Kopfhörer gefunden — Monitor bleibt aus (keine Rückkopplung über Lautsprecher).");
+                return false;
+            }
+            try
+            {
+                var ring = new FloatRingBuffer(SampleRate / 2);
+                var player = new WasapiOut(device, AudioClientShareMode.Shared, true, Options.LatencyMs);
+                player.Init(new MonitorProvider(ring, SampleRate));
+                player.Play();
+                monitorOutput = player;
+                MonitorDeviceInUse = device.FriendlyName;
+                Groovebox.MonitorRing = ring;
+                SetStatus($"Monitor auf {device.FriendlyName}");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Monitor output failed: {ex.Message}");
+                DisposeMonitor();
+                SetStatus($"Monitor geht nicht auf {device.FriendlyName}: {ex.Message}");
+                return false;
+            }
+        }
+
+        private void DisposeMonitor()
+        {
+            Groovebox.MonitorRing = null;
+            MonitorDeviceInUse = null;
+            var player = monitorOutput;
+            monitorOutput = null;
+            if (player == null) return;
+            try { player.Stop(); } catch (Exception ex) { Debug.WriteLine($"Monitor stop failed: {ex.Message}"); }
+            try { player.Dispose(); } catch (Exception ex) { Debug.WriteLine($"Monitor dispose failed: {ex.Message}"); }
         }
 
         /// <summary>Queue a note event for the audio thread (thread-safe).</summary>
@@ -69,6 +176,9 @@ namespace audiosynth
         public void StopAndDispose()
         {
             StopPlayback();
+            DisposeMonitor();
+            deviceWatcher.Dispose();
+            followTimer.Dispose();
             retryTimer.Dispose();
         }
 
@@ -81,6 +191,7 @@ namespace audiosynth
             Groovebox = new MasterGrooveboxProvider(SampleRate);
             Groovebox.AdoptMicLoops(previous);
             StartOutput();
+            UpdateMonitor(); // new provider: attach the monitor ring again
         }
 
         private void StopPlayback()

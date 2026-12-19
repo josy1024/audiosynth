@@ -125,6 +125,10 @@ namespace audiosynth
         public int[]? WindowBounds { get; set; }
         /// <summary>Note key layout chosen with the ⌨ button ("NoteNames" / "PianoRow"); null = use the setting.</summary>
         public string? KeyLayout { get; set; }
+        /// <summary>Main output picked in the app: "" = Windows default (followed), null = never picked.</summary>
+        public string? OutputDevice { get; set; }
+        /// <summary>Monitor device picked in the app: "" = first headset, null = never picked.</summary>
+        public string? MonitorDevice { get; set; }
 
         public static string DefaultPath => Path.Combine(SettingsPaths.UserDataFolder, "session.json");
 

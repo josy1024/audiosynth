@@ -36,8 +36,15 @@ namespace audiosynth
         public float MicGain { get; set; } = 1.0f;
         /// <summary>MIC VOL: mic loop playback level, 0…1.</summary>
         public float MicLoopVolume { get; set; } = 1.0f;
-        /// <summary>MONITOR: hear the microphone through AudioSynth (headphones!).</summary>
+        /// <summary>MONITOR: hear the microphone on the headset (josy 2026-12-19). The mic goes only
+        /// into <see cref="MonitorRing"/> (the separate headset output), never into the main mix,
+        /// so speakers cannot feed back. Without a monitor output nothing is heard.</summary>
         public bool MicMonitor { get; set; }
+
+        private volatile FloatRingBuffer? monitorRing;
+        /// <summary>Mono mic samples for the headset monitor output; null = no monitor output.</summary>
+        public FloatRingBuffer? MonitorRing { get => monitorRing; set => monitorRing = value; }
+        private float[] monitorBlock = new float[1024];
         /// <summary>FOLLOW SLOT: a mic loop only plays while its pattern plays.</summary>
         public bool MicFollowSlot { get; set; } = true;
 
@@ -216,6 +223,8 @@ namespace audiosynth
 
             int frames = count / 2; // 2 channels (interleaved Left/Right)
             PullMicBlock(frames);
+            var monitor = MicMonitor ? monitorRing : null;
+            if (monitor != null && monitorBlock.Length < frames) monitorBlock = new float[frames];
 
             for (int i = 0; i < frames; i++)
             {
@@ -270,7 +279,7 @@ namespace audiosynth
                     if (!follow || !aIsCurrent) micSample += b;
                     micSample *= MicLoopVolume;
                 }
-                if (MicMonitor) micSample += mic;
+                if (monitor != null) monitorBlock[i] = MathF.Tanh(mic); // headset only, soft-limited
                 // The bus headroom (0.5) is made for bass + drums + chords; the mic gets it back,
                 // so a mic peak of 0 dBFS reaches full scale.
                 micSample *= MicBusBoost;
@@ -280,6 +289,7 @@ namespace audiosynth
                 buffer[offset + (i * 2) + 1] = MixBus(rightBass + drumSample + chordSample + micSample, MasterVolume);
             }
 
+            monitor?.Write(monitorBlock.AsSpan(0, frames));
             return count;
         }
 

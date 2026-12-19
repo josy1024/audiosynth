@@ -12,6 +12,7 @@ namespace audiosynth
         {
             var result = AppSettingsLoader.Load(settingsPaths);
             settings = result.Settings;
+            KnobControl.InvertDirection = settings.Mouse.InvertKnobs;
             var warnings = new List<string>(result.Warnings);
             ApplyLayoutFromSettings(warnings);
             return warnings;
@@ -51,6 +52,8 @@ namespace audiosynth
                 CurrentOctave = settings.Startup.StartOctaveOffset;
                 UpdateOctaveLabel();
             }
+
+            ApplyAudioChoices(session);
 
             if (session?.KeyLayout is { } savedLayout && Enum.TryParse(savedLayout, out KeyboardLayout layout) && Enum.IsDefined(layout))
                 SetKeyLayout(layout, showStatus: false);
@@ -139,7 +142,7 @@ namespace audiosynth
         {
             var oldAudio = synthEngine.Options;
             var warnings = LoadSettings();
-            var newAudio = AudioOptions.From(settings.Audio);
+            var newAudio = EffectiveAudioOptions();
 
             string message = "Settings reloaded";
             if (newAudio != oldAudio)
@@ -147,6 +150,9 @@ namespace audiosynth
                 ResetAudio(newAudio);
                 message = "Settings reloaded — audio output restarted";
             }
+            if (monitorChoice == null) synthEngine.SetMonitorDevice(settings.Audio.MonitorDeviceName ?? "");
+            FillOutputPicker();
+            FillMonitorPicker();
             ApplyMicSettingsToEngine(); // mic offset may have changed
             ShowSettingsMessage(message, warnings);
         }
@@ -319,7 +325,9 @@ namespace audiosynth
                 {
                     State = CaptureCurrentPreset("Session"),
                     WindowBounds = new[] { bounds.X, bounds.Y, bounds.Width, bounds.Height },
-                    KeyLayout = keyLayout.ToString()
+                    KeyLayout = keyLayout.ToString(),
+                    OutputDevice = outputChoice,
+                    MonitorDevice = monitorChoice
                 });
                 if (!quiet) lblStatusBar.Text = $"State saved to {path}";
             }

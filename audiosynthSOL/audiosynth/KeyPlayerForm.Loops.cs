@@ -178,6 +178,7 @@ namespace audiosynth
             {
                 if (chkMicMonitor.Checked && !EnsureMicInput()) chkMicMonitor.Checked = false;
                 ApplyMicSettingsToEngine();
+                ApplyMonitorCheckbox();
             };
 
             micRetryTimer.Tick += (_, _) => RetryMic();

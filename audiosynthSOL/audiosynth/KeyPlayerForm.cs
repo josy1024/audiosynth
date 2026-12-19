@@ -79,6 +79,7 @@ namespace audiosynth
             BuildStyleBar();
             BuildSimpleMode();
             BuildDrumKitControls();
+            BuildAudioPickers();
             ClickFlash.Attach(this);
             ApplyAcidKnobsToEngine();
             ApplyMicSettingsToEngine();

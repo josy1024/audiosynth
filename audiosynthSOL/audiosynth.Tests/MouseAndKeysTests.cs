@@ -4,6 +4,7 @@ using Xunit;
 
 namespace audiosynth.Tests;
 
+[Collection("KnobDirection")] // KnobControl.InvertDirection is static
 public class MouseAndKeysTests
 {
     private sealed class TestKnob : KnobControl
