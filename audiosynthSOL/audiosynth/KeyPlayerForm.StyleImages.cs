@@ -49,13 +49,13 @@ namespace audiosynth
                     for (var i = 0; i < cols.Length; i++)
                         using (var p = new Pen(cols[i], 8))
                             g.DrawArc(p, 25 + i * 9, 15 + i * 9, 170 - i * 18, 170 - i * 18, 180, 180);
-                    Circle(45, 100, 20, Color.White); Circle(180, 100, 22, Color.White); Sun(192, 28, 16); Face(110, 92, 18);
+                    Circle(45, 100, 20, Color.White); Circle(180, 100, 22, Color.White); Sun(192, 28, 16);
                     break;
                 case "dino-stampfen":
                     Sky(Color.FromArgb(255, 190, 90), Color.FromArgb(255, 240, 200));
                     using (var b = new SolidBrush(Color.FromArgb(90, 160, 70))) g.FillRectangle(b, 0, 95, 220, 23);
                     Circle(105, 70, 38, Color.FromArgb(60, 150, 70)); Circle(160, 48, 24, Color.FromArgb(60, 150, 70));
-                    Face(160, 48, 20); Sun(28, 26, 15);
+                    Circle(168, 42, 4, Color.Black);
                     using (var b = new SolidBrush(Color.FromArgb(50, 130, 60)))
                     { g.FillRectangle(b, 82, 92, 16, 24); g.FillRectangle(b, 128, 92, 16, 24); }
                     break;
@@ -86,7 +86,7 @@ namespace audiosynth
                     using (var b = new SolidBrush(Color.FromArgb(255, 150, 50))) g.FillEllipse(b, 75, 45, 85, 42);
                     using (var b = new SolidBrush(Color.FromArgb(255, 120, 40)))
                         g.FillPolygon(b, new[] { new Point(78, 66), new Point(45, 42), new Point(45, 90) });
-                    Face(135, 66, 18);
+                    Circle(142, 60, 4, Color.Black);
                     foreach (var (x, y, r) in new[] { (35, 30, 7), (185, 35, 6), (200, 75, 4), (60, 95, 5) })
                         using (var p = new Pen(Color.FromArgb(220, 250, 255), 2)) g.DrawEllipse(p, x - r, y - r, r * 2, r * 2);
                     break;
@@ -115,7 +115,7 @@ namespace audiosynth
                     Sky(Color.FromArgb(90, 100, 120), Color.FromArgb(180, 195, 215));
                     using (var b = new SolidBrush(Color.FromArgb(170, 180, 195))) g.FillRectangle(b, 72, 32, 76, 56);
                     using (var b = new SolidBrush(Color.FromArgb(140, 150, 170))) g.FillRectangle(b, 84, 88, 52, 30);
-                    Line(110, 32, 110, 14, Color.FromArgb(80, 80, 90), 3); Circle(110, 11, 6, Color.Red); Face(110, 58, 24);
+                    Line(110, 32, 110, 14, Color.FromArgb(80, 80, 90), 3); Circle(110, 11, 6, Color.Red);
                     Circle(92, 55, 8, Color.FromArgb(60, 220, 255)); Circle(128, 55, 8, Color.FromArgb(60, 220, 255));
                     using (var b = new SolidBrush(Color.FromArgb(70, 80, 95))) g.FillRectangle(b, 92, 74, 36, 6);
                     break;
