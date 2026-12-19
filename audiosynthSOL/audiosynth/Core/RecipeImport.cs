@@ -78,8 +78,8 @@ namespace audiosynth.Core
                 ["safety"] = new
                 {
                     kidsMode = audience == "kids",
-                    maxMasterDb = audience == "kids" ? -12 : -6,
-                    scaleLock = true,
+                    maxMasterDb = audience == "kids" ? -12 : (double?)null,
+                    scaleLock = audience == "kids",
                 },
                 ["music"] = new
                 {
