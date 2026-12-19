@@ -26,6 +26,8 @@ namespace audiosynth
         private readonly Core.Reverb drumRoomL;
         private readonly Core.Reverb drumRoomR;
         public PolyChordSynth Chords { get; }
+        /// <summary>HIGH Vox voice and its 16-step line (D25), played by the sequencer clock.</summary>
+        public VoxVoice High { get; }
 
         /// <summary>Note loop on the BASS lane (v0.3.1).</summary>
         public NoteLoopRecorder BassLoop { get; }
@@ -93,6 +95,7 @@ namespace audiosynth
             ReverbL = new Core.Reverb(sampleRate, channel: 0); ReverbR = new Core.Reverb(sampleRate, channel: 1); // stereo room
             drumRoomL = new Core.Reverb(sampleRate, channel: 0); drumRoomR = new Core.Reverb(sampleRate, channel: 1);
             Chords = new PolyChordSynth(sampleRate) { IsEnabled = false };
+            High = new VoxVoice(sampleRate);
             BassLoop = new NoteLoopRecorder(Sequencer);
 
             // 4 bars at the slowest tempo (60 BPM = 16 s)
@@ -105,6 +108,7 @@ namespace audiosynth
             Sequencer.StepTriggered += stepIndex =>
             {
                 Drums.TriggerStep(stepIndex);
+                High.TriggerStep(stepIndex, Sequencer.BaseRootFrequency, Sequencer.TranspositionSemitones, Sequencer.StepSampleLength);
             };
 
             // Trigger polyphonic chord at the start of every 16-step bar; loops start on bar lines
@@ -251,6 +255,7 @@ namespace audiosynth
                     MicLoopA.Rewind();
                     MicLoopB.Rewind();
                 }
+                if (!running && wasRunning) High.ReleaseAll();
                 wasRunning = running;
 
                 if (running)
@@ -282,6 +287,7 @@ namespace audiosynth
                 // 4. Process bass through Stereo Chorus; chords unchanged
                 Chorus.Process(bassSample, out float leftBass, out float rightBass);
                 float chordSample = Chords.GetNextSample();
+                High.Process(out float leftHigh, out float rightHigh);
 
                 // Drum room send (D28): short room around the drums only,
                 // independent of the ROOM knob on the whole mix.
@@ -306,8 +312,8 @@ namespace audiosynth
                 micSample *= MicBusBoost;
 
                 // 6. Mix bus: headroom -> master -> soft limiter (tanh); the clamp is only a safety net
-                buffer[offset + (i * 2)] = MixBus(ReverbL.Process(leftBass + drumL + drumRoomWetL + chordSample + micSample), MasterVolume);
-                buffer[offset + (i * 2) + 1] = MixBus(ReverbR.Process(rightBass + drumR + drumRoomWetR + chordSample + micSample), MasterVolume);
+                buffer[offset + (i * 2)] = MixBus(ReverbL.Process(leftBass + leftHigh + drumL + drumRoomWetL + chordSample + micSample), MasterVolume);
+                buffer[offset + (i * 2) + 1] = MixBus(ReverbR.Process(rightBass + rightHigh + drumR + drumRoomWetR + chordSample + micSample), MasterVolume);
             }
 
             monitor?.Write(monitorBlock.AsSpan(0, frames));

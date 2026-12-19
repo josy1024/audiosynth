@@ -52,6 +52,15 @@ namespace audiosynth
         private string CurrentSoundJson(string name) =>
             JsonSerializer.Serialize(CaptureCurrentPreset(name), PresetManager.JsonOptions);
 
+        /// <summary>The HIGH line the engine plays (D25), as a recipe lane; null when there is none.</summary>
+        private RecipeStepLane? EngineHighLane()
+        {
+            var line = synthEngine.Groovebox.High.Line;
+            if (line == null) return null;
+            return new RecipeStepLane(true, line.Select(s => new RecipeStep(
+                s.Active ? s.NoteOffset : null, s.Gate, false, false, s.Velocity)).ToList());
+        }
+
         /// <summary>What the engine plays now, as recipe lanes (#28: save what you hear).</summary>
         private PatternState CurrentEnginePatterns()
         {
@@ -61,7 +70,7 @@ namespace audiosynth
             return new PatternState(
                 new RecipeStepLane(true, enginePattern.Select(s => new RecipeStep(
                     s.Active ? s.NoteOffset : null, s.GateLength, s.Accent, s.Slide, 0.8)).ToList()),
-                null,
+                EngineHighLane(),
                 new RecipeDrums(true, Lane(0), Lane(16), Lane(32), Lane(48), synthEngine.Drums.Kit.Id),
                 null,
                 (int)Math.Round(69 + 12 * Math.Log2(synthEngine.Sequencer.BaseRootFrequency / 440.0)),

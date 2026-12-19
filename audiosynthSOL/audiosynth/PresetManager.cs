@@ -106,6 +106,8 @@ namespace audiosynth
         /// <summary>Natural drums amount 0-100 (D28); 0 = today's sound (older presets).</summary>
         public float NaturalAmount { get; set; } = 0f;
         public bool NaturalBypassed { get; set; } = false;
+        /// <summary>HIGH Vox line and sound (D25); null (older presets, no HIGH) = silent.</summary>
+        public Core.HighVoxPreset? HighVox { get; set; }
 
         // FX & Chords
         public bool ChorusEnabled { get; set; } = false;

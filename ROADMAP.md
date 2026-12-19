@@ -6,7 +6,7 @@
 
 ## Phases at a glance (for Claude + Muse)
 * Phase 1 Sound Recipes: DONE in code (P1.0-P1.8), kids test open
-* Phase 2 Sound enablers: ~~reverb~~ ROOM done (#65), noise, delay, HIGH Vox, FM metal, **natural drums** (one "Natural" knob, 0 = today's sound, D28: Feel/filter/808/stereo/sidechain done, detail slices open)
+* Phase 2 Sound enablers: ~~reverb~~ ROOM done (#65), noise, delay, HIGH Vox (voice done, #71; controls next), FM metal, **natural drums** (one "Natural" knob, 0 = today's sound, D28: Feel/filter/808/stereo/sidechain done, detail slices open)
 * Phase 3 Loops+: more mic loops, save/load loop audio, mix WAV export (#55, #56)
 * Phase 4 GUI finish: ~~BPM to MASTER~~ done (#63), ~~scope/spectrum normalize~~ done (#54), transport, dark, 150%, UI leftovers (recent sounds, shorter footer help, debug log file)
 * ~~Bug first: audio output headset (#52)~~ fixed in #59
@@ -107,7 +107,8 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
   - [ ] ROOM hover details in Advanced: size, decay, mix, pre-delay *(D29)*
   - [ ] Noise lane, 6 recipes: type + amount *(D29)*
   - [ ] Delay, 6 recipes: ECHO knob, tempo-synced *(D29)*
-  - [ ] HIGH Vox voice, 4 recipes *(D29: Vox directly; grilling Q2–Q4 open)*
+  - [x] HIGH Vox voice, 4 recipes: the four styles play their HIGH line with the Vox voice (formants, vibrato, harmony), saved and undoable *(loop-pedal D25, #71)*
+  - [ ] HIGH next slices: `BASS | HIGH | DRUMS` track switch with step editing and live playing (D19), box 1 shows the Vox knobs + VOX VOL in the mixer (D26), HIGH loop recording and slots (v0.4.1); harmony choices (spec Q3) still open
   - [ ] FM metal, 2 recipes *(D29: "METALL" knob; name still to decide under the English UI, D26)*
   - Open for josy: natural drums as an extra realistic kit (D29) or the "Natural" knob on every kit (D28), or both
 - [ ] **Natural drums (D28):** one "Natural" amount knob, 0 = today's sound (the D21 golden tests guard it), more = more of the list below. Ordered by effect for the effort:
