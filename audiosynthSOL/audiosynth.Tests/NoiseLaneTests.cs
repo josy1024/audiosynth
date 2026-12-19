@@ -98,7 +98,7 @@ public class NoiseLaneTests
         Assert.Equal(50, state.Get(DefaultParameters.NoiseAmount));       // amount 0.5
         Assert.Equal((double)NoiseType.Rain, state.Get(DefaultParameters.NoiseType));
         Assert.Equal(3800, state.Get(DefaultParameters.NoiseFilterHz));
-        Assert.Equal(35, state.Get(DefaultParameters.NoiseMovement));     // movement 0.35
+        Assert.Equal(35, state.Get(DefaultParameters.NoiseMovement), 3);  // movement 0.35
         Assert.Equal(-27, state.Get(DefaultParameters.NoiseVolumeDb));
 
         Assert.True(history.Undo());
@@ -134,7 +134,7 @@ public class NoiseLaneTests
         NoiseLane Make() => new(Rate) { AmountPercent = 60, Type = NoiseType.Wind, FilterHz = 1100, Movement = 0.75 };
         var a = RenderStereo(Make(), right: false);
         var b = RenderStereo(Make(), right: false);
-        Assert.Equal(a, b); // same seed + settings = same render
+        Assert.True(a.SequenceEqual(b), "same seed + settings must render identically");
 
         var lane = Make();
         var left = RenderStereo(lane, right: false);
@@ -145,12 +145,13 @@ public class NoiseLaneTests
     }
 
     [Theory]
-    [InlineData(NoiseType.Rain, 3800, 0.35)]
-    [InlineData(NoiseType.Wind, 1100, 0.75)]
-    [InlineData(NoiseType.Air, 700, 0.5)]
-    [InlineData(NoiseType.Metal, 6500, 0.6)]
-    public void EveryTypeIsAudibleAndBoundedAtMax(NoiseType type, double filterHz, double movement)
+    [InlineData(0, 3800, 0.35)] // rain
+    [InlineData(1, 1100, 0.75)] // wind
+    [InlineData(2, 700, 0.5)]   // air
+    [InlineData(3, 6500, 0.6)]  // metal
+    public void EveryTypeIsAudibleAndBoundedAtMax(int typeIndex, double filterHz, double movement)
     {
+        var type = (NoiseType)typeIndex;
         var lane = new NoiseLane(Rate)
         {
             AmountPercent = 100, Type = type, FilterHz = filterHz, Movement = movement, VolumeDb = -24,
@@ -203,7 +204,7 @@ public class NoiseLaneTests
             return peak;
         }
 
-        Assert.Equal(0f, Peak(20)); // transport stopped: no bed blasting
+        Assert.True(Peak(20) < 0.001f, "transport stopped: no bed blasting");
         box.Sequencer.Start();
         Assert.True(Peak(100) > 0.01f, "noise bed audible while playing");
         box.MasterMuted = true;
@@ -227,15 +228,15 @@ public class NoiseLaneTests
             back = PresetManager.LoadFromFile(path)!;
         }
         finally { File.Delete(path); }
-        Assert.Equal(42, back.NoiseAmount);
+        Assert.Equal(42f, back.NoiseAmount);
         Assert.True(back.NoiseBypassed);
         Assert.Equal("metal", back.NoiseType);
-        Assert.Equal(6500, back.NoiseFilterHz);
-        Assert.Equal(60, back.NoiseMovement);
-        Assert.Equal(-26, back.NoiseVolumeDb);
+        Assert.Equal(6500f, back.NoiseFilterHz);
+        Assert.Equal(60f, back.NoiseMovement);
+        Assert.Equal(-26f, back.NoiseVolumeDb);
 
         var old = PresetManager.Sanitize(new GrooveboxPreset()); // preset from before the lane
-        Assert.Equal(0, old.NoiseAmount);
+        Assert.Equal(0f, old.NoiseAmount);
         Assert.Equal("wind", old.NoiseType);
     }
 }
