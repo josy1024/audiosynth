@@ -18,6 +18,7 @@ namespace audiosynth
         private readonly System.Windows.Forms.Timer undoTimer = new() { Interval = 200 };
         private Button btnUndo = null!;
         private Button btnRedo = null!;
+        private string? lastUndoSnapshot;
 
         private void BuildUndoButtons(int x)
         {
@@ -59,6 +60,8 @@ namespace audiosynth
             bool suspended = recipeApplier.PreviewActive || synthEngine.Groovebox.BassLoop.IsRecording;
             undoHistory.Observe(snapshot, DateTime.Now, suspended);
             UpdateUndoButtons();
+            lastUndoSnapshot = snapshot;
+            TrackSoundChanges(snapshot); // title bar • (D27)
         }
 
         private void UpdateUndoButtons()

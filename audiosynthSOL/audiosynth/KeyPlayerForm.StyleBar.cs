@@ -104,8 +104,8 @@ namespace audiosynth
             };
             pnlPreviewCard.Controls.Add(lblPreviewText);
             btnPreviewAB = CardButton("A / B", 4, (_, _) => ToggleAB());
-            btnPreviewApply = CardButton("Übernehmen", 34, (_, _) => CommitPreviewUi());
-            btnPreviewBack = CardButton("Zurück", 64, (_, _) => RevertPreviewUi());
+            btnPreviewApply = CardButton(UiText.Apply, 34, (_, _) => CommitPreviewUi());
+            btnPreviewBack = CardButton(UiText.Back, 64, (_, _) => RevertPreviewUi());
             Controls.Add(pnlPreviewCard);
         }
 
@@ -119,23 +119,22 @@ namespace audiosynth
             if (reloadCts != null) { reloadCts.Cancel(); return false; }
             reloadCts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
             var idle = button.Text;
-            button.Text = "Abbrechen";
+            button.Text = UiText.Cancel;
             try
             {
                 var progress = new Progress<(int Done, int Total)>(pr =>
-                    button.Text = $"Abbrechen {pr.Done} / {pr.Total}");
+                    button.Text = UiText.CancelProgress(pr.Done, pr.Total));
                 var result = await RecipeDownload.ReloadAsync(
                     RecipeFolders.Default().DownloadedFolder, ct: reloadCts.Token, progress: progress);
                 MessageBox.Show(owner, result.Error != null
-                    ? "Geht nicht: " + result.Error + "\r\nMitgelieferte Rezepte gehen weiter."
-                    : $"{result.Downloaded} Rezepte geholt." +
-                      (result.Skipped.Count > 0 ? $" Übersprungen: {string.Join(", ", result.Skipped)}" : ""),
-                    "Neue Rezepte");
+                    ? UiText.DownloadFailed(result.Error)
+                    : UiText.Downloaded(result.Downloaded, string.Join(", ", result.Skipped)),
+                    UiText.NewRecipesTitle);
                 return result.Error == null && result.Downloaded > 0;
             }
             catch (OperationCanceledException)
             {
-                MessageBox.Show(owner, "Abgebrochen. Mitgelieferte Rezepte gehen weiter.", "Neue Rezepte");
+                MessageBox.Show(owner, UiText.DownloadCancelled, UiText.NewRecipesTitle);
                 return false;
             }
             finally
@@ -182,7 +181,7 @@ namespace audiosynth
             try { library = RecipeLibrary.Load(RecipeFolders.Default()); }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "Rezepte", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, ex.Message, UiText.RecipesTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             using var form = new Form
@@ -227,7 +226,7 @@ namespace audiosynth
             // P1.7: fetch new styles from the repo, right where they appear (josy 2026-12-19).
             var reload = new Button
             {
-                Text = "↻ Neue Rezepte", Location = new Point(770, 596), Size = new Size(170, 48),
+                Text = UiText.NewRecipes, Location = new Point(770, 596), Size = new Size(170, 48),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
                 BackColor = Color.FromArgb(38, 92, 64), Font = new Font("Segoe UI", 11F, FontStyle.Bold),
             };
@@ -319,7 +318,7 @@ namespace audiosynth
             previewResolved = RecipeResolver.Resolve(entry.Recipe);
             if (previewResolved.Blocked)
             {
-                MessageBox.Show(this, "Dieses Rezept ist für Kinder nicht sicher genug und wird nicht gespielt.",
+                MessageBox.Show(this, UiText.NotSafeForKids,
                     entry.Recipe.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -374,6 +373,7 @@ namespace audiosynth
             if (previewEntry != null) undoHistory.SetNextLabel("Style: " + previewEntry.Recipe.Title); // one ↶ step (D24)
             if (!previewIsB && previewResolved != null) ToggleAB();
             recipeApplier.CommitPreview();
+            if (previewEntry != null) SetSoundName(previewEntry.Recipe.Title); // title bar (D27)
             previewFullState = null;
             pnlPreviewCard.Visible = false;
             previewEntry = null;
@@ -497,7 +497,7 @@ namespace audiosynth
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            var renamed = result.Warnings.FirstOrDefault(w => w.Contains("gab es schon"));
+            var renamed = result.Warnings.FirstOrDefault(w => w.Contains(UiText.AlreadyExistedMarker));
             lblStatusBar.Text = renamed ?? $"Imported \"{result.Recipe!.Title}\": now in 📂 Open → Own.";
             StartPreview(new RecipeLibraryEntry(result.Recipe!, RecipeSource.Own,
                 result.FilePath!, result.Warnings, Array.Empty<RecipeSource>()));
@@ -538,9 +538,12 @@ namespace audiosynth
                     takenIds: TakenRecipeIds(), fullState: CaptureCurrentPreset(title));
             }
             catch (Exception ex) { result = new RecipeImportResult(false, null, null, Array.Empty<string>(), new[] { ex.Message }); }
-            var renamed = result.Warnings.FirstOrDefault(w => w.Contains("gab es schon"));
+            var renamed = result.Warnings.FirstOrDefault(w => w.Contains(UiText.AlreadyExistedMarker));
             if (result.Success)
+            {
                 lblStatusBar.Text = (renamed != null ? renamed + " " : "") + $"Saved \"{result.Recipe!.Title}\": in 📂 Open → Own.";
+                SetSoundName(result.Recipe!.Title);
+            }
             else
                 MessageBox.Show(this, string.Join("\r\n", result.Errors), "Not saved",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);

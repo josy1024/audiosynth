@@ -52,6 +52,8 @@ also save, and a consistent English UI that shows what is off and what happened.
   **can still be turned**: the value changes and applies when it is switched back on. The title
   bar shows the current sound, e.g. `AudioSynth — Mein Loop 2 •` (• = changed since saved or
   opened).
+  - *Built in #48:* texts in `Core/UiText.cs`; kit names Sanft → Soft, Metall → Metal (ids stay).
+    The title name comes from Open, Apply (style), Save and Export; Empty clears it.
 
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug

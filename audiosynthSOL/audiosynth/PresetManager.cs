@@ -133,6 +133,9 @@ namespace audiosynth
         public string? MonitorDevice { get; set; }
         /// <summary>True when the crash handler wrote this session (D17); the next start says so.</summary>
         public bool Crashed { get; set; }
+        /// <summary>D27: the name in the title bar, and whether the sound changed since it was opened or saved.</summary>
+        public string? SoundName { get; set; }
+        public bool SoundChanged { get; set; }
 
         public static string DefaultPath => Path.Combine(SettingsPaths.UserDataFolder, "session.json");
 

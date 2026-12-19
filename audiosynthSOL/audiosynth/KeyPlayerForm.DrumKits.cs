@@ -77,7 +77,7 @@ namespace audiosynth
             lblDrumKitName.Text = kit.Name;
             btnSimpleKit.Text = $"Kit: {kit.Name} ▶";
             keyTips.SetToolTip(lblDrumKitName, kit.Description);
-            keyTips.SetToolTip(btnSimpleKit, kit.Description + " Klick = nächstes Kit.");
+            keyTips.SetToolTip(btnSimpleKit, kit.Description + " " + UiText.NextKitHint);
         }
     }
 }

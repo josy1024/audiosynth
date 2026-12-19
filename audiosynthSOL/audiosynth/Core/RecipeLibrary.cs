@@ -16,12 +16,12 @@ namespace audiosynth.Core
 
     public static class RecipeSourceNames
     {
-        /// <summary>Label shown next to a recipe (German first, D13).</summary>
+        /// <summary>Label shown next to a recipe (English UI, ui-cleanup D26).</summary>
         public static string Label(RecipeSource source) => source switch
         {
-            RecipeSource.Bundled => "Mitgeliefert",
-            RecipeSource.Downloaded => "Heruntergeladen",
-            RecipeSource.Own => "Eigenes",
+            RecipeSource.Bundled => UiText.SourceBundled,
+            RecipeSource.Downloaded => UiText.SourceDownloaded,
+            RecipeSource.Own => UiText.SourceOwn,
             _ => throw new ArgumentOutOfRangeException(nameof(source)),
         };
     }

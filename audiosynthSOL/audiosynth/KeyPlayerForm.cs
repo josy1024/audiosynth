@@ -81,6 +81,7 @@ namespace audiosynth
             BuildDrumKitControls();
             BuildGrooveSaveButton();
             BuildAudioPickers();
+            BuildPolish();
             ClickFlash.Attach(this);
             ApplyAcidKnobsToEngine();
             ApplyMicSettingsToEngine();
@@ -1273,10 +1274,14 @@ namespace audiosynth
         private void OnKnobHovered(object? sender, string description)
         {
             // Show live parameter value & description in the dedicated status bar below Oscilloscope/Spectrum
+            // Hover texts are not messages: they stay out of the status history (D27)
             if (lblStatusBar.InvokeRequired)
-                lblStatusBar.BeginInvoke(new Action(() => lblStatusBar.Text = description));
+                lblStatusBar.BeginInvoke(new Action(() => { lastHoverText = description; lblStatusBar.Text = description; }));
             else
+            {
+                lastHoverText = description;
                 lblStatusBar.Text = description;
+            }
         }
 
         // Legacy compatibility stubs

@@ -367,6 +367,11 @@ namespace audiosynth
         /// 3 = drum ● REC (hold 1 s = clear the selected drum), Ctrl+Z = undo.</summary>
         private bool HandleLoopKeyDown(KeyEventArgs e)
         {
+            if (e.KeyCode == Keys.F3 && !e.Control && !e.Alt) // status history (D27)
+            {
+                ShowStatusHistory();
+                return true;
+            }
             // One undo (D24): Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z; a recording loop takes back its last pass.
             if (e.Control && e.KeyCode == Keys.Z)
             {

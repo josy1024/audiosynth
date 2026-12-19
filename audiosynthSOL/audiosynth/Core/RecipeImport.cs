@@ -53,7 +53,7 @@ namespace audiosynth.Core
                 if (!loaded.Success)
                     return new RecipeImportResult(false, null, null, loaded.Warnings, loaded.Errors);
                 recipe = loaded.Recipe!;
-                warnings.Add($"\"{oldTitle}\" gab es schon: gespeichert als \"{title}\".");
+                warnings.Add(UiText.AlreadyExisted(oldTitle, title));
             }
             var path = Path.Combine(ownFolder, recipe.Id + ".json");
             File.WriteAllText(path, json, Encoding.UTF8);
@@ -78,7 +78,7 @@ namespace audiosynth.Core
         {
             if (new FileInfo(file).Length > RecipeLibrary.MaxFileBytes)
                 return new RecipeImportResult(false, null, null, Array.Empty<string>(),
-                    new[] { "Datei zu groß (max. 256 KB)." });
+                    new[] { UiText.FileTooBig });
             return ImportJson(File.ReadAllText(file), ownFolder, takenIds);
         }
 

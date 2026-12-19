@@ -46,7 +46,7 @@ public sealed class RecipeLibraryTests : IDisposable
 
         Assert.Equal(StyleOrder, library.Entries.Select(e => e.Id));
         Assert.All(library.Entries, e => Assert.Equal(RecipeSource.Bundled, e.Source));
-        Assert.All(library.Entries, e => Assert.Equal("Mitgeliefert", e.SourceLabel));
+        Assert.All(library.Entries, e => Assert.Equal(UiText.SourceBundled, e.SourceLabel));
         Assert.Empty(library.Notes);
     }
 
@@ -74,7 +74,7 @@ public sealed class RecipeLibraryTests : IDisposable
         var library = RecipeLibrary.Load(folders);
 
         Assert.Equal(RecipeSource.Downloaded, library.Find("dino-stampfen")!.Source);
-        Assert.Equal("Heruntergeladen", library.Find("dino-stampfen")!.SourceLabel);
+        Assert.Equal(UiText.SourceDownloaded, library.Find("dino-stampfen")!.SourceLabel);
         var nachtzug = library.Find("nachtzug")!;
         Assert.Equal(RecipeSource.Own, nachtzug.Source);
         Assert.Equal(new[] { RecipeSource.Bundled, RecipeSource.Downloaded }, nachtzug.Overrides);
@@ -118,7 +118,7 @@ public sealed class RecipeLibraryTests : IDisposable
         Assert.Equal(13, library.Entries.Count);
         Assert.NotNull(library.Find("gutes-rezept"));
         Assert.Equal(3, library.Notes.Count);
-        Assert.Contains(library.Notes, n => n.Contains("kaputt.json") && n.Contains("Eigenes"));
+        Assert.Contains(library.Notes, n => n.Contains("kaputt.json") && n.Contains(UiText.SourceOwn));
         Assert.Contains(library.Notes, n => n.Contains("not supported"));
     }
 

@@ -172,6 +172,7 @@ namespace audiosynth
             masterCeilingDb = null;
             ApplyFullStateKeepMaster(sound);
             lblStatusBar.Text = $"Opened: {sound.Name}";
+            SetSoundName(sound.Name);
         }
 
         private void OpenEmpty()
@@ -180,6 +181,7 @@ namespace audiosynth
             SaveHistoryBefore("Empty");
             OwnStart();
             lblStatusBar.Text = "Empty: pattern and drums cleared, the sound stays.";
+            SetSoundName(null);
         }
 
         private void OpenOwnFolder()
@@ -216,6 +218,7 @@ namespace audiosynth
                     enginePatterns: CurrentEnginePatterns(), fullState: CaptureCurrentPreset(title));
                 PresetManager.WriteAtomic(dlg.FileName, json);
                 lblStatusBar.Text = $"Exported: {dlg.FileName}";
+                SetSoundName(title);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
