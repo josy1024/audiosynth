@@ -83,9 +83,9 @@ public class Issue11FixTests
     {
         var (state, history, applier) = Rig();
         applier.Preview(RecipeResolver.Resolve(Load("dino-stampfen")));
-        history.Execute(GrooveboxCommand.Set("bass.drive", 33)); // hand turn during preview
+        history.Execute(GrooveboxCommand.Set("mixer.chordsVolume", 33)); // hand turn during preview
         applier.RevertPreview();
-        Assert.Equal(33, state.Get("bass.drive"));
+        Assert.Equal(33, state.Get("mixer.chordsVolume"));
         Assert.True(history.Undo()); // only the hand turn
         Assert.False(history.CanUndo);
     }

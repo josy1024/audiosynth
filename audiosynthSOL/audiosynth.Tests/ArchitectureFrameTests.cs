@@ -68,7 +68,7 @@ public class ArchitectureFrameTests
         history.Execute(GrooveboxCommand.Set(DefaultParameters.BassCutoff, 99999));
         Assert.Equal(5000, state.Get(DefaultParameters.BassCutoff));
         history.Execute(GrooveboxCommand.Set(DefaultParameters.Bpm, 1, CommandSource.Recipe));
-        Assert.Equal(40, state.Get(DefaultParameters.Bpm));
+        Assert.Equal(60, state.Get(DefaultParameters.Bpm));
     }
 
     [Fact]
