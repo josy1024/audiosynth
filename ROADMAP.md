@@ -6,7 +6,7 @@
 
 ## Phases at a glance (for Claude + Muse)
 * Phase 1 Sound Recipes: DONE in code (P1.0-P1.8), kids test open
-* Phase 2 Sound enablers: ~~reverb~~ ROOM done (#65), noise, delay, HIGH Vox (voice done, #71; controls next), FM metal, **natural drums** (one "Natural" knob, 0 = today's sound, D28: Feel/filter/808/stereo/sidechain done, detail slices open)
+* Phase 2 Sound enablers: ~~reverb~~ ROOM done (#65), noise (6 recipes, still fallback), delay (6, still fallback), HIGH Vox (voice done, #71; controls next), FM metal (2, still fallback), **natural drums** (one "Natural" knob, 0 = today's sound, D28: Feel/filter/808/stereo/sidechain done, detail slices open)
 * Phase 3 Loops+: more mic loops, save/load loop audio, mix WAV export (#55, #56)
 * Phase 4 GUI finish: ~~BPM to MASTER~~ done (#63), ~~scope/spectrum normalize~~ done (#54), transport, dark, 150%, UI leftovers (recent sounds, shorter footer help, debug log file)
 * ~~Bug first: audio output headset (#52)~~ fixed in #59
@@ -16,13 +16,14 @@
 ## Phases in detail (grilled)
 * Phase 1 DONE: Q1 note offsets, Q2 three sources own>downloaded>bundled, Q3 style popup D18 no scroll, Q4 German first, Q5 open JSON external, Q6 MCP later, D15 creativity/AI maybe unnecessary, D17 master preserved, D19 preview immediate/history, D20 number suffix/clipboard choice/smaller cards, D21 drum kits
 * Phase 2: reverb 12/12 done (#65: ROOM knob, stereo, saved, undo; hover details size/decay/mix/predelay still open), noise 6, delay 6, HIGH Vox 4, FM metal 2; each removes fallback, resolver test. Natural drums (D28): per-hit velocity variation (#68), Feel, real filters, 808 hat, stereo + room, drum bus + sidechain done behind one "Natural" amount, 0 = today's sound (D21 golden tests stay); still open: velocity/accent/ghosts per step, pitch/decay variation, click-free re-trigger, snare/kick/clap detail
-* Phase 3: more mic loops, save/load loop audio, mix WAV export #55 #56; HIGH Vox grilling Q2-Q4 open
+* Phase 3: more mic loops, save/load loop audio, mix WAV export #55 #56
 * Phase 4: BPM to MASTER done (#63, next to MASTER in the mixer row), scope/spectrum normalize done (#54), MASTER right-click mute done, GUI split/transport/dark/150%; UI cleanup D22-D27 done (#45-#48), left: recent sounds, shorter footer help (the `?` dialog has it), debug log file
 * Phase 5 optional: text AI, voice push-to-talk, MCP read/propose, only if playing alone not fun
 
 ## Now (Needs Fix / In Progress)
 Bugs and active work for the next release (log completed changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)):
-- [x] **Fix:** Bypass to normal mode activates knob input shaping *(v0.1.1 branch: bypass only on knobs with a clear "effect off")*
+- [ ] Kids test with a real child (Phase 1, P1.8)
+- [ ] Hand-tests: NATURAL knob placement and feel (0/50/100), MASTER mute in Simple (right-click on the slider), scope/spectrum normalize, HIGH Vox styles
 
 ## Release Plan
 Each release gets a spec in `docs/specs/` before it is built. Releases without a spec yet need grilling (`/grill-me`) first.
@@ -110,7 +111,7 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
   - [x] HIGH Vox voice, 4 recipes: the four styles play their HIGH line with the Vox voice (formants, vibrato, harmony), saved and undoable *(loop-pedal D25, #71)*
   - [ ] HIGH next slices: `BASS | HIGH | DRUMS` track switch with step editing and live playing (D19), box 1 shows the Vox knobs + VOX VOL in the mixer (D26), HIGH loop recording and slots (v0.4.1); harmony choices (spec Q3) still open
   - [ ] FM metal, 2 recipes *(D29: "METALL" knob; name still to decide under the English UI, D26)*
-  - Open for josy: natural drums as an extra realistic kit (D29) or the "Natural" knob on every kit (D28), or both
+  - Natural form decided: the D28 "Natural" knob on every kit, not a sixth kit (josy, 2026-12-19)
 - [ ] **Natural drums (D28):** one "Natural" amount knob, 0 = today's sound (the D21 golden tests guard it), more = more of the list below. Ordered by effect for the effort:
   - [ ] Velocity, accent and ghost notes per drum step *(per-hit ±12 % velocity variation done, #68)*
   - [ ] Small variation per hit: ±1–2 % pitch, ±5 % decay
@@ -133,6 +134,7 @@ Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 3 *(grilling)*
 - [ ] `BASS | HIGH` lane switch, HIGH loop recording
 
 ### v0.5.0 — Drums+ & Export
+*Prepared 2026-12-19 with a different scope: sound recipes and style popup, ROOM, HIGH Vox, Natural drums, MASTER mute (see [CHANGELOG.md](CHANGELOG.md)). The items below stay open for later releases.*
 - [ ] All drum lanes visible at once (4 × 16 grid: KICK / SNARE / HAT / CLAP)
 - [ ] Per-step probability and ratchets *(velocity, accent and ghosts: Natural drums, D28)*
 - [x] Five drum kits (Standard, Boom, Acid, Soft, Metal), suggested by recipes (D21)
@@ -164,6 +166,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
+- [x] Sound recipes and style popup, one save system, one undo, ROOM reverb, HIGH Vox, Natural drums, MASTER mute, audio output picker and monitor (v0.5.0, prepared 2026-12-19)
 - [x] GUI prerelease: mixer row with KEYS/MIDI level, BASS/DRUMS track switch, color set, help button (v0.4.0)
 - [x] Acid core (accent, slide, octave, gate, swing, drive), note loop, mic loop with WAV export (v0.3.0)
 - [x] App settings and complete state save/restore (v0.3.0)
