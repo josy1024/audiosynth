@@ -11,6 +11,21 @@
 
 ![FRONTEND: Audio Synth Player](doc/audioSynthPlayer.png)
 
+## Screenshots - 2026-12
+
+![AudioSynth 2026-12](doc/Screenshot-2026-12.png)
+
+![Style selection 2026-12](doc/Screenshot-2026-12-presets.png)
+
+## Documentation
+
+* [CHANGELOG.md](CHANGELOG.md)
+* [README.md](README.md)
+* [ROADMAP.md](ROADMAP.md)
+* [RELEASING.md](RELEASING.md)
+* [Prompts.md](Prompts.md)
+* [AGENTS.md](AGENTS.md)
+
 ## why
 
 * sound playground for me and the kids
