@@ -82,6 +82,36 @@ namespace audiosynth
             return (float)v2_2;
         }
 
+        /// <summary>
+        /// One stage (12 dB/oct) with all three outputs at once, for the Natural
+        /// drums filters (D28): hat band-pass, snare high-pass, clap band-pass.
+        /// Same ZDF core and soft-clipped states as <see cref="Process"/>, so it
+        /// stays stable and bounded at every cutoff/Q. Ignores <see cref="Is24dB"/>.
+        /// </summary>
+        public void ProcessMulti(double input, double cutoffHz, double resonance,
+            out double low, out double band, out double high)
+        {
+            cutoffHz = Math.Clamp(cutoffHz, 20.0, sampleRate * 0.48);
+            resonance = Math.Clamp(resonance, 0.5, 20.0);
+
+            double g = Math.Tan(Math.PI * cutoffHz / sampleRate);
+            double k = 1.0 / resonance;
+            double a1 = 1.0 / (1.0 + g * (g + k));
+            double a2 = g * a1;
+            double a3 = g * a2;
+
+            double v3 = input - s2_1;
+            double v1 = a1 * s1_1 + a2 * v3;
+            double v2 = s2_1 + a2 * s1_1 + a3 * v3;
+
+            s1_1 = SoftClip(2.0 * v1 - s1_1);
+            s2_1 = SoftClip(2.0 * v2 - s2_1);
+
+            low = v2;
+            band = v1;
+            high = input - k * v1 - v2;
+        }
+
         private static double SoftClip(double x)
         {
             // Polynomial soft saturator between -1.5 and 1.5

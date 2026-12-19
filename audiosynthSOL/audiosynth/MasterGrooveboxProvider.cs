@@ -21,6 +21,10 @@ namespace audiosynth
         public Core.Reverb ReverbL { get; }
         public Core.Reverb ReverbR { get; }
         public double ReverbAmount { set { ReverbL.Amount=value; ReverbR.Amount=value; } }
+        // Natural drums room send (D28): the same Schroeder room as ROOM, fed
+        // wet-only from the stereo drums, amount follows the Natural knob.
+        private readonly Core.Reverb drumRoomL;
+        private readonly Core.Reverb drumRoomR;
         public PolyChordSynth Chords { get; }
 
         /// <summary>Note loop on the BASS lane (v0.3.1).</summary>
@@ -87,6 +91,7 @@ namespace audiosynth
             Drums = new DrumMachine(sampleRate) { IsEnabled = false };
             Chorus = new StereoChorus(sampleRate) { IsEnabled = false };
             ReverbL = new Core.Reverb(sampleRate, channel: 0); ReverbR = new Core.Reverb(sampleRate, channel: 1); // stereo room
+            drumRoomL = new Core.Reverb(sampleRate, channel: 0); drumRoomR = new Core.Reverb(sampleRate, channel: 1);
             Chords = new PolyChordSynth(sampleRate) { IsEnabled = false };
             BassLoop = new NoteLoopRecorder(Sequencer);
 
@@ -227,6 +232,10 @@ namespace audiosynth
 
             int frames = count / 2; // 2 channels (interleaved Left/Right)
             PullMicBlock(frames);
+            // Drum room send follows Natural (max 45 on the room scale); at 0 the
+            // send returns exactly 0, so the legacy mix is unchanged.
+            drumRoomL.Amount = Drums.NaturalAmount * 0.45;
+            drumRoomR.Amount = Drums.NaturalAmount * 0.45;
             var monitor = MicMonitor ? monitorRing : null;
             if (monitor != null && monitorBlock.Length < frames) monitorBlock = new float[frames];
 
@@ -260,16 +269,24 @@ namespace audiosynth
                     drumFreeRunCounter = 0;
                 }
 
-                // 2. Read 1 sample from MonoBassVoice
+                // 2. Drums first (stereo, D28), so the kick sidechain gain for
+                // this very sample can duck the bass below. At Natural 0 the
+                // drums are mono-identical and the gain is exactly 1.
+                Drums.GetNextSampleStereo(out float drumL, out float drumR);
+                float duck = (float)Drums.SidechainGain;
+
+                // 3. Read 1 sample from MonoBassVoice, ducked by the kick (D28)
                 BassVoice.Read(monoVoiceBuffer, 0, 1);
-                float bassSample = monoVoiceBuffer[0];
+                float bassSample = monoVoiceBuffer[0] * duck;
 
-                // 3. Process bass through Stereo Chorus
+                // 4. Process bass through Stereo Chorus; chords unchanged
                 Chorus.Process(bassSample, out float leftBass, out float rightBass);
-
-                // 4. Read 1 sample from Drum Machine & Polyphonic Chord Synth
-                float drumSample = Drums.GetNextSample();
                 float chordSample = Chords.GetNextSample();
+
+                // Drum room send (D28): short room around the drums only,
+                // independent of the ROOM knob on the whole mix.
+                float drumRoomWetL = drumRoomL.ProcessWetOnly(drumL * 0.7f);
+                float drumRoomWetR = drumRoomR.ProcessWetOnly(drumR * 0.7f);
 
                 // 5. Mic loops (both run so their bar alignment holds; FOLLOW SLOT decides what you hear)
                 float micSample = 0f;
@@ -289,8 +306,8 @@ namespace audiosynth
                 micSample *= MicBusBoost;
 
                 // 6. Mix bus: headroom -> master -> soft limiter (tanh); the clamp is only a safety net
-                buffer[offset + (i * 2)] = MixBus(ReverbL.Process(leftBass + drumSample + chordSample + micSample), MasterVolume);
-                buffer[offset + (i * 2) + 1] = MixBus(ReverbR.Process(rightBass + drumSample + chordSample + micSample), MasterVolume);
+                buffer[offset + (i * 2)] = MixBus(ReverbL.Process(leftBass + drumL + drumRoomWetL + chordSample + micSample), MasterVolume);
+                buffer[offset + (i * 2) + 1] = MixBus(ReverbR.Process(rightBass + drumR + drumRoomWetR + chordSample + micSample), MasterVolume);
             }
 
             monitor?.Write(monitorBlock.AsSpan(0, frames));
