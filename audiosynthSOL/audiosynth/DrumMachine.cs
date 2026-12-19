@@ -95,6 +95,9 @@ namespace audiosynth
         private volatile KitCoefficients kit;
 
         /// <summary>The drum kit that plays (D21). Changing it never stops the loop.</summary>
+        public double NaturalAmount { get; set; } // D28 0=today
+        private int hitCount;
+        private double Variation() => NaturalAmount<=0?1.0:1.0+(((hitCount++*37)%21)-10)/10.0*0.12*(NaturalAmount/100.0);
         public DrumKit Kit
         {
             get => kit.Kit;
@@ -322,7 +325,7 @@ namespace audiosynth
         {
             kickPhase = 0.0;
             kickCurrentFreq = kit.Kit.KickStartHz; // pitch sweep start
-            kickAmp = 1.0;
+            kickAmp = Variation();
             kickClickAmp = 1.0;
         }
 
@@ -330,20 +333,20 @@ namespace audiosynth
         {
             snareTonePhase = 0.0;
             snareRingPhase = 0.0;
-            snareAmp = 1.0;
+            snareAmp = Variation();
             snareNoiseFilter = 0.0;
         }
 
         public void TriggerHat(bool isOpen = false)
         {
-            hatAmp = isOpen ? 1.0 : 0.85;
+            hatAmp = (isOpen ? 1.0 : 0.85) * Variation();
             hatNoiseFilter = 0.0;
             hatOpen = isOpen;
         }
 
         public void TriggerClap()
         {
-            clapAmp = 1.0;
+            clapAmp = Variation();
             clapSampleCounter = 0;
             clapFilter = 0.0;
         }
