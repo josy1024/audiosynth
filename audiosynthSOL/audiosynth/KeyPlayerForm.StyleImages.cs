@@ -126,8 +126,8 @@ namespace audiosynth
                     break;
                 default:
                     Sky(Color.FromArgb(52, 64, 96), Color.FromArgb(90, 110, 150));
-                    using var font = new Font("Segoe UI", 44F, FontStyle.Bold);
-                    g.DrawString("♪", font, Brushes.White, 82, 26);
+                    using (var font = new Font("Segoe UI", 44F, FontStyle.Bold))
+                        g.DrawString("♪", font, Brushes.White, 82, 26);
                     break;
             }
             return bmp;
