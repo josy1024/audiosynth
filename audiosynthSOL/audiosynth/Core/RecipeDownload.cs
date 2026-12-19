@@ -13,22 +13,26 @@ namespace audiosynth.Core
             "https://raw.githubusercontent.com/josy1024/audiosynth/main/recipes/style/";
 
         public sealed record Result(int Downloaded, IReadOnlyList<string> Skipped, string? Error);
+        private static readonly HttpClient Shared = new() { Timeout = TimeSpan.FromSeconds(30) };
+        public static IReadOnlyList<string> RecipeFiles(string index) =>
+            System.Text.RegularExpressions.Regex.Matches(index, @"([a-z0-9][a-z0-9\-]*\.json)")
+                .Select(m => m.Groups[1].Value).Distinct().ToList();
 
         public static async Task<Result> ReloadAsync(string cacheFolder,
-            HttpClient? http = null, CancellationToken ct = default)
+            HttpClient? http = null, CancellationToken ct = default, IProgress<(int Done, int Total)>? progress = null)
         {
-            http ??= new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+            http ??= Shared;
             var skipped = new List<string>();
             try
             {
                 var index = await http.GetStringAsync(IndexUrl, ct);
-                var files = System.Text.RegularExpressions.Regex
-                    .Matches(index, @"([a-z0-9][a-z0-9\-]*\.json)")
-                    .Select(m => m.Groups[1].Value).Distinct().ToList();
+                var files = RecipeFiles(index);
                 Directory.CreateDirectory(cacheFolder);
                 var ok = 0;
+                var done = 0;
                 foreach (var file in files)
                 {
+                    progress?.Report((done, files.Count));
                     try
                     {
                         var json = await http.GetStringAsync(BaseUrl + file, ct);
@@ -38,7 +42,9 @@ namespace audiosynth.Core
                         await File.WriteAllTextAsync(Path.Combine(cacheFolder, file), json, ct);
                         ok++;
                     }
+                    catch (OperationCanceledException) { throw; }
                     catch { skipped.Add(file); }
+                    done++; progress?.Report((done, files.Count));
                 }
                 return new Result(ok, skipped, null);
             }
