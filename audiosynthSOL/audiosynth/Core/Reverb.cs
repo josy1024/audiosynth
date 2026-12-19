@@ -40,15 +40,34 @@ namespace audiosynth.Core
 
         public float Process(float input)
         {
+            float wet = ProcessCore(input, out float mixNow, out bool passthrough);
+            return passthrough ? input : input * (1f - mixNow) + wet * mixNow;
+        }
+
+        /// <summary>Wet signal only, for a send (Natural drums room send, D28):
+        /// feed the send level in, add the return to the mix. At Amount 0 this
+        /// returns exactly 0 and the room empties, like <see cref="Process"/>.</summary>
+        public float ProcessWetOnly(float input)
+        {
+            float wet = ProcessCore(input, out float mixNow, out bool passthrough);
+            return passthrough ? 0f : wet * mixNow;
+        }
+
+        private float ProcessCore(float input, out float mixNow, out bool passthrough)
+        {
             float amount = (float)Math.Clamp(Amount, 0.0, 100.0) / 100f;
             float target = amount * MaxMix;
             mix += (target - mix) * mixStep;
+            mixNow = mix;
             if (target <= 0f && mix < 1e-4f)
             {
                 mix = 0f;
+                mixNow = 0f;
                 if (!empty) Clear();
-                return input;
+                passthrough = true;
+                return 0f;
             }
+            passthrough = false;
             empty = false;
 
             // Feedback follows the knob, but not to 0 while the room fades out.
@@ -80,7 +99,7 @@ namespace audiosynth.Core
                 wet = stored - wet;
             }
 
-            return input * (1f - mix) + wet * mix;
+            return wet;
         }
 
         private void Clear()

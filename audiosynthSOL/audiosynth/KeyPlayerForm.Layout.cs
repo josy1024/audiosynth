@@ -174,6 +174,16 @@ namespace audiosynth
             knobRoom.ValueChanged += (_, _) => ApplyRoom();
             knobRoom.BypassChanged += (_, _) => ApplyRoom();
             grpBackingFx.Controls.Add(knobRoom);
+            // D28 Natural drums: one amount knob next to ROOM (free FX-row slot).
+            // 0 = today's sound; more = Feel, filters, 808 hat, stereo + room,
+            // drum bus + kick sidechain. Right-click = off (back to today).
+            knobNatural = new KnobControl { Location = new Point(180, 206), Size = new Size(76, 80),
+                Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "NATURAL",
+                ValueFormat = "{0:F0}%", ArcColor = UiColors.Drums, CanBypass = true,
+                Description = "Natural drums: 0 = today's sound. More = human Feel timing, real filters, 808 hat, stereo + room, kick ducks the bass. Right-click: off." };
+            knobNatural.ValueChanged += (_, _) => ApplyNatural();
+            knobNatural.BypassChanged += (_, _) => ApplyNatural();
+            grpBackingFx.Controls.Add(knobNatural);
             foreach (Control c in grpBackingFx.Controls)
             {
                 if (c is Label l && l.Text == "Chord progression:") l.Location = new Point(12, 294);
@@ -212,9 +222,13 @@ namespace audiosynth
         }
 
         private KnobControl knobRoom = null!;
+        private KnobControl knobNatural = null!;
 
         /// <summary>ROOM knob to the engine; bypassed = no reverb.</summary>
         private void ApplyRoom() => synthEngine.ReverbAmount = knobRoom.IsBypassed ? 0 : knobRoom.Value;
+
+        /// <summary>NATURAL knob to the drums (D28); bypassed = 0 = today's sound.</summary>
+        private void ApplyNatural() => synthEngine.Drums.NaturalAmount = knobNatural.IsBypassed ? 0 : knobNatural.Value;
 
         private void knobKeysVol_Changed(object? sender, EventArgs e)
         {
