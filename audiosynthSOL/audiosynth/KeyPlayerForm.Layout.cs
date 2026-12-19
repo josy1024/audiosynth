@@ -163,6 +163,12 @@ namespace audiosynth
             foreach (Control c in grpBackingFx.Controls)
                 if (c.Top >= 146) c.Top += 34;
             knobChorusDepth.Location = new Point(12, 206);
+            var knobRaum = new KnobControl { Location = new Point(88, 206), Size = new Size(76, 80),
+                Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "RAUM",
+                ValueFormat = "{0:F0}%", ArcColor = UiColors.Fx,
+                Description = "Raum/Hall. Hover details in Erweitert: size/decay/mix/predelay (D29)." };
+            knobRaum.ValueChanged += (_, _) => synthEngine.ReverbAmount = knobRaum.IsBypassed ? 0 : knobRaum.Value;
+            grpBackingFx.Controls.Add(knobRaum);
             foreach (Control c in grpBackingFx.Controls)
             {
                 if (c is Label l && l.Text == "Chord progression:") l.Location = new Point(100, 230);
