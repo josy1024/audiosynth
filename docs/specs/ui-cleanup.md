@@ -68,6 +68,13 @@ also save, and a consistent English UI that shows what is off and what happened.
   counts in before a loop recording: to decide before building.
 - **D32. Placement stays** (josy 2026-12-20). Bass and drum steps stay behind the track switch in
   box 2 (`BASS | HIGH | DRUMS`, D19); no stacked always-visible lanes for now.
+- **D33. Listen in from the style popup** (josy 2026-12-20). In "Was willst du spielen?" a
+  **right-click** or a **long left-click (0.5 s)** on a style card previews that style **and starts
+  playback right away**; the popup stays open, so the next card can be heard too. A normal click
+  keeps today's behaviour (popup closes, preview card with Apply / Back).
+- **D34. ◀ ▶ styles in SIMPLE** (josy 2026-12-20). In SIMPLE mode two buttons ◀ ▶ sit in the top
+  bar right of SIMPLE / ADVANCED. They **apply** the previous / next style directly (no preview
+  step, ↶ undoes it), in the order of the style popup.
 
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug
