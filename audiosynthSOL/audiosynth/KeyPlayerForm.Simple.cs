@@ -47,6 +47,10 @@ namespace audiosynth
             ext.Click += (_, _) => SetSimpleMode(false);
             pnlStyleBar.Controls.Add(ext);
 
+            // D34: ◀ ▶ apply the previous / next style, only in SIMPLE, left of SIMPLE (the window edge is right of ADVANCED).
+            btnStylePrev = StyleArrow("◀", ClientSize.Width - 316, -1);
+            btnStyleNext = StyleArrow("▶", ClientSize.Width - 268, +1);
+
             pnlSimple = new Panel
             {
                 Location = new Point(0, 58),
@@ -185,9 +189,50 @@ namespace audiosynth
             }
         }
 
+        private Button btnStylePrev = null!;
+        private Button btnStyleNext = null!;
+        private string? currentStyleId;
+
+        private Button StyleArrow(string text, int x, int direction)
+        {
+            var b = new Button
+            {
+                Text = text, Location = new Point(x, 8), Size = new Size(44, 38), FlatStyle = FlatStyle.Flat,
+                ForeColor = Color.White, BackColor = Color.FromArgb(38, 92, 64),
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold), TabStop = false, Visible = false,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+            };
+            b.FlatAppearance.BorderSize = 0;
+            b.Click += (_, _) => ApplyNeighbourStyle(direction);
+            keyTips.SetToolTip(b, direction < 0 ? "Previous style (↶ undoes it)" : "Next style (↶ undoes it)");
+            pnlStyleBar.Controls.Add(b);
+            return b;
+        }
+
+        /// <summary>D34: apply the previous / next style straight away, through the normal preview → apply path (one ↶ step).</summary>
+        private void ApplyNeighbourStyle(int direction)
+        {
+            RecipeLibrary library;
+            try { library = RecipeLibrary.Load(RecipeFolders.Default()); }
+            catch (Exception ex)
+            {
+                lblStatusBar.Text = ex.Message;
+                return;
+            }
+            var ids = library.Entries.Select(e => e.Id).ToList();
+            int index = Core.StyleCycle.Next(ids, currentStyleId, direction);
+            if (index < 0) return;
+            var entry = library.Entries[index];
+            StartPreview(entry);
+            if (!recipeApplier.PreviewActive) { currentStyleId = entry.Id; return; } // blocked: skip it next time
+            CommitPreviewUi();
+            lblStatusBar.Text = $"Style {index + 1}/{ids.Count}: {entry.Recipe.Title}";
+        }
+
         private void SetSimpleMode(bool simple)
         {
             simpleMode = simple;
+            btnStylePrev.Visible = btnStyleNext.Visible = simple;
             if (simple)
             {
                 SyncSimpleSliders();
