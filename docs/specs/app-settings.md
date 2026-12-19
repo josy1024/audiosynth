@@ -13,7 +13,7 @@ Everything that should survive a restart does: app settings (audio device, laten
 | | App settings | State / preset |
 |---|---|---|
 | What | how the app behaves on this PC: audio device, sample rate, latency, keyboard map, startup | what you hear: every knob, bypass, toggle, pattern (notes + gates), drum grid, BPM, octave |
-| File | `appsettings.json` next to the exe < `%ProgramData%\AudioSynth\appsettings.json` (IT) < `%APPDATA%\AudioSynth\appsettings.local.json` (user) < machine `Locked` | presets: any `*.json` via Save/Load JSON; session: `%APPDATA%\AudioSynth\session.json` |
+| File | `appsettings.json` next to the exe < `%ProgramData%\AudioSynth\appsettings.json` (IT) < `%APPDATA%\AudioSynth\appsettings.local.json` (user) < machine `Locked` | sounds: own recipes via 💾 Save / 📂 Open (ui-cleanup D22); session: `%APPDATA%\AudioSynth\session.json` |
 | Edited with | ⚙ Settings → json-config-editor | the app itself |
 
 ## Decisions
@@ -25,7 +25,7 @@ Everything that should survive a restart does: app settings (audio device, laten
 5. **Keyboard map** as MIDI note numbers (`"C": 48` = C3). Replaces the hardcoded frequency table; the octave buttons shift it. Keys with another job (`Tab`, `1`/`2`/`3`/`5`, `Space`, `+`/`-`) are ignored with a warning.
 6. **Complete state = preset v2.** A preset now holds everything you hear: added step gate lengths, sound shaping on/off, bypass of DRUM VOL / KICK / SNARE / HI-HAT / CLAP / CHORUS WET, and the octave. `PresetVersion: 2`. v1 presets still load (missing fields keep defaults; gates fall back to 0.65/0.55 as before; octave unchanged).
 7. **Presets are clamped on load** (`PresetManager.Sanitize`): every value into its knob range, enums and dropdown indexes into range, arrays with the wrong length ignored. A broken preset file shows a status bar message instead of crashing.
-8. **Session**: `💾 Save State` writes the complete state to `session.json` now; `⟲ Restore State` loads it back. On close the state is saved automatically; on start it is restored when `Startup.RestoreLastSession` is on (default). Otherwise `Startup.LoadDefaultPreset` applies the `DefaultPreset` section.
+8. **Session**: *(Save State / Restore State buttons removed in ui-cleanup D22: autosave, 17, covers them.)* On close the state is saved automatically; on start it is restored when `Startup.RestoreLastSession` is on (default). Otherwise `Startup.LoadDefaultPreset` applies the `DefaultPreset` section.
 9. **Window position** is saved in the session and restored when `UserInterface.RestoreWindowPosition` is on and the position is on a visible screen.
 10. **⚙ Settings button** opens json-config-editor with `appsettings.editor.json --owner-pid <pid>`. Editor search order: `Tools.ConfigEditorPath`, next to `audiosynth.exe`, `%LOCALAPPDATA%\Programs\JsonConfigEditor\`, `PATH`. Not found → the user file is created (`{}`) and opened in the default JSON editor, with a status message.
 12. **Two note layouts (2026-12-19, josy):** `NoteBindings` (note names: C D E F G A B, sharps Q W V T U) and `PianoBindings` (piano row on QWERTZ: A S D F G H J K = C3…C4, black keys W E T Z U), both editable in the json-config-editor. `ComputerKeyboard:Layout` (`NoteNames` default / `PianoRow`) is the start value; the **⌨ Keys** button in the mixer (above `? Keys and help`) switches live, releases sounding notes, and the session remembers the choice. A settings reload keeps the button choice unless `Layout` itself changed. An unknown `Layout` gives one warning and falls back to `NoteNames`.
@@ -46,6 +46,6 @@ Everything that should survive a restart does: app settings (audio device, laten
 
 - [x] Tests: layering incl. `Locked`, broken user file, clamping, key map parsing, preset sanitize, v1 preset load, complete-state round trip
 - [x] `JsonConfigEditor.exe appsettings.editor.json --validate` → OK
-- [ ] Manual: change a knob, close, start → same sound; Save State, change things, Restore State → back
+- [ ] Manual: change a knob, close, start → same sound
 - [ ] Manual: ⚙ opens the editor; change `LatencyMs` → status bar shows the new latency without restart
 - [ ] Manual: set `OutputDeviceName` to a second device → sound moves there

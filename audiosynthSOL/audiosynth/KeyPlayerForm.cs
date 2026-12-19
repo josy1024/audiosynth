@@ -91,7 +91,6 @@ namespace audiosynth
                 PopulateDrumPatternComboBox();
                 PopulateChordProgComboBox();
                 PopulateArrangementComboBox();
-                PopulateFactoryPresetComboBox();
             }
             finally
             {
@@ -175,16 +174,6 @@ namespace audiosynth
             cboArrangement.Items.Add("Chain: A -> A -> B -> B");
             cboArrangement.Items.Add("12-Bar (Root -> 4th -> 5th)");
             cboArrangement.SelectedIndex = 0;
-        }
-
-        private void PopulateFactoryPresetComboBox()
-        {
-            cboFactoryPreset.Items.Clear();
-            cboFactoryPreset.Items.Add("Clean Raw Saw");
-            cboFactoryPreset.Items.Add("Classic 303 Acid");
-            cboFactoryPreset.Items.Add("Deep Dub Chords");
-            cboFactoryPreset.Items.Add("PO-32 Electro Jam");
-            cboFactoryPreset.SelectedIndex = 0;
         }
 
         private void BuildInteractiveStepButtons()
@@ -1021,62 +1010,6 @@ namespace audiosynth
         private void cboArrangement_SelectedIndexChanged(object? sender, EventArgs e)
         {
             synthEngine.Sequencer.Arrangement = (ArrangementMode)Math.Clamp(cboArrangement.SelectedIndex, 0, 3);
-        }
-
-        private void cboFactoryPreset_SelectedIndexChanged(object? sender, EventArgs e)
-        {
-            if (isApplyingPreset) return;
-            var preset = PresetManager.GetFactoryPreset(cboFactoryPreset.SelectedIndex);
-            ApplyPreset(preset);
-            lblStatusBar.Text = $"Loaded Preset: {preset.Name}";
-        }
-
-        private void btnSavePreset_Click(object? sender, EventArgs e)
-        {
-            using var dlg = new SaveFileDialog
-            {
-                Filter = "Groovebox Preset (*.json)|*.json",
-                Title = "Save Groovebox Preset",
-                FileName = "my_acid_groove.json"
-            };
-            if (dlg.ShowDialog() == DialogResult.OK)
-            {
-                try
-                {
-                    var preset = CaptureCurrentPreset(System.IO.Path.GetFileNameWithoutExtension(dlg.FileName));
-                    PresetManager.SaveToFile(dlg.FileName, preset);
-                    lblStatusBar.Text = $"Saved preset to {System.IO.Path.GetFileName(dlg.FileName)}";
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    lblStatusBar.Text = $"Preset not saved: {ex.Message}";
-                }
-            }
-        }
-
-        private void btnLoadPreset_Click(object? sender, EventArgs e)
-        {
-            using var dlg = new OpenFileDialog
-            {
-                Filter = "Groovebox Preset (*.json)|*.json",
-                Title = "Load Groovebox Preset"
-            };
-            if (dlg.ShowDialog() == DialogResult.OK)
-            {
-                try
-                {
-                    var preset = PresetManager.LoadFromFile(dlg.FileName);
-                    if (preset != null)
-                    {
-                        ApplyPreset(preset);
-                        lblStatusBar.Text = $"Loaded preset from {System.IO.Path.GetFileName(dlg.FileName)}";
-                    }
-                }
-                catch (Exception ex) when (ex is PresetLoadException or IOException or UnauthorizedAccessException)
-                {
-                    lblStatusBar.Text = $"Preset not loaded: {ex.Message}";
-                }
-            }
         }
 
         private GrooveboxPreset CaptureCurrentPreset(string name)

@@ -53,6 +53,29 @@ public class SoundRecipeSchemaTests
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
+    [Fact]
+    public void OwnRecipesWithFullStateValidateAgainstSchema()
+    {
+        // #45 / D22: Save, Export and preset Import write a "state" section; it must stay valid.
+        using var schemaDoc = JsonDocument.Parse(
+            File.ReadAllText(Path.Combine(FindRepoRoot(), "recipes", "sound-recipe.schema.json")));
+        var schema = schemaDoc.RootElement;
+        var preset = audiosynth.PresetManager.GetFactoryPreset(1);
+        var state = new audiosynth.Core.GrooveboxState(audiosynth.Core.DefaultParameters.CreateRegistry());
+        var problems = new List<string>();
+        foreach (var (name, json) in new[]
+        {
+            ("save", audiosynth.Core.RecipeImport.BuildOwnJson("Mein Loop", "x", state, fullState: preset)),
+            ("preset import", audiosynth.Core.RecipeImport.PresetToRecipeJson(
+                JsonSerializer.Serialize(preset, audiosynth.PresetManager.JsonOptions))!),
+        })
+        {
+            using var doc = JsonDocument.Parse(json);
+            Validate(doc.RootElement, schema, schema, name, problems);
+        }
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
     private static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

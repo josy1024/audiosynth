@@ -26,6 +26,8 @@ namespace audiosynth.Core
         public static RecipeImportResult ImportJson(string json, string ownFolder,
             IEnumerable<string>? takenIds = null)
         {
+            // D23: an old preset file (Save JSON before 0.4) becomes an own recipe with the full sound.
+            if (PresetToRecipeJson(json) is { } converted) json = converted;
             var loaded = RecipeLoader.Load(json, "import");
             if (!loaded.Success)
                 return new RecipeImportResult(false, null, null, loaded.Warnings, loaded.Errors);
@@ -93,7 +95,18 @@ namespace audiosynth.Core
         /// the player; everything else is read from the state, never invented.</summary>
         public static RecipeImportResult SaveOwn(string title, string explanation,
             GrooveboxState state, string ownFolder, string audience = "beginner",
-            PatternState? enginePatterns = null, IEnumerable<string>? takenIds = null)
+            PatternState? enginePatterns = null, IEnumerable<string>? takenIds = null,
+            GrooveboxPreset? fullState = null)
+        {
+            var json = BuildOwnJson(title, explanation, state, audience, enginePatterns, fullState);
+            return ImportJson(json, ownFolder, takenIds);
+        }
+
+        /// <summary>The own recipe JSON for the current sound: the explained recipe part plus,
+        /// with <paramref name="fullState"/>, the complete sound (D22). Used by Save and Export.</summary>
+        public static string BuildOwnJson(string title, string explanation,
+            GrooveboxState state, string audience = "beginner",
+            PatternState? enginePatterns = null, GrooveboxPreset? fullState = null)
         {
             var id = Slugify(title);
             var p = enginePatterns ?? state.Patterns; // #28: save what you hear
@@ -123,12 +136,10 @@ namespace audiosynth.Core
                     mode = "merge", startAt = "nextBar",
                     preserve = new[] { "micLoop", "masterVolume", "audioDevice", "userPresets" },
                 },
-                ["safety"] = new
-                {
-                    kidsMode = audience == "kids",
-                    maxMasterDb = audience == "kids" ? -12 : (double?)null,
-                    scaleLock = audience == "kids",
-                },
+                // A missing section, never "key": null: the schema rejects null (found by the #45 schema test).
+                ["safety"] = audience == "kids"
+                    ? new { kidsMode = true, maxMasterDb = -12.0, scaleLock = true }
+                    : new { kidsMode = false, scaleLock = false },
                 ["music"] = new
                 {
                     bpm = state.Get("transport.bpm"),
@@ -136,7 +147,7 @@ namespace audiosynth.Core
                     scale = p.Scale ?? "minor",
                     swingPercent = state.Get("transport.swing"),
                 },
-                ["lanes"] = new Dictionary<string, object?>
+                ["lanes"] = WithoutNulls(new Dictionary<string, object?>
                 {
                     ["bass"] = Lane(p.Bass),
                     ["drums"] = p.Drums == null ? null : new
@@ -146,7 +157,7 @@ namespace audiosynth.Core
                         hat = p.Drums.Hat, clap = p.Drums.Clap,
                         kit = p.Drums.Kit,
                     },
-                },
+                }),
                 ["voices"] = new
                 {
                     bass = new
@@ -161,9 +172,82 @@ namespace audiosynth.Core
                 },
                 ["requires"] = new[] { "acidCore", "drums" },
             };
-            var json = JsonSerializer.Serialize(recipe,
-                new JsonSerializerOptions { WriteIndented = true });
-            return ImportJson(json, ownFolder, takenIds);
+            if (fullState != null) recipe["state"] = StateNode(fullState);
+            return JsonSerializer.Serialize(recipe, new JsonSerializerOptions { WriteIndented = true });
+        }
+
+        private static Dictionary<string, object?> WithoutNulls(Dictionary<string, object?> d) =>
+            d.Where(kv => kv.Value != null).ToDictionary(kv => kv.Key, kv => kv.Value);
+
+        /// <summary>The complete sound of an own recipe (D22), clamped like a preset; null for
+        /// shipped styles, older own recipes and a broken state section.</summary>
+        public static GrooveboxPreset? FullState(SoundRecipe recipe)
+        {
+            if (recipe.Raw.ValueKind != JsonValueKind.Object
+                || !recipe.Raw.TryGetProperty("state", out var s) || s.ValueKind != JsonValueKind.Object)
+                return null;
+            try
+            {
+                var preset = s.Deserialize<GrooveboxPreset>(PresetManager.JsonOptions);
+                return preset == null ? null : PresetManager.Sanitize(preset);
+            }
+            catch (JsonException) { return null; }
+        }
+
+        private static JsonNode StateNode(GrooveboxPreset p)
+        {
+            p.PresetVersion = GrooveboxPreset.CurrentVersion;
+            return JsonSerializer.SerializeToNode(p, PresetManager.JsonOptions)!;
+        }
+
+        /// <summary>Recipe JSON for an old preset file, or null when <paramref name="json"/> is not one
+        /// (a recipe, broken JSON or something else: the recipe loader reports those).</summary>
+        public static string? PresetToRecipeJson(string json)
+        {
+            JsonObject? root;
+            try
+            {
+                root = JsonNode.Parse(json, documentOptions: new JsonDocumentOptions
+                {
+                    CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true,
+                }) as JsonObject;
+            }
+            catch (JsonException) { return null; }
+            if (root == null) return null;
+            bool Has(string key) => root.Any(kv => string.Equals(kv.Key, key, StringComparison.OrdinalIgnoreCase));
+            if (Has("recipeVersion") || !Has("presetVersion")) return null;
+
+            GrooveboxPreset preset;
+            try
+            {
+                preset = PresetManager.Sanitize(root.Deserialize<GrooveboxPreset>(PresetManager.JsonOptions)
+                    ?? new GrooveboxPreset());
+            }
+            catch (JsonException) { return null; }
+            var title = string.IsNullOrWhiteSpace(preset.Name) ? "Imported sound" : preset.Name.Trim();
+            if (title.Length > 80) title = title[..80];
+            var recipe = new Dictionary<string, object?>
+            {
+                ["recipeVersion"] = 1,
+                ["id"] = Slugify(title),
+                ["title"] = title,
+                ["intent"] = new { prompt = title, audience = "beginner", source = "manual", language = "en" },
+                ["explanation"] = new
+                {
+                    summary = "Imported from a preset file: the complete sound.",
+                    changes = new[] { "All knobs, both patterns, drums, chords and chain from the preset." },
+                    tryNext = new[] { "Turn the cutoff and hear how it gets brighter." },
+                },
+                ["apply"] = new
+                {
+                    mode = "merge", startAt = "nextBar",
+                    preserve = new[] { "micLoop", "masterVolume", "audioDevice", "userPresets" },
+                },
+                ["music"] = new { bpm = (double)preset.Bpm, swingPercent = (double)preset.Swing },
+                ["requires"] = new[] { "acidCore" },
+                ["state"] = StateNode(preset),
+            };
+            return JsonSerializer.Serialize(recipe, new JsonSerializerOptions { WriteIndented = true });
         }
     }
 }

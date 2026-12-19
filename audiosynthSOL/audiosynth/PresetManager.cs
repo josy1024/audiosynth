@@ -6,7 +6,7 @@ namespace audiosynth
 {
     /// <summary>
     /// Everything you hear: knobs, bypasses, toggles, patterns (notes + gates), drum grid, BPM, octave.
-    /// Used for presets, the session file and "Save/Restore State".
+    /// Used for the session file, the full state of own recipes (D22) and the built-in sounds.
     /// </summary>
     public class GrooveboxPreset
     {

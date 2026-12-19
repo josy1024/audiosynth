@@ -89,6 +89,9 @@ namespace audiosynth.Core
                 var fx = ParseFx(root, warnings);
                 var mixer = ParseMixer(root, warnings);
                 var requires = ParseRequires(root, errors);
+                // D22: own recipes may carry the complete sound; read by RecipeImport.FullState.
+                if (root.TryGetProperty("state", out var fullState) && fullState.ValueKind != JsonValueKind.Object)
+                    warnings.Add("state: not an object, ignored (only the recipe part is used)");
 
                 if (safety?.ScaleLock == true && music?.Scale != null && lanes != null)
                     lanes = FoldToScale(lanes, music.Scale, warnings);
