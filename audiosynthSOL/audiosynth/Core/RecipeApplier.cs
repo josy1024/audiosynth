@@ -8,7 +8,8 @@ namespace audiosynth.Core
     /// Patterns are not registry parameters; they travel with the plan, unchanged.</summary>
     public sealed record RecipePatternPlan(
         RecipeStepLane? Bass, RecipeStepLane? High, RecipeDrums? Drums,
-        RecipeChords? Chords, int? RootMidi, string? Scale, RecipeVoice? HighVoice = null);
+        RecipeChords? Chords, int? RootMidi, string? Scale, RecipeVoice? HighVoice = null,
+        RecipeNoise? Noise = null);
 
     /// <summary>What applying a resolved recipe will do, before anything changes.</summary>
     public sealed record RecipeApplyPlan(
@@ -80,6 +81,27 @@ namespace audiosynth.Core
             if (r.Fx?.Chorus?.Enabled == true && r.Fx.Chorus.Mix is { } chorusMix)
                 changes["fx.chorus.mix"] = Math.Max(0, Math.Min(100, chorusMix * 100));
 
+            // Noise lane (Phase 2.2, D29 type + amount): the recipe's bed maps to
+            // registry parameters like every knob, clamped, undo/A/B exact.
+            if (r.Lanes?.Noise is { } noise)
+            {
+                if (noise.Enabled == true && NoiseLane.TryParseType(noise.Type, out var noiseType))
+                {
+                    Set(DefaultParameters.NoiseAmount, (noise.Amount ?? 0.3) * 100, 0, 100, "Noise amount %");
+                    changes[DefaultParameters.NoiseType] = (double)noiseType;
+                    if (noise.FilterHz is { } filterHz) Set(DefaultParameters.NoiseFilterHz, filterHz, 60, 12000, "Noise filter Hz");
+                    if (noise.Movement is { } movement) Set(DefaultParameters.NoiseMovement, movement * 100, 0, 100, "Noise movement %");
+                    if (noise.VolumeDb is { } volumeDb) Set(DefaultParameters.NoiseVolumeDb, volumeDb, -60, 0, "Noise volume dB");
+                }
+                else
+                {
+                    // Disabled or unknown type (resolver already named it): lane off.
+                    changes[DefaultParameters.NoiseAmount] = 0;
+                    if (noise.Enabled == true)
+                        warnings.Add($"Noise type '{noise.Type}' is unknown; the noise lane stays off.");
+                }
+            }
+
             // D17 + preserve: master volume never comes from a recipe.
             changes.Remove("mixer.masterVolume");
             if (r.Mixer?.MasterDb != null)
@@ -93,7 +115,7 @@ namespace audiosynth.Core
 
             var patterns = new RecipePatternPlan(
                 r.Lanes?.Bass, r.Lanes?.High, r.Lanes?.Drums, r.Lanes?.Chords,
-                r.Music?.RootMidi, r.Music?.Scale, r.Voices?.High);
+                r.Music?.RootMidi, r.Music?.Scale, r.Voices?.High, r.Lanes?.Noise);
 
             return new RecipeApplyPlan(
                 r.Id, changes, patterns, ceiling,

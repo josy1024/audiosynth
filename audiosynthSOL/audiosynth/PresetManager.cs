@@ -116,6 +116,14 @@ namespace audiosynth
         /// <summary>ROOM reverb 0-100 (D29); 0 in presets from before the reverb.</summary>
         public float ReverbAmount { get; set; } = 0f;
         public bool ReverbBypassed { get; set; } = false;
+        /// <summary>Noise lane amount 0-100 (Phase 2.2, D29); 0 in older presets.</summary>
+        public float NoiseAmount { get; set; } = 0f;
+        public bool NoiseBypassed { get; set; } = false;
+        /// <summary>Noise type rain/wind/air/metal; null/unknown = wind.</summary>
+        public string? NoiseType { get; set; }
+        public float NoiseFilterHz { get; set; } = 1100f;
+        public float NoiseMovement { get; set; } = 50f;
+        public float NoiseVolumeDb { get; set; } = -26f;
         public bool ChordsEnabled { get; set; } = false;
         public int ChordProgression { get; set; } = 0;
         public int ChordVolume { get; set; } = 45;
@@ -427,6 +435,12 @@ namespace audiosynth
 
             p.ChorusWet = Clamp(p.ChorusWet, 0f, 100f, 50f);
             p.ReverbAmount = Clamp(p.ReverbAmount, 0f, 100f, 0f);
+            p.NoiseAmount = Clamp(p.NoiseAmount, 0f, 100f, 0f);
+            p.NoiseType = Core.NoiseLane.TryParseType(p.NoiseType, out var noiseType)
+                ? Core.NoiseLane.TypeName(noiseType) : "wind";
+            p.NoiseFilterHz = Clamp(p.NoiseFilterHz, 60f, 12000f, 1100f);
+            p.NoiseMovement = Clamp(p.NoiseMovement, 0f, 100f, 50f);
+            p.NoiseVolumeDb = Clamp(p.NoiseVolumeDb, -60f, 0f, -26f);
             p.ChordProgression = Math.Clamp(p.ChordProgression, 0, 3);
             p.ChordVolume = Math.Clamp(p.ChordVolume, 0, 100);
             p.MasterVol = Clamp(p.MasterVol, 0f, 100f, 100f);

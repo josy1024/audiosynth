@@ -5,6 +5,9 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Added
+- **Noise lane (Phase 2.2, D29 type + amount):** a NOISE knob as fourth FX knob (CHORUS WET / ROOM / NATURAL / NOISE) with a type button under it cycling Rain / Wind / Air / Metal. The six styles that ask for noise (Regen auf Blechdach, Wald am Morgen, Kirschblätter im Wind, Feuerwerk, Roboter aus Eisen, Nachtzug) now get their real bed — rain patter, LFO-swept wind, breathing air, ringing metal — from the recipe's type/amount/filter/movement/volume, instead of hat-ghost substitutes. Deterministic seeded noise (same render every time), stereo decorrelated, plays with the transport and fades out on Stop, right-click = off, saved with the sound/session and part of undo/A/B. Amount 0 is exact silence; MASTER mute and the kids ceiling cover it. Unknown noise types are named in the preview and stay off. Still fallback: delay (6 recipes), FM metal (2).
+
 ## [v0.5.0] — Sound recipes, styles, ROOM, HIGH Vox, Natural drums
 
 ### Added
