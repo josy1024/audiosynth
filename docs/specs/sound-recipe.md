@@ -31,7 +31,7 @@ and "like cherry leaves blowing in the wind" are both style recipes in
 | Phase | Delivers | Why this order |
 | --- | --- | --- |
 | 1 | Recipe core: load/validate/apply, capability resolver with fallbacks, preview A/B, undo snapshot, 12 style buttons | Offline, instant, no AI cost or privacy question; proves the format |
-| 2 | Sound enablers in recipe-impact order: simple one-knob reverb (12/12 recipes), noise lane (6), delay (6), HIGH pling voice before full Vox (4), FM metal (2) | Each step makes existing recipes sound more like their name |
+| 2 | Sound enablers in recipe-impact order: simple one-knob reverb (12/12 recipes), noise lane (6), delay (6), HIGH Vox voice before full Vox (4), FM metal (2) | Each step makes existing recipes sound more like their name |
 | 3 | Text AI: prompt → recipe → preview + explanation + follow-ups (more wind, darker, faster) | Needs phase 1 validation and preview; provider/privacy decision first |
 | 4 | Voice: push-to-talk, simple commands direct, creative wishes as text to phase 3 | Thin input on top of text; transcript visible and editable |
 | 5 | MCP server for experimenting: read state, propose recipe, render preview, apply with snapshot/undo and log | For agents and power users; read/propose by default |
@@ -258,7 +258,7 @@ not sound fully like their name yet. That count is the phase-2 build order.
 ### Phase 2 — Sound enablers
 
 - One-knob reverb, noise lane with filter (noise generator already exists as
-  a waveform), delay, HIGH pling voice, FM metal — in that order.
+  a waveform), delay, HIGH Vox voice, FM metal — in that order.
 - Each enabler removes its fallback and updates the resolver tests.
 
 ### Phases 3–5
@@ -280,4 +280,4 @@ not sound fully like their name yet. That count is the phase-2 build order.
   it faster, deeper or sharper.
 
 
-- **D22. Phase 2 grilling (josy, 2026-12-19).** Reverb: RAUM knob, hover detail layer in Erweitert (size/decay/mix/predelay). Noise: type + amount. Delay: ECHO knob tempo-synced. HIGH: Vox directly, no pling first. FM: METALL knob. Natural drums kit (realistic acoustic kit) added to Phase 2.
+- **D29. Phase 2 grilling (josy, 2026-12-19).** Reverb: RAUM knob, hover detail layer in Erweitert (size/decay/mix/predelay). Noise: type + amount. Delay: ECHO knob tempo-synced. HIGH: Vox directly, no pling first. FM: METALL knob. Natural drums kit (realistic acoustic kit) added to Phase 2.
