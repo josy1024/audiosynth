@@ -186,6 +186,7 @@ namespace audiosynth
                 card.Click += (_, _) => { form.DialogResult = DialogResult.OK; form.Close(); StartPreview(entry); };
                 form.Controls.Add(card);
             }
+            ClickFlash.Attach(form);
             form.ShowDialog(this);
         }
 

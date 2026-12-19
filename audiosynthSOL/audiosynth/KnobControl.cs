@@ -209,10 +209,12 @@ namespace audiosynth
             {
                 bool fineMode = (ModifierKeys & (Keys.Shift | Keys.Control)) != 0;
                 float range = maximum - minimum;
-                float step = (range / 120.0f) * (fineMode ? 0.15f : 1.0f);
-                rawDragValue = Math.Clamp(rawDragValue + deltaY * step, minimum, maximum);
+                // #23: further sideways = finer (1x at edge, 0.1x at 200 px)
+                double side = Math.Max(0, Math.Abs(e.X - Width / 2.0) - Width / 2.0);
+                double delta = Core.DragMath.DragStep(range, deltaY, side, fineMode);
+                rawDragValue = Math.Clamp(rawDragValue + (float)delta, minimum, maximum);
 
-                Value = (SnapToInteger && !fineMode)
+                Value = (SnapToInteger && !fineMode && side < 1)
                     ? MathF.Round(rawDragValue)
                     : rawDragValue;
             }

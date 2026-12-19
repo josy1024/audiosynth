@@ -78,6 +78,7 @@ namespace audiosynth
             BuildLayout();
             BuildStyleBar();
             BuildSimpleMode();
+            ClickFlash.Attach(this);
             ApplyAcidKnobsToEngine();
             ApplyMicSettingsToEngine();
             isApplyingPreset = true;
