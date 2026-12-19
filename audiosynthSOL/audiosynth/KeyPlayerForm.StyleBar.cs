@@ -28,6 +28,8 @@ namespace audiosynth
         private bool[]? engineDrumsBefore;
         private double engineRootBefore;
         private double? masterCeilingDb;
+        private readonly StyleHistory styleHistory = new();
+        private string? presetBeforePreview;
 
         private void BuildStyleBar()
         {
@@ -84,10 +86,19 @@ namespace audiosynth
             save.Click += (_, _) => SaveOwnUi();
             pnlStyleBar.Controls.Add(save);
 
+            var history = new Button
+            {
+                Text = "↶ Style", Location = new Point(444, 8), Size = new Size(84, 38),
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            };
+            history.Click += (_, _) => ShowStyleHistory();
+            pnlStyleBar.Controls.Add(history);
+
             var hint = new Label
             {
                 Text = "Style antippen, Vorschau spielt sofort. A/B vergleichen, Übernehmen oder Zurück.",
-                ForeColor = Color.FromArgb(159, 179, 200), Location = new Point(452, 18), AutoSize = true,
+                ForeColor = Color.FromArgb(159, 179, 200), Location = new Point(536, 18), AutoSize = true,
                 Font = new Font("Segoe UI", 9.5F),
             };
             pnlStyleBar.Controls.Add(hint);
@@ -186,7 +197,6 @@ namespace audiosynth
                 card.Click += (_, _) => { form.DialogResult = DialogResult.OK; form.Close(); StartPreview(entry); };
                 form.Controls.Add(card);
             }
-            ClickFlash.Attach(form);
             form.ShowDialog(this);
         }
 
@@ -222,6 +232,8 @@ namespace audiosynth
                     entry.Recipe.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            presetBeforePreview = System.Text.Json.JsonSerializer.Serialize(
+                CaptureCurrentPreset("Vor Style"), PresetManager.JsonOptions);
             SyncStateFromKnobs();
             enginePatternBefore = synthEngine.Sequencer.ExportPattern(synthEngine.Sequencer.CurrentPatternChoice);
             engineDrumsBefore = synthEngine.Drums.ExportGridFlat();
@@ -262,6 +274,11 @@ namespace audiosynth
 
         private void CommitPreviewUi()
         {
+            if (presetBeforePreview != null && previewEntry != null)
+            {
+                var error = styleHistory.Save(presetBeforePreview, previewEntry.Recipe.Title);
+                if (error != null) lblStatusBar.Text = "History: " + error;
+            }
             if (!previewIsB && previewResolved != null) ToggleAB();
             recipeApplier.CommitPreview();
             pnlPreviewCard.Visible = false;
@@ -277,6 +294,55 @@ namespace audiosynth
             pnlPreviewCard.Visible = false;
             previewEntry = null;
             previewIsB = false;
+        }
+
+        private void ShowStyleHistory()
+        {
+            var entries = styleHistory.Entries();
+            if (entries.Count == 0)
+            {
+                MessageBox.Show(this, "Noch keine Style-History.", "↶ Style");
+                return;
+            }
+            using var form = new Form
+            {
+                Text = "↶ Style — zurück zu",
+                Size = new Size(420, 80 + entries.Count * 44),
+                StartPosition = FormStartPosition.CenterParent,
+                BackColor = Color.FromArgb(20, 25, 34),
+            };
+            for (var i = entries.Count - 1; i >= 0; i--)
+            {
+                var entry = entries[i];
+                var b = new Button
+                {
+                    Text = $"{entry.Time:HH:mm} · vor {entry.BeforeStyle}",
+                    Location = new Point(16, 16 + (entries.Count - 1 - i) * 44),
+                    Size = new Size(372, 38), FlatStyle = FlatStyle.Flat,
+                    ForeColor = Color.White, BackColor = Color.FromArgb(52, 64, 96),
+                    Font = new Font("Segoe UI", 11F, FontStyle.Bold), TabStop = false,
+                };
+                b.Click += (_, _) =>
+                {
+                    var json = styleHistory.LoadStateJson(entry);
+                    if (json != null)
+                    {
+                        var preset = System.Text.Json.JsonSerializer.Deserialize<GrooveboxPreset>(
+                            json, PresetManager.JsonOptions);
+                        if (preset != null)
+                        {
+                            var master = knobMasterVol.Value;
+                            ApplyPreset(preset);
+                            knobMasterVol.Value = master; // D17
+                            masterCeilingDb = null;
+                            ApplyMasterCeiling();
+                        }
+                    }
+                    form.Close();
+                };
+                form.Controls.Add(b);
+            }
+            form.ShowDialog(this);
         }
 
         private void OwnStart()
