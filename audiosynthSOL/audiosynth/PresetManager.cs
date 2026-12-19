@@ -103,6 +103,9 @@ namespace audiosynth
         public bool[]? DrumOpenHat { get; set; }
         /// <summary>Drum kit id (D21); null or unknown = "standard" (presets before the kits).</summary>
         public string? DrumKit { get; set; }
+        /// <summary>Natural drums amount 0-100 (D28); 0 = today's sound (older presets).</summary>
+        public float NaturalAmount { get; set; } = 0f;
+        public bool NaturalBypassed { get; set; } = false;
         /// <summary>HIGH Vox line and sound (D25); null (older presets, no HIGH) = silent.</summary>
         public Core.HighVoxPreset? HighVox { get; set; }
 
@@ -420,6 +423,7 @@ namespace audiosynth
             p.DrumGridFlat = Length(p.DrumGridFlat, 64);
             p.DrumOpenHat = Length(p.DrumOpenHat, 16);
             p.DrumKit = Core.DrumKits.Find(p.DrumKit)?.Id; // unknown → null = "standard"
+            p.NaturalAmount = Clamp(p.NaturalAmount, 0f, 100f, 0f);
 
             p.ChorusWet = Clamp(p.ChorusWet, 0f, 100f, 50f);
             p.ReverbAmount = Clamp(p.ReverbAmount, 0f, 100f, 0f);

@@ -6,7 +6,7 @@
 
 ## Phases at a glance (for Claude + Muse)
 * Phase 1 Sound Recipes: DONE in code (P1.0-P1.8), kids test open
-* Phase 2 Sound enablers: ~~reverb~~ ROOM done (#65), noise, delay, HIGH Vox (voice done, #71; controls next), FM metal, **natural drums** (one "Natural" knob, 0 = today's sound, D28)
+* Phase 2 Sound enablers: ~~reverb~~ ROOM done (#65), noise, delay, HIGH Vox (voice done, #71; controls next), FM metal, **natural drums** (one "Natural" knob, 0 = today's sound, D28: Feel/filter/808/stereo/sidechain done, detail slices open)
 * Phase 3 Loops+: more mic loops, save/load loop audio, mix WAV export (#55, #56)
 * Phase 4 GUI finish: ~~BPM to MASTER~~ done (#63), ~~scope/spectrum normalize~~ done (#54), transport, dark, 150%, UI leftovers (recent sounds, shorter footer help, debug log file)
 * ~~Bug first: audio output headset (#52)~~ fixed in #59
@@ -15,7 +15,7 @@
 
 ## Phases in detail (grilled)
 * Phase 1 DONE: Q1 note offsets, Q2 three sources own>downloaded>bundled, Q3 style popup D18 no scroll, Q4 German first, Q5 open JSON external, Q6 MCP later, D15 creativity/AI maybe unnecessary, D17 master preserved, D19 preview immediate/history, D20 number suffix/clipboard choice/smaller cards, D21 drum kits
-* Phase 2: reverb 12/12 done (#65: ROOM knob, stereo, saved, undo; hover details size/decay/mix/predelay still open), noise 6, delay 6, HIGH Vox 4, FM metal 2; each removes fallback, resolver test. Natural drums (D28): velocity/accent/ghosts, per-hit variation, Feel knob, click-free re-trigger, real filters, 808 hat, snare/kick/clap detail, stereo + room, drum bus + sidechain; all behind one "Natural" amount, 0 = today's sound (D21 golden tests stay)
+* Phase 2: reverb 12/12 done (#65: ROOM knob, stereo, saved, undo; hover details size/decay/mix/predelay still open), noise 6, delay 6, HIGH Vox 4, FM metal 2; each removes fallback, resolver test. Natural drums (D28): per-hit velocity variation (#68), Feel, real filters, 808 hat, stereo + room, drum bus + sidechain done behind one "Natural" amount, 0 = today's sound (D21 golden tests stay); still open: velocity/accent/ghosts per step, pitch/decay variation, click-free re-trigger, snare/kick/clap detail
 * Phase 3: more mic loops, save/load loop audio, mix WAV export #55 #56; HIGH Vox grilling Q2-Q4 open
 * Phase 4: BPM to MASTER done (#63, next to MASTER in the mixer row), scope/spectrum normalize done (#54), GUI split/transport/dark/150%; UI cleanup D22-D27 done (#45-#48), left: recent sounds, shorter footer help (the `?` dialog has it), debug log file
 * Phase 5 optional: text AI, voice push-to-talk, MCP read/propose, only if playing alone not fun
@@ -112,17 +112,17 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
   - [ ] FM metal, 2 recipes *(D29: "METALL" knob; name still to decide under the English UI, D26)*
   - Open for josy: natural drums as an extra realistic kit (D29) or the "Natural" knob on every kit (D28), or both
 - [ ] **Natural drums (D28):** one "Natural" amount knob, 0 = today's sound (the D21 golden tests guard it), more = more of the list below. Ordered by effect for the effort:
-  - [ ] Velocity, accent and ghost notes per drum step, plus ±1–2 dB per hit
+  - [ ] Velocity, accent and ghost notes per drum step *(per-hit ±12 % velocity variation done, #68)*
   - [ ] Small variation per hit: ±1–2 % pitch, ±5 % decay
-  - [ ] Humanize timing ±2–5 ms as a kid-friendly "Feel" knob next to swing
+  - [x] Humanize timing ("Feel", part of the Natural amount): deterministic per instrument/step, kick downbeat ≤1.2 ms, hat ≤5 ms, late-only (no lookahead, never into the previous step)
   - [ ] No clicks on re-trigger: two voices with a 2–3 ms fade; the closed hat cuts the open hat
-  - [ ] Real filters (`StateVariableFilter`): hats band-pass 7–10 kHz, snare noise high-pass 1–2 kHz, clap band-pass ~1.2 kHz
-  - [ ] 808-style hat: six square oscillators (~205, 304, 370, 523, 540, 800 Hz) into a band-pass
+  - [x] Real filters (`StateVariableFilter`): hat band-pass 8 kHz, snare noise high-pass 1.5 kHz, clap band-pass 1.2 kHz, blended in with Natural, gain-matched
+  - [x] 808-style hat: six square oscillators (205, 304, 370, 523, 540, 800 Hz) + a little noise into the 8 kHz band-pass, open decay ~1.6× longer at Natural 100
   - [ ] Snare: two tones with their own decays, a noise envelope apart from the tone, a small pitch drop
   - [ ] Kick: a short pitched blip (1–3 kHz) as the click, a short hold before the decay
   - [ ] Clap: uneven, slightly random burst gaps and a tiny room tail
-  - [ ] Stereo and space: hats a bit right, clap a bit left, kick and snare centred, a short room send
-  - [ ] Drum bus: gentle saturation, kick ducks the bass (sidechain "pump")
+  - [x] Stereo and space: hat a bit right, clap a bit left, kick and snare centred, short room send into the ROOM reverb (wet-only), amount follows Natural
+  - [x] Drum bus: gentle saturation glue, kick ducks the bass (sidechain, max 40 % at Natural 100, ~3 ms attack / ~140 ms release)
   - [x] Open hat per step *(D25, #47)*
 - [ ] **Later, only if playing alone does not deliver the fun:** built-in text AI, voice push-to-talk and MCP as thin adapters producing the same recipe JSON (D14–D16)
 

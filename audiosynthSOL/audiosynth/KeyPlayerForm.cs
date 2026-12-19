@@ -588,6 +588,8 @@ namespace audiosynth
             synthEngine.Drums.ImportOpenHats(s.DrumOpenHat);
             synthEngine.Drums.Kit = Core.DrumKits.OrDefault(s.DrumKit);
             RefreshDrumKitUi();
+            ApplyNatural();
+            ApplyRoom();
             knobDrumMasterVol_ValueChanged(null, EventArgs.Empty);
             knobKickVol_ValueChanged(null, EventArgs.Empty);
             knobSnareVol_ValueChanged(null, EventArgs.Empty);
@@ -1051,6 +1053,8 @@ namespace audiosynth
                 DrumGridFlat = synthEngine.Drums.ExportGridFlat(),
                 DrumOpenHat = synthEngine.Drums.ExportOpenHats(),
                 DrumKit = synthEngine.Drums.Kit.Id,
+                NaturalAmount = knobNatural.Value,
+                NaturalBypassed = knobNatural.IsBypassed,
                 HighVox = Core.HighVoxMapping.ToPreset(synthEngine.Groovebox.High.Line, synthEngine.Groovebox.High.Settings),
                 ChorusEnabled = !knobChorusDepth.IsBypassed,
                 ChorusWet = knobChorusDepth.Value,
@@ -1157,6 +1161,9 @@ namespace audiosynth
                 knobRoom.Value = p.ReverbAmount;
                 knobRoom.IsBypassed = p.ReverbBypassed;
                 ApplyRoom();
+                knobNatural.Value = p.NaturalAmount;
+                knobNatural.IsBypassed = p.NaturalBypassed;
+                ApplyNatural();
 
                 synthEngine.Chords.IsEnabled = p.ChordsEnabled;
                 if (!p.ChordsEnabled) synthEngine.Chords.ReleaseAll();
