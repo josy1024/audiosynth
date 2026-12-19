@@ -5,46 +5,64 @@
 * solid, transparent, forgiving, robust - no account, no feed, offline by default; AI may not be necessary at all
 * open Sound Recipes (JSON): explained, editable patches, import your own, save your loop as a recipe
 
-* transparency and open - i want to share progess
+* transparency and open - i want to share progress
 
-* [CHANGELOG](CHANGELOG.md)
-
-![FRONTEND: Audio Synth Player](doc/audioSynthPlayer.png)
+* [CHANGELOG](CHANGELOG.md) · [ROADMAP](ROADMAP.md)
 
 ## Screenshots - 2026-12
 
+Advanced view, before the NATURAL knob landed next to ROOM:
+
 ![AudioSynth 2026-12](doc/Screenshot-2026-12.png)
 
+Style popup: click a picture, hear the style, Apply or Back:
+
 ![Style selection 2026-12](doc/Screenshot-2026-12-presets.png)
+
+## features
+
+* 12 style recipes with picture cards (kids first, then beginner), preview with A/B, Apply / Back, plain-language explanation and try-next tips; a kids recipe caps the master level
+* Simple / Advanced views over the same loop and state: Simple is big steps plus Tempo, Klang, Volume; Advanced is the full groovebox
+* acid bass sequencer: 16 steps, accent, slide, gate, octave, swing, drive, resonant filter, pattern A/B, arrangement chains
+* drums: kick, snare, hat (closed/open per step), clap; five synthesized kits (Standard, Boom, Acid, Soft, Metal), built-in grooves, save your own groove
+* NATURAL knob: 0 = the classic drum sound, exactly; more = human Feel timing, real drum filters, 808-style hat, stereo placement with room send, kick ducks the bass (sidechain)
+* ROOM reverb knob and stereo chorus; styles with reverb get real reverb
+* HIGH Vox: styles with a high line sing it with a synthetic choir voice (Wald am Morgen, Kirschblätter im Wind, Weltraum Schweben, Regen auf Blechdach)
+* chords/pad layer with progressions
+* note loop and mic loop (REC / PLAY / DUB, undo a pass, mic loop WAV export)
+* one save system: Save · Open · Import · Export, your sound is an own recipe JSON, never overwritten; one undo/redo for every change
+* recipes are open JSON: import from file or clipboard, download new styles on click, externally generated recipes work without code changes
+* oscilloscope + spectrum with display auto-gain: quiet fills the height, loud stops short of the edge, silence stays flat
+* computer keyboard playing, two note layouts (note names or piano row), waveform with Tab / Shift+Tab
+* audio follows the Windows default output, or pick a fixed device; mic monitor always on a headset, so speakers cannot feed back
+* crash-safe autosave of the session, settings in `appsettings.json` with a ⚙ editor
+
+## controls worth knowing
+
+* right-click a knob = off / mute (red OFF dot, value stays, turning still works); right-click MASTER = mute everything, right-click again = exact level back
+* drag or mouse wheel turns knobs; a click lights the knob ring
+* `? Keys and help` lists all keys; click the status bar or press F3 for the last messages
+
+## status
+
+* Phase 1 Sound Recipes: done in code, kids test with a real child still open
+* Phase 2 sound enablers: ROOM reverb and HIGH Vox done, Natural drums mostly done; still open: noise lane, tempo-synced delay (ECHO), FM metal (METALL) - recipes that ask for those still get an honest fallback, shown in the preview
+* next: more mic loops and whole-loop WAV export, see [ROADMAP](ROADMAP.md)
+* v0.5.0 is prepared, see [CHANGELOG](CHANGELOG.md)
 
 ## Documentation
 
 * [CHANGELOG.md](CHANGELOG.md)
-* [README.md](README.md)
 * [ROADMAP.md](ROADMAP.md)
 * [RELEASING.md](RELEASING.md)
+* [AGENTS.md](AGENTS.md) - working agreement for coding agents
 * [Prompts.md](Prompts.md)
-* [AGENTS.md](AGENTS.md)
 
 ## why
 
 * sound playground for me and the kids
 * i like coding :-) improve make c# .net10 coding skills
 * test code generation, test github workflows
-
-## features
-
-* wave forms (sine,Sine,Saw,Square,Triangle,FM)
-* keyboard input keydown + keyup (show last 10 notes)
-* main tones CDEFGA(H|B)
-* half tones with strg/alt (CDFGA) => 12 buttons
-* octave switching with controlled by previous track and next track
-* UX - waveform switching with Tab / Shift+Tab; two note layouts (note names or piano row), switched with the ⌨ button
-* visualizer
-
-## planned
-
-* [ROADMAP](ROADMAP.md)
 
 ## Input Device
 
@@ -55,4 +73,4 @@
 
 * [Project CSPROJ](audiosynthSOL/audiosynth/audiosynth.csproj)
 * [ADSR: Attack, Decay, Sustain, Release](audiosynthSOL/audiosynth/ADSR.cs)
-* [VoideProvider Fuctions: Saw, Square, Triangle, Sine, Noise, FM](audiosynthSOL/audiosynth/VoiceProvider.cs)
+* [VoiceProvider functions: Saw, Square, Triangle, Sine, Noise, FM](audiosynthSOL/audiosynth/VoiceProvider.cs)

@@ -17,7 +17,7 @@ einem App-Update automatisch voller klingt.
 
 ## Ablauf
 
-1. App meldet ihre Fähigkeiten, z. B. `acidCore, drums, chords, chorus`.
+1. App meldet ihre Fähigkeiten, heute `acidCore, noteLoop, micLoop, drums, chords, chorus, reverb, highVox`.
 2. Resolver vergleicht mit `requires` im Rezept.
 3. Für jeden fehlenden Baustein erzeugt er ein effektives Rezept nach den
    Regeln unten, deterministisch und ohne Zufall ohne Seed.
@@ -83,27 +83,23 @@ schützt einen vorhandenen Mic-Loop immer, auch ohne Mic-Fähigkeit.
 
 ## Stand heute gegen die 12 Style-Rezepte
 
-Nativ vorhanden angenommen: `acidCore, noteLoop, micLoop, drums, chords, chorus`.
-Fehlend: `reverb` in 12 von 12 Rezepten, `noise` 6, `delay` 6, `highVox` 4, `fmMetal` 2.
+Nativ vorhanden: `acidCore, noteLoop, micLoop, drums, chords, chorus, reverb`
+(seit #65, ROOM-Regler) und `highVox` (seit #71, Vox-Stimme).
+Noch fehlend und ersetzt: `noise` in 6 von 12 Rezepten, `delay` 6, `fmMetal` 2.
 
-- Voll bis gut spielbar (nur Reverb-Ersatz): Dino Stampfen, Regenbogen
-  Hüpfen, Disco Funk, Unterwasser
-- Gut spielbar (Delay/Noise ersetzt): Classic Acid, Nachtzug
-- Kern bleibt, Identität reduziert: Regen auf Blechdach, Wald am Morgen,
-  Weltraum Schweben, Kirschblätter im Wind, Roboter aus Eisen, Feuerwerk
-
-Kein Rezept ist blocked. Alle 12 sind heute schon klickbar und machen Spaß,
-sie klingen nur noch nicht überall wie ihr Name.
+Kein Rezept ist blocked. Alle 12 sind klickbar und machen Spaß; wo Noise,
+Delay oder FM-Metall die Identität trägt (z. B. Roboter aus Eisen, Feuerwerk,
+Regen, Wind), klingt es noch nach Ersatz statt nach dem Namen.
 
 ## Baureihenfolge aus den Zahlen
 
-1. Einfaches Ein-Regler-Reverb: hebt alle 12 Rezepte, auch wenn es erst
-   später ein großes Hall-Gerät wird.
+1. ~~Einfaches Ein-Regler-Reverb~~ done (#65, ROOM): hebt alle 12 Rezepte.
+   Offen: Hover-Details Size/Decay/Mix/Predelay in Advanced (D29).
 2. Noise-Spur mit Filter: hebt 6 Rezepte, trägt Regen, Wind, Metall, Luft.
    Ein Noise-Generator existiert im Code bereits als Wellenform.
 3. Delay: hebt 6 Rezepte, Pattern-Echo überbrückt bis dahin gut.
-4. HIGH-Spur erst als Sine-/Pling-Stimme, Formant-Vox danach: hebt 4
-   Rezepte und ist kleiner als die volle Vox-Lane aus v0.4.1.
+4. ~~HIGH-Spur als Formant-Vox~~ done (#71): hebt 4 Rezepte. Offen: HIGH-
+   Bedienelemente und Lane (D19/D26), Loop-Aufnahme und Slots.
 5. FM-Metall: nur 2 Rezepte, aber es ist die Identität vom Roboter.
 
 ## Resolver-Bericht (Beispiel)
