@@ -910,8 +910,9 @@
             knobMasterVol.Title = "MASTER VOL";
             knobMasterVol.ValueFormat = "{0:F0}%";
             knobMasterVol.ArcColor = Color.LimeGreen;
-            knobMasterVol.Description = "Master groovebox output volume.";
+            knobMasterVol.Description = "Master groovebox output volume. Right-click = mute everything / unmute (volume stays).";
             knobMasterVol.ValueChanged += knobMasterVol_ValueChanged;
+            knobMasterVol.BypassChanged += knobMasterVol_ValueChanged;
             knobMasterVol.DescriptionHovered += OnKnobHovered;
 
             // Polyphonic Chord / Pad Layer (Bottom of Group 3)

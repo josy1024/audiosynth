@@ -106,7 +106,8 @@ namespace audiosynth
 
         /// <summary>
         /// Knob has a clear "effect off" meaning (e.g. sub mix, cutoff, a drum volume).
-        /// Only then does right-click bypass it. Envelope times, pitches and master volume have no bypass.
+        /// Only then does right-click bypass it. Envelope times and pitches have no bypass;
+        /// MASTER bypass = mute everything (josy 2026-12-19).
         /// </summary>
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool CanBypass { get; set; } = false;

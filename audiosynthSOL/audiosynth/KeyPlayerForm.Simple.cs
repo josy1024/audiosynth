@@ -19,6 +19,7 @@ namespace audiosynth
         private TrackBar trkSimpleTempo = null!;
         private TrackBar trkSimpleKlang = null!;
         private TrackBar trkSimpleVolume = null!;
+        private Label lblSimpleVolume = null!;
         private bool syncingSimple;          // true while the sliders follow the knobs (no echo back)
         private int simpleDrawnStep = int.MinValue;
         private int simpleDrawnBits = -1;
@@ -84,12 +85,20 @@ namespace audiosynth
             }
 
             trkSimpleTempo = SimpleSlider(UiText.Tempo, 430, 60, 200, (int)knobBpm.Value,
-                v => { knobBpm.Value = v; });
+                v => { knobBpm.Value = v; }).Track;
             trkSimpleKlang = SimpleSlider(UiText.Sound, 510, 0, Core.SimpleScale.Steps,
                 Core.SimpleScale.ToPosition(knobCutoff.Value),
-                v => { knobCutoff.Value = (float)Core.SimpleScale.ToHz(v); });
-            trkSimpleVolume = SimpleSlider(UiText.Volume, 590, 0, 100, (int)knobMasterVol.Value,
+                v => { knobCutoff.Value = (float)Core.SimpleScale.ToHz(v); }).Track;
+            (trkSimpleVolume, lblSimpleVolume) = SimpleSlider(UiText.Volume, 590, 0, 100, (int)knobMasterVol.Value,
                 v => { knobMasterVol.Value = v; });
+            // Right-click Volume (slider or label) = mute everything, same flag as MASTER (josy 2026-12-19)
+            void ToggleMasterMute(object? s, MouseEventArgs e)
+            {
+                if (e.Button == MouseButtons.Right) knobMasterVol.IsBypassed = !knobMasterVol.IsBypassed;
+            }
+            trkSimpleVolume.MouseDown += ToggleMasterMute;
+            lblSimpleVolume.MouseDown += ToggleMasterMute;
+            RefreshSimpleMuteLabel();
 
             Controls.Add(pnlSimple);
             // Follow styles, knobs, undo and the playhead while Einfach is shown (#28).
@@ -104,7 +113,7 @@ namespace audiosynth
             FormClosed += (_, _) => { refresh.Stop(); refresh.Dispose(); };
         }
 
-        private TrackBar SimpleSlider(string label, int top, int min, int max, int value, Action<int> apply)
+        private (TrackBar Track, Label Label) SimpleSlider(string label, int top, int min, int max, int value, Action<int> apply)
         {
             var lbl = new Label
             {
@@ -120,7 +129,7 @@ namespace audiosynth
             };
             trk.ValueChanged += (_, _) => { if (!syncingSimple) apply(trk.Value); };
             pnlSimple.Controls.Add(trk);
-            return trk;
+            return (trk, lbl);
         }
 
         /// <summary>Sliders show the knob values without writing them back (no rounding of
@@ -135,6 +144,16 @@ namespace audiosynth
                 SetIfDifferent(trkSimpleVolume, (int)Math.Round(knobMasterVol.Value));
             }
             finally { syncingSimple = false; }
+        }
+
+        /// <summary>Einfach shows the MASTER mute: red MUTE next to Volume, slider stays usable
+        /// (dragging while muted updates the value, sound returns on unmute).</summary>
+        private void RefreshSimpleMuteLabel()
+        {
+            if (lblSimpleVolume == null) return;
+            bool muted = knobMasterVol.IsBypassed;
+            lblSimpleVolume.Text = muted ? UiText.Volume + " — MUTE" : UiText.Volume;
+            lblSimpleVolume.ForeColor = muted ? Color.FromArgb(225, 85, 85) : Color.White;
         }
 
         private static void SetIfDifferent(TrackBar trk, int value)
