@@ -119,8 +119,9 @@ namespace audiosynth
         /// <summary>Noise lane amount 0-100 (Phase 2.2, D29); 0 in older presets.</summary>
         public float NoiseAmount { get; set; } = 0f;
         public bool NoiseBypassed { get; set; } = false;
-        /// <summary>Noise type rain/wind/air/metal; null/unknown = wind.</summary>
-        public string? NoiseType { get; set; }
+        /// <summary>Noise type rain/wind/air/metal; null/unknown loads as wind, so the default is wind too
+        /// (a fresh state must survive save → load unchanged).</summary>
+        public string? NoiseType { get; set; } = "wind";
         public float NoiseFilterHz { get; set; } = 1100f;
         public float NoiseMovement { get; set; } = 50f;
         public float NoiseVolumeDb { get; set; } = -26f;
