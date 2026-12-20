@@ -357,6 +357,15 @@ namespace audiosynth
             for (int s = 0; s < 16; s++) stepGrid[(int)inst, s] = false;
         }
 
+        /// <summary>Empty the whole drum grid, open hats too (SIMPLE Reset Drums, #113).
+        /// The groove becomes Custom, so no built-in name claims the empty grid.</summary>
+        public void ClearAll()
+        {
+            Array.Clear(stepGrid, 0, stepGrid.Length);
+            Array.Clear(openHat, 0, openHat.Length);
+            _pattern = DrumPatternType.Custom;
+        }
+
         public bool[] ExportGridFlat()
         {
             bool[] flat = new bool[4 * 16];
