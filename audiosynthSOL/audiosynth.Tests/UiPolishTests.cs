@@ -108,7 +108,10 @@ public sealed class UiPolishTests
     [InlineData("SynthEngine.cs")]
     public void Ui_code_has_no_german_strings(string file)
     {
-        var path = Path.Combine(RepoRoot(), "audiosynthSOL", "audiosynth", file);
+        // By name anywhere in the app project (#96 sorted the sources into Audio/, UI/, Core/).
+        var path = Directory.GetFiles(Path.Combine(RepoRoot(), "audiosynthSOL", "audiosynth"), file, SearchOption.AllDirectories)
+            .Single(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
+                      && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
         var german = new[] { "ä", "ö", "ü", "ß", " nicht ", "Absturz", "Sitzung", "Kopfhörer", "Lautstärke", "Einfach", "Erweitert", "Klang" };
         var lines = File.ReadAllLines(path)
             .Where(l => !l.TrimStart().StartsWith("//") && l.Contains('"'))
