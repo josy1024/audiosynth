@@ -158,6 +158,20 @@ Built in **one PR** (josy).
   along). They work like the knobs' on/off (right-click), so ADVANCED shows the same. Green = on,
   grey = off; English text with a note and a drum picture.
 
+### Kids always hear something (josy 2026-12-20)
+Strategy: in SIMPLE a kid always gets sound and feedback, whatever was set in ADVANCED before.
+
+- **D62. Mic loop in SIMPLE** (josy 2026-12-20). A big button with a microphone picture below
+  Clear All, the same loop as MIC in ADVANCED: click = record, then it plays along in time, click
+  again = sing on top (dub), hold 1 s = clear. It shows the same colours and bar count.
+- **D63. Switching on means full volume** (josy 2026-12-20). When Music goes on, Bass, Chords and
+  HIGH Vox go to 100 %; when Drums goes on, DRUM VOL goes to 100 % and every drum is switched on.
+  Switching off keeps the volumes.
+- **D64. SIMPLE makes sure it sounds** (josy 2026-12-20). Switching to SIMPLE (button, F2 or the
+  app starting in SIMPLE) switches Bass, Drums (each drum too), Chords (unless the style turns
+  them off, D58) and HIGH Vox on, takes MASTER out of mute (its value stays) and lifts MASTER to
+  at least 30 %. Volumes of the parts stay as they are.
+
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug
 - [ ] App starts, fits 1280×752 including the title bar

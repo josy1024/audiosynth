@@ -332,3 +332,8 @@ not sound fully like their name yet. That count is the phase-2 build order.
   that exist only in the download stay. A new download makes the downloaded copies win again.
   A cache without `download-info.json` (from before this rule) counts as older. The app has no
   release number of its own yet, so "build" means its build id (version + commit).
+- **D65. Quieter rain** (josy 2026-12-20: "Regen viel zu laut"). Regen auf Blechdach brings its
+  rain at 15 % instead of 50 %.
+- **D66. NATURAL starts at 10 %** (josy 2026-12-20: "klingt meist besser"). A fresh start and
+  every style set NATURAL to 10 %; own sounds keep their saved value, and presets from before
+  D28 still load with 0 (the sound they were made with).
