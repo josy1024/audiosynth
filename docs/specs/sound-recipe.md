@@ -305,3 +305,11 @@ not sound fully like their name yet. That count is the phase-2 build order.
   "Kids-Deckel" label at MASTER. Only the MASTER knob sets the volume. `maxMasterDb` is still
   read from recipes and ignored. The kids gate stays: a kids recipe without `kidsMode` and
   `scaleLock` is still blocked. Replaces the ceiling parts of D17 and D19.
+- **D49. DnB pack** (josy 2026-12-20). Two new styles and two new drum grooves for fast
+  breakbeat music. **Downhill** (beginner, 174 BPM): two-step beat, rolling low bass, fast hats,
+  a little ROOM; picture: a mountain biker racing down a trail with dust and pine trees (an
+  original drawing, no logo copied). **Fahrrad-Flitzer** (kids, 160 BPM): a simple two-step,
+  bouncy bass in the scale, a bike-bell line on HIGH. Drum Groove (ADVANCED) gets
+  **DnB Two-Step** (kick on 1 and the and of 3, snare on 2 and 4, 8th hats with an open hat) and
+  **DnB Rolling** (two-step with 16th hats and a second kick). Not taken: Jungle Break and Liquid
+  styles, Jungle and Halftime grooves.
