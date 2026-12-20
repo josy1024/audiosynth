@@ -356,6 +356,11 @@ namespace audiosynth
         /// 3 = drum ● REC (hold 1 s = clear the selected drum), Ctrl+Z = undo.</summary>
         private bool HandleLoopKeyDown(KeyEventArgs e)
         {
+            if (e.KeyCode == Keys.F2 && !e.Control && !e.Alt) // SIMPLE ↔ ADVANCED (D45)
+            {
+                SetSimpleMode(!simpleMode);
+                return true;
+            }
             if (e.KeyCode == Keys.F3 && !e.Control && !e.Alt) // status history (D27)
             {
                 ShowStatusHistory();

@@ -37,7 +37,8 @@ namespace audiosynth
 
             btnSimpleKit = new Button
             {
-                Location = new Point(200, 30), Size = new Size(300, 64),
+                Location = new Point(184, 12), Size = new Size(230, 84),
+                TextImageRelation = TextImageRelation.ImageBeforeText,
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White,
                 BackColor = Color.FromArgb(52, 64, 96),
                 Font = new Font("Segoe UI", 16F, FontStyle.Bold), TabStop = false,
@@ -75,7 +76,11 @@ namespace audiosynth
             if (lblDrumKitName == null) return; // before BuildDrumKitControls
             var kit = synthEngine.Drums.Kit;
             lblDrumKitName.Text = kit.Name;
-            btnSimpleKit.Text = $"Kit: {kit.Name} ▶";
+            btnSimpleKit.Text = $"{kit.Name} ▶";
+            // D46: a picture a 4-year-old knows (drum, elephant, lemon, teddy, robot).
+            var oldPicture = btnSimpleKit.Image;
+            btnSimpleKit.Image = SimplePictures.Kit(SimplePanel.KitPicture(kit.Id), 72);
+            oldPicture?.Dispose();
             keyTips.SetToolTip(lblDrumKitName, kit.Description);
             keyTips.SetToolTip(btnSimpleKit, kit.Description + " " + UiText.NextKitHint);
         }

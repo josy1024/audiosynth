@@ -25,7 +25,8 @@ namespace audiosynth.Core
             "Mixer: BASS = sequencer bass line, KEYS/MIDI = notes you play live, then drums, chords, VOX VOL (HIGH), mic loop, BPM and master. " +
             "Right-click MASTER = mute everything (red OFF, volume stays), right-click again = sound back. " +
             "NOISE = rain/wind/air/metal bed (button under the knob picks the type); it plays with the transport and fades out on Stop. " +
-            "Rest the mouse on ROOM for half a second: SIZE, DECAY, MIX, PRE-DLY.";
+            "Rest the mouse on ROOM for half a second: SIZE, DECAY, MIX, PRE-DLY.\r\n\r\n" +
+            "F2 = SIMPLE ↔ ADVANCED. SIMPLE: the pictures pick what the big steps play (whale = bass, drums, bell = hat, hands = clap); a step you switch on plays once.";
 
         // ── Recipes ──
         /// <summary>Marks the "renamed on import" warning, so the UI can find it.</summary>
