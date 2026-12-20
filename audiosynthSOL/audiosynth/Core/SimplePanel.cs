@@ -3,6 +3,12 @@ using System.Drawing;
 
 namespace audiosynth.Core
 {
+    /// <summary>What the big SIMPLE grid edits (D44): the bass line or one drum.</summary>
+    public enum SimpleTrack { Bass, Kick, Snare, Hat, Clap }
+
+    /// <summary>Pictures at the slider ends (D47).</summary>
+    public enum SimplePicture { Snail, Rabbit, Moon, Sun, SpeakerSmall, SpeakerBig }
+
     /// <summary>
     /// The SIMPLE view logic (#95, moved out of KeyPlayerForm.Simple.cs): the big step grid
     /// (bits, playhead, when to redraw, look), the slider values that follow the knobs and the
@@ -13,7 +19,6 @@ namespace audiosynth.Core
         public const int StepCount = 16;
 
         public static readonly Color PlayheadColor = Color.FromArgb(80, 255, 120);
-        public static readonly Color ActiveColor = Color.FromArgb(46, 125, 82);
         public static readonly Color InactiveColor = Color.FromArgb(42, 48, 60);
         public static readonly Color MutedColor = Color.FromArgb(225, 85, 85);
 
@@ -35,14 +40,116 @@ namespace audiosynth.Core
         public static bool NeedsRedraw(bool force, int bits, int playhead, int drawnBits, int drawnPlayhead) =>
             force || bits != drawnBits || playhead != drawnPlayhead;
 
-        /// <summary>One big step: lime with black text under the playhead (like the main grid), green when on.</summary>
-        public static (Color back, Color fore, string text) StepLook(bool active, bool playhead) => (
-            playhead ? PlayheadColor : active ? ActiveColor : InactiveColor,
+        /// <summary>A step that is off but starts a beat (1, 5, 9, 13) is a little lighter (D44).</summary>
+        public static readonly Color InactiveBeatColor = Color.FromArgb(58, 66, 84);
+
+        /// <summary>One big step: lime with black text under the playhead (like the main grid), the
+        /// picked track's colour when on, lighter grey on a beat.</summary>
+        public static (Color back, Color fore, string text) StepLook(bool active, bool playhead, SimpleTrack track, int index) => (
+            playhead ? PlayheadColor : active ? TrackColor(track) : IsBeat(index) ? InactiveBeatColor : InactiveColor,
             playhead ? Color.Black : Color.White,
             active ? "●" : "○");
 
-        /// <summary>Top-left of big step <paramref name="index"/>: two rows of eight.</summary>
-        public static Point StepLocation(int index) => new(40 + (index % 8) * 138, 130 + (index / 8) * 138);
+        // ---------------- grid layout and beats (D44) ----------------
+
+        public const int StepSize = 104;
+        public const int GridLeft = 40;
+        public const int StepPitch = 116;
+        /// <summary>Extra space between beat 1 and 2 (and 3 and 4), so the beats read as groups.</summary>
+        public const int BeatGap = 28;
+        public static readonly int[] RowTops = { 198, 330 };
+        public const int BeatLabelAbove = 22;
+
+        /// <summary>Top-left of big step <paramref name="index"/>: two rows of eight, two beats per row.</summary>
+        public static Point StepLocation(int index)
+        {
+            int col = index % 8;
+            return new(GridLeft + col * StepPitch + (col >= 4 ? BeatGap : 0), RowTops[index / 8]);
+        }
+
+        /// <summary>Steps 1, 5, 9 and 13 (index 0, 4, 8, 12) start a beat.</summary>
+        public static bool IsBeat(int index) => index % 4 == 0;
+
+        /// <summary>1 · 2 · 3 · 4 for the beat a step belongs to.</summary>
+        public static int BeatNumber(int index) => index / 4 + 1;
+
+        /// <summary>Where the beat number sits: above the first step of its beat.</summary>
+        public static Point BeatLabelLocation(int beat)
+        {
+            var first = StepLocation((beat - 1) * 4);
+            return new(first.X, first.Y - BeatLabelAbove);
+        }
+
+        // ---------------- tracks (D44) ----------------
+
+        public static readonly SimpleTrack[] Tracks = { SimpleTrack.Bass, SimpleTrack.Kick, SimpleTrack.Snare, SimpleTrack.Hat, SimpleTrack.Clap };
+
+        /// <summary>The English word under the picture (D26, josy 2026-12-20).</summary>
+        public static string TrackName(SimpleTrack track) => track switch
+        {
+            SimpleTrack.Bass => "Bass",
+            SimpleTrack.Kick => "Kick",
+            SimpleTrack.Snare => "Snare",
+            SimpleTrack.Hat => "Hat",
+            _ => "Clap",
+        };
+
+        /// <summary>One colour per track, used for its tab and its "on" steps.</summary>
+        public static Color TrackColor(SimpleTrack track) => track switch
+        {
+            SimpleTrack.Bass => Color.FromArgb(214, 120, 30),   // orange, like BASS in ADVANCED
+            SimpleTrack.Kick => Color.FromArgb(200, 62, 62),    // red
+            SimpleTrack.Snare => Color.FromArgb(52, 118, 200),  // blue
+            SimpleTrack.Hat => Color.FromArgb(186, 150, 20),    // gold
+            _ => Color.FromArgb(190, 72, 130),                  // pink
+        };
+
+        /// <summary>The drum a track plays; null for the bass.</summary>
+        public static DrumInstrument? Drum(SimpleTrack track) => track switch
+        {
+            SimpleTrack.Kick => DrumInstrument.Kick,
+            SimpleTrack.Snare => DrumInstrument.Snare,
+            SimpleTrack.Hat => DrumInstrument.HiHat,
+            SimpleTrack.Clap => DrumInstrument.Clap,
+            _ => null,
+        };
+
+        /// <summary>Clicking a step on plays it once (D44). Drums always; the bass only while stopped,
+        /// so the one bass voice never cuts the running loop (you hear the step on the next pass).</summary>
+        public static bool PlaysOnClick(bool turnedOn, SimpleTrack track, bool running) =>
+            turnedOn && (track != SimpleTrack.Bass || !running);
+
+        // ---------------- toggle, kit, style card, sliders (D45 – D48) ----------------
+
+        /// <summary>The one SIMPLE / ADVANCED button says where it goes (D45).</summary>
+        public static string ToggleText(bool simpleShown) => simpleShown ? "Advanced ▸" : "◂ Simple";
+
+        /// <summary>Kit pictures a 4-year-old knows (D46); unknown kits get the drum.</summary>
+        public static string KitPicture(string kitId) => kitId switch
+        {
+            "boom" => "elephant",
+            "acid" => "lemon",
+            "sanft" => "teddy",
+            "metall" => "robot",
+            _ => "drum",
+        };
+
+        /// <summary>The style card's one line (D48): the summary, cut at a word with "…" when too long.</summary>
+        public static string StyleCardLine(string? summary, int maxChars = 110)
+        {
+            var text = (summary ?? "").Trim().Replace("\r", " ").Replace("\n", " ");
+            if (text.Length <= maxChars) return text;
+            int cut = text.LastIndexOf(' ', maxChars - 1);
+            return text[..(cut > maxChars / 2 ? cut : maxChars - 1)].TrimEnd(',', '.', ';', ' ') + "…";
+        }
+
+        /// <summary>The pictures at the left and right end of each slider (D47).</summary>
+        public static (SimplePicture left, SimplePicture right) SliderPictures(string slider) => slider switch
+        {
+            "tempo" => (SimplePicture.Snail, SimplePicture.Rabbit),
+            "sound" => (SimplePicture.Moon, SimplePicture.Sun),
+            _ => (SimplePicture.SpeakerSmall, SimplePicture.SpeakerBig),
+        };
 
         /// <summary>A slider position for a knob value: rounded and kept inside the slider.</summary>
         public static int SliderValue(double knobValue, int min, int max) => Math.Clamp((int)Math.Round(knobValue), min, max);

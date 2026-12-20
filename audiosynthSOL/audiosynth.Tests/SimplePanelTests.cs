@@ -1,4 +1,7 @@
+using System;
 using System.Drawing;
+using System.Linq;
+using audiosynth;
 using audiosynth.Core;
 using Xunit;
 
@@ -34,18 +37,130 @@ public sealed class SimplePanelTests
     [Fact]
     public void Step_look_playhead_wins_over_on_and_off()
     {
-        Assert.Equal((SimplePanel.PlayheadColor, Color.Black, "●"), SimplePanel.StepLook(true, true));
-        Assert.Equal((SimplePanel.PlayheadColor, Color.Black, "○"), SimplePanel.StepLook(false, true));
-        Assert.Equal((SimplePanel.ActiveColor, Color.White, "●"), SimplePanel.StepLook(true, false));
-        Assert.Equal((SimplePanel.InactiveColor, Color.White, "○"), SimplePanel.StepLook(false, false));
+        var kick = SimplePanel.TrackColor(SimpleTrack.Kick);
+        Assert.Equal((SimplePanel.PlayheadColor, Color.Black, "●"), SimplePanel.StepLook(true, true, SimpleTrack.Kick, 1));
+        Assert.Equal((SimplePanel.PlayheadColor, Color.Black, "○"), SimplePanel.StepLook(false, true, SimpleTrack.Kick, 1));
+        Assert.Equal((kick, Color.White, "●"), SimplePanel.StepLook(true, false, SimpleTrack.Kick, 1));
+        Assert.Equal((SimplePanel.InactiveColor, Color.White, "○"), SimplePanel.StepLook(false, false, SimpleTrack.Kick, 1));
+    }
+
+    // ── D44: tracks and beats ───────────────────────────────────────────────
+
+    [Fact]
+    public void An_on_step_takes_the_picked_tracks_colour()
+    {
+        Assert.NotEqual(SimplePanel.StepLook(true, false, SimpleTrack.Bass, 2).back, SimplePanel.StepLook(true, false, SimpleTrack.Hat, 2).back);
+        Assert.Equal(5, SimplePanel.Tracks.Select(SimplePanel.TrackColor).Distinct().Count());
     }
 
     [Fact]
-    public void Big_steps_sit_in_two_rows_of_eight()
+    public void Beats_one_to_four_stand_out()
     {
-        Assert.Equal(new Point(40, 130), SimplePanel.StepLocation(0));
-        Assert.Equal(new Point(40 + 7 * 138, 130), SimplePanel.StepLocation(7));
-        Assert.Equal(new Point(40, 268), SimplePanel.StepLocation(8));
+        Assert.Equal(new[] { 0, 4, 8, 12 }, Enumerable.Range(0, 16).Where(SimplePanel.IsBeat));
+        Assert.Equal(SimplePanel.InactiveBeatColor, SimplePanel.StepLook(false, false, SimpleTrack.Bass, 4).back);
+        Assert.Equal(SimplePanel.InactiveColor, SimplePanel.StepLook(false, false, SimpleTrack.Bass, 5).back);
+        Assert.Equal(new[] { 1, 1, 2, 4 }, new[] { 0, 3, 4, 15 }.Select(SimplePanel.BeatNumber));
+    }
+
+    [Fact]
+    public void Big_steps_sit_in_two_rows_of_two_beats()
+    {
+        var first = SimplePanel.StepLocation(0);
+        Assert.Equal(new Point(40, 198), first);
+        Assert.Equal(SimplePanel.StepPitch, SimplePanel.StepLocation(1).X - first.X);
+        // the gap between beat 1 and 2 is wider than between steps of one beat
+        Assert.Equal(SimplePanel.StepPitch + SimplePanel.BeatGap, SimplePanel.StepLocation(4).X - SimplePanel.StepLocation(3).X);
+        Assert.Equal(new Point(40, 330), SimplePanel.StepLocation(8));
+        // the beat number sits right above the first step of its beat
+        Assert.Equal(new Point(SimplePanel.StepLocation(12).X, 330 - SimplePanel.BeatLabelAbove), SimplePanel.BeatLabelLocation(4));
+    }
+
+    [Fact]
+    public void The_grid_fits_in_the_simple_panel()
+    {
+        // SIMPLE panel: 1210 × 634 (window client 1210 × 692 minus the 58 px style bar, #26 / 1280 × 752).
+        var last = SimplePanel.StepLocation(15);
+        Assert.True(last.X + SimplePanel.StepSize <= 1210 - 40);
+        Assert.True(last.Y + SimplePanel.StepSize < 448); // above the Tempo slider
+    }
+
+    [Fact]
+    public void Tracks_say_what_they_play()
+    {
+        Assert.Equal(new[] { "Bass", "Kick", "Snare", "Hat", "Clap" }, SimplePanel.Tracks.Select(SimplePanel.TrackName));
+        Assert.Null(SimplePanel.Drum(SimpleTrack.Bass));
+        Assert.Equal(DrumInstrument.HiHat, SimplePanel.Drum(SimpleTrack.Hat));
+        Assert.Equal(DrumInstrument.Clap, SimplePanel.Drum(SimpleTrack.Clap));
+    }
+
+    [Theory]
+    [InlineData(true, SimpleTrack.Kick, true, true)]    // drums: always, also while playing
+    [InlineData(true, SimpleTrack.Bass, false, true)]   // bass while stopped
+    [InlineData(true, SimpleTrack.Bass, true, false)]   // bass while playing: the loop plays it
+    [InlineData(false, SimpleTrack.Kick, false, false)] // switching off is silent
+    public void A_step_switched_on_plays_once(bool on, SimpleTrack track, bool running, bool expected) =>
+        Assert.Equal(expected, SimplePanel.PlaysOnClick(on, track, running));
+
+    // ── D45 – D48 ───────────────────────────────────────────────────────────
+
+    [Fact]
+    public void The_one_toggle_says_where_it_goes()
+    {
+        Assert.Equal("Advanced ▸", SimplePanel.ToggleText(true));
+        Assert.Equal("◂ Simple", SimplePanel.ToggleText(false));
+    }
+
+    [Theory]
+    [InlineData("standard", "drum")]
+    [InlineData("boom", "elephant")]
+    [InlineData("acid", "lemon")]
+    [InlineData("sanft", "teddy")]
+    [InlineData("metall", "robot")]
+    [InlineData("unknown", "drum")]
+    public void Kits_have_pictures_kids_know(string kit, string picture) => Assert.Equal(picture, SimplePanel.KitPicture(kit));
+
+    [Fact]
+    public void Every_kit_has_its_own_picture()
+    {
+        var pictures = DrumKits.All.Select(k => SimplePanel.KitPicture(k.Id)).ToList();
+        Assert.Equal(pictures.Count, pictures.Distinct().Count());
+    }
+
+    [Fact]
+    public void Style_card_line_is_cut_at_a_word()
+    {
+        Assert.Equal("Kurz.", SimplePanel.StyleCardLine("Kurz."));
+        Assert.Equal("", SimplePanel.StyleCardLine(null));
+        var line = SimplePanel.StyleCardLine(string.Join(" ", Enumerable.Repeat("Blubber", 30)), 40);
+        Assert.True(line.Length <= 40);
+        Assert.EndsWith("Blubber…", line);
+    }
+
+    [Fact]
+    public void Sliders_have_pictures_at_both_ends()
+    {
+        Assert.Equal((SimplePicture.Snail, SimplePicture.Rabbit), SimplePanel.SliderPictures("tempo"));
+        Assert.Equal((SimplePicture.Moon, SimplePicture.Sun), SimplePanel.SliderPictures("sound"));
+        Assert.Equal((SimplePicture.SpeakerSmall, SimplePicture.SpeakerBig), SimplePanel.SliderPictures("volume"));
+    }
+
+    [Fact]
+    public void Every_picture_draws_something()
+    {
+        static void HasColour(System.Drawing.Bitmap bmp)
+        {
+            using (bmp)
+            {
+                int painted = 0;
+                for (int y = 0; y < bmp.Height; y += 2)
+                    for (int x = 0; x < bmp.Width; x += 2)
+                        if (bmp.GetPixel(x, y).A > 0) painted++;
+                Assert.True(painted > 20, "picture is empty");
+            }
+        }
+        foreach (var t in SimplePanel.Tracks) HasColour(SimplePictures.Track(t, 52));
+        foreach (var k in new[] { "drum", "elephant", "lemon", "teddy", "robot" }) HasColour(SimplePictures.Kit(k, 72));
+        foreach (var p in Enum.GetValues<SimplePicture>()) HasColour(SimplePictures.Slider(p, 44));
     }
 
     [Theory]
