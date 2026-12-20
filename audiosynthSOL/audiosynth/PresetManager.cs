@@ -423,7 +423,7 @@ namespace audiosynth
             p.PatternBOctaves = Length(p.PatternBOctaves, 16)?.Select(v => Math.Clamp(v, -1, 1)).ToArray();
             p.KeysVol = Clamp(p.KeysVol, 0f, 100f, 100f);
 
-            p.DrumPattern = Math.Clamp(p.DrumPattern, 0, (int)DrumPatternType.Shuffle);
+            p.DrumPattern = Math.Clamp(p.DrumPattern, 0, (int)DrumPatterns.Last);
             p.KickVol = Clamp(p.KickVol, 0f, 100f, 100f);
             p.SnareVol = Clamp(p.SnareVol, 0f, 100f, 80f);
             p.HatVol = Clamp(p.HatVol, 0f, 100f, 65f);

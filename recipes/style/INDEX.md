@@ -1,4 +1,4 @@
-# 12 Style-Rezepte
+# 14 Style-Rezepte
 
 Reihenfolge wie auf den Style-Knöpfen: erst Kids und Staunen, dann Beginner und Groove.
 Alle Rezepte sind Sound Recipe v1, offline nutzbar, mit Erklärung und Undo-Snapshot beim Übernehmen.
@@ -13,15 +13,17 @@ Alle Rezepte sind Sound Recipe v1, offline nutzbar, mit Erklärung und Undo-Snap
 | Unterwasser | kids | 76 | Filter: dumpf gegen hell, Chorus | acidCore, drums, chorus, reverb | `unterwasser.json` | [Lektion 6](../../docs/learning/LearningSynth.md#lesson-06) |
 | Weltraum Schweben | kids | 84 | Echo/Delay und lange Töne | acidCore, drums, highVox, delay, reverb | `weltraum-schweben.json` | [Lektion 7](../../docs/learning/LearningSynth.md#lesson-07) |
 | Feuerwerk | kids | 124 | Accents als Ereignisse, sichere Lautstärke | acidCore, drums, noise, fmMetal, delay, reverb | `feuerwerk.json` | [Lektion 8](../../docs/learning/LearningSynth.md#lesson-08) |
+| Fahrrad-Flitzer | kids | 160 | Schnell, aber ruhig gezählt: Kick auf 1, Snare auf 2 und 4, Klingel oben | acidCore, drums, highVox, reverb | `fahrrad-flitzer.json` | – |
 | Roboter aus Eisen | beginner | 112 | Klangfarbe: FM-Metall, Resonanz, Drive | acidCore, drums, noise, fmMetal, delay, reverb | `robot-iron.json` | [Lektion 9](../../docs/learning/LearningSynth.md#lesson-09) |
 | Nachtzug | beginner | 108 | Rhythmus-Muster: Rattern und Gleichmäßigkeit | acidCore, drums, noise, delay, reverb | `nachtzug.json` | [Lektion 10](../../docs/learning/LearningSynth.md#lesson-10) |
 | Disco Funk | beginner | 116 | Swing und Offbeat-Groove | acidCore, drums, chords, chorus, reverb | `disco-funk.json` | [Lektion 11](../../docs/learning/LearningSynth.md#lesson-11) |
 | Classic Acid | beginner | 132 | Accent, Slide, Resonanz | acidCore, drums, delay, reverb | `classic-acid.json` | [Lektion 12](../../docs/learning/LearningSynth.md#lesson-12) |
+| Downhill | beginner | 174 | Drum and Bass: Two-Step-Beat, rollender Bass, Tempo-Gefühl | acidCore, drums, reverb | `downhill.json` | – |
 
 ## Hinweise
 
 - Zu jedem Stil gibt es eine Lektion zum Ausprobieren in [docs/learning/LearningSynth.md](../../docs/learning/LearningSynth.md) (Englisch); die HIGH-Spur erklärt [docs/guides/high-track.md](../../docs/guides/high-track.md).
 
 - `requires` zeigt ehrlich, welche Bausteine die App noch braucht (z. B. `noise`, `fmMetal`, `highVox`, `delay`, `reverb`). Bis dahin Fallback plus Meldung.
-- Kids-Rezepte deckeln die Master-Lautstärke auf -12 dB und sperren die Tonleiter.
+- Kids-Rezepte sperren die Tonleiter (keine Lautstärke-Deckel mehr, D43).
 - Jedes Rezept erklärt seine Änderungen und gibt drei „Probier als Nächstes“-Tipps.

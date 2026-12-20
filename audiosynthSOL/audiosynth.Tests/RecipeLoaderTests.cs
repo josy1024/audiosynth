@@ -20,10 +20,10 @@ public class RecipeLoaderTests
     }
 
     [Fact]
-    public void AllTwelveStyleRecipesLoad()
+    public void AllStyleRecipesLoad()
     {
         var files = Directory.GetFiles(Path.Combine(RepoRoot(), "recipes", "style"), "*.json");
-        Assert.Equal(12, files.Length);
+        Assert.Equal(14, files.Length); // 12 + the D49 DnB pack
         foreach (var file in files)
         {
             var result = RecipeLoader.LoadFile(file);

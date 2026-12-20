@@ -5,6 +5,12 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Added
+- **DnB pack (D49):** two new styles, **Downhill** (beginner, 174 BPM: two-step beat, rolling low bass, a mountain biker racing down a trail on the card) and **Fahrrad-Flitzer** (kids, 160 BPM: simple two-step, bouncy bass in the scale, a bike-bell line on HIGH). Drum Groove (ADVANCED) gets **DnB Two-Step** and **DnB Rolling**.
+
+### Fixed
+- **Saved grooves keep their number:** loading a sound clamped the drum groove to Shuffle, the last groove so far; now every built-in groove survives save → load.
+
 ## [v0.5.2] — No volume cap, styles sound like they say, tidier code
 
 ### Changed

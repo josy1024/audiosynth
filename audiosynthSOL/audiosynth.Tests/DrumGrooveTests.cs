@@ -28,6 +28,8 @@ public sealed class DrumGrooveTests : System.IDisposable
     [InlineData(DrumPatternType.Techno)]
     [InlineData(DrumPatternType.Rock)]
     [InlineData(DrumPatternType.Shuffle)]
+    [InlineData(DrumPatternType.DnbTwoStep)]
+    [InlineData(DrumPatternType.DnbRolling)]
     public void Every_new_groove_has_a_kick_and_differs_from_house(DrumPatternType type)
     {
         var house = new DrumMachine { Pattern = DrumPatternType.House }.ExportGridFlat();
@@ -42,6 +44,44 @@ public sealed class DrumGrooveTests : System.IDisposable
         var d = new DrumMachine { Pattern = DrumPatternType.Disco };
         Assert.Equal("x.o.x.o.x.o.x.o.", Lane(d, DrumInstrument.HiHat));
         Assert.Equal("...x..x....x..x.", Lane(new DrumMachine { Pattern = DrumPatternType.Reggaeton }, DrumInstrument.Snare));
+    }
+
+    // ── D49: DnB pack ───────────────────────────────────────────────────────
+
+    [Fact]
+    public void Dnb_two_step_kicks_on_1_and_the_and_of_3_snares_on_2_and_4()
+    {
+        var d = new DrumMachine { Pattern = DrumPatternType.DnbTwoStep };
+        Assert.Equal("x.........x.....", Lane(d, DrumInstrument.Kick));
+        Assert.Equal("....x.......x...", Lane(d, DrumInstrument.Snare));
+        Assert.Equal("x.x.x.x.x.x.x.o.", Lane(d, DrumInstrument.HiHat));
+    }
+
+    [Fact]
+    public void Dnb_rolling_adds_16th_hats_and_a_second_kick()
+    {
+        var two = new DrumMachine { Pattern = DrumPatternType.DnbTwoStep };
+        var roll = new DrumMachine { Pattern = DrumPatternType.DnbRolling };
+        Assert.Equal(15, Lane(roll, DrumInstrument.HiHat).Count(c => c != '.'));
+        Assert.True(Lane(roll, DrumInstrument.Kick).Count(c => c == 'x') > Lane(two, DrumInstrument.Kick).Count(c => c == 'x'));
+        Assert.Equal(Lane(two, DrumInstrument.Snare), Lane(roll, DrumInstrument.Snare));
+    }
+
+    [Theory]
+    [InlineData(DrumPatternType.DnbTwoStep)]
+    [InlineData(DrumPatternType.DnbRolling)]
+    public void A_saved_dnb_groove_stays_dnb_after_loading(DrumPatternType type)
+    {
+        // Loading clamped the groove number to Shuffle, so a saved DnB sound came back as Shuffle.
+        var p = new GrooveboxPreset { DrumPattern = (int)type };
+        PresetManager.Sanitize(p);
+        Assert.Equal((int)type, p.DrumPattern);
+    }
+
+    [Fact]
+    public void The_last_groove_is_the_highest_number()
+    {
+        Assert.Equal(System.Enum.GetValues<DrumPatternType>().Max(), DrumPatterns.Last);
     }
 
     [Theory]
