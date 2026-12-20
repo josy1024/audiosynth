@@ -252,6 +252,7 @@ namespace audiosynth
             foreach (var k in new[] { knobMicGain, knobMicVol, knobMicFeedback }) k.ArcColor = UiColors.Mic;
             knobBpm.ArcColor = UiColors.Global;
             knobMasterVol.ArcColor = UiColors.Global;
+            EnsureDescriptionsAndTooltips(this);
         }
 
         private KnobControl knobRoom = null!;
@@ -301,6 +302,17 @@ namespace audiosynth
             ApplyNoise();
         }
 
+        private void EnsureDescriptionsAndTooltips(Control root)
+        {
+            foreach (Control c in root.Controls)
+            {
+                if (c is KnobControl k && string.IsNullOrWhiteSpace(k.Description))
+                    k.Description = k.Title + ": drag or wheel to change. Right-click: off/on.";
+                if ((c is Button || c is ComboBox || c is CheckBox) && string.IsNullOrWhiteSpace(keyTips.GetToolTip(c)))
+                    keyTips.SetToolTip(c, string.IsNullOrWhiteSpace(c.Text) ? c.Name : c.Text);
+                EnsureDescriptionsAndTooltips(c);
+            }
+        }
         private void knobKeysVol_Changed(object? sender, EventArgs e)
         {
             synthEngine.BassVoice.KeysVolume = knobKeysVol.IsBypassed ? 0f : knobKeysVol.Value / 100f;
