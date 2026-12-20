@@ -12,7 +12,7 @@ namespace audiosynth
     /// </summary>
     public partial class KeyPlayerForm
     {
-        private Panel pnlSimple = null!;
+        private DoubleBufferedPanel pnlSimple = null!;   // double-buffered: the D52 background is drawn on it
         private Button btnSimpleToggle = null!;
         private bool simpleMode;
         private readonly Button[] simpleSteps = new Button[16];
@@ -30,6 +30,15 @@ namespace audiosynth
         private Label lblSimpleStyleTitle = null!;
         private Label lblSimpleStyleLine = null!;
         private string? simpleShownStyleId = "\0";              // forces the first fill
+        private RecipeLibraryEntry? simpleStyleEntry;             // the style on the card (D48), base for 🎲 and the background
+        private readonly System.Diagnostics.Stopwatch simpleClock = System.Diagnostics.Stopwatch.StartNew();
+        private readonly double[] simpleGlowFrom = Enumerable.Repeat(double.MinValue, 16).ToArray(); // D50
+        private bool simpleGlowWasOn;
+        private BackdropScene? backdropScene;                    // D52: null = no background for this style
+        private bool animationOn = true;                         // D54
+        private double backdropLastMs;
+        private int backdropLastStep = -1;
+        private readonly Random surpriseRandom = new();
 
         private void BuildSimpleMode()
         {
@@ -50,7 +59,7 @@ namespace audiosynth
             btnStylePrev = StyleArrow("◀", ClientSize.Width - 316, -1);
             btnStyleNext = StyleArrow("▶", ClientSize.Width - 268, +1);
 
-            pnlSimple = new Panel
+            pnlSimple = new DoubleBufferedPanel
             {
                 Location = new Point(0, 58),
                 Size = new Size(ClientSize.Width, ClientSize.Height - 58),
@@ -88,11 +97,8 @@ namespace audiosynth
                     ForeColor = Color.White, TabStop = false,
                     Font = new Font("Segoe UI", 16F, FontStyle.Bold),
                 };
-                if (SimplePanel.IsBeat(i))
-                {
-                    simpleSteps[i].FlatAppearance.BorderColor = Color.FromArgb(159, 179, 200);
-                    simpleSteps[i].FlatAppearance.BorderSize = 3;
-                }
+                simpleSteps[i].FlatAppearance.BorderColor = SimplePanel.IsBeat(i) ? BeatBorder : Color.White;
+                simpleSteps[i].FlatAppearance.BorderSize = SimplePanel.IsBeat(i) ? 3 : 1;
                 simpleSteps[i].Click += (_, _) => ClickSimpleStep(idx);
                 pnlSimple.Controls.Add(simpleSteps[i]);
             }
@@ -113,19 +119,25 @@ namespace audiosynth
             lblSimpleVolume.MouseDown += ToggleMasterMute;
             RefreshSimpleMuteLabel();
 
+            pnlSimple.Paint += PaintBackdrop;
+            pnlSimple.Resize += (_, _) => backdropScene?.Resize(pnlSimple.Width, pnlSimple.Height);
             Controls.Add(pnlSimple);
-            // Follow styles, knobs, undo and the playhead while Einfach is shown (#28).
-            var refresh = new System.Windows.Forms.Timer { Interval = 50 };
+            // Follow styles, knobs, undo and the playhead while SIMPLE is shown (#28); about 30 frames
+            // a second for the glow (D50) and the background (D52), paused when hidden or minimised.
+            var refresh = new System.Windows.Forms.Timer { Interval = 33 };
             refresh.Tick += (_, _) =>
             {
-                if (!simpleMode) return;
+                if (!simpleMode || WindowState == FormWindowState.Minimized) return;
                 RefreshSimpleSteps();
                 SyncSimpleSliders();
                 RefreshSimpleStyleCard();
+                AnimateBackdrop();
             };
             refresh.Start();
             FormClosed += (_, _) => { refresh.Stop(); refresh.Dispose(); };
         }
+
+        private static readonly Color BeatBorder = Color.FromArgb(159, 179, 200);
 
         private (TrackBar Track, Label Label) SimpleSlider(string label, int top, int min, int max, int value, Action<int> apply, string pictures)
         {
@@ -187,16 +199,34 @@ namespace audiosynth
         private void RefreshSimpleSteps(bool force = false)
         {
             var bits = SimplePanel.StepBits(IsSimpleStepOn);
-            var playhead = SimplePanel.Playhead(synthEngine.Sequencer.IsRunning, synthEngine.Groovebox.ActiveStepIndex);
-            if (!SimplePanel.NeedsRedraw(force, bits, playhead, simpleDrawnBits, simpleDrawnStep)) return;
+            bool running = synthEngine.Sequencer.IsRunning;
+            var playhead = SimplePanel.Playhead(running, synthEngine.Groovebox.ActiveStepIndex);
+            double now = simpleClock.Elapsed.TotalMilliseconds;
+            // D50: the step the playhead just left glows and fades back.
+            if (SimplePanel.StartsGlow(running, playhead, simpleDrawnStep, bits)) simpleGlowFrom[simpleDrawnStep] = now;
+            bool glowing = Enumerable.Range(0, SimplePanel.StepCount).Any(i => SimplePanel.Glow(now - simpleGlowFrom[i]) > 0);
+            if (!SimplePanel.NeedsRedraw(force || glowing || simpleGlowWasOn, bits, playhead, simpleDrawnBits, simpleDrawnStep)) return;
+            simpleGlowWasOn = glowing;
             simpleDrawnBits = bits;
             simpleDrawnStep = playhead;
             for (var i = 0; i < SimplePanel.StepCount; i++)
             {
-                var (back, fore, text) = SimplePanel.StepLook(SimplePanel.IsActive(bits, i), i == playhead, simpleTrack, i);
-                simpleSteps[i].BackColor = back;
-                simpleSteps[i].ForeColor = fore;
-                simpleSteps[i].Text = text;
+                bool on = SimplePanel.IsActive(bits, i);
+                var (back, fore, text) = SimplePanel.StepLook(on, i == playhead, simpleTrack, i);
+                var border = SimplePanel.IsBeat(i) ? BeatBorder : Color.White;
+                int borderSize = SimplePanel.IsBeat(i) ? 3 : 1;
+                double glow = on && i != playhead ? SimplePanel.Glow(now - simpleGlowFrom[i]) : 0;
+                if (glow > 0)
+                {
+                    (back, border) = SimplePanel.GlowLook(back, border, glow);
+                    borderSize = 3;
+                }
+                var step = simpleSteps[i];
+                if (step.BackColor != back) step.BackColor = back;
+                if (step.ForeColor != fore) step.ForeColor = fore;
+                if (step.Text != text) step.Text = text;
+                if (step.FlatAppearance.BorderColor != border) step.FlatAppearance.BorderColor = border;
+                if (step.FlatAppearance.BorderSize != borderSize) step.FlatAppearance.BorderSize = borderSize;
             }
         }
 
@@ -280,6 +310,141 @@ namespace audiosynth
                 pnlSimple.Controls.Add(tab);
             }
             SelectSimpleTrack(SimpleTrack.Bass);
+
+            // D51: 🎲 Surprise, right of the track pictures.
+            var dice = new Button
+            {
+                Text = "Surprise", Image = SimplePictures.Dice(52),
+                TextImageRelation = TextImageRelation.ImageBeforeText,
+                Location = new Point(40 + 5 * 176 + 12, 106), Size = new Size(250, 64),
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
+                BackColor = Color.FromArgb(120, 70, 160), Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+            };
+            dice.FlatAppearance.BorderColor = Color.White;
+            dice.Click += (_, _) => SurpriseSimple();
+            keyTips.SetToolTip(dice, "A new variation of this style's groove (bass and drums). ↶ takes it back.");
+            pnlSimple.Controls.Add(dice);
+        }
+
+        /// <summary>D51: vary the style's own groove; one ↶ step.</summary>
+        private void SurpriseSimple()
+        {
+            var input = SurpriseBase();
+            var scale = RecipeLoader.ScaleDegrees(simpleStyleEntry?.Recipe.Music?.Scale);
+            var result = SurpriseGroove.Vary(input, scale, surpriseRandom);
+            undoHistory.SetNextLabel("Surprise");
+            synthEngine.Sequencer.ImportPattern(synthEngine.Sequencer.CurrentPatternChoice, result.Bass);
+            var lanes = new[] { DrumInstrument.Kick, DrumInstrument.Snare, DrumInstrument.HiHat, DrumInstrument.Clap };
+            for (int l = 0; l < 4; l++) synthEngine.Drums.ImportLane(lanes[l], result.Drums[l]);
+            UpdateAllStepButtons();
+            RefreshSimpleSteps(force: true);
+            lblStatusBar.Text = "Surprise! A new variation. ↶ takes it back.";
+        }
+
+        /// <summary>The style's original groove (D51), so clicks never drift; without a style the current one.</summary>
+        private SurpriseInput SurpriseBase()
+        {
+            var lanes = new[] { DrumInstrument.Kick, DrumInstrument.Snare, DrumInstrument.HiHat, DrumInstrument.Clap };
+            var current = new SurpriseInput(
+                synthEngine.Sequencer.ExportPattern(synthEngine.Sequencer.CurrentPatternChoice),
+                lanes.Select(l => synthEngine.Drums.ExportLane(l)).ToArray());
+            var recipe = simpleStyleEntry?.Recipe;
+            if (recipe?.Lanes is not { } recipeLanes) return current;
+            var bass = recipeLanes.Bass != null ? StyleBarPanel.BassSteps(recipeLanes.Bass) : current.Bass;
+            var d = recipeLanes.Drums;
+            System.Collections.Generic.IReadOnlyList<double>?[] recipeDrums = { d?.Kick, d?.Snare, d?.Hat, d?.Clap };
+            var drums = Enumerable.Range(0, 4)
+                .Select(i => recipeDrums[i] is { Count: 16 } lane ? StyleBarPanel.DrumSteps(lane) : current.Drums[i]).ToArray();
+            return new SurpriseInput(bass.Length == 16 ? bass : current.Bass, drums);
+        }
+
+        // ---------------- D52 – D54: background ----------------
+
+        /// <summary>D53: the applied style's backdrop block, kept by 💾 Save and ⬆ Export; null = none.</summary>
+        private System.Text.Json.JsonElement? CurrentBackdrop()
+        {
+            var entry = simpleStyleEntry?.Id == currentStyleId ? simpleStyleEntry : FindStyleEntry(currentStyleId);
+            return entry != null && entry.Recipe.Raw.ValueKind == System.Text.Json.JsonValueKind.Object
+                && entry.Recipe.Raw.TryGetProperty("backdrop", out var b) ? b : null;
+        }
+
+        private static RecipeLibraryEntry? FindStyleEntry(string? id)
+        {
+            if (id == null) return null;
+            try { return RecipeLibrary.Load(RecipeFolders.Default()).Entries.FirstOrDefault(e => e.Id == id); }
+            catch (Exception) { return null; }
+        }
+
+        private void SetBackdropFor(RecipeLibraryEntry? entry)
+        {
+            var spec = entry == null ? null : BackdropSpec.Parse(entry.Recipe.Raw);
+            backdropScene = spec == null ? null
+                : new BackdropScene(spec, pnlSimple.Width, pnlSimple.Height, seed: entry!.Id.GetHashCode());
+            backdropLastMs = simpleClock.Elapsed.TotalMilliseconds;
+            pnlSimple.Invalidate();
+        }
+
+        private void AnimateBackdrop()
+        {
+            if (backdropScene == null || !animationOn) return;
+            double now = simpleClock.Elapsed.TotalMilliseconds;
+            bool running = synthEngine.Sequencer.IsRunning;
+            int step = running ? synthEngine.Groovebox.ActiveStepIndex : -1;
+            bool newStep = step >= 0 && step != backdropLastStep;
+            bool kick = newStep && synthEngine.Drums.GetStep(DrumInstrument.Kick, step);
+            bool beat = newStep && SimplePanel.IsBeat(step);
+            backdropLastStep = step;
+            double filter = (double)Core.SimpleScale.ToPosition(knobCutoff.Value) / Core.SimpleScale.Steps;
+            backdropScene.Step((now - backdropLastMs) / 1000.0, knobBpm.Value, kick, beat, filter);
+            backdropLastMs = now;
+            pnlSimple.Invalidate(false); // the panel only: the steps on top are clipped out
+        }
+
+        private void PaintBackdrop(object? sender, PaintEventArgs e)
+        {
+            if (backdropScene == null || !animationOn) return;
+            var g = e.Graphics;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            foreach (var item in backdropScene.Items())
+            {
+                var color = Color.FromArgb(item.Alpha, item.Color);
+                switch (item.Shape)
+                {
+                    case "ring":
+                        using (var pen = new Pen(color, 2)) g.DrawEllipse(pen, item.X - item.Size, item.Y - item.Size, item.Size * 2, item.Size * 2);
+                        break;
+                    case "circle":
+                    case "dot":
+                        using (var brush = new SolidBrush(color)) g.FillEllipse(brush, item.X - item.Size, item.Y - item.Size, item.Size * 2, item.Size * 2);
+                        break;
+                    case "line":
+                        double a = item.Angle * Math.PI / 180;
+                        using (var pen = new Pen(color, item.Size) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round })
+                            g.DrawLine(pen, item.X, item.Y, item.X - (float)Math.Cos(a) * item.Length, item.Y - (float)Math.Sin(a) * item.Length);
+                        break;
+                    case "band":
+                        using (var brush = new SolidBrush(color)) g.FillRectangle(brush, item.X - item.Size / 2, item.Y - item.Length / 2, item.Size, item.Length);
+                        break;
+                    case "wave":
+                        var points = new PointF[64];
+                        for (int i = 0; i < points.Length; i++)
+                        {
+                            float x = item.Length * i / (points.Length - 1);
+                            points[i] = new PointF(x, item.Y + item.Size * (float)Math.Sin(x / 90f + item.Angle));
+                        }
+                        using (var pen = new Pen(color, 3)) g.DrawLines(pen, points);
+                        break;
+                }
+            }
+        }
+
+        /// <summary>D54: right-click on the style card switches the background on or off for all styles.</summary>
+        private void ToggleAnimation()
+        {
+            animationOn = !animationOn;
+            backdropLastMs = simpleClock.Elapsed.TotalMilliseconds;
+            pnlSimple.Invalidate();
+            lblStatusBar.Text = animationOn ? "Animation on" : "Animation off";
         }
 
         private void SelectSimpleTrack(SimpleTrack track)
@@ -348,8 +513,12 @@ namespace audiosynth
             pnlSimpleStyle.Controls.AddRange(new Control[] { picSimpleStyle, lblSimpleStyleTitle, lblSimpleStyleLine });
             foreach (Control c in new Control[] { pnlSimpleStyle, picSimpleStyle, lblSimpleStyleTitle, lblSimpleStyleLine })
             {
-                c.Click += (_, _) => ShowStylePopup();
-                keyTips.SetToolTip(c, "Click = pick a style.");
+                c.MouseUp += (_, e) =>
+                {
+                    if (e.Button == MouseButtons.Left) ShowStylePopup();
+                    else if (e.Button == MouseButtons.Right) ToggleAnimation(); // D54
+                };
+                keyTips.SetToolTip(c, "Click = pick a style. Right-click = background animation on / off.");
             }
             pnlSimple.Controls.Add(pnlSimpleStyle);
         }
@@ -359,12 +528,9 @@ namespace audiosynth
         {
             if (pnlSimpleStyle == null || simpleShownStyleId == currentStyleId) return;
             simpleShownStyleId = currentStyleId;
-            RecipeLibraryEntry? entry = null;
-            if (currentStyleId != null)
-            {
-                try { entry = RecipeLibrary.Load(RecipeFolders.Default()).Entries.FirstOrDefault(e => e.Id == currentStyleId); }
-                catch (Exception) { entry = null; }
-            }
+            var entry = FindStyleEntry(currentStyleId);
+            simpleStyleEntry = entry;
+            SetBackdropFor(entry);
             var old = picSimpleStyle.Image;
             picSimpleStyle.Image = StyleCardImage(entry?.Id ?? "");
             old?.Dispose(); // #28 GDI

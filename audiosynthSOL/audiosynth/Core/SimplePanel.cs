@@ -50,6 +50,29 @@ namespace audiosynth.Core
             playhead ? Color.Black : Color.White,
             active ? "●" : "○");
 
+        // ---------------- bouncing steps (D50) ----------------
+
+        /// <summary>How long a played step glows after the playhead left it.</summary>
+        public const double GlowMs = 150;
+
+        /// <summary>The glow after <paramref name="elapsedMs"/>: 1 right after the hit, 0 after <see cref="GlowMs"/>.</summary>
+        public static double Glow(double elapsedMs) => Math.Clamp(1 - elapsedMs / GlowMs, 0, 1);
+
+        /// <summary>An "on" step that glows: its colour lifted toward white, and a white border fading out.</summary>
+        public static (Color back, Color border) GlowLook(Color back, Color border, double glow) =>
+            (Blend(back, Color.White, 0.45 * glow), Blend(border, Color.White, glow));
+
+        public static Color Blend(Color a, Color b, double t)
+        {
+            t = Math.Clamp(t, 0, 1);
+            int Mix(int x, int y) => (int)Math.Round(x + (y - x) * t);
+            return Color.FromArgb(Mix(a.R, b.R), Mix(a.G, b.G), Mix(a.B, b.B));
+        }
+
+        /// <summary>The playhead just left an "on" step: that step starts to glow (it was lime while the playhead sat on it).</summary>
+        public static bool StartsGlow(bool running, int playhead, int previousPlayhead, int bits) =>
+            running && previousPlayhead >= 0 && playhead != previousPlayhead && IsActive(bits, previousPlayhead);
+
         // ---------------- grid layout and beats (D44) ----------------
 
         public const int StepSize = 104;
