@@ -13,11 +13,11 @@
 
 Advanced view, before the NATURAL knob landed next to ROOM:
 
-![AudioSynth 2026-12](doc/Screenshot-2026-12.png)
+![AudioSynth 2026-12](docs/images/Screenshot-2026-12.png)
 
 Style popup: click a picture, hear the style, Apply or Back:
 
-![Style selection 2026-12](doc/Screenshot-2026-12-presets.png)
+![Style selection 2026-12](docs/images/Screenshot-2026-12-presets.png)
 
 ## features
 
@@ -75,7 +75,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 ## Input Device
 
 * Computer-Keyboard Inputs
-![Mini Keyboard Example png](doc/mini-keyboard-example.png)
+![Mini Keyboard Example png](docs/images/mini-keyboard-example.png)
 
 ## CODE Core Components
 
