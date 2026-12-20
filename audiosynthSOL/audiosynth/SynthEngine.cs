@@ -58,6 +58,7 @@ namespace audiosynth
         public double EchoAmount { set => Groovebox.Echo.Amount = value; }
         /// <summary>Echo time in sixteenths (D35).</summary>
         public double EchoSixteenths { get => Groovebox.Echo.Sixteenths; set => Groovebox.Echo.Sixteenths = value; }
+        public Core.NoiseLane Noise => Groovebox.Noise;
         public PolyChordSynth Chords => Groovebox.Chords;
 
         /// <summary>Last audio status line, e.g. "Audio: WASAPI 30 ms".</summary>
