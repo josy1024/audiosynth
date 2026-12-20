@@ -176,6 +176,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 - Focus vs. Field of View
 - Track / loop function (loop templates)? *(maybe out of scope — use LMMS?)*
 - "Surprise me" randomizer with musical limits
+- Jazz scene: walking bass, swing, E-Piano chords with comping, jazz kit; kids and beginner style (josy 2026-12-20, draft: [docs/ideas/jazz.md](docs/ideas/jazz.md))
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
