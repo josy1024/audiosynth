@@ -1,7 +1,7 @@
 # Spec: One Save System, One Undo, Drum Grooves, English UI
 
-- **Status:** `in-progress`
-- **Roadmap:** [ROADMAP.md](../../ROADMAP.md) (v0.4.x GUI items)
+- **Status:** `in-progress` (D44 – D60 shipped in `v0.6.0`)
+- **Roadmap:** [ROADMAP.md](../../ROADMAP.md) (v0.4.x GUI items, v0.6.0 SIMPLE)
 - **Learn it:** [docs/learning/LearningSynth.md](../learning/LearningSynth.md) lessons [0](../learning/LearningSynth.md#lesson-00), [10](../learning/LearningSynth.md#lesson-10), [Drum lab](../learning/LearningSynth.md#lesson-drums), [Save and share lab](../learning/LearningSynth.md#lesson-share)
 - **Decided:** josy, 2026-12-19, in chat with Claude (guided decisions)
 - **Issues:** save/open, undo, drum grooves, UI polish (one PR each, linked below when opened)

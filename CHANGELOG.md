@@ -5,6 +5,8 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+## [v0.6.0] — SIMPLE: click, play, understand
+
 ### Added
 - **Two jazz styles (D56):** **Katzen-Jazzclub** (kids, 92 BPM: walking bass, the hats play the ride's ding, ding-ga-ding, soft seventh chords, a short scat line on HIGH; a cat with sunglasses at a piano on the card) and **Nachtcafé** (beginner, 118 BPM, dorian: walking bass with a leading note, quiet snare on 2 and 4; a café window at night). Both with their own background. They use a light shuffle on the normal grid; real jazz swing, an E-Piano and a jazz kit come later ([idea](docs/ideas/jazz.md)).
 - **Reset Drums + Clear All in SIMPLE (#113):** two buttons right of the big steps. Reset Drums empties only the drums (bass and HIGH keep playing), Clear All empties bass, HIGH and drums — knobs, style and mic loops stay. No confirm dialog; ↶ brings the patterns back in one step.

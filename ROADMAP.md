@@ -31,7 +31,9 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] V2: style card in SIMPLE, kit and slider pictures kids know (D46 – D48)
 - [x] Reset Drums + Clear All in SIMPLE (#113): drums only, or bass + HIGH + drums; knobs/style/mic loops stay, one ↶ step back
 - [ ] V3: "What happens if …?" experiments (without bass, without drums, twice as fast, only the 1)
-- [ ] V4: bouncing steps, 🎲 surprise, a subtle background per style (josy 2026-12-20; grilled: D50–D54 in [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md), backgrounds first for Unterwasser, Dino, Downhill; plan: [docs/ideas/simple-playfulness.md](docs/ideas/simple-playfulness.md))
+- [x] V4: glowing steps, 🎲 Surprise, a background for every style (D50–D55, plan: [docs/ideas/simple-playfulness.md](docs/ideas/simple-playfulness.md))
+- [x] Jazz step 1: Katzen-Jazzclub and Nachtcafé (D56); E-Piano, jazz kit and real swing open ([docs/ideas/jazz.md](docs/ideas/jazz.md))
+- [x] Hand-test feedback D57–D60: Stop stops everything, clicks make a sound, a style turns its parts back on, Music and Drums switches
 - [ ] V5: missions from LearningSynth inside the app
 
 ## Release Plan
@@ -146,8 +148,17 @@ Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 3 *(grilling)*
 - [x] ECHO tempo-synced delay *(D35)*, METAL FM tone *(D36)*, ROOM hover details *(D37)*
 - [x] Natural drums complete: accents/ghosts, per-hit pitch/decay, click-free re-trigger, snare/kick/clap detail *(D28, D40)*
 
-### v0.6.0 — Drums+ & Export
-*Prepared 2026-12-19 with a different scope: sound recipes and style popup, ROOM, HIGH Vox, Natural drums, MASTER mute (see [CHANGELOG.md](CHANGELOG.md)). The items below stay open for later releases.*
+### v0.6.0 — SIMPLE: click, play, understand (released 2026-12-20)
+Spec: [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md) D44–D60
+- [x] Track pictures, beats 1 · 2 · 3 · 4, one SIMPLE / ADVANCED button + F2 (D44, D45)
+- [x] Style card with ◀ ▶, kit and slider pictures (D46 – D48)
+- [x] DnB pack (D49), jazz styles (D56): 16 styles
+- [x] Glowing steps, 🎲 Surprise, a background for every style (D50 – D55)
+- [x] Reset Drums + Clear All (#113)
+- [x] Stop stops everything, click sounds, style turns parts back on, Music / Drums switches (D57 – D60)
+
+### v0.7.0 — Drums+ & Export
+*Was planned as v0.6.0; v0.6.0 became the SIMPLE release.*
 - [ ] All drum lanes visible at once (4 × 16 grid: KICK / SNARE / HAT / CLAP)
 - [ ] Per-step probability and ratchets *(velocity, accent and ghosts: Natural drums, D28)*
 - [x] Five drum kits (Standard, Boom, Acid, Soft, Metal), suggested by recipes (D21)
@@ -156,7 +167,7 @@ Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 3 *(grilling)*
 - [ ] Tune and decay per drum voice
 - [ ] **Export the whole loop (mix) as WAV**, reusing the WAV writer from v0.3.2
 
-### v0.7.0 — Modulation & FX
+### v0.8.0 — Modulation & FX
 Goal: modular feel without patch cables.
 - [ ] Second LFO, small mod matrix (source → target → amount)
 - [x] Tempo-synced delay: ECHO *(v0.5.1, D35; reverb: ROOM, #65)*
@@ -180,6 +191,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
+- [x] SIMPLE for kids: track pictures with sound, style card, kit and slider pictures, Surprise, backgrounds for every style, Reset Drums / Clear All, Music and Drums switches, Stop stops everything; DnB and jazz styles, 16 in all (v0.6.0, 2026-12-20)
 - [x] No volume cap from styles (D43), styles set their bass and chords (D42), Back restores CHORUS WET, one parameter list, window logic in `Core/`, source folders, docs tidy, startup check on PRs (v0.5.2)
 - [x] HIGH track with Vox knobs and HIGH loop, ECHO, METAL, ROOM details, Natural drums complete (v0.5.1, 2026-12-20)
 - [x] Sound recipes and style popup, one save system, one undo, ROOM reverb, HIGH Vox, Natural drums, MASTER mute, audio output picker and monitor (v0.5.0, 2026-12-20)

@@ -22,7 +22,8 @@ Style popup: click a picture, hear the style, Apply or Back:
 ## features
 
 * 16 style recipes incl. DnB Downhill and Fahrrad-Flitzer (D49) and the jazz styles Katzen-Jazzclub and Nachtcafé (D56) with picture cards (kids first, then beginner), preview with A/B, Apply / Back, plain-language explanation and try-next tips; a kids recipe caps the master level
-* Simple / Advanced views over the same loop and state: Simple is big steps plus Tempo, Klang, Volume; Advanced is the full groovebox
+* Simple / Advanced views over the same loop and state (one button or F2): Simple is big steps plus Tempo, Sound, Volume; Advanced is the full groovebox
+* SIMPLE for kids: track pictures (whale = Bass, drums, bell, hands) that play their sound on click, beats numbered 1 · 2 · 3 · 4, a style card with ◀ ▶, kit and slider pictures, Music and Drums switches, 🎲 Surprise, Reset Drums / Clear All, steps that light up as they play and a moving background for every style
 * acid bass sequencer: 16 steps, accent, slide, gate, octave, swing, drive, resonant filter, pattern A/B, arrangement chains
 * drums: kick, snare, hat (closed/open per step), clap; five synthesized kits (Standard, Boom, Acid, Soft, Metal), built-in grooves, save your own groove
 * NATURAL knob: 0 = the classic drum sound, exactly; more = human Feel timing, accents and quiet ghost notes, a little pitch/decay variation per hit, click-free re-triggers, real drum filters, 808-style hat, richer snare/kick/clap, stereo placement with room send, kick ducks the bass (sidechain)
@@ -42,6 +43,8 @@ Style popup: click a picture, hear the style, Apply or Back:
 
 ## controls worth knowing
 
+* Stop stops everything: bass, chords, HIGH, drums and the noise bed; drum keys and pads still play their hit
+* picking a style switches bass, drums, chords and HIGH back on (MASTER stays as it is)
 * right-click a knob = off / mute (red OFF dot, value stays, turning still works); right-click MASTER = mute everything, right-click again = exact level back
 * NOISE knob + type button (Rain/Wind/Air/Metal): weather bed under the loop, plays with the transport, fades out on Stop
 * HIGH next to BASS above the steps: the steps, the keys and loop 1 now work on the HIGH voice; BASS switches back
@@ -53,8 +56,9 @@ Style popup: click a picture, hear the style, Apply or Back:
 
 * Phase 1 Sound Recipes: done in code, kids test with a real child still open
 * Phase 2 sound enablers: done - ROOM, NOISE, ECHO, METAL, HIGH Vox with its own track and loop, Natural drums; every style recipe plays natively, no fallback left
+* Phase "Understand" (SIMPLE): pictures, style card, Surprise, backgrounds, Music/Drums switches done; "What happens if …?" experiments and missions next
 * next: more mic loops and whole-loop WAV export, see [ROADMAP](ROADMAP.md)
-* v0.5.1 is released, see [CHANGELOG](CHANGELOG.md) and [Releases](https://github.com/josy1024/audiosynth/releases)
+* v0.6.0 is released (SIMPLE: click, play, understand), see [CHANGELOG](CHANGELOG.md) and [Releases](https://github.com/josy1024/audiosynth/releases)
 
 ## Documentation
 
