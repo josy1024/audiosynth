@@ -62,8 +62,11 @@ public class RecipeResolverTests
     [Fact]
     public void DelayBecomesPatternEchoInFreeStepsOnly()
     {
+        // The fallback still works for an app without ECHO (D35 made delay native).
         var recipe = Load("classic-acid");
-        var resolved = RecipeResolver.Resolve(recipe);
+        var withoutDelay = new System.Collections.Generic.HashSet<string>(AppCapabilities.WireNames);
+        withoutDelay.Remove("delay");
+        var resolved = RecipeResolver.Resolve(recipe, withoutDelay);
         Assert.Contains(resolved.Substitutions, s => s.Rule == "pattern-echo");
         var before = recipe.Lanes!.Bass!.Steps;
         var after = resolved.Effective.Lanes!.Bass!.Steps;
@@ -94,6 +97,18 @@ public class RecipeResolverTests
         Assert.Contains(a.Substitutions, s => s.Rule == "rain-hat-ghosts");
         Assert.Equal(a.Effective.Lanes!.Drums!.Hat, b.Effective.Lanes!.Drums!.Hat);
         Assert.False(a.Effective.Lanes.Noise!.Enabled);
+    }
+
+    [Fact]
+    public void DelayIsNativeAndSetsTheEchoKnob()
+    {
+        var resolved = RecipeResolver.Resolve(Load("classic-acid"));   // delay mix 0.14, time 3/16
+        Assert.DoesNotContain(resolved.Substitutions, s => s.Capability == "delay");
+        Assert.True(resolved.Effective.Fx!.Delay!.Enabled);
+        var state = new GrooveboxState(DefaultParameters.CreateRegistry());
+        var plan = new RecipeApplier(state, new CommandHistory(state, (_, _) => { })).Plan(resolved);
+        Assert.Equal(0.14 / Echo.MaxMix * 100, plan.ParameterChanges["fx.delay.amount"], 3);
+        Assert.Equal(3.0, plan.ParameterChanges["fx.delay.time"]);
     }
 
     [Fact]

@@ -78,6 +78,17 @@ namespace audiosynth.Core
             else if (r.Lanes?.Chords?.VolumeDb is { } laneDb) changes["mixer.chordsVolume"] = DbToPercent(laneDb);
             if (r.Fx?.Reverb?.Enabled == true && r.Fx.Reverb.Mix is { } reverbMix)
                 changes["fx.reverb.amount"] = Math.Max(0, Math.Min(100, reverbMix * 100));
+            // ECHO (D35): the recipe's delay mix maps onto the knob (0.45 wet = 100); a style
+            // that turns its delay off turns ECHO off. The time travels in sixteenths.
+            if (r.Fx?.Delay is { } delay)
+            {
+                if (delay.Enabled == true)
+                {
+                    changes["fx.delay.amount"] = Math.Max(0, Math.Min(100, (delay.Mix ?? 0.2) / Echo.MaxMix * 100));
+                    changes["fx.delay.time"] = Echo.ParseTime(delay.Time);
+                }
+                else if (delay.Enabled == false) changes["fx.delay.amount"] = 0;
+            }
             if (r.Fx?.Chorus?.Enabled == true && r.Fx.Chorus.Mix is { } chorusMix)
                 changes["fx.chorus.mix"] = Math.Max(0, Math.Min(100, chorusMix * 100));
 

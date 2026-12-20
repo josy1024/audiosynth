@@ -33,7 +33,7 @@ Chorus-Mix +0,15 (max. 0,5), Release der Stimmen ×1,5, Master −1 dB gegen
 Matsch. Kids-Text: „Der Raum ist noch klein, der Sound bleibt näher bei dir.“
 Beginner-Text: „Reverb fehlt, ersetzt durch Chorus und längere Release.“
 
-### delay → approx (Pattern-Echo)
+### delay → native (ECHO, D35); approx (Pattern-Echo) only without ECHO
 Noten werden als leisere Geister-Noten in freie Steps kopiert, nie über
 bestehende Noten. Abstand: 1/16=1, 1/8=2, 3/16=3, 1/4=4, 3/8=6, 1/2=8 Steps.
 Velocity = Original × Mix, bei Feedback über 0,4 ein zweites, noch leiseres
