@@ -22,10 +22,8 @@
 
 ## Now (Needs Fix / In Progress)
 Bugs and active work for the next release (log completed changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)):
-- [ ] Repo tidy #98 rest: screenshots `doc/` → `docs/images/` (needs a real git push, connector writes UTF-8 only; course in `docs/learning/LearningSynth.md` and Phase 1 work packages in `docs/archive/` done, `Prompts.md` stays in the root)
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
-- [x] Tests named by behaviour (#97): `Issue11FixTests` / `Issue28FixTests` moved into RecipeApplier, KidsSafety, ParameterList, RecipeResolver, RecipeLoader, CommandHistory, RecipeImport and UiPolish tests; move only, same test count
 
 ## Release Plan
 Each release gets a spec in `docs/specs/` before it is built. Releases without a spec yet need grilling (`/grill-me`) first.
@@ -77,7 +75,7 @@ Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 2 *(shipped in 
 ### v0.4.0 — GUI Refactor
 Goal: easy to understand at first sight, easier to extend.
 *v0.4.0 GUI prerelease shipped: mixer row (incl. KEYS/MIDI), BASS/DRUMS track switch, one color per sound source, chain in the sequencer, `?` help. Many items below shipped in v0.5.0; the open ones follow in v0.5.x.*
-- [ ] Split `KeyPlayerForm` (about 2,600 lines with the designer) into `UserControl` panels plus a `GrooveboxState` model (presets, MIDI, settings and undo work against the model)
+- [ ] Split `KeyPlayerForm` (about 2,600 lines with the designer) into `UserControl` panels plus a `GrooveboxState` model (presets, MIDI, settings and undo work against the model) *(v0.5.2: one parameter list #92/#94, loop/HIGH/SIMPLE/style bar logic in `Core/*Panel` #95, folders `Audio/` `UI/` `Core/` #96; the `UserControl` split is still open)*
 - [ ] **Transport bar** at the top: Play/Stop, swing, pattern A/B, arrangement, preset *(BPM stays in the mixer next to MASTER, #63)*
 - [ ] Knobs grouped in signal order: OSC → FILTER → ENV → AMP, colored section headers
 - [x] Visible bypass state per knob (on/off dot, dimmed knob), still turnable *(D27, #48)*
@@ -172,6 +170,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
+- [x] No volume cap from styles (D43), styles set their bass and chords (D42), Back restores CHORUS WET, one parameter list, window logic in `Core/`, source folders, docs tidy, startup check on PRs (v0.5.2)
 - [x] HIGH track with Vox knobs and HIGH loop, ECHO, METAL, ROOM details, Natural drums complete (v0.5.1, 2026-12-20)
 - [x] Sound recipes and style popup, one save system, one undo, ROOM reverb, HIGH Vox, Natural drums, MASTER mute, audio output picker and monitor (v0.5.0, 2026-12-20)
 - [x] GUI prerelease: mixer row with KEYS/MIDI level, BASS/DRUMS track switch, color set, help button (v0.4.0)

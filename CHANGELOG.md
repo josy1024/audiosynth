@@ -5,23 +5,25 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
-### Fixed
-- **Back restores CHORUS WET:** after a style preview, Back (and A/B → A) now also restores your chorus amount; before, it fell back to an old value. Found while moving the style bar logic out of the window (#95).
+## [v0.5.2] — No volume cap, styles sound like they say, tidier code
 
 ### Changed
-- **Source folders (#96):** the code is sorted into `Audio/` (with `Dsp/` and `Voices/`), `UI/` and `Core/`; namespaces stay as they were (josy 2026-12-20). Files only moved, no code change.
 - **No volume cap from styles (D43):** kids styles no longer limit MASTER to -12 dB and beginner styles no longer to -6 dB, so the speakers get as loud as the MASTER knob says. The orange "Kids-Deckel" label is gone. Kids styles still keep their notes in the scale.
-- **Docs tidy (#98, part 1):** the course moved from `LearningSynth.md` in the repo root to `docs/learning/LearningSynth.md` and the shipped Phase 1 work packages to `docs/archive/phase1-work-packages.md`, all links updated; `Prompts.md` stays in the root. The screenshots still sit in `doc/` — moving the PNGs to `docs/images/` needs a real git push (the connector only writes UTF-8 text). No app change.
+- **One parameter list (#92, #94):** every sound setting is registered once with its range and default; loading a sound clamps it from there and the window saves and loads it through the same list. No visible change.
+- **Window logic out of the window (#95):** loop pedal, HIGH track, SIMPLE view and style bar logic now live in window-free classes in `Core/` with their own tests. No visible change.
+- **Source folders (#96):** the code is sorted into `Audio/` (with `Dsp/` and `Voices/`), `UI/` and `Core/`; namespaces stay as they were (josy 2026-12-20). Files only moved.
+- **Docs tidy (#98):** the course moved to `docs/learning/LearningSynth.md`, the shipped Phase 1 work packages to `docs/archive/phase1-work-packages.md`, the screenshots from `doc/` to `docs/images/`; all links updated, `Prompts.md` stays in the root.
+- **Tests named by behaviour (#97):** the tests from `Issue11FixTests` and `Issue28FixTests` now live where someone would look for them. Move only, same test count.
+- **CI starts the app on pull requests too (#102):** the startup smoke test runs before a merge, not only after.
 
 ### Fixed
 - **Styles sound like they say (D42):** a style now sets the bass waveform, sub, attack/release, filter envelope and ENV DEPTH it describes, and its chord progression (Kirschblätter, Wald am Morgen: Minor Pad; Disco Funk: Acid Fifths). Before, the bass kept whatever was set, so e.g. Unterwasser played without its soft sine. Back restores your values. Releases longer than 0.8 s (Unterwasser, Weltraum, Kirschblätter) play at the knob's 0.8 s.
+- **Back restores CHORUS WET:** after a style preview, Back (and A/B → A) now also restores your chorus amount; before, it fell back to an old value.
+- **Tooltips for all controls:** every knob and button explains itself on hover.
 
 ### Added
 - **? Keys and help knows HIGH:** the help box names the BASS / HIGH / DRUMS tracks, what HIGH does (steps, keys and loop 1 on the Vox voice, the Vox knobs, NOTE clicks), that loop 1 follows the selected track, VOX VOL in the mixer and the ROOM hover panel. The text now lives in `Core/UiText.cs`.
-- **Learning docs:** [docs/learning/LearningSynth.md](docs/learning/LearningSynth.md), a step-by-step course with one lesson per style (listen, try, why, make it yours), a learning tree, a concept map and loop, drum and recipe labs; [docs/guides/high-track.md](docs/guides/high-track.md) explains the HIGH track feature by feature. Specs, the style list, README and ROADMAP link to both and back.
-
-### Changed
-- **Tests named by behaviour (#97):** the tests from `Issue11FixTests` and `Issue28FixTests` now live where someone would look for them — recipe apply/preview, kids safety, parameter list, recipe resolver/loader/import, command-history knob echo and UI polish (Simple slider, click flash). Move only: no test checks anything different and the test count is unchanged.
+- **Learning docs:** [docs/learning/LearningSynth.md](docs/learning/LearningSynth.md), a step-by-step course with one lesson per style (listen, try, why, make it yours), a learning tree, a concept map and loop, drum and recipe labs; [docs/guides/high-track.md](docs/guides/high-track.md) explains the HIGH track feature by feature.
 
 ## [v0.5.1] — HIGH track, ECHO, METAL, ROOM details, Natural drums complete
 
