@@ -420,6 +420,7 @@ namespace audiosynth
             string micText = Core.LoopPanel.MicButtonText(micState, t2, slot,
                 Core.LoopPanel.MicBarNow(micLoop.Position, micLoop.LengthSamples, micLoop.Bars), micLoop.Bars);
             SetButtonLook(btnMic, c2, micText);
+            if (btnSimpleMic != null) SetButtonLook(btnSimpleMic, c2, micText); // D62: same loop in SIMPLE
 
             if (bassState != lastBassLoopState)
             {

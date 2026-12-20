@@ -138,3 +138,41 @@ public sealed class SimpleFeedbackTests
         Assert.Equal(chords, StyleBarPanel.StyleWantsChords(result.Recipe!));
     }
 }
+
+/// <summary>ui-cleanup D62 – D64, sound-recipe D65 / D66: kids always hear something (josy 2026-12-20).</summary>
+public sealed class KidsAlwaysHearTests
+{
+    [Theory]
+    [InlineData(0f, 30f)]
+    [InlineData(12f, 30f)]
+    [InlineData(30f, 30f)]
+    [InlineData(85f, 85f)]
+    public void Simple_lifts_master_to_at_least_30(float master, float expected) =>
+        Assert.Equal(expected, SimplePanel.KidsMaster(master));
+
+    [Fact]
+    public void Switching_on_means_full_volume() => Assert.Equal(100f, SimplePanel.SwitchOnVolume);
+
+    [Fact]
+    public void The_mic_loop_button_sits_below_clear_all_and_above_the_sliders()
+    {
+        var mic = SimplePanel.MicLoopBounds;
+        var clear = new Rectangle(SimplePanel.ClearAllLocation, SimplePanel.ActionSize);
+        Assert.Equal(clear.Left, mic.Left);
+        Assert.True(mic.Top > clear.Bottom, "overlaps Clear All");
+        Assert.True(mic.Bottom < 442, "runs into the Tempo slider");
+        Assert.True(mic.Left > SimplePanel.StepLocation(15).X + SimplePanel.StepSize, "overlaps the steps");
+    }
+
+    [Fact]
+    public void Rain_is_quieter()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "recipes", "style"))) dir = dir.Parent;
+        var recipe = RecipeLoader.LoadFile(Path.Combine(dir!.FullName, "recipes", "style", "regen-auf-blechdach.json")).Recipe!;
+        Assert.Equal(0.15, recipe.Lanes!.Noise!.Amount);
+    }
+
+    [Fact]
+    public void Natural_starts_at_ten_percent() => Assert.Equal(10f, StyleBarPanel.StyleNatural);
+}
