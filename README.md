@@ -80,5 +80,5 @@ Style popup: click a picture, hear the style, Apply or Back:
 ## CODE Core Components
 
 * [Project CSPROJ](audiosynthSOL/audiosynth/audiosynth.csproj)
-* [ADSR: Attack, Decay, Sustain, Release](audiosynthSOL/audiosynth/ADSR.cs)
-* [VoiceProvider functions: Saw, Square, Triangle, Sine, Noise, FM](audiosynthSOL/audiosynth/VoiceProvider.cs)
+* [ADSR: Attack, Decay, Sustain, Release](audiosynthSOL/audiosynth/Audio/Dsp/ADSR.cs)
+* [VoiceProvider functions: Saw, Square, Triangle, Sine, Noise, FM](audiosynthSOL/audiosynth/Audio/Voices/VoiceProvider.cs)
