@@ -30,7 +30,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] DnB pack D49: Downhill, Fahrrad-Flitzer, DnB Two-Step/Rolling grooves
 - [x] V2: style card in SIMPLE, kit and slider pictures kids know (D46 – D48)
 - [ ] V3: "What happens if …?" experiments (without bass, without drums, twice as fast, only the 1)
-- [ ] V4: bouncing steps, 🎲 surprise, a subtle background per style (josy 2026-12-20; plan and three starter backgrounds: [docs/ideas/simple-playfulness.md](docs/ideas/simple-playfulness.md), ready for grilling)
+- [ ] V4: bouncing steps, 🎲 surprise, a subtle background per style (josy 2026-12-20; grilled: D50–D54 in [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md), backgrounds first for Unterwasser, Dino, Downhill; plan: [docs/ideas/simple-playfulness.md](docs/ideas/simple-playfulness.md))
 - [ ] V5: missions from LearningSynth inside the app
 
 ## Release Plan

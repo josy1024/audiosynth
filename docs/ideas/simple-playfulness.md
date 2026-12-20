@@ -1,8 +1,8 @@
 # Idea: SIMPLE playfulness — bouncing steps, 🎲 surprise, style backgrounds
 
-- **Status:** `ready-for-grilling`
+- **Status:** `promoted`
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md) → Phase "Understand", V4
-- **Promoted Spec:** *(link to `../specs/<slug>.md` once promoted)*
+- **Promoted Spec:** [ui-cleanup.md, D50–D54](../specs/ui-cleanup.md) (grilled 2026-12-20)
 - **Picked by josy (2026-12-20):** bouncing steps + 🎲 surprise + a subtle background per style.
   This file is planning only: nothing is built yet; josy decides how it goes on.
 
