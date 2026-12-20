@@ -5,12 +5,15 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Changed
+- **Docs tidy (#98, part 1):** the course moved from `LearningSynth.md` in the repo root to `docs/learning/LearningSynth.md` and the shipped Phase 1 work packages to `docs/archive/phase1-work-packages.md`, all links updated; `Prompts.md` stays in the root. The screenshots still sit in `doc/` — moving the PNGs to `docs/images/` needs a real git push (the connector only writes UTF-8 text). No app change.
+
 ### Fixed
 - **Styles sound like they say (D42):** a style now sets the bass waveform, sub, attack/release, filter envelope and ENV DEPTH it describes, and its chord progression (Kirschblätter, Wald am Morgen: Minor Pad; Disco Funk: Acid Fifths). Before, the bass kept whatever was set, so e.g. Unterwasser played without its soft sine. Back restores your values. Releases longer than 0.8 s (Unterwasser, Weltraum, Kirschblätter) play at the knob's 0.8 s.
 
 ### Added
 - **? Keys and help knows HIGH:** the help box names the BASS / HIGH / DRUMS tracks, what HIGH does (steps, keys and loop 1 on the Vox voice, the Vox knobs, NOTE clicks), that loop 1 follows the selected track, VOX VOL in the mixer and the ROOM hover panel. The text now lives in `Core/UiText.cs`.
-- **Learning docs:** [LearningSynth.md](LearningSynth.md), a step-by-step course with one lesson per style (listen, try, why, make it yours), a learning tree, a concept map and loop, drum and recipe labs; [docs/guides/high-track.md](docs/guides/high-track.md) explains the HIGH track feature by feature. Specs, the style list, README and ROADMAP link to both and back.
+- **Learning docs:** [docs/learning/LearningSynth.md](docs/learning/LearningSynth.md), a step-by-step course with one lesson per style (listen, try, why, make it yours), a learning tree, a concept map and loop, drum and recipe labs; [docs/guides/high-track.md](docs/guides/high-track.md) explains the HIGH track feature by feature. Specs, the style list, README and ROADMAP link to both and back.
 
 ### Changed
 - **Tests named by behaviour (#97):** the tests from `Issue11FixTests` and `Issue28FixTests` now live where someone would look for them — recipe apply/preview, kids safety, parameter list, recipe resolver/loader/import, command-history knob echo and UI polish (Simple slider, click flash). Move only: no test checks anything different and the test count is unchanged.

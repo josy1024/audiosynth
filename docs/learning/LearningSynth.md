@@ -13,8 +13,8 @@ way, and ends with a way to **make it yours**. The order follows the style popup
 * **Nothing breaks:** ↶ (Ctrl+Z) undoes every change, **Back** leaves a style preview, and a
   double-click puts a knob back to its default.
 
-> Feature guides: [HIGH track](docs/guides/high-track.md) · Style list: [recipes/style/INDEX.md](recipes/style/INDEX.md) ·
-> Overview: [README](README.md) · What changed: [CHANGELOG](CHANGELOG.md)
+> Feature guides: [HIGH track](../guides/high-track.md) · Style list: [recipes/style/INDEX.md](../../recipes/style/INDEX.md) ·
+> Overview: [README](../../README.md) · What changed: [CHANGELOG](../../CHANGELOG.md)
 
 ---
 
@@ -45,19 +45,19 @@ graph TD
 
 | Concept | Where you learn it | Read more |
 |---|---|---|
-| Steps, notes, octaves | [1](#lesson-01), [2](#lesson-02) | [acid-core spec](docs/specs/acid-core.md) |
-| Tempo and swing | [1](#lesson-01), [11](#lesson-11) | [acid-core spec](docs/specs/acid-core.md) |
-| Rests and accents | [2](#lesson-02), [8](#lesson-08), [12](#lesson-12) | [acid-core spec](docs/specs/acid-core.md) |
-| Noise as nature | [3](#lesson-03), [10](#lesson-10) | [sound-recipe spec](docs/specs/sound-recipe.md) D29 |
-| Second voice HIGH | [3](#lesson-03), [4](#lesson-04), [7](#lesson-07), [Loop lab](#lesson-loops) | [HIGH track guide](docs/guides/high-track.md), [loop-pedal spec](docs/specs/loop-pedal.md) |
-| Envelopes (attack, release) | [5](#lesson-05) | [HIGH guide §6](docs/guides/high-track.md#6-the-vox-knobs-in-box-1) |
-| Filter (cutoff, resonance) | [6](#lesson-06), [9](#lesson-09), [12](#lesson-12) | [acid-core spec](docs/specs/acid-core.md) |
-| Space (ROOM, ECHO, chorus) | [5](#lesson-05), [6](#lesson-06), [7](#lesson-07) | [sound-recipe spec](docs/specs/sound-recipe.md) D35, D37 |
-| Timbre (waveform, METAL, drive) | [8](#lesson-08), [9](#lesson-09) | [sound-recipe spec](docs/specs/sound-recipe.md) D36 |
-| Drums and feel | [10](#lesson-10), [Drum lab](#lesson-drums) | [ui-cleanup spec](docs/specs/ui-cleanup.md) D25, D40 |
-| Chords and harmony | [4](#lesson-04), [11](#lesson-11) | [HIGH guide §7](docs/guides/high-track.md#7-harmony) |
-| Loops | [Loop lab](#lesson-loops) | [loop-pedal spec](docs/specs/loop-pedal.md) |
-| Recipes, saving, sharing | [Save and share lab](#lesson-share) | [sound-recipe spec](docs/specs/sound-recipe.md), [schema](recipes/sound-recipe.schema.json) |
+| Steps, notes, octaves | [1](#lesson-01), [2](#lesson-02) | [acid-core spec](../specs/acid-core.md) |
+| Tempo and swing | [1](#lesson-01), [11](#lesson-11) | [acid-core spec](../specs/acid-core.md) |
+| Rests and accents | [2](#lesson-02), [8](#lesson-08), [12](#lesson-12) | [acid-core spec](../specs/acid-core.md) |
+| Noise as nature | [3](#lesson-03), [10](#lesson-10) | [sound-recipe spec](../specs/sound-recipe.md) D29 |
+| Second voice HIGH | [3](#lesson-03), [4](#lesson-04), [7](#lesson-07), [Loop lab](#lesson-loops) | [HIGH track guide](../guides/high-track.md), [loop-pedal spec](../specs/loop-pedal.md) |
+| Envelopes (attack, release) | [5](#lesson-05) | [HIGH guide §6](../guides/high-track.md#6-the-vox-knobs-in-box-1) |
+| Filter (cutoff, resonance) | [6](#lesson-06), [9](#lesson-09), [12](#lesson-12) | [acid-core spec](../specs/acid-core.md) |
+| Space (ROOM, ECHO, chorus) | [5](#lesson-05), [6](#lesson-06), [7](#lesson-07) | [sound-recipe spec](../specs/sound-recipe.md) D35, D37 |
+| Timbre (waveform, METAL, drive) | [8](#lesson-08), [9](#lesson-09) | [sound-recipe spec](../specs/sound-recipe.md) D36 |
+| Drums and feel | [10](#lesson-10), [Drum lab](#lesson-drums) | [ui-cleanup spec](../specs/ui-cleanup.md) D25, D40 |
+| Chords and harmony | [4](#lesson-04), [11](#lesson-11) | [HIGH guide §7](../guides/high-track.md#7-harmony) |
+| Loops | [Loop lab](#lesson-loops) | [loop-pedal spec](../specs/loop-pedal.md) |
+| Recipes, saving, sharing | [Save and share lab](#lesson-share) | [sound-recipe spec](../specs/sound-recipe.md), [schema](../../recipes/sound-recipe.schema.json) |
 
 ---
 
@@ -88,7 +88,7 @@ changes are never lost: undo keeps 100 steps.
 <a id="lesson-01"></a>
 ## Lesson 1 — Regenbogen Hüpfen: steps, notes, octaves
 
-**Style:** Regenbogen Hüpfen · kids · 118 BPM · [recipe](recipes/style/regenbogen-huepfen.json)
+**Style:** Regenbogen Hüpfen · kids · 118 BPM · [recipe](../../recipes/style/regenbogen-huepfen.json)
 **You learn:** a loop is 16 steps; each step can hold a note; notes can jump an octave.
 
 **Listen:** the bass hops between low and high, claps on the even beats, lots of air between short
@@ -117,7 +117,7 @@ jumps always fit.
 <a id="lesson-02"></a>
 ## Lesson 2 — Dino Stampfen: root, rests, accent
 
-**Style:** Dino Stampfen · kids · 82 BPM · [recipe](recipes/style/dino-stampfen.json)
+**Style:** Dino Stampfen · kids · 82 BPM · [recipe](../../recipes/style/dino-stampfen.json)
 **You learn:** the root note, why rests matter, what an accent does.
 
 **Listen:** deep, slow, heavy. Kick and bass stomp together; short dark notes; pauses between.
@@ -143,7 +143,7 @@ in box 4 sets how much).
 <a id="lesson-03"></a>
 ## Lesson 3 — Regen auf Blechdach: noise and your first HIGH steps
 
-**Style:** Regen auf Blechdach · kids · 96 BPM · [recipe](recipes/style/regen-auf-blechdach.json)
+**Style:** Regen auf Blechdach · kids · 96 BPM · [recipe](../../recipes/style/regen-auf-blechdach.json)
 **You learn:** noise can be nature; a second voice can play drops.
 
 **Listen:** rain noise like a roof, single hats as drops, high short "plings" like drops in a
@@ -163,7 +163,7 @@ it sounds. The drops here use a plain sine tone, the purest sound there is.
 
 **Make it yours:** "Eigene Tropfen auf der HIGH-Spur setzen" (the recipe's own tip).
 
-**Deeper:** [HIGH track guide §2–3](docs/guides/high-track.md#2-the-track-switch-bass--high--drums).
+**Deeper:** [HIGH track guide §2–3](../guides/high-track.md#2-the-track-switch-bass--high--drums).
 **Next:** [Lesson 4](#lesson-04).
 
 ---
@@ -171,7 +171,7 @@ it sounds. The drops here use a plain sine tone, the purest sound there is.
 <a id="lesson-04"></a>
 ## Lesson 4 — Wald am Morgen: two voices and the Vox knobs
 
-**Style:** Wald am Morgen · kids · 92 BPM · [recipe](recipes/style/wald-morgen.json)
+**Style:** Wald am Morgen · kids · 92 BPM · [recipe](../../recipes/style/wald-morgen.json)
 **You learn:** two melodies at once; a voice has a vowel; harmony.
 
 **Listen:** short bird chirps over a calm, warm bass; quiet wind; chords like sunlight.
@@ -189,7 +189,7 @@ it sounds. The drops here use a plain sine tone, the purest sound there is.
 high). Vowels are filters in your mouth; the Vox voice copies them with three formant filters.
 A third and a fifth on top of a note make a chord.
 
-**Deeper:** [HIGH guide §4 live, §6 knobs, §7 harmony](docs/guides/high-track.md#6-the-vox-knobs-in-box-1).
+**Deeper:** [HIGH guide §4 live, §6 knobs, §7 harmony](../guides/high-track.md#6-the-vox-knobs-in-box-1).
 **Next:** [Lesson 5](#lesson-05).
 
 ---
@@ -197,7 +197,7 @@ A third and a fifth on top of a note make a chord.
 <a id="lesson-05"></a>
 ## Lesson 5 — Kirschblätter im Wind: attack, release, room
 
-**Style:** Kirschblätter im Wind · kids · 72 BPM · [recipe](recipes/style/cherry-blossom-wind.json)
+**Style:** Kirschblätter im Wind · kids · 72 BPM · [recipe](../../recipes/style/cherry-blossom-wind.json)
 **You learn:** how a note starts and ends (envelope); room.
 
 **Listen:** slow, soft and airy, much space between the notes; filtered noise as wind.
@@ -221,7 +221,7 @@ the gap before the first one, which makes the room feel bigger.
 <a id="lesson-06"></a>
 ## Lesson 6 — Unterwasser: filter, chorus, slide
 
-**Style:** Unterwasser · kids · 76 BPM · [recipe](recipes/style/unterwasser.json)
+**Style:** Unterwasser · kids · 76 BPM · [recipe](../../recipes/style/unterwasser.json)
 **You learn:** the filter makes a sound dull or bright; chorus makes it swim; slides glide.
 
 **Listen:** everything round and far away, as heard through water; few drums like a distant heart.
@@ -243,7 +243,7 @@ chorus plays the sound twice, slightly detuned, which makes it wide and wobbly.
 <a id="lesson-07"></a>
 ## Lesson 7 — Weltraum Schweben: echo and long notes
 
-**Style:** Weltraum Schweben · kids · 84 BPM · [recipe](recipes/style/weltraum-schweben.json)
+**Style:** Weltraum Schweben · kids · 84 BPM · [recipe](../../recipes/style/weltraum-schweben.json)
 **You learn:** echo in time with the music; long notes; recording a HIGH loop.
 
 **Listen:** slow notes, lots of echo, stars as short high plings, a single heartbeat drum.
@@ -259,7 +259,7 @@ chorus plays the sound twice, slightly detuned, which makes it wide and wobbly.
 **Why it works:** an echo repeats the sound after a fixed time. When that time is a fraction of a
 beat (here 3/8, a dotted quarter note), the repeats land on the grid and become part of the rhythm.
 
-**Deeper:** [HIGH guide §5 HIGH loop](docs/guides/high-track.md#5-the-high-loop), [§9 effects](docs/guides/high-track.md#9-effects-on-high-echo-room-chorus).
+**Deeper:** [HIGH guide §5 HIGH loop](../guides/high-track.md#5-the-high-loop), [§9 effects](../guides/high-track.md#9-effects-on-high-echo-room-chorus).
 **Next:** [Lesson 8](#lesson-08).
 
 ---
@@ -267,7 +267,7 @@ beat (here 3/8, a dotted quarter note), the repeats land on the grid and become 
 <a id="lesson-08"></a>
 ## Lesson 8 — Feuerwerk: accents as events, METAL
 
-**Style:** Feuerwerk · kids · 124 BPM · [recipe](recipes/style/feuerwerk.json)
+**Style:** Feuerwerk · kids · 124 BPM · [recipe](../../recipes/style/feuerwerk.json)
 **You learn:** accents tell a story; a metallic tone; safe volume.
 
 **Listen:** bright notes rise like rockets, accents bang, metal crackle as sparks. The volume stays
@@ -292,7 +292,7 @@ event. METAL uses FM: one wave wobbles the pitch of another very fast, which cre
 <a id="lesson-09"></a>
 ## Lesson 9 — Roboter aus Eisen: timbre, resonance, drive
 
-**Style:** Roboter aus Eisen · beginner · 112 BPM · [recipe](recipes/style/robot-iron.json)
+**Style:** Roboter aus Eisen · beginner · 112 BPM · [recipe](../../recipes/style/robot-iron.json)
 **You learn:** the colour of a sound (timbre): waveform, resonance, drive, FM.
 
 **Listen:** angular, hard and metallic, but danceable; almost no swing.
@@ -315,7 +315,7 @@ square = hollow, saw = bright and buzzy.
 <a id="lesson-10"></a>
 ## Lesson 10 — Nachtzug: drum patterns and NATURAL
 
-**Style:** Nachtzug · beginner · 108 BPM · [recipe](recipes/style/nachtzug.json)
+**Style:** Nachtzug · beginner · 108 BPM · [recipe](../../recipes/style/nachtzug.json)
 **You learn:** rhythm from patterns; editing drums; making drums human.
 
 **Listen:** hats rattle like wheels on rails, a dark steady bass, wind from the ride, a snare on
@@ -333,7 +333,7 @@ every sleeper.
 never hit exactly on the grid or with the same strength; NATURAL copies that, but the same way
 every time.
 
-**Deeper:** [Drum lab](#lesson-drums), [ui-cleanup spec D25, D40](docs/specs/ui-cleanup.md).
+**Deeper:** [Drum lab](#lesson-drums), [ui-cleanup spec D25, D40](../specs/ui-cleanup.md).
 **Next:** [Lesson 11](#lesson-11).
 
 ---
@@ -341,7 +341,7 @@ every time.
 <a id="lesson-11"></a>
 ## Lesson 11 — Disco Funk: swing, offbeat, chords
 
-**Style:** Disco Funk · beginner · 116 BPM · [recipe](recipes/style/disco-funk.json)
+**Style:** Disco Funk · beginner · 116 BPM · [recipe](../../recipes/style/disco-funk.json)
 **You learn:** groove from swing and offbeats; chords under a bass.
 
 **Listen:** octave bass, offbeat hats, claps, chords and chorus for the disco shine.
@@ -364,7 +364,7 @@ changing background.
 <a id="lesson-12"></a>
 ## Lesson 12 — Classic Acid: accent, slide, cutoff
 
-**Style:** Classic Acid · beginner · 132 BPM · [recipe](recipes/style/classic-acid.json)
+**Style:** Classic Acid · beginner · 132 BPM · [recipe](../../recipes/style/classic-acid.json)
 **You learn:** the sound this groovebox is built for.
 
 **Listen:** minor key, a saw with high resonance, accents open the filter, slides glide, drive
@@ -400,7 +400,7 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
    **Export WAV…** saves it.
 4. While a loop records, **↶** takes back the last pass.
 
-**Deeper:** [loop-pedal spec](docs/specs/loop-pedal.md), [HIGH guide §5](docs/guides/high-track.md#5-the-high-loop).
+**Deeper:** [loop-pedal spec](../specs/loop-pedal.md), [HIGH guide §5](../guides/high-track.md#5-the-high-loop).
 
 ---
 
@@ -415,7 +415,7 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
    for all of them; right-click = drums off.
 5. **NATURAL** at 0, 50 and 100 with the same groove: from machine to drummer.
 
-**Deeper:** [ui-cleanup spec D25 (open hats), D40 (accents and ghosts)](docs/specs/ui-cleanup.md).
+**Deeper:** [ui-cleanup spec D25 (open hats), D40 (accents and ghosts)](../specs/ui-cleanup.md).
 
 ---
 
@@ -428,11 +428,11 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 3. **⬆ Export**: a JSON file you can give to a friend. **⬇ Import**: take theirs (file or
    clipboard).
 4. Open an exported file in a text editor: you will find your tempo, notes and an explanation, in
-   the same format as the [style recipes](recipes/style/). Change a number, import it again.
+   the same format as the [style recipes](../../recipes/style/). Change a number, import it again.
 5. **↻ New recipes** in the style popup downloads new styles when you ask for it.
 
-**Deeper:** [sound-recipe spec](docs/specs/sound-recipe.md), [recipe schema](recipes/sound-recipe.schema.json),
-[how missing features fall back](docs/sound-recipe-fallbacks.md).
+**Deeper:** [sound-recipe spec](../specs/sound-recipe.md), [recipe schema](../../recipes/sound-recipe.schema.json),
+[how missing features fall back](../sound-recipe-fallbacks.md).
 
 ---
 

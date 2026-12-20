@@ -7,7 +7,7 @@
 
 * transparency and open - i want to share progress
 
-* [CHANGELOG](CHANGELOG.md) · [ROADMAP](ROADMAP.md) · **[LearningSynth: learn by playing](LearningSynth.md)**
+* [CHANGELOG](CHANGELOG.md) · [ROADMAP](ROADMAP.md) · **[LearningSynth: learn by playing](docs/learning/LearningSynth.md)**
 
 ## Screenshots - 2026-12
 
@@ -58,7 +58,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 
 ## Documentation
 
-* [LearningSynth.md](LearningSynth.md) - step-by-step lessons, one per style, plus loop, drum and recipe labs
+* [docs/learning/LearningSynth.md](docs/learning/LearningSynth.md) - step-by-step lessons, one per style, plus loop, drum and recipe labs
 * [docs/guides/high-track.md](docs/guides/high-track.md) - how to use the HIGH track, feature by feature
 * [CHANGELOG.md](CHANGELOG.md)
 * [ROADMAP.md](ROADMAP.md)

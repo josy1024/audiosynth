@@ -1,6 +1,6 @@
 # Roadmap — AudioSynth (Bass Groovebox)
 
-> **Connected Workflow:** [Ideas (`docs/ideas/`)](docs/ideas/README.md) → [Specs & Grilling (`docs/specs/`)](docs/specs/README.md) → **Roadmap** → [Changelog (`CHANGELOG.md`)](CHANGELOG.md) → [Releasing (`RELEASING.md`)](RELEASING.md) → [Guides (`docs/guides/`)](docs/guides/high-track.md) and [LearningSynth (`LearningSynth.md`)](LearningSynth.md)
+> **Connected Workflow:** [Ideas (`docs/ideas/`)](docs/ideas/README.md) → [Specs & Grilling (`docs/specs/`)](docs/specs/README.md) → **Roadmap** → [Changelog (`CHANGELOG.md`)](CHANGELOG.md) → [Releasing (`RELEASING.md`)](RELEASING.md) → [Guides (`docs/guides/`)](docs/guides/high-track.md) and [LearningSynth (`docs/learning/LearningSynth.md`)](docs/learning/LearningSynth.md)
 
 **Direction:** a playable, user-friendly acid groovebox — click, play, understand why it grooves. A sound playground for kids and groovebox beginners on a solid, transparent, forgiving, robust base. Make it stable and fast first (latency, audio device, mix bus), then make it sound like acid (accent/slide), then make it easy to use (GUI refactor, style buttons) and grow it (drums, modulation, FX). Keep room for creativity; AI may not be necessary at all.
 
@@ -22,6 +22,7 @@
 
 ## Now (Needs Fix / In Progress)
 Bugs and active work for the next release (log completed changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)):
+- [ ] Repo tidy #98 rest: screenshots `doc/` → `docs/images/` (needs a real git push, connector writes UTF-8 only; course in `docs/learning/LearningSynth.md` and Phase 1 work packages in `docs/archive/` done, `Prompts.md` stays in the root)
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
 - [x] Tests named by behaviour (#97): `Issue11FixTests` / `Issue28FixTests` moved into RecipeApplier, KidsSafety, ParameterList, RecipeResolver, RecipeLoader, CommandHistory, RecipeImport and UiPolish tests; move only, same test count
@@ -95,7 +96,7 @@ Goal: easy to understand at first sight, easier to extend.
 - [ ] GUI: link to project (version label → GitHub)
 
 ### Sound Recipe — Style Buttons and Open JSON Import
-Spec: [docs/specs/sound-recipe.md](docs/specs/sound-recipe.md) *(ready for phases 1–2, Q1–Q6 decided 2026-12-17)* · Architecture: [docs/architecture-frame.md](docs/architecture-frame.md) · Work packages: [docs/phase1-work-packages.md](docs/phase1-work-packages.md) · Issues: [#6](https://github.com/josy1024/audiosynth/issues/6) (P1.0, done), [#7](https://github.com/josy1024/audiosynth/issues/7) (P1.0b, done)
+Spec: [docs/specs/sound-recipe.md](docs/specs/sound-recipe.md) *(ready for phases 1–2, Q1–Q6 decided 2026-12-17)* · Architecture: [docs/architecture-frame.md](docs/architecture-frame.md) · Work packages: [docs/archive/phase1-work-packages.md](docs/archive/phase1-work-packages.md) · Issues: [#6](https://github.com/josy1024/audiosynth/issues/6) (P1.0, done), [#7](https://github.com/josy1024/audiosynth/issues/7) (P1.0b, done)
 Goal: click a style, hear a preview, understand what changed, keep playing. A recipe is an explained, editable patch — never finished audio, never a feed of results. Keep room for creativity; AI may not be necessary at all (D15).
 - [x] **Foundation (P1.0, #6):** spec, open JSON schema and 12 style recipes in `recipes/style/` (kids first, then beginner) in the repo, CI validates every recipe against the schema
 - [x] **Architecture frame (P1.0b, #7):** GrooveboxState as single truth, parameter registry with stable addresses, commands + snapshot/undo as the only change path, capability set, versioned formats with golden files; cutoff knob as proof slice
