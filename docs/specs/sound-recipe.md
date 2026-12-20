@@ -323,3 +323,12 @@ not sound fully like their name yet. That count is the phase-2 build order.
   **Counting:** the normal 16th grid with a light shuffle (swing ~62 %), so beat numbers and
   tempo stay right (josy 2026-12-20). Real 8th-note jazz swing needs an engine option later;
   E-Piano chords and a jazz kit are steps 2 and 3 of the idea.
+- **D61. A newer app beats an older download** (josy 2026-12-20). A downloaded copy of a style
+  normally wins over the bundled one (D11). But after an app update the download can be older
+  than the bundled style, and then it hides what the update brought (the D55 backgrounds were
+  invisible this way). Rule: a download remembers which app build fetched it
+  (`download-info.json` in the cache folder). If the running app is a different build, the
+  downloaded copies of styles the app bundles are passed over and the bundled style plays; styles
+  that exist only in the download stay. A new download makes the downloaded copies win again.
+  A cache without `download-info.json` (from before this rule) counts as older. The app has no
+  release number of its own yet, so "build" means its build id (version + commit).
