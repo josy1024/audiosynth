@@ -5,6 +5,8 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+## [v0.6.1] — Kids always hear something
+
 ### Added
 - **Mic loop in SIMPLE (D62):** a big microphone button below Clear All: click = record your voice, it plays along in time, click again = sing on top, hold 1 s = clear. The same loop as MIC in ADVANCED.
 
