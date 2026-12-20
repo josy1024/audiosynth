@@ -170,7 +170,7 @@ namespace audiosynth
             // 0 = today's sound; more = Feel, filters, 808 hat, stereo + room,
             // drum bus + kick sidechain. Right-click = off (back to today).
             knobNatural = new KnobControl { Location = new Point(164, 206), Size = new Size(76, 80),
-                Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "NATURAL",
+                Minimum = 0f, Maximum = 100f, Value = Core.StyleBarPanel.StyleNatural, DefaultValue = Core.StyleBarPanel.StyleNatural, Title = "NATURAL", // D66
                 ValueFormat = "{0:F0}%", ArcColor = UiColors.Drums, CanBypass = true,
                 Description = "Natural drums: 0 = today's sound. More = human Feel timing, real filters, 808 hat, stereo + room, kick ducks the bass. Right-click: off." };
             knobNatural.ValueChanged += (_, _) => ApplyNatural();

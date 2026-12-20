@@ -321,6 +321,7 @@ namespace audiosynth
             btnStylePrev.Visible = btnStyleNext.Visible = simple;
             if (simple)
             {
+                MakeSureKidsHearIt(); // D64
                 SyncSimpleSliders();
                 RefreshSimpleSteps(force: true);
             }
@@ -372,6 +373,7 @@ namespace audiosynth
             keyTips.SetToolTip(dice, "A new variation of this style's groove (bass and drums). ↶ takes it back.");
             pnlSimple.Controls.Add(dice);
             BuildSimpleSwitches();
+            BuildSimpleMicLoop();
         }
 
         /// <summary>D51: vary the style's own groove; one ↶ step.</summary>

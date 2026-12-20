@@ -318,6 +318,7 @@ namespace audiosynth
         {
             if (recipeApplier.PreviewActive) RevertPreviewUi();
             bypassBeforePreview = null;
+            naturalBeforePreview = null;
             previewEntry = entry;
             previewResolved = RecipeResolver.Resolve(entry.Recipe);
             if (previewResolved.Blocked)
@@ -381,6 +382,7 @@ namespace audiosynth
             if (previewEntry != null) currentStyleId = previewEntry.Id; // ◀ ▶ in SIMPLE go on from here (D34)
             previewFullState = null;
             bypassBeforePreview = null;
+            naturalBeforePreview = null;
             pnlPreviewCard.Visible = false;
             previewEntry = null;
         }
@@ -391,6 +393,7 @@ namespace audiosynth
             RestoreEngineBefore();
             RestoreStylePartsBefore();
             bypassBeforePreview = null;
+            naturalBeforePreview = null;
             if (previewFullState != null) ApplyPresetJsonKeepMaster(presetBeforePreview);
             previewFullState = null;
             pnlPreviewCard.Visible = false;

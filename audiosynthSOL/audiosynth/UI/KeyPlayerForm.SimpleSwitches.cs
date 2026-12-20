@@ -55,6 +55,9 @@ namespace audiosynth
                 knobChordVol.IsBypassed = !(chordsOnBeforeMusicOff
                     ?? (simpleStyleEntry == null || StyleBarPanel.StyleWantsChords(simpleStyleEntry.Recipe)));
                 chordsOnBeforeMusicOff = null;
+                // D63: on means full volume
+                knobSeqVol.Value = knobVoxVol.Value = SimplePanel.SwitchOnVolume;
+                if (!knobChordVol.IsBypassed) knobChordVol.Value = SimplePanel.SwitchOnVolume;
             }
             lblStatusBar.Text = MusicOn ? "Music on" : "Music off (bass, chords, HIGH)";
         }
@@ -62,6 +65,12 @@ namespace audiosynth
         /// <summary>D60: Drums switches the drum machine, like right-click on DRUM VOL.</summary>
         private void ToggleSimpleDrums()
         {
+            if (!DrumsOn)
+            {
+                // D63: on means full volume, and every drum plays
+                knobDrumMasterVol.Value = SimplePanel.SwitchOnVolume;
+                knobKickVol.IsBypassed = knobSnareVol.IsBypassed = knobHatVol.IsBypassed = knobClapVol.IsBypassed = false;
+            }
             knobDrumMasterVol.IsBypassed = DrumsOn;
             lblStatusBar.Text = DrumsOn ? "Drums on" : "Drums off";
         }
@@ -84,6 +93,7 @@ namespace audiosynth
         // ---------------- D58: a style turns its parts back on ----------------
 
         private bool[]? bypassBeforePreview;
+        private (float Value, bool Bypassed)? naturalBeforePreview;
 
         private KnobControl[] StylePartKnobs => new[]
         {
@@ -99,13 +109,57 @@ namespace audiosynth
             foreach (var k in knobs) k.IsBypassed = false;
             knobChordVol.IsBypassed = !StyleBarPanel.StyleWantsChords(recipe);
             chordsOnBeforeMusicOff = null;
+            // D66: every style plays with NATURAL at 10 % (an own sound brings its own value after this)
+            naturalBeforePreview ??= (knobNatural.Value, knobNatural.IsBypassed);
+            knobNatural.IsBypassed = false;
+            knobNatural.Value = StyleBarPanel.StyleNatural;
         }
 
         private void RestoreStylePartsBefore()
         {
+            if (naturalBeforePreview is { } natural)
+            {
+                knobNatural.Value = natural.Value;
+                knobNatural.IsBypassed = natural.Bypassed;
+            }
             if (bypassBeforePreview is not { } before) return;
             var knobs = StylePartKnobs;
             for (int i = 0; i < knobs.Length; i++) knobs[i].IsBypassed = before[i];
+        }
+
+        // ---------------- D64: SIMPLE makes sure it sounds ----------------
+
+        /// <summary>Every part on (chords unless the style turns them off), MASTER out of mute and
+        /// at least 30 %. Part volumes stay.</summary>
+        private void MakeSureKidsHearIt()
+        {
+            foreach (var k in StylePartKnobs) k.IsBypassed = false;
+            if (simpleStyleEntry != null && !StyleBarPanel.StyleWantsChords(simpleStyleEntry.Recipe)) knobChordVol.IsBypassed = true;
+            chordsOnBeforeMusicOff = null;
+            knobMasterVol.IsBypassed = false;
+            float master = SimplePanel.KidsMaster(knobMasterVol.Value);
+            if (master != knobMasterVol.Value) knobMasterVol.Value = master;
+            RefreshSimpleSwitches();
+        }
+
+        // ---------------- D62: the mic loop in SIMPLE ----------------
+
+        private Button? btnSimpleMic;
+
+        private void BuildSimpleMicLoop()
+        {
+            var bounds = SimplePanel.MicLoopBounds;
+            btnSimpleMic = new Button
+            {
+                Text = "MIC", Image = SimplePictures.Mic(48), TextImageRelation = TextImageRelation.ImageAboveText,
+                Location = bounds.Location, Size = bounds.Size, FlatStyle = FlatStyle.Flat,
+                ForeColor = Color.White, BackColor = Color.FromArgb(60, 60, 70), TabStop = false,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+            };
+            btnSimpleMic.FlatAppearance.BorderColor = Color.White;
+            WireHoldSwitch(btnSimpleMic, micSwitch, LoopTarget.MicLoop); // the same loop as MIC in ADVANCED
+            keyTips.SetToolTip(btnSimpleMic, SimplePanel.MicLoopTip);
+            pnlSimple.Controls.Add(btnSimpleMic);
         }
 
         // ---------------- D59: ADVANCED steps play when switched on ----------------

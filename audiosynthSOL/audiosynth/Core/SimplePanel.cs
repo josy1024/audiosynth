@@ -173,6 +173,21 @@ namespace audiosynth.Core
 
         public static string SwitchText(bool music) => music ? "Music" : "Drums";
 
+        // ---------------- D62 – D64: kids always hear something ----------------
+
+        /// <summary>D63: switching Music or Drums on puts their volumes here.</summary>
+        public const float SwitchOnVolume = 100f;
+
+        /// <summary>D64: SIMPLE lifts MASTER to at least this.</summary>
+        public const float KidsMinMaster = 30f;
+
+        public static float KidsMaster(float master) => Math.Max(master, KidsMinMaster);
+
+        /// <summary>D62: the mic loop button, below Clear All, beside the second step row.</summary>
+        public static readonly Rectangle MicLoopBounds = new(1004, 334, 166, 100);
+
+        public const string MicLoopTip = "Click: record your voice, it plays along in time. Click again: sing on top. Hold 1 s: clear.";
+
         /// <summary>Green = on, grey = off (D60).</summary>
         public static Color SwitchBack(bool on) => on ? Color.FromArgb(38, 120, 70) : Color.FromArgb(70, 74, 84);
 
