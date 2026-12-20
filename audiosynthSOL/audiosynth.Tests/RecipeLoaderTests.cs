@@ -23,7 +23,7 @@ public class RecipeLoaderTests
     public void AllStyleRecipesLoad()
     {
         var files = Directory.GetFiles(Path.Combine(RepoRoot(), "recipes", "style"), "*.json");
-        Assert.Equal(14, files.Length); // 12 + the D49 DnB pack
+        Assert.Equal(16, files.Length); // 12 + the D49 DnB pack + the D56 jazz styles
         foreach (var file in files)
         {
             var result = RecipeLoader.LoadFile(file);
