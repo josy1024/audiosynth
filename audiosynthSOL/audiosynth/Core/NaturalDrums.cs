@@ -73,6 +73,45 @@ namespace audiosynth.Core
             return (x * (1.0 - 0.35 * a) + sat * (0.35 * a)) * (1.0 + 0.04 * a);
         }
 
+        // --- Accents and ghost notes (D40: automatic, no new clicks) ---------
+        /// <summary>Velocity of a ghost note (quiet in-between hit).</summary>
+        public const double GhostVelocity = 0.28;
+
+        /// <summary>Velocity factor of a grid hit: beats (steps 1, 5, 9, 13) up to +15 %,
+        /// the other steps down to −10 % at Natural 100. Exactly 1 at Natural 0.</summary>
+        public static double AccentGain(int step, double amount01)
+        {
+            double a = Math.Clamp(amount01, 0.0, 1.0);
+            if (a <= 0.0) return 1.0;
+            return (step & 15) % 4 == 0 ? 1.0 + 0.15 * a : 1.0 - 0.10 * a;
+        }
+
+        /// <summary>True when Natural adds a ghost note for this instrument on this (empty) step.
+        /// Snare ghosts sit on the "e" and "a" of a beat (steps 2, 4, 6 …), hat ghosts on the
+        /// off-sixteenths; a deterministic hash picks some of them, more with more Natural
+        /// (up to ~35 % of the candidates). Kick and clap get none.</summary>
+        public static bool Ghost(int instrument, int step, double amount01)
+        {
+            double a = Math.Clamp(amount01, 0.0, 1.0);
+            if (a <= 0.0 || instrument == 0 || instrument == 3) return false;
+            int s = step & 15;
+            if (s % 2 == 0) return false; // only between the eighths
+            return Hash01(instrument + 11, s) < 0.35 * a;
+        }
+
+        /// <summary>Per-hit variation −1 … +1, deterministic from a running hit number.</summary>
+        public static double HitVariation(int hitNumber, int salt)
+        {
+            return Hash01(salt + 101, hitNumber) * 2.0 - 1.0;
+        }
+
+        private static double Hash01(int a, int b)
+        {
+            uint h = (uint)(a * 374761393 + b * 668265263 + 2246822519u);
+            h = (h ^ (h >> 13)) * 1274126177u;
+            return ((h ^ (h >> 16)) & 0xFFFF) / 65535.0;
+        }
+
         /// <summary>808 hat square oscillators (ROADMAP D28), Hz.</summary>
         public static readonly double[] Hat808Partials = { 205, 304, 370, 523, 540, 800 };
     }
