@@ -293,3 +293,8 @@ not sound fully like their name yet. That count is the phase-2 build order.
 - **D37. ROOM details on hover** (josy 2026-12-20). In Advanced, resting the mouse on ROOM for about
   0.5 s opens a small panel next to it with four mini knobs: size, decay, mix, pre-delay. It closes
   when the mouse leaves both. Saved with the sound, undoable.
+- **D42. A style brings the bass sound it describes** (josy 2026-12-20). Picking a style now sets
+  the bass waveform, SUB1 MIX, both envelopes (AMP ATK/DEC/SUS/REL, FLT ATK/DECAY/SUS), ENV DEPTH
+  and, when it has chords, the chord progression. Values are clamped to the box 1 knobs (a 1.2 s
+  release plays as 0.8 s). Back and A/B restore the player's values; Apply is one ↶ step.
+  Drum velocities stay on/off for now.

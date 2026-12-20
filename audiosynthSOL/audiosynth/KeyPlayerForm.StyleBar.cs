@@ -362,6 +362,17 @@ namespace audiosynth
                 ["fx.noise.filterHz"] = noiseFilterHz,
                 ["fx.noise.movement"] = noiseMovement,
                 ["fx.noise.volumeDb"] = noiseVolumeDb,
+                [DefaultParameters.BassWaveform] = comboBoxWaveType.SelectedItem is WaveType w ? (double)w : (double)WaveType.Saw,
+                [DefaultParameters.BassSubMix] = knobSub1Mix.Value,
+                [DefaultParameters.BassAmpAttack] = knobAmpAttack.Value,
+                [DefaultParameters.BassAmpDecay] = knobAmpDecay.Value,
+                [DefaultParameters.BassAmpSustain] = knobAmpSustain.Value,
+                [DefaultParameters.BassAmpRelease] = knobAmpRelease.Value,
+                [DefaultParameters.BassFilterAttack] = knobFilterAttack.Value,
+                [DefaultParameters.BassFilterDecay] = knobFilterDecay.Value,
+                [DefaultParameters.BassFilterSustain] = knobFilterSustain.Value,
+                [DefaultParameters.BassEnvDepth] = knobEnvMod.Value,
+                [DefaultParameters.ChordsProgression] = Math.Max(0, cboChordProg.SelectedIndex),
             };
             commandHistory.ApplyWithoutUndo(values);
         }

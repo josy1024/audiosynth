@@ -45,6 +45,28 @@ namespace audiosynth.Core
         }
 
         public bool PreviewActive => previewSnapshot != null;
+
+        /// <summary>Recipe waveform name to the bass oscillator; "vox" is a HIGH tone, the bass uses a saw.</summary>
+        public static WaveType? BassWaveform(string? name) => name?.ToLowerInvariant() switch
+        {
+            "saw" => WaveType.Saw,
+            "square" => WaveType.Square,
+            "sine" => WaveType.Sine,
+            "triangle" => WaveType.Triangle,
+            "fm" => WaveType.FM,
+            "vox" => WaveType.Saw,
+            _ => null,
+        };
+
+        /// <summary>Recipe chord mode to the "Chords:" list (same order as ChordProgressionType).</summary>
+        public static int? ChordProgression(string? mode) => mode switch
+        {
+            "minorPad" => 0,
+            "acidFifths" => 1,
+            "deepSeventhPad" => 2,
+            "octaveUnison" => 3,
+            _ => null,
+        };
         public RecipeApplyPlan? PreviewPlan => previewPlan;
 
         public RecipeApplyPlan Plan(ResolvedRecipe resolved)
@@ -80,6 +102,28 @@ namespace audiosynth.Core
                 else changes["bass.fm.amount"] = 0;
             }
             if (bass?.SlideMs is { } slide) Set("bass.slideMs", slide, 10, 200, "Slide ms");
+
+            // The bass sound the style describes (josy 2026-12-20). Clamped silently to the box 1
+            // knobs: a 1.2 s release becomes the knob's 0.8 s, the style still sounds long.
+            void Fit(string address, double value, double min, double max) => changes[address] = Math.Max(min, Math.Min(max, value));
+            if (BassWaveform(bass?.Waveform) is { } wave) changes[DefaultParameters.BassWaveform] = (double)wave;
+            if (bass?.SubAmount is { } sub) Fit(DefaultParameters.BassSubMix, sub * 100, 0, 100);
+            if (bass?.Amp is { } amp)
+            {
+                if (amp.AttackMs is { } a) Fit(DefaultParameters.BassAmpAttack, a / 1000, 0.002, 0.8);
+                if (amp.DecayMs is { } d) Fit(DefaultParameters.BassAmpDecay, d / 1000, 0.02, 1.5);
+                if (amp.Sustain is { } s) Fit(DefaultParameters.BassAmpSustain, s * 100, 0, 100);
+                if (amp.ReleaseMs is { } rel) Fit(DefaultParameters.BassAmpRelease, rel / 1000, 0.02, 0.8);
+            }
+            if (bass?.FilterEnv is { } fe)
+            {
+                if (fe.AttackMs is { } a) Fit(DefaultParameters.BassFilterAttack, a / 1000, 0.002, 0.5);
+                if (fe.DecayMs is { } d) Fit(DefaultParameters.BassFilterDecay, d / 1000, 0.02, 1.2);
+                if (fe.Sustain is { } s) Fit(DefaultParameters.BassFilterSustain, s * 100, 0, 100);
+            }
+            if (bass?.FilterEnvAmount is { } envAmount) Fit(DefaultParameters.BassEnvDepth, envAmount * 6.5, -6.5, 6.5);
+            if (r.Lanes?.Chords is { Enabled: true } chords && ChordProgression(chords.Mode) is { } prog)
+                changes[DefaultParameters.ChordsProgression] = prog;
 
             double DbToPercent(double db) => Math.Min(100, Math.Pow(10, db / 20.0) * 100);
             if (r.Mixer?.BassDb is { } bassDb) changes["mixer.bassVolume"] = DbToPercent(bassDb);
