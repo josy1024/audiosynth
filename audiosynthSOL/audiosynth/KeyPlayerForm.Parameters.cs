@@ -23,6 +23,10 @@ namespace audiosynth
         private double ReadParameterFromUi(string address) =>
             ParameterKnobs.KnobFields.ContainsKey(address) ? KnobFor(address).Value : ReadSpecialParameter(address);
 
+        /// <summary>True when the setting's knob is right-clicked off (bypassed); settings without a knob never are.</summary>
+        private bool IsParameterBypassed(string address) =>
+            ParameterKnobs.KnobFields.ContainsKey(address) && KnobFor(address).IsBypassed;
+
         /// <summary>Show a loaded value. Knobs only get their Value here: bypass flags and the
         /// Apply… calls that hand values to the engine stay in <see cref="ApplyPreset"/>, in their order.</summary>
         private void WriteParameterToUi(string address, double value)
