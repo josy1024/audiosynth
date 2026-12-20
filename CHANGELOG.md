@@ -12,13 +12,18 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 - **SIMPLE shows what plays (D44):** big picture buttons above the steps pick what they play: whale = Bass, big drum = Kick, small drum = Snare, bell = Hat, hands = Clap. The steps take that track's colour, the beats are numbered 1 · 2 · 3 · 4 and their first steps stand out. A step you switch on plays once (the bass while stopped, so it never cuts the loop).
 - **Style card in SIMPLE (D48):** the style's picture, title and one line about it, next to Play and the kit. Click = pick a style.
 - **SIMPLE plays along (D50 – D54):** a step that just played lights up and fades back. **🎲 Surprise** (next to the track pictures) makes a new variation of the style's groove, bass and drums, always from the style's own pattern and in its scale; kick on 1 and snare / clap on 2 and 4 stay, ↶ takes it back. Unterwasser, Dino and Downhill get a subtle moving background (rising bubbles, big circles with a ground that stomps on the kick, speed lines that follow the tempo). Right-click the style card to switch the animation off or on; it is remembered. Recipes describe it in an optional `backdrop` block, and 💾 Save keeps it.
+- **Music and Drums switches in SIMPLE (D60):** the track row now reads Music · Bass · Drums · Kick · Snare · Hat · Clap · Surprise. **Music** switches bass, chords and HIGH Vox off and on together, **Drums** the drum machine. Green = on, grey = off. They work like the knobs' on/off (right-click), so ADVANCED shows the same.
 - **Kit and slider pictures (D46, D47):** the kit button shows drum, elephant (Boom), lemon (Acid), teddy (Soft) or robot (Metal); Tempo goes snail ↔ rabbit, Sound moon ↔ sun, Volume small ↔ big speaker. All drawn in colour.
 
 ### Changed
 - **One SIMPLE / ADVANCED button (D45):** it says where it goes; F2 switches too.
 - **Every style has a background, and you can see it (D55):** the SIMPLE backgrounds are about twice as visible and a bit larger. All 14 styles now have one: rain lines, drifting cherry petals, rising forest lights, stars drifting out of the middle, sparks bursting on the kick (Feuerwerk), robot squares on a grid that flashes on the beat, night-train light streaks, rainbow bands, disco dots on the beat, an acid wave that grows with the filter and turning bike wheels (Fahrrad-Flitzer).
 
+- **Stop stops everything (D57):** with the sequencer stopped the drums no longer keep running on their own, and the weather noise fades out too. A drum key or pad still plays its hit.
+- **A style turns its parts back on (D58):** picking a style switches Bass, Drums (and each drum), Chords and HIGH Vox back on, so nothing stays silent from before. A style whose chords lane is off keeps Chords off. Master volume and mute stay as they are; Back restores what was on.
+
 ### Fixed
+- **Clicks make a sound again (D59):** a bass step you switch on in SIMPLE was cut off before you could hear it; it now plays a short note. In ADVANCED a step you switch on plays once too (drums always, bass while stopped), and the track pictures in SIMPLE play their sound (the whale its root note while stopped).
 - **Saved grooves keep their number:** loading a sound clamped the drum groove to Shuffle, the last groove so far; now every built-in groove survives save → load.
 
 ## [v0.5.2] — No volume cap, styles sound like they say, tidier code

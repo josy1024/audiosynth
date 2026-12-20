@@ -317,6 +317,7 @@ namespace audiosynth
         private void StartPreview(RecipeLibraryEntry entry)
         {
             if (recipeApplier.PreviewActive) RevertPreviewUi();
+            bypassBeforePreview = null;
             previewEntry = entry;
             previewResolved = RecipeResolver.Resolve(entry.Recipe);
             if (previewResolved.Blocked)
@@ -336,6 +337,7 @@ namespace audiosynth
 
             var plan = recipeApplier.Preview(previewResolved);
             ApplyPlanToEngine(plan);
+            SwitchStylePartsOn(entry.Recipe); // D58: parts someone switched off come back on
             // D22: an own recipe brings its complete sound (both patterns, subs, envelopes, chords, chain).
             previewFullState = RecipeImport.FullState(entry.Recipe);
             if (previewFullState != null) ApplyFullStateKeepMaster(previewFullState);
@@ -355,6 +357,7 @@ namespace audiosynth
             {
                 recipeApplier.RevertPreview();
                 RestoreEngineBefore();
+                RestoreStylePartsBefore();
                 if (previewFullState != null) ApplyPresetJsonKeepMaster(presetBeforePreview);
                 previewIsB = false;
             }
@@ -362,6 +365,7 @@ namespace audiosynth
             {
                 var plan = recipeApplier.Preview(previewResolved);
                 ApplyPlanToEngine(plan);
+                SwitchStylePartsOn(previewEntry.Recipe);
                 if (RecipeImport.FullState(previewEntry.Recipe) is { } sound) ApplyFullStateKeepMaster(sound);
                 previewIsB = true;
             }
@@ -376,6 +380,7 @@ namespace audiosynth
             if (previewEntry != null) SetSoundName(previewEntry.Recipe.Title); // title bar (D27)
             if (previewEntry != null) currentStyleId = previewEntry.Id; // ◀ ▶ in SIMPLE go on from here (D34)
             previewFullState = null;
+            bypassBeforePreview = null;
             pnlPreviewCard.Visible = false;
             previewEntry = null;
         }
@@ -384,6 +389,8 @@ namespace audiosynth
         {
             recipeApplier.RevertPreview();
             RestoreEngineBefore();
+            RestoreStylePartsBefore();
+            bypassBeforePreview = null;
             if (previewFullState != null) ApplyPresetJsonKeepMaster(presetBeforePreview);
             previewFullState = null;
             pnlPreviewCard.Visible = false;

@@ -133,6 +133,7 @@ namespace audiosynth
                 RefreshSimpleSteps();
                 SyncSimpleSliders();
                 RefreshSimpleStyleCard();
+                RefreshSimpleSwitches(); // D60: follows right-clicks in ADVANCED
                 AnimateBackdrop();
             };
             refresh.Start();
@@ -344,11 +345,12 @@ namespace audiosynth
                 {
                     Text = SimplePanel.TrackName(track), Image = SimplePictures.Track(track, 52),
                     TextImageRelation = TextImageRelation.ImageBeforeText,
-                    Location = new Point(40 + t * 176, 106), Size = new Size(164, 64),
+                    Location = SimplePanel.TrackRowSlot(SimplePanel.TabSlot(track)).Location,
+                    Size = SimplePanel.TrackRowSlot(SimplePanel.TabSlot(track)).Size,
                     FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                    Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                    Font = new Font("Segoe UI", 13F, FontStyle.Bold),
                 };
-                tab.Click += (_, _) => SelectSimpleTrack(track);
+                tab.Click += (_, _) => { SelectSimpleTrack(track); PlaySimpleTrackSound(track); };
                 keyTips.SetToolTip(tab, $"The big steps play the {SimplePanel.TrackName(track).ToLowerInvariant()}.");
                 simpleTrackTabs[track] = tab;
                 pnlSimple.Controls.Add(tab);
@@ -360,14 +362,16 @@ namespace audiosynth
             {
                 Text = "Surprise", Image = SimplePictures.Dice(52),
                 TextImageRelation = TextImageRelation.ImageBeforeText,
-                Location = new Point(40 + 5 * 176 + 12, 106), Size = new Size(250, 64),
+                Location = SimplePanel.TrackRowSlot(SimplePanel.SurpriseSlot).Location,
+                Size = SimplePanel.TrackRowSlot(SimplePanel.SurpriseSlot).Size,
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                BackColor = Color.FromArgb(120, 70, 160), Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                BackColor = Color.FromArgb(120, 70, 160), Font = new Font("Segoe UI", 13F, FontStyle.Bold),
             };
             dice.FlatAppearance.BorderColor = Color.White;
             dice.Click += (_, _) => SurpriseSimple();
             keyTips.SetToolTip(dice, "A new variation of this style's groove (bass and drums). ↶ takes it back.");
             pnlSimple.Controls.Add(dice);
+            BuildSimpleSwitches();
         }
 
         /// <summary>D51: vary the style's own groove; one ↶ step.</summary>
@@ -554,12 +558,42 @@ namespace audiosynth
         }
 
         /// <summary>The bass step's note, short, on the bass voice (only while stopped, see PlaysOnClick).</summary>
-        private void PlaySimpleBassStep(int step)
+        private void PlaySimpleBassStep(int step) =>
+            PreviewBassNote(synthEngine.Sequencer.StepFrequency(synthEngine.Sequencer.GetStep(step)));
+
+        private System.Windows.Forms.Timer? previewNoteOff;
+
+        /// <summary>
+        /// D59: a short bass note for a click. Before, note on and note off went out together and met in
+        /// the same audio block, so the note ended before it was heard; the off now follows a timer.
+        /// </summary>
+        private void PreviewBassNote(double frequency)
         {
-            var frequency = (float)synthEngine.Sequencer.StepFrequency(synthEngine.Sequencer.GetStep(step));
             var wave = comboBoxWaveType.SelectedItem is WaveType w ? w : WaveType.Saw;
-            synthEngine.Enqueue(new NoteCommand { Action = NoteAction.NoteOn, Source = Keys.F24, Frequency = frequency, WaveType = wave });
-            synthEngine.Enqueue(new NoteCommand { Action = NoteAction.NoteOff, Source = Keys.F24, ReleaseDelayMs = 220 });
+            previewNoteOff?.Stop();
+            synthEngine.Enqueue(new NoteCommand { Action = NoteAction.NoteOn, Source = Keys.F24, Frequency = (float)frequency, WaveType = wave, Preview = true });
+            previewNoteOff ??= CreatePreviewNoteOffTimer();
+            previewNoteOff.Start();
+        }
+
+        private System.Windows.Forms.Timer CreatePreviewNoteOffTimer()
+        {
+            var timer = new System.Windows.Forms.Timer { Interval = SimplePanel.PreviewNoteMs };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                synthEngine.Enqueue(new NoteCommand { Action = NoteAction.NoteOff, Source = Keys.F24, Preview = true });
+            };
+            FormClosed += (_, _) => timer.Dispose();
+            return timer;
+        }
+
+        /// <summary>D59: a track picture plays its sound (the whale its root note while stopped).</summary>
+        private void PlaySimpleTrackSound(SimpleTrack track)
+        {
+            if (!SimplePanel.TabPlaysOnClick(track, synthEngine.Sequencer.IsRunning)) return;
+            if (SimplePanel.Drum(track) is { } hit) synthEngine.Drums.TriggerInstrument(hit);
+            else PreviewBassNote(synthEngine.Sequencer.BaseRootFrequency * Math.Pow(2.0, synthEngine.Sequencer.TranspositionSemitones / 12.0));
         }
 
         // ---------------- D48: style card ----------------

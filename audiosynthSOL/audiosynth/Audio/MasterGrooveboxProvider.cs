@@ -97,7 +97,8 @@ namespace audiosynth
         public const float BusHeadroom = 0.5f;
         /// <summary>Undoes <see cref="BusHeadroom"/> for the mic signal.</summary>
         public const float MicBusBoost = 1f / BusHeadroom;
-        public int ActiveStepIndex => Sequencer.IsRunning ? Sequencer.CurrentStepIndex : drumFreeRunStep;
+        /// <summary>The playing step, or -1 while stopped (D57: nothing runs without the sequencer).</summary>
+        public int ActiveStepIndex => Sequencer.IsRunning ? Sequencer.CurrentStepIndex : -1;
 
         /// <summary>Samples since the provider was created (audio thread).</summary>
         public long SampleClock => sampleClock;
@@ -109,9 +110,6 @@ namespace audiosynth
         private float[] micBlock = new float[4096];
         private readonly int sampleRate;
         private long sampleClock;
-        private long drumFreeRunCounter = 0;
-        private long drumFreeRunLength = 0;
-        private volatile int drumFreeRunStep = -1; // read by the UI timer via ActiveStepIndex
         private bool wasRunning;
 
         public MasterGrooveboxProvider(int sampleRate = 44100)
@@ -200,8 +198,8 @@ namespace audiosynth
             {
                 int id = (int)command.Source;
                 // HIGH track (D19): keys play the Vox voice; a key that started on HIGH also ends there.
-                if ((command.Action == NoteAction.NoteOn && liveToHigh)
-                    || (command.Action == NoteAction.NoteOff && liveHighNotes.Exists(n => n.id == id)))
+                if (!command.Preview && ((command.Action == NoteAction.NoteOn && liveToHigh)
+                    || (command.Action == NoteAction.NoteOff && liveHighNotes.Exists(n => n.id == id))))
                 {
                     HandleHighNote(command, id);
                     continue;
@@ -218,7 +216,7 @@ namespace audiosynth
                         BassVoice.MarkSource(live: true);
                         if (legato) BassVoice.GlideTo(command.Frequency);
                         else BassVoice.NoteOn(command.Frequency);
-                        BassLoop.NoteOn(id, command.Frequency, sampleClock);
+                        if (!command.Preview) BassLoop.NoteOn(id, command.Frequency, sampleClock);
                         break;
                     }
                     case NoteAction.NoteOff:
@@ -235,7 +233,7 @@ namespace audiosynth
                         {
                             BassVoice.NoteOff();
                         }
-                        BassLoop.NoteOff(id, sampleClock, (long)(command.ReleaseDelayMs * 0.001 * sampleRate));
+                        if (!command.Preview) BassLoop.NoteOff(id, sampleClock, (long)(command.ReleaseDelayMs * 0.001 * sampleRate));
                         break;
                     }
                     case NoteAction.UpdateNote:
@@ -318,7 +316,8 @@ namespace audiosynth
                 sampleClock++;
                 float mic = micBlock[i];
 
-                // 1. Advance sequencer clock by 1 sample frame (or free-run drum clock if seq is stopped)
+                // 1. Advance the sequencer clock by 1 sample frame. D57 (josy 2026-12-20): Stop stops
+                // everything, so the drums no longer run free while the sequencer is stopped.
                 bool running = Sequencer.IsRunning;
                 if (running && !wasRunning)
                 {
@@ -328,21 +327,7 @@ namespace audiosynth
                 if (!running && wasRunning) High.ReleaseAll();
                 wasRunning = running;
 
-                if (running)
-                {
-                    Sequencer.AdvanceSample();
-                    drumFreeRunCounter = 0;
-                    drumFreeRunStep = -1;
-                }
-                else if (Drums.IsEnabled)
-                {
-                    AdvanceDrumFreeRun();
-                }
-                else
-                {
-                    drumFreeRunStep = -1;
-                    drumFreeRunCounter = 0;
-                }
+                if (running) Sequencer.AdvanceSample();
 
                 // 2. Drums first (stereo, D28), so the kick sidechain gain for
                 // this very sample can duck the bass below. At Natural 0 the
@@ -361,10 +346,9 @@ namespace audiosynth
                 // ECHO (D35) on the melodic parts; at 0 the sum passes untouched.
                 float melodicL = leftBass + leftHigh + chordSample, melodicR = rightBass + rightHigh + chordSample;
                 Echo.Process(ref melodicL, ref melodicR);
-                // Noise bed (D29): gated by the transport (sequencer or free-running
-                // drums), faded on Stop; into the ROOM reverb and master/mute below,
-                // so kids ceiling and MASTER mute cover it like everything else.
-                Noise.Process(out float noiseL, out float noiseR, running || Drums.IsEnabled);
+                // Noise bed (D29): gated by the transport, faded on Stop (D57); into the ROOM
+                // reverb and master/mute below, so MASTER mute covers it like everything else.
+                Noise.Process(out float noiseL, out float noiseR, running);
 
                 // Drum room send (D28): short room around the drums only,
                 // independent of the ROOM knob on the whole mix.
@@ -402,31 +386,6 @@ namespace audiosynth
 
             monitor?.Write(monitorBlock.AsSpan(0, frames));
             return count;
-        }
-
-        /// <summary>Drums keep running (with swing) while the sequencer is stopped.</summary>
-        private void AdvanceDrumFreeRun()
-        {
-            double bpm = Math.Max(40.0, Sequencer.BPM);
-            long nominal = Math.Max(2, (long)((sampleRate * 60.0) / (bpm * 4.0)));
-            if (drumFreeRunStep < 0)
-            {
-                drumFreeRunStep = 0;
-                drumFreeRunCounter = 0;
-                drumFreeRunLength = StepSequencer.SwungStepLength(0, nominal, Sequencer.Swing);
-                Drums.TriggerStep(0);
-                return;
-            }
-
-            drumFreeRunCounter++;
-            if (drumFreeRunCounter >= drumFreeRunLength)
-            {
-                drumFreeRunCounter = 0;
-                int next = (drumFreeRunStep + 1) % 16;
-                drumFreeRunLength = StepSequencer.SwungStepLength(next, nominal, Sequencer.Swing);
-                drumFreeRunStep = next;
-                Drums.TriggerStep(next);
-            }
         }
     }
 }

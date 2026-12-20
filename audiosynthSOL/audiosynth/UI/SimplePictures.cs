@@ -51,6 +51,20 @@ namespace audiosynth
             }
         });
 
+        /// <summary>D60: a music note for the Music switch, two eighth notes on a beam.</summary>
+        public static Bitmap Note(int size) => Draw(size, g =>
+        {
+            var gold = Color.FromArgb(250, 200, 60);
+            using var brush = new SolidBrush(gold);
+            g.FillEllipse(brush, 14, 62, 28, 22);
+            g.FillEllipse(brush, 58, 54, 28, 22);
+            using var pen = new Pen(gold, 7);
+            g.DrawLine(pen, 39, 72, 39, 18);
+            g.DrawLine(pen, 83, 64, 83, 10);
+            using var beam = new Pen(gold, 12);
+            g.DrawLine(beam, 36, 20, 86, 12);
+        });
+
         /// <summary>D51: a dice for 🎲 Surprise, tilted a little, with coloured dots.</summary>
         public static Bitmap Dice(int size) => Draw(size, g =>
         {
