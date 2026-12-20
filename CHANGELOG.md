@@ -5,6 +5,9 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Added
+- **Learning docs:** [LearningSynth.md](LearningSynth.md), a step-by-step course with one lesson per style (listen, try, why, make it yours), a learning tree, a concept map and loop, drum and recipe labs; [docs/guides/high-track.md](docs/guides/high-track.md) explains the HIGH track feature by feature. Specs, the style list, README and ROADMAP link to both and back.
+
 ## [v0.5.1] — HIGH track, ECHO, METAL, ROOM details, Natural drums complete
 
 ### Added
