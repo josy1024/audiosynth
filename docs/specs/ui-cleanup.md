@@ -83,6 +83,25 @@ also save, and a consistent English UI that shows what is off and what happened.
   bar right of SIMPLE / ADVANCED. They **apply** the previous / next style directly (no preview
   step, ↶ undoes it), in the order of the style popup.
 
+### SIMPLE: understand why it grooves (V1 + V2, josy 2026-12-20)
+Goal: a 4-year-old sees what plays, where the beat is and which style is on. Pictures carry the
+meaning; words stay short and English (D26).
+- **D44. Track pictures above the SIMPLE grid** (josy 2026-12-20). A row of big picture buttons
+  picks what the 16 big steps edit: **whale = Bass, big drum = Kick, small drum = Snare,
+  bell = Hat, hands = Clap**, each with its English word underneath. The grid takes the picked
+  track's colour. The four beats are marked **1 · 2 · 3 · 4**, steps 1, 5, 9, 13 stand out.
+  Clicking a step that turns on plays that sound once (listen while you click).
+- **D45. One SIMPLE / ADVANCED button** (josy 2026-12-20). One button switches between the two
+  views and says where it goes; **F2** switches too.
+- **D46. Drawn colour pictures, kits kids know** (josy 2026-12-20). Track, kit and slider pictures
+  are drawn in colour like the style cards (emoji glyphs show only black and white in WinForms).
+  Kit pictures: **Standard = drum, Boom = elephant, Acid = lemon, Soft = teddy, Metal = robot**;
+  the kit name stays small under the picture.
+- **D47. Pictures at the slider ends** (josy 2026-12-20). Tempo **snail ↔ rabbit**, Sound
+  **moon ↔ sun**, Volume **small ↔ big speaker**.
+- **D48. Style card in SIMPLE** (josy 2026-12-20). Next to Play and Kit: the style's drawn
+  picture, its title and the recipe's one-line summary. Click = open the style popup.
+
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug
 - [ ] App starts, fits 1280×752 including the title bar
