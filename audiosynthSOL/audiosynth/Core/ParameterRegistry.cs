@@ -110,6 +110,10 @@ namespace audiosynth.Core
         public const string ChordsVolume = "mixer.chordsVolume";
         public const string ChorusMix = "fx.chorus.mix";
         public const string ReverbAmount = "fx.reverb.amount";
+        /// <summary>ROOM details (D37).</summary>
+        public const string ReverbSize = "fx.reverb.size";
+        public const string ReverbDecay = "fx.reverb.decay";
+        public const string ReverbPredelay = "fx.reverb.predelay";
         public const string DelayAmount = "fx.delay.amount";
         /// <summary>METAL knob 0-100 (D36) and the FM ratio from the style.</summary>
         public const string BassMetal = "bass.fm.amount";
@@ -131,6 +135,9 @@ namespace audiosynth.Core
             .Register(new(ChordsVolume, 0, 100, 45, "%", "Akkorde laut", "Chords volume", Capability.Chords))
             .Register(new(ChorusMix, 0, 100, 50, "%", "Breiter Klang", "Chorus mix", Capability.Chorus))
             .Register(new(ReverbAmount, 0, 100, 0, "%", "Raum", "Reverb amount", Capability.Reverb))
+            .Register(new(ReverbSize, 0, 100, 50, "%", "Raumgröße", "Room size", Capability.Reverb))
+            .Register(new(ReverbDecay, 0, 100, 50, "%", "Nachhall", "Room decay", Capability.Reverb))
+            .Register(new(ReverbPredelay, 0, 100, 0, "ms", "Vorverzögerung", "Room pre-delay", Capability.Reverb))
             .Register(new(BassMetal, 0, 100, 0, "%", "Metall", "FM metal amount", Capability.FmMetal))
             .Register(new(BassMetalRatio, 0.5, 12, 3.5, "x", "Metall-Farbe", "FM ratio", Capability.FmMetal))
             .Register(new(DelayAmount, 0, 100, 0, "%", "Echo", "Echo amount", Capability.Delay))
