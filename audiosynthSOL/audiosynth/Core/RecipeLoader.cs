@@ -35,6 +35,10 @@ namespace audiosynth.Core
             ["chromatic"] = new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 },
         };
 
+        /// <summary>The scale's steps in semitones from the root (minor when unknown); used by 🎲 (D51).</summary>
+        public static IReadOnlyList<int> ScaleDegrees(string? scale) =>
+            scale != null && Scales.TryGetValue(scale, out var degrees) ? degrees : Scales["minor"];
+
         public static RecipeLoadResult LoadFile(string path) =>
             Load(File.ReadAllText(path), Path.GetFileName(path));
 
@@ -89,6 +93,7 @@ namespace audiosynth.Core
                 var fx = ParseFx(root, warnings);
                 var mixer = ParseMixer(root, warnings);
                 var requires = ParseRequires(root, errors);
+                BackdropSpec.Parse(root, warnings); // D53: an unknown value warns, the style still loads
                 // D22: own recipes may carry the complete sound; read by RecipeImport.FullState.
                 if (root.TryGetProperty("state", out var fullState) && fullState.ValueKind != JsonValueKind.Object)
                     warnings.Add("state: not an object, ignored (only the recipe part is used)");
