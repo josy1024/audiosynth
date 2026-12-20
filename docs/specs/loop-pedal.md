@@ -200,7 +200,7 @@ public sealed class LoopSlot              // A, B (later C, D)
 - [ ] Preset format v4 with `Slots`, loading v1–v3 presets
 - [ ] `ISequencerVoice`; sequencer drives BASS and HIGH lanes
 - [ ] `VoxVoice` (formant bank, vowel morph, vibrato, breath, chorus) with tests for formant frequencies per vowel and no clipping with 3 harmony voices
-- [ ] `HARMONY` (Q3), lane switch, Vox knobs, HIGH `LoopRecorder`
+- [x] `HARMONY` (Q3 → D38), lane switch, Vox knobs, HIGH `LoopRecorder` (D19, D26, D39)
 - [ ] Presets save HIGH lane and Vox settings
 
 ## Verification / Acceptance Criteria

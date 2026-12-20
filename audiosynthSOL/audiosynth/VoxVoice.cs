@@ -70,7 +70,7 @@ namespace audiosynth
         private float vibratoRatio = 1f;
         private uint noiseSeed = 22222;
 
-        /// <summary>Output level 0-1 (no knob yet, D26 brings VOX VOL).</summary>
+        /// <summary>Output level 0-1 (VOX VOL in the mixer, D26).</summary>
         public float Volume { get; set; } = 0.5f;
 
         public VoxVoice(int sampleRate = 44100)
@@ -156,6 +156,34 @@ namespace audiosynth
             }
             controlCounter = 0;
             gateRemaining = Math.Max(1, (long)(Math.Clamp(s.Gate, 0.05f, 1f) * stepSamples));
+        }
+
+        /// <summary>Audio thread: a key played live on the HIGH track (D19); held until <see cref="LiveNoteOff"/>.
+        /// Harmony voices follow the settings, like the line.</summary>
+        public void LiveNoteOn(double hz, float velocityLevel = 0.9f)
+        {
+            var set = Settings;
+            ApplyEnvelope(set);
+            var intervals = Intervals(set.Harmony, set.MajorThird);
+            float level = Math.Clamp(velocityLevel, 0f, 1f) / MathF.Sqrt(intervals.Length);
+            for (int i = 0; i < MaxNotes; i++)
+            {
+                if (i < intervals.Length)
+                {
+                    baseHz[i] = Math.Clamp(hz * Math.Pow(2.0, intervals[i] / 12.0), 20.0, sampleRate * 0.45);
+                    velocity[i] = level;
+                    envs[i].Trigger();
+                }
+                else envs[i].Release();
+            }
+            controlCounter = 0;
+            gateRemaining = 0; // no gate: the key decides
+        }
+
+        /// <summary>All live keys are up.</summary>
+        public void LiveNoteOff()
+        {
+            foreach (var e in envs) e.Release();
         }
 
         /// <summary>Sequencer stopped: let the notes ring out.</summary>

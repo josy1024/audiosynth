@@ -42,6 +42,16 @@ namespace audiosynth
 
         /// <summary>Note loop on the BASS lane (v0.3.1).</summary>
         public NoteLoopRecorder BassLoop { get; }
+        /// <summary>HIGH loop (D39): live notes on the HIGH track into the HIGH line.</summary>
+        public HighLoopRecorder HighLoop { get; }
+        private volatile bool liveToHigh;
+        private readonly List<(int id, double freq)> liveHighNotes = new();
+        /// <summary>HIGH track selected (D19): live keys play the Vox voice and feed the HIGH loop.</summary>
+        public bool LiveToHigh
+        {
+            get => liveToHigh;
+            set => liveToHigh = value;
+        }
 
         /// <summary>Mic loop A and B, one per pattern (v0.3.2).</summary>
         public MicLoop MicLoopA { get; private set; }
@@ -121,6 +131,7 @@ namespace audiosynth
             High = new VoxVoice(sampleRate);
             Noise = new Core.NoiseLane(sampleRate);
             BassLoop = new NoteLoopRecorder(Sequencer);
+            HighLoop = new HighLoopRecorder(Sequencer, High);
 
             // 4 bars at the slowest tempo (60 BPM = 16 s)
             int maxMicSamples = (int)(MicLoop.MaxBars * 16 * (60.0 / (StepSequencer.MinBpm * 4.0)) * sampleRate) + 16;
@@ -140,6 +151,7 @@ namespace audiosynth
             {
                 Chords.TriggerProgressionChord(Sequencer.BaseRootFrequency, Sequencer.TranspositionSemitones, barIndex);
                 BassLoop.OnBarStarted();
+                HighLoop.OnBarStarted();
                 MicLoopA.OnBarStarted();
                 MicLoopB.OnBarStarted();
             };
@@ -168,7 +180,12 @@ namespace audiosynth
         {
             while (loopCommands.TryDequeue(out var command))
             {
-                LoopStateMachine loop = command.Target == LoopTarget.MicLoop ? CurrentMicLoop : BassLoop;
+                LoopStateMachine loop = command.Target switch
+                {
+                    LoopTarget.MicLoop => CurrentMicLoop,
+                    LoopTarget.HighLoop => HighLoop,
+                    _ => BassLoop,
+                };
                 if (loop is MicLoop mic && command.Kind == LoopCommandKind.Toggle && mic.State == LoopState.Empty)
                     mic.RequestedBars = command.MicBars;
                 switch (command.Kind)
@@ -182,6 +199,13 @@ namespace audiosynth
             while (noteCommands.TryDequeue(out var command))
             {
                 int id = (int)command.Source;
+                // HIGH track (D19): keys play the Vox voice; a key that started on HIGH also ends there.
+                if ((command.Action == NoteAction.NoteOn && liveToHigh)
+                    || (command.Action == NoteAction.NoteOff && liveHighNotes.Exists(n => n.id == id)))
+                {
+                    HandleHighNote(command, id);
+                    continue;
+                }
                 switch (command.Action)
                 {
                     case NoteAction.NoteOn:
@@ -223,6 +247,27 @@ namespace audiosynth
 
             // Live priority (loop pedal D13): while a key is down the sequencer leaves the bass voice alone
             Sequencer.LiveNoteHeld = liveNotes.Count > 0;
+        }
+
+        private void HandleHighNote(NoteCommand command, int id)
+        {
+            if (command.Action == NoteAction.NoteOn)
+            {
+                liveHighNotes.RemoveAll(n => n.id == id);
+                liveHighNotes.Add((id, command.Frequency));
+                High.LiveNoteOn(command.Frequency);
+                HighLoop.NoteOn(id, command.Frequency, sampleClock);
+                return;
+            }
+            int index = liveHighNotes.FindIndex(n => n.id == id);
+            if (index >= 0)
+            {
+                bool wasSounding = index == liveHighNotes.Count - 1;
+                liveHighNotes.RemoveAt(index);
+                if (liveHighNotes.Count == 0) High.LiveNoteOff();
+                else if (wasSounding) High.LiveNoteOn(liveHighNotes[^1].freq); // back to the key still held
+            }
+            HighLoop.NoteOff(id, sampleClock, (long)(command.ReleaseDelayMs * 0.001 * sampleRate));
         }
 
         /// <summary>One output sample from the summed layers: -6 dB headroom, master volume, tanh soft limiter.</summary>

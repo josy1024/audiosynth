@@ -61,6 +61,7 @@ namespace audiosynth
                 synthEngine.Drums.SetStep(selectedDrumInst, index, dir > 0);
                 MarkDrumPatternCustom();
             }
+            else if (isHighTrack) NudgeHighStep(index, dir); // D19
             else
             {
                 var seq = synthEngine.Sequencer;

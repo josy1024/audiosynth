@@ -292,6 +292,7 @@ namespace audiosynth
             if (target == LoopTarget.MicLoop && kind == LoopCommandKind.Toggle && !EnsureMicInput())
                 return; // the status bar says why
 
+            if (target == LoopTarget.BassLoop && isHighTrack) target = LoopTarget.HighLoop; // loop 1 follows the track (D39)
             lastUndoIsDrumLane = false;
             if (kind == LoopCommandKind.Toggle)
             {
@@ -310,7 +311,9 @@ namespace audiosynth
             if (kind == LoopCommandKind.Clear)
             {
                 lastLoopTarget = target;
-                lblStatusBar.Text = target == LoopTarget.BassLoop
+                lblStatusBar.Text = target == LoopTarget.HighLoop
+                    ? "HIGH loop cleared — Ctrl+Z / ↶ brings it back."
+                    : target == LoopTarget.BassLoop
                     ? "Note loop cleared (pattern emptied) — Ctrl+Z / ↶ brings it back."
                     : "Mic loop cleared — Ctrl+Z / ↶ brings it back.";
             }
@@ -422,7 +425,8 @@ namespace audiosynth
             var box = synthEngine.Groovebox;
             bool blink = (Environment.TickCount64 / 250) % 2 == 0;
 
-            var bassState = box.BassLoop.State;
+            var bassState = isHighTrack ? box.HighLoop.State : box.BassLoop.State; // loop 1 follows the track (D39)
+            if (isHighTrack && box.HighLoop.IsRecording) UpdateAllStepButtons(); // recorded notes appear as you play
             var micLoop = box.CurrentMicLoop;
             var micState = micLoop.State;
             string slot = synthEngine.Sequencer.CurrentPatternChoice == SequencerPatternChoice.PatternA ? "A" : "B";

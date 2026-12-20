@@ -6,6 +6,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ## [Unreleased]
 
 ### Added
+- **HIGH track (loop-pedal D19, D26, D38, D39):** the track switch reads BASS | HIGH | DRUMS. With HIGH selected, the step buttons and lanes edit the HIGH line (NOTE click = on/off, right-click = next note, drag = ±1 semitone; GATE, ACCENT, OCT), the keys play the Vox voice live, and loop 1 records a HIGH loop over the bass. Box 1 becomes "1. HIGH Vox" with VOWEL, VIBRATO, BRIGHTNESS, ATTACK, RELEASE and HARMONY (Unison / +3rd / +5th / Triad). VOX VOL joins the mixer. All saved with the sound, undoable.
 - **METAL (D36):** an FM metal tone on the bass, knob next to ECHO. 0 = today's bass, more = a ringing, bell-like strike that settles. Robot and Fireworks set it with their own colour (FM ratio); other styles turn it off. Right-click = off; saved, undoable.
 - **ROOM details (D37):** rest the mouse on ROOM for half a second (Advanced) and a small panel opens with SIZE, DECAY, MIX and PRE-DLY; it closes when the mouse leaves. MIX is the ROOM knob itself. Styles set the size from their reverb; saved, undoable. At the defaults the room sounds exactly as before.
 - **ECHO (D35):** a tempo-synced echo on bass, HIGH and chords behind one knob in the FX box (new row under the chord progression). More = louder and more repeats, bouncing left/right; the style sets the length (e.g. 3/16) and it follows the tempo. Right-click = off; saved with the sound and the session, undoable. The six delay styles no longer use the pattern-echo fallback.

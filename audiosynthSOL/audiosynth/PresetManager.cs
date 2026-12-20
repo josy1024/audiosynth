@@ -108,6 +108,9 @@ namespace audiosynth
         public bool NaturalBypassed { get; set; } = false;
         /// <summary>HIGH Vox line and sound (D25); null (older presets, no HIGH) = silent.</summary>
         public Core.HighVoxPreset? HighVox { get; set; }
+        /// <summary>VOX VOL in the mixer (D26); 50 = the level before the knob.</summary>
+        public float VoxVolume { get; set; } = 50f;
+        public bool VoxBypassed { get; set; } = false;
 
         // FX & Chords
         public bool ChorusEnabled { get; set; } = false;
