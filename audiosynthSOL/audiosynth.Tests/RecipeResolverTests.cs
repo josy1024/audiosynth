@@ -80,11 +80,23 @@ public class RecipeResolverTests
     }
 
     [Fact]
-    public void NoiseRainBecomesDeterministicHatGhosts()
+    public void NoiseIsNativePhase22()
     {
         var recipe = Load("regen-auf-blechdach");
-        var a = RecipeResolver.Resolve(recipe);
-        var b = RecipeResolver.Resolve(recipe);
+        var resolved = RecipeResolver.Resolve(recipe);
+        Assert.DoesNotContain(resolved.Substitutions, s => s.Capability == "noise");
+        Assert.True(resolved.Effective.Lanes!.Noise!.Enabled);
+        Assert.Equal("rain", resolved.Effective.Lanes.Noise.Type);
+    }
+
+    [Fact]
+    public void NoiseRainFallbackStaysDeterministicWithoutCapability()
+    {
+        var recipe = Load("regen-auf-blechdach");
+        var caps = new HashSet<string>(AppCapabilities.WireNames);
+        caps.Remove("noise");
+        var a = RecipeResolver.Resolve(recipe, caps);
+        var b = RecipeResolver.Resolve(recipe, caps);
         Assert.Contains(a.Substitutions, s => s.Rule == "rain-hat-ghosts");
         Assert.Equal(a.Effective.Lanes!.Drums!.Hat, b.Effective.Lanes!.Drums!.Hat);
         Assert.False(a.Effective.Lanes.Noise!.Enabled);

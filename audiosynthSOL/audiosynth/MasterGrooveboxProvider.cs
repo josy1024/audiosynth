@@ -30,6 +30,8 @@ namespace audiosynth
         public PolyChordSynth Chords { get; }
         /// <summary>HIGH Vox voice and its 16-step line (D25), played by the sequencer clock.</summary>
         public VoxVoice High { get; }
+        /// <summary>Noise lane (Phase 2.2, D29): rain/wind/air/metal bed, amount 0 = exact silence.</summary>
+        public Core.NoiseLane Noise { get; }
 
         /// <summary>Note loop on the BASS lane (v0.3.1).</summary>
         public NoteLoopRecorder BassLoop { get; }
@@ -110,6 +112,7 @@ namespace audiosynth
             drumRoomL = new Core.Reverb(sampleRate, channel: 0); drumRoomR = new Core.Reverb(sampleRate, channel: 1);
             Chords = new PolyChordSynth(sampleRate) { IsEnabled = false };
             High = new VoxVoice(sampleRate);
+            Noise = new Core.NoiseLane(sampleRate);
             BassLoop = new NoteLoopRecorder(Sequencer);
 
             // 4 bars at the slowest tempo (60 BPM = 16 s)
@@ -306,6 +309,10 @@ namespace audiosynth
                 // ECHO (D35) on the melodic parts; at 0 the sum passes untouched.
                 float melodicL = leftBass + leftHigh + chordSample, melodicR = rightBass + rightHigh + chordSample;
                 Echo.Process(ref melodicL, ref melodicR);
+                // Noise bed (D29): gated by the transport (sequencer or free-running
+                // drums), faded on Stop; into the ROOM reverb and master/mute below,
+                // so kids ceiling and MASTER mute cover it like everything else.
+                Noise.Process(out float noiseL, out float noiseR, running || Drums.IsEnabled);
 
                 // Drum room send (D28): short room around the drums only,
                 // independent of the ROOM knob on the whole mix.
@@ -337,8 +344,8 @@ namespace audiosynth
                 // Mute sits at the master stage, so bass, HIGH, drums, chords, mic loops and
                 // reverb tails all go silent; scope/spectrum tap this output and show the silence.
                 float effectiveMaster = EffectiveMasterVolume(MasterVolume, muteGain <= 0f) * muteGain;
-                buffer[offset + (i * 2)] = MixBus(ReverbL.Process(melodicL + drumL + drumRoomWetL + micSample), effectiveMaster);
-                buffer[offset + (i * 2) + 1] = MixBus(ReverbR.Process(melodicR + drumR + drumRoomWetR + micSample), effectiveMaster);
+                buffer[offset + (i * 2)] = MixBus(ReverbL.Process(melodicL + drumL + drumRoomWetL + micSample + noiseL), effectiveMaster);
+                buffer[offset + (i * 2) + 1] = MixBus(ReverbR.Process(melodicR + drumR + drumRoomWetR + micSample + noiseR), effectiveMaster);
             }
 
             monitor?.Write(monitorBlock.AsSpan(0, frames));
