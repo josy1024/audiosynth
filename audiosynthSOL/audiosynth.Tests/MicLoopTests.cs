@@ -241,10 +241,10 @@ public class MicLevelTests
     [Fact]
     public void Meter_uses_a_dB_scale_so_quiet_mics_still_show()
     {
-        Assert.Equal(0f, KeyPlayerForm.MeterFraction(0f));
-        Assert.Equal(1f, KeyPlayerForm.MeterFraction(1f), 3);
-        Assert.Equal(0.5f, KeyPlayerForm.MeterFraction(0.0316f), 2); // −60 dB … 0: −30 dBFS in the middle
-        Assert.True(KeyPlayerForm.MeterFraction(0.05f) > 0.55f);    // −26 dBFS fills more than half
+        Assert.Equal(0f, Core.LoopPanel.MeterFraction(0f));
+        Assert.Equal(1f, Core.LoopPanel.MeterFraction(1f), 3);
+        Assert.Equal(0.5f, Core.LoopPanel.MeterFraction(0.0316f), 2); // −60 dB … 0: −30 dBFS in the middle
+        Assert.True(Core.LoopPanel.MeterFraction(0.05f) > 0.55f);    // −26 dBFS fills more than half
     }
 
     [Fact]
