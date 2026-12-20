@@ -246,6 +246,37 @@ namespace audiosynth
         private double glideLog2Step;
         private int glideSamplesLeft;
 
+        // METAL (D36): an FM layer on the bass. A sine carrier at the note, phase-modulated by a
+        // sine at Ratio x the note; the modulation starts strong on each note and settles
+        // (a metallic strike). At 0 nothing is computed, so today's bass is unchanged.
+        public const double MetalDefaultRatio = 3.5;
+        private const double MetalMaxIndex = 6.0;
+        private const double MetalStrikeSeconds = 0.12;
+        private float metalAmount;
+        private double metalRatio = MetalDefaultRatio;
+        private double fmCarrierPhase, fmModPhase;
+        private float fmStrike;
+        private float fmStrikeDecay = 0.9998f;
+
+        /// <summary>METAL knob 0-1 (D36): blend from the bass oscillator to the FM tone.</summary>
+        public float MetalAmount { get => metalAmount; set => metalAmount = Math.Clamp(value, 0f, 1f); }
+
+        /// <summary>Modulator / carrier ratio; non-whole ratios (3.5, 2.99) sound bell- and metal-like.</summary>
+        public double MetalRatio { get => metalRatio; set => metalRatio = double.IsFinite(value) ? Math.Clamp(value, 0.5, 12.0) : MetalDefaultRatio; }
+
+        private float MixMetal(float raw, float metal)
+        {
+            double f = oscillator.Frequency;
+            fmModPhase += f * metalRatio / sampleRate;
+            fmModPhase -= Math.Floor(fmModPhase);
+            fmCarrierPhase += f / sampleRate;
+            fmCarrierPhase -= Math.Floor(fmCarrierPhase);
+            double index = MetalMaxIndex * metal * (0.3 + 0.7 * fmStrike);
+            float fm = (float)Math.Sin(2 * Math.PI * fmCarrierPhase + index * Math.Sin(2 * Math.PI * fmModPhase));
+            fmStrike *= fmStrikeDecay;
+            return raw * (1f - metal) + fm * metal * 0.9f;
+        }
+
         public MonoBassVoice(int sampleRate = 44100)
         {
             WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 1);
@@ -267,6 +298,7 @@ namespace audiosynth
             ampAdsr = new ADSR(sampleRate, attackTime: 0.002f, decayTime: 0.35f, sustainLevel: 0.45f, releaseTime: 0.12f, startActive: false);
             filterDecayKnob = filterAdsr.DecayTime;
             this.sampleRate = sampleRate;
+            fmStrikeDecay = (float)Math.Exp(-1.0 / (MetalStrikeSeconds * sampleRate));
             accentSweepDecay = Math.Exp(-1.0 / (AccentSweepTimeSeconds * sampleRate));
         }
 
@@ -279,6 +311,7 @@ namespace audiosynth
         {
             glideSamplesLeft = 0;
             oscillator.Frequency = freq;
+            fmStrike = 1f; // METAL strike (D36)
 
             accentActive = accent && !AccentBypassed;
             if (accentActive) accentSweep = Math.Min(accentSweep + AccentSweepStep, AccentSweepMax);
@@ -359,6 +392,8 @@ namespace audiosynth
                 }
 
                 float rawSample = oscillator.GetNextSample();
+                float metal = metalAmount;
+                if (metal > 0f) rawSample = MixMetal(rawSample, metal);
                 if (driveAmount > 0f)
                 {
                     // Drive: gain 1 → 8 into tanh, normalised so it adds colour more than level

@@ -121,6 +121,10 @@ namespace audiosynth
         public bool EchoBypassed { get; set; } = false;
         /// <summary>Echo time in sixteenths, set by the style (3 = 3/16).</summary>
         public double EchoSixteenths { get; set; } = 3;
+        /// <summary>METAL 0-100 (D36); 0 in presets from before it. Ratio from the style.</summary>
+        public float MetalAmount { get; set; } = 0f;
+        public bool MetalBypassed { get; set; } = false;
+        public double MetalRatio { get; set; } = 3.5;
         /// <summary>Noise lane amount 0-100 (Phase 2.2, D29); 0 in older presets.</summary>
         public float NoiseAmount { get; set; } = 0f;
         public bool NoiseBypassed { get; set; } = false;
@@ -442,6 +446,8 @@ namespace audiosynth
             p.ChorusWet = Clamp(p.ChorusWet, 0f, 100f, 50f);
             p.ReverbAmount = Clamp(p.ReverbAmount, 0f, 100f, 0f);
             p.EchoAmount = Clamp(p.EchoAmount, 0f, 100f, 0f);
+            p.MetalAmount = Clamp(p.MetalAmount, 0f, 100f, 0f);
+            p.MetalRatio = double.IsFinite(p.MetalRatio) ? Math.Clamp(p.MetalRatio, 0.5, 12) : 3.5;
             p.EchoSixteenths = double.IsFinite(p.EchoSixteenths) ? Math.Clamp(p.EchoSixteenths, 0.5, 8) : 3;
             p.NoiseAmount = Clamp(p.NoiseAmount, 0f, 100f, 0f);
             p.NoiseType = Core.NoiseLane.TryParseType(p.NoiseType, out var noiseType)

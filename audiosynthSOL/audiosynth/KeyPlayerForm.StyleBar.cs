@@ -352,6 +352,8 @@ namespace audiosynth
                 ["fx.reverb.amount"] = knobRoom.IsBypassed ? 0 : knobRoom.Value,
                 ["fx.delay.amount"] = knobEcho.IsBypassed ? 0 : knobEcho.Value,
                 ["fx.delay.time"] = synthEngine.EchoSixteenths,
+                ["bass.fm.amount"] = knobMetal.IsBypassed ? 0 : knobMetal.Value,
+                ["bass.fm.ratio"] = synthEngine.BassVoice.MetalRatio,
                 ["fx.noise.amount"] = knobNoise.IsBypassed ? 0 : knobNoise.Value,
                 ["fx.noise.type"] = (double)noiseType,
                 ["fx.noise.filterHz"] = noiseFilterHz,

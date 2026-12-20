@@ -57,7 +57,7 @@ Stufe 2: HIGH-Spur stumm, Chords-Pad an bei −22 dB. Spur bleibt im Rezept
 und in der Session erhalten, damit sie später aufwacht.
 Kids-Text: „Die Sing-Stimme übt noch, die Töne plingen erst einmal.“
 
-### fmMetal → approx
+### fmMetal → native (METAL, D36); approx only without METAL
 Waveform Square, Resonanz +0,15 (max. 0,95), Drive +0,2, Cutoff ×1,4,
 Decay ×0,7. Klingt blechern-hart statt echt metallisch.
 Kids-Text: „Eisen machen wir vorerst mit eckigen Tönen und viel Quietschen.“

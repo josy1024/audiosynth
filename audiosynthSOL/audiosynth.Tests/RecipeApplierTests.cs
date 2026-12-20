@@ -94,8 +94,9 @@ public class RecipeApplierTests
         var (_, _, applier) = Rig();
         var recipe = Load("robot-iron");
         var plan = applier.Plan(RecipeResolver.Resolve(recipe));
-        // resonance 0.82 + 0.15 fallback = 0.97 -> clamped in resolver to 0.95 -> Q 0.5+0.95*13.5
-        Assert.Equal(0.5 + 0.95 * 13.5, plan.ParameterChanges["bass.filter.resonance"], 3);
+        // resonance 0.82 (METAL is native since D36, no fallback boost) -> Q 0.5+0.82*13.5
+        Assert.Equal(0.5 + 0.82 * 13.5, plan.ParameterChanges["bass.filter.resonance"], 3);
+        Assert.Equal(72, plan.ParameterChanges["bass.fm.amount"], 3);
         Assert.True(plan.ParameterChanges["bass.drive"] <= 100);
 
         var fast = recipe with { Music = recipe.Music! with { Bpm = 240 } };

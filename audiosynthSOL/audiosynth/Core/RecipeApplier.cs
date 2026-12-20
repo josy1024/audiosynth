@@ -69,6 +69,16 @@ namespace audiosynth.Core
             if (bass?.Resonance is { } res) Set("bass.filter.resonance", 0.5 + res * 13.5, 0.5, 14, "Resonance Q");
             if (bass?.Drive is { } drive) Set("bass.drive", drive * 100, 0, 100, "Drive %");
             if (bass?.AccentAmount is { } accent) Set("bass.accent", accent * 100, 0, 100, "Accent %");
+            // METAL (D36): a bass with FM sets the knob and the ratio; a bass without FM turns METAL off.
+            if (bass != null)
+            {
+                if (bass.Fm is { } fm)
+                {
+                    changes["bass.fm.amount"] = Math.Max(0, Math.Min(100, (fm.Amount ?? 0.5) * 100));
+                    changes["bass.fm.ratio"] = Math.Max(0.5, Math.Min(12, fm.Ratio ?? MonoBassVoice.MetalDefaultRatio));
+                }
+                else changes["bass.fm.amount"] = 0;
+            }
             if (bass?.SlideMs is { } slide) Set("bass.slideMs", slide, 10, 200, "Slide ms");
 
             double DbToPercent(double db) => Math.Min(100, Math.Pow(10, db / 20.0) * 100);
