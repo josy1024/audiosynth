@@ -6,7 +6,7 @@
 
 ## Phases at a glance (for Claude + Muse)
 * Phase 1 Sound Recipes: DONE in code (P1.0-P1.8), kids test open
-* Phase 2 Sound enablers: ~~reverb~~ ROOM done (#65), noise (6 recipes, still fallback), delay (6, still fallback), HIGH Vox (voice done, #71; controls next), FM metal (2, still fallback), **natural drums** (one "Natural" knob, 0 = today's sound, D28: Feel/filter/808/stereo/sidechain done, detail slices open)
+* Phase 2 Sound enablers: ~~reverb~~ ROOM done (#65), ~~noise~~ NOISE lane done (6 recipes), delay (6, still fallback), HIGH Vox (voice done, #71; controls next), FM metal (2, still fallback), **natural drums** (one "Natural" knob, 0 = today's sound, D28: Feel/filter/808/stereo/sidechain done, detail slices open)
 * Phase 3 Loops+: more mic loops, save/load loop audio, mix WAV export (#55, #56)
 * Phase 4 GUI finish: ~~BPM to MASTER~~ done (#63), ~~scope/spectrum normalize~~ done (#54), transport, dark, 150%, UI leftovers (recent sounds, shorter footer help, debug log file)
 * ~~Bug first: audio output headset (#52)~~ fixed in #59
@@ -15,7 +15,7 @@
 
 ## Phases in detail (grilled)
 * Phase 1 DONE: Q1 note offsets, Q2 three sources own>downloaded>bundled, Q3 style popup D18 no scroll, Q4 German first, Q5 open JSON external, Q6 MCP later, D15 creativity/AI maybe unnecessary, D17 master preserved, D19 preview immediate/history, D20 number suffix/clipboard choice/smaller cards, D21 drum kits
-* Phase 2: reverb 12/12 done (#65: ROOM knob, stereo, saved, undo; hover details size/decay/mix/predelay still open), noise 6, delay 6, HIGH Vox 4, FM metal 2; each removes fallback, resolver test. Natural drums (D28): per-hit velocity variation (#68), Feel, real filters, 808 hat, stereo + room, drum bus + sidechain done behind one "Natural" amount, 0 = today's sound (D21 golden tests stay); still open: velocity/accent/ghosts per step, pitch/decay variation, click-free re-trigger, snare/kick/clap detail
+* Phase 2: reverb 12/12 done (#65: ROOM knob, stereo, saved, undo; hover details size/decay/mix/predelay still open), noise 6 done (NOISE knob + Rain/Wind/Air/Metal type button, deterministic, transport-gated), delay 6, HIGH Vox 4, FM metal 2; each removes fallback, resolver test. Natural drums (D28): per-hit velocity variation (#68), Feel, real filters, 808 hat, stereo + room, drum bus + sidechain done behind one "Natural" amount, 0 = today's sound (D21 golden tests stay); still open: velocity/accent/ghosts per step, pitch/decay variation, click-free re-trigger, snare/kick/clap detail
 * Phase 3: more mic loops, save/load loop audio, mix WAV export #55 #56
 * Phase 4: BPM to MASTER done (#63, next to MASTER in the mixer row), scope/spectrum normalize done (#54), MASTER right-click mute done, GUI split/transport/dark/150%; UI cleanup D22-D27 done (#45-#48), left: recent sounds, shorter footer help (the `?` dialog has it), debug log file
 * Phase 5 optional: text AI, voice push-to-talk, MCP read/propose, only if playing alone not fun
@@ -106,7 +106,7 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
 - [ ] **Sound enablers by recipe impact** (each removes a fallback, with a resolver test):
   - [x] One-knob reverb, 12/12 recipes: **ROOM** next to CHORUS WET, stereo, saved with the sound, part of undo *(D29, #65)*
   - [ ] ROOM hover details in Advanced: size, decay, mix, pre-delay *(D29)*
-  - [ ] Noise lane, 6 recipes: type + amount *(D29)*
+  - [x] Noise lane, 6 recipes: NOISE knob + type button Rain/Wind/Air/Metal, recipe filter/movement/volume honoured, deterministic, transport-gated, saved/undo *(D29)*
   - [ ] Delay, 6 recipes: ECHO knob, tempo-synced *(D29)*
   - [x] HIGH Vox voice, 4 recipes: the four styles play their HIGH line with the Vox voice (formants, vibrato, harmony), saved and undoable *(loop-pedal D25, #71)*
   - [ ] HIGH next slices: `BASS | HIGH | DRUMS` track switch with step editing and live playing (D19), box 1 shows the Vox knobs + VOX VOL in the mixer (D26), HIGH loop recording and slots (v0.5.1); harmony choices (spec Q3) still open

@@ -590,6 +590,7 @@ namespace audiosynth
             RefreshDrumKitUi();
             ApplyNatural();
             ApplyRoom();
+            ApplyNoise(); // fresh engine inherits knob + type (Reset Audio)
             knobDrumMasterVol_ValueChanged(null, EventArgs.Empty);
             knobKickVol_ValueChanged(null, EventArgs.Empty);
             knobSnareVol_ValueChanged(null, EventArgs.Empty);
@@ -701,6 +702,11 @@ namespace audiosynth
                 case "bass.accent": synthEngine.BassVoice.AccentAmount = (float)(value / 100.0); knobAccent.Value = (float)value; break;
                 case "bass.slideMs": synthEngine.BassVoice.SlideTimeMs = (float)value; knobSlide.Value = (float)value; break;
                 case "fx.reverb.amount": if (value > 0) knobRoom.IsBypassed = false; knobRoom.Value = (float)value; ApplyRoom(); break;
+                case "fx.noise.amount": if (value > 0) knobNoise.IsBypassed = false; knobNoise.Value = (float)value; ApplyNoise(); break;
+                case "fx.noise.type": SetNoiseType((Core.NoiseType)Math.Clamp((int)Math.Round(value), 0, 3)); break;
+                case "fx.noise.filterHz": noiseFilterHz = value; ApplyNoise(); break;
+                case "fx.noise.movement": noiseMovement = value; ApplyNoise(); break;
+                case "fx.noise.volumeDb": noiseVolumeDb = value; ApplyNoise(); break;
                 case "fx.chorus.mix": synthEngine.Chorus.IsEnabled = value > 0; synthEngine.Chorus.WetMix = (float)(value / 100.0); break;
                 case "mixer.bassVolume": knobSeqVol.Value = (float)value; break;
                 case "mixer.drumsVolume": knobDrumMasterVol.Value = (float)value; break;
@@ -1062,6 +1068,12 @@ namespace audiosynth
                 ChorusWetBypassed = knobChorusDepth.IsBypassed,
                 ReverbAmount = knobRoom.Value,
                 ReverbBypassed = knobRoom.IsBypassed,
+                NoiseAmount = knobNoise.Value,
+                NoiseBypassed = knobNoise.IsBypassed,
+                NoiseType = Core.NoiseLane.TypeName(noiseType),
+                NoiseFilterHz = (float)noiseFilterHz,
+                NoiseMovement = (float)noiseMovement,
+                NoiseVolumeDb = (float)noiseVolumeDb,
                 ChordsEnabled = !knobChordVol.IsBypassed,
                 ChordProgression = (int)synthEngine.Chords.Progression,
                 ChordVolume = (int)MathF.Round(knobChordVol.Value),
@@ -1165,6 +1177,14 @@ namespace audiosynth
                 knobNatural.Value = p.NaturalAmount;
                 knobNatural.IsBypassed = p.NaturalBypassed;
                 ApplyNatural();
+                knobNoise.Value = p.NoiseAmount;
+                knobNoise.IsBypassed = p.NoiseBypassed;
+                noiseType = Core.NoiseLane.TryParseType(p.NoiseType, out var presetNoiseType)
+                    ? presetNoiseType : Core.NoiseType.Wind;
+                noiseFilterHz = p.NoiseFilterHz;
+                noiseMovement = p.NoiseMovement;
+                noiseVolumeDb = p.NoiseVolumeDb;
+                ApplyNoise();
 
                 synthEngine.Chords.IsEnabled = p.ChordsEnabled;
                 if (!p.ChordsEnabled) synthEngine.Chords.ReleaseAll();

@@ -35,6 +35,16 @@ namespace audiosynth.Core
             var subs = new List<Substitution>();
             var eff = recipe;
 
+            // Noise is native since Phase 2.2, but only for the types the lane knows.
+            // An unknown type is named and the lane stays off, never silently mapped.
+            if (eff.Lanes?.Noise?.Enabled == true && !NoiseLane.TryParseType(eff.Lanes.Noise.Type, out _))
+            {
+                subs.Add(new Substitution("noise", ResolveGrade.Reduced, "noise-unknown-type",
+                    "Dieses Wetter kennen wir noch nicht, der Rest spielt.",
+                    $"Noise type '{eff.Lanes.Noise.Type}' is unknown (rain/wind/air/metal); noise lane off, the rest applies."));
+                eff = eff with { Lanes = eff.Lanes with { Noise = eff.Lanes.Noise with { Enabled = false } } };
+            }
+
             // Safety: kids cap and scale lock are hard gates in the apply path (P1.4, D17);
             // the resolver never weakens them and never blocks for a missing sound block.
 
