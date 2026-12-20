@@ -56,18 +56,21 @@ public class RecipeApplierTests : IDisposable
         }
     }
 
-    [Fact]
-    public void KidsRecipeYieldsCeilingEvenWhenManipulated()
+    /// <summary>D43 (josy 2026-12-20, speakers too quiet): no recipe caps MASTER, kids or not.
+    /// The plan carries no ceiling at all, and a recipe's masterDb still never reaches the knob (D17).</summary>
+    [Theory]
+    [InlineData("regenbogen-huepfen")]   // kids, maxMasterDb -12
+    [InlineData("classic-acid")]         // beginner, maxMasterDb -6
+    public void NoRecipeCapsTheMasterVolume(string id)
     {
         var (_, _, applier) = Rig();
-        var kids = Load("regenbogen-huepfen");
-        var manipulated = kids with
+        var recipe = Load(id);
+        var loud = recipe with
         {
-            Safety = kids.Safety! with { MaxMasterDb = 0 },
-            Mixer = (kids.Mixer ?? new RecipeMixer(null, null, null, null, null, null)) with { MasterDb = 6 },
+            Mixer = (recipe.Mixer ?? new RecipeMixer(null, null, null, null, null, null)) with { MasterDb = 6 },
         };
-        var plan = applier.Plan(RecipeResolver.Resolve(manipulated));
-        Assert.Equal(-12, plan.MasterCeilingDb);
+        var plan = applier.Plan(RecipeResolver.Resolve(loud));
+        Assert.Null(typeof(RecipeApplyPlan).GetProperty("MasterCeilingDb"));
         Assert.False(plan.ParameterChanges.ContainsKey("mixer.masterVolume"));
     }
 
@@ -176,6 +179,6 @@ public class RecipeApplierTests : IDisposable
         Assert.True(saved.Success, string.Join("; ", saved.Errors));
         var plan = new RecipeApplier(state, new CommandHistory(state, (_, _) => { }))
             .Plan(RecipeResolver.Resolve(saved.Recipe!));
-        Assert.Null(plan.MasterCeilingDb);
+        Assert.False(plan.ParameterChanges.ContainsKey("mixer.masterVolume"));
     }
 }

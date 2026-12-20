@@ -6,8 +6,8 @@ using Xunit;
 
 namespace audiosynth.Tests;
 
-/// <summary>Kids safety: a kids recipe without safety is blocked, and the kids
-/// master ceiling applies even when kids mode is switched off in the recipe.</summary>
+/// <summary>Kids safety: a kids recipe without safety (kidsMode + scale lock) is blocked.
+/// The kids master ceiling is gone (D43, josy 2026-12-20): see RecipeApplierTests.</summary>
 public class KidsSafetyTests
 {
     private static SoundRecipe Load(string id)
@@ -38,13 +38,4 @@ public class KidsSafetyTests
         Assert.Throws<InvalidOperationException>(() => applier.Apply(resolved));
     }
 
-    /// <summary>from #11</summary>
-    [Fact]
-    public void KidsAudienceGetsCeilingEvenWithoutKidsMode()
-    {
-        var (_, _, applier) = Rig();
-        var r = Load("regenbogen-huepfen");
-        var sneaky = r with { Safety = r.Safety! with { KidsMode = false } };
-        Assert.Equal(-12, applier.Plan(RecipeResolver.Resolve(sneaky)).MasterCeilingDb);
-    }
 }

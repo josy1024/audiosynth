@@ -39,7 +39,7 @@ namespace audiosynth
             var master = knobMasterVol.Value;
             ApplyPreset(sound);
             knobMasterVol.Value = master;
-            ApplyMasterCeiling();
+            ApplyMasterVolume();
         }
 
         private void ApplyPresetJsonKeepMaster(string? json)
@@ -178,7 +178,6 @@ namespace audiosynth
             if (recipeApplier.PreviewActive) RevertPreviewUi();
             var sound = PresetManager.GetFactoryPreset(index);
             SaveHistoryBefore("Open: " + sound.Name);
-            masterCeilingDb = null;
             ApplyFullStateKeepMaster(sound);
             lblStatusBar.Text = $"Opened: {sound.Name}";
             SetSoundName(sound.Name);
