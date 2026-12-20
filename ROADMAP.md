@@ -187,3 +187,5 @@ See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
 - [x] GUI overhaul
 - [x] Rotary knobs
 - [x] Cutoff LFO filter
+
+Quality: descriptions/tooltips for all controls.
