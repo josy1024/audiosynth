@@ -198,6 +198,47 @@ namespace audiosynth
                         Line(24, y, 52, y, Color.White, 3);
                     break;
                 }
+                case "katzen-jazzclub": // D56: a cool cat with sunglasses at a piano in a spotlight
+                {
+                    Sky(Color.FromArgb(45, 25, 70), Color.FromArgb(90, 45, 110));
+                    using (var b = new SolidBrush(Color.FromArgb(70, 255, 235, 160)))         // spotlight cone
+                        g.FillPolygon(b, new[] { new Point(96, 0), new Point(124, 0), new Point(190, 118), new Point(30, 118) });
+                    using (var b = new SolidBrush(Color.FromArgb(25, 25, 30))) g.FillRectangle(b, 22, 70, 120, 40); // piano body
+                    using (var b = new SolidBrush(Color.WhiteSmoke)) g.FillRectangle(b, 26, 74, 112, 12);              // white keys
+                    using (var b = new SolidBrush(Color.FromArgb(25, 25, 30)))
+                        for (var x = 32; x < 136; x += 10) if ((x / 10) % 7 != 2) g.FillRectangle(b, x, 74, 5, 7);    // black keys
+                    var fur = Color.FromArgb(240, 150, 60);
+                    using (var b = new SolidBrush(fur))
+                    {
+                        g.FillPolygon(b, new[] { new Point(146, 30), new Point(152, 8), new Point(162, 26) });         // ears
+                        g.FillPolygon(b, new[] { new Point(176, 26), new Point(186, 8), new Point(192, 30) });
+                        g.FillEllipse(b, 148, 50, 42, 52);                                                              // body
+                    }
+                    Circle(169, 36, 22, fur);                                                                          // head
+                    using (var b = new SolidBrush(Color.FromArgb(20, 20, 25)))                                           // sunglasses
+                    { g.FillEllipse(b, 152, 28, 15, 11); g.FillEllipse(b, 171, 28, 15, 11); }
+                    Line(165, 33, 173, 33, Color.FromArgb(20, 20, 25), 2);
+                    using (var pen = new Pen(Color.FromArgb(90, 40, 20), 2)) g.DrawArc(pen, 162, 40, 14, 9, 20, 140);   // smile
+                    Line(152, 76, 132, 76, fur, 6);                                                                    // paw on the keys
+                    using (var font = new Font("Segoe UI", 15F, FontStyle.Bold))
+                    { g.DrawString("♪", font, Brushes.Gold, 30, 22); g.DrawString("♫", font, Brushes.Gold, 64, 8); }
+                    break;
+                }
+                case "nachtcafe": // D56: a cafe window at night, warm light, a steaming cup
+                {
+                    Sky(Color.FromArgb(18, 24, 52), Color.FromArgb(45, 55, 95));
+                    Circle(196, 20, 10, Color.FromArgb(245, 240, 210));                                               // moon
+                    using (var b = new SolidBrush(Color.FromArgb(70, 50, 40))) g.FillRectangle(b, 18, 22, 150, 96);  // cafe front
+                    using (var b = new SolidBrush(Color.FromArgb(255, 200, 110))) g.FillRectangle(b, 30, 38, 126, 58); // warm window
+                    using (var pen = new Pen(Color.FromArgb(70, 50, 40), 4))
+                    { g.DrawLine(pen, 93, 38, 93, 96); g.DrawLine(pen, 30, 67, 156, 67); }                           // window cross
+                    using (var b = new SolidBrush(Color.FromArgb(180, 40, 50))) g.FillRectangle(b, 22, 24, 142, 10); // awning
+                    using (var b = new SolidBrush(Color.WhiteSmoke)) g.FillRectangle(b, 176, 92, 26, 20);            // cup
+                    using (var pen = new Pen(Color.WhiteSmoke, 3)) g.DrawArc(pen, 198, 96, 10, 10, -90, 180);       // handle
+                    using (var pen = new Pen(Color.FromArgb(200, 230, 230, 240), 2))                                   // steam
+                        foreach (var x in new[] { 182, 190, 198 }) g.DrawBezier(pen, x, 88, x - 5, 80, x + 5, 74, x, 64);
+                    break;
+                }
                 default:
                     Sky(Color.FromArgb(52, 64, 96), Color.FromArgb(90, 110, 150));
                     using (var font = new Font("Segoe UI", 44F, FontStyle.Bold))

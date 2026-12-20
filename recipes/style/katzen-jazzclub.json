@@ -1,0 +1,340 @@
+{
+  "recipeVersion": 1,
+  "id": "katzen-jazzclub",
+  "title": "Katzen-Jazzclub",
+  "intent": {
+    "prompt": "Eine coole Katze spielt Jazz im Club",
+    "language": "de-AT",
+    "audience": "kids",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Gemütlicher Jazz: Der Bass geht spazieren, die Becken machen ding, ding-ga-ding, oben singt die Katze Scat.",
+    "changes": [
+      "92 BPM mit etwas Swing, damit es schaukelt",
+      "Walking Bass: auf jedem Schlag ein Ton, Schritt für Schritt die Tonleiter hinauf",
+      "Weiche 7er-Akkorde im Hintergrund, wie ein Klavier in der Ecke",
+      "Die Hats spielen das Jazz-Becken: ding, ding-ga-ding",
+      "Oben singt die Katze kurz doo-bee"
+    ],
+    "tryNext": [
+      "Swing rauf: jetzt schaukelt es noch mehr",
+      "Eine eigene Scat-Melodie in HIGH setzen",
+      "Langsamer machen: Spätvorstellung im Club"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": true,
+    "maxMasterDb": -12,
+    "scaleLock": true
+  },
+  "music": {
+    "bpm": 92,
+    "swingPercent": 62,
+    "rootMidi": 45,
+    "scale": "minorPentatonic"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.75,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 3,
+          "gate": 0.7
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 5,
+          "gate": 0.7
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.7
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 3,
+          "gate": 0.3
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "high": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 15,
+          "gate": 0.25
+        },
+        {
+          "note": 12,
+          "gate": 0.3
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 10,
+          "gate": 0.3
+        }
+      ]
+    },
+    "drums": {
+      "kit": "sanft",
+      "enabled": true,
+      "kick": [
+        0.6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "hat": [
+        0.6,
+        0,
+        0,
+        0,
+        0.6,
+        0,
+        0,
+        0.6,
+        0.6,
+        0,
+        0,
+        0,
+        0.6,
+        0,
+        0,
+        0.6
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "chords": {
+      "enabled": true,
+      "mode": "deepSeventhPad",
+      "volumeDb": -24
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "triangle",
+      "cutoffHz": 700,
+      "resonance": 0.05,
+      "drive": 0,
+      "subAmount": 0.3,
+      "accentAmount": 0.2,
+      "slideMs": 40,
+      "filterEnvAmount": 0.25,
+      "amp": {
+        "attackMs": 4,
+        "decayMs": 380,
+        "sustain": 0.25,
+        "releaseMs": 140
+      },
+      "filterEnv": {
+        "attackMs": 2,
+        "decayMs": 220,
+        "sustain": 0.2,
+        "releaseMs": 140
+      }
+    },
+    "high": {
+      "waveform": "vox",
+      "cutoffHz": 4200,
+      "resonance": 0.05,
+      "drive": 0,
+      "subAmount": 0,
+      "accentAmount": 0.2,
+      "slideMs": 30,
+      "filterEnvAmount": 0.4,
+      "amp": {
+        "attackMs": 10,
+        "decayMs": 180,
+        "sustain": 0.1,
+        "releaseMs": 200
+      },
+      "filterEnv": {
+        "attackMs": 10,
+        "decayMs": 180,
+        "sustain": 0.2,
+        "releaseMs": 200
+      },
+      "vox": {
+        "vowel": 0.3,
+        "vibrato": 0.3,
+        "brightness": 0.5,
+        "harmony": "unison"
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": false,
+      "mix": 0
+    },
+    "delay": {
+      "enabled": false,
+      "mix": 0,
+      "time": "3/8",
+      "feedback": 0.2
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.22,
+      "size": 0.5
+    }
+  },
+  "mixer": {
+    "bassDb": -9,
+    "drumsDb": -14,
+    "chordsDb": -24,
+    "masterDb": -12
+  },
+  "backdrop": {
+    "kind": "dots",
+    "colors": [
+      "#ffe8a0",
+      "#ffb3d9"
+    ],
+    "count": 14,
+    "direction": 270,
+    "speed": 0.04,
+    "size": 0.6,
+    "reactsTo": "beat"
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "highVox",
+    "chords",
+    "reverb"
+  ]
+}

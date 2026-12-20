@@ -12,7 +12,8 @@ public sealed class RecipeLibraryTests : IDisposable
         // INDEX.md order: kids first, then beginner
         "regenbogen-huepfen", "dino-stampfen", "regen-auf-blechdach", "wald-morgen",
         "cherry-blossom-wind", "unterwasser", "weltraum-schweben", "feuerwerk", "fahrrad-flitzer",
-        "robot-iron", "nachtzug", "disco-funk", "classic-acid", "downhill",
+        "katzen-jazzclub",
+        "robot-iron", "nachtzug", "disco-funk", "classic-acid", "downhill", "nachtcafe",
     };
 
     private readonly string root = Path.Combine(Path.GetTempPath(), $"audiosynth-lib-{Guid.NewGuid():N}");
@@ -100,8 +101,8 @@ public sealed class RecipeLibraryTests : IDisposable
 
         var ids = RecipeLibrary.Load(folders).Entries.Select(e => e.Id).ToList();
 
-        // After the 9 bundled kids recipes (not in the bundled INDEX), before the beginner ones.
-        Assert.Equal(9, ids.IndexOf("sternschnuppe"));
+        // After the 10 bundled kids recipes (not in the bundled INDEX), before the beginner ones.
+        Assert.Equal(10, ids.IndexOf("sternschnuppe"));
     }
 
     [Fact]

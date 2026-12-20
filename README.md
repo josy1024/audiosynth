@@ -21,7 +21,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 
 ## features
 
-* 14 style recipes incl. DnB Downhill and Fahrrad-Flitzer (D49) with picture cards (kids first, then beginner), preview with A/B, Apply / Back, plain-language explanation and try-next tips; a kids recipe caps the master level
+* 16 style recipes incl. DnB Downhill and Fahrrad-Flitzer (D49) and the jazz styles Katzen-Jazzclub and Nachtcafé (D56) with picture cards (kids first, then beginner), preview with A/B, Apply / Back, plain-language explanation and try-next tips; a kids recipe caps the master level
 * Simple / Advanced views over the same loop and state: Simple is big steps plus Tempo, Klang, Volume; Advanced is the full groovebox
 * acid bass sequencer: 16 steps, accent, slide, gate, octave, swing, drive, resonant filter, pattern A/B, arrangement chains
 * drums: kick, snare, hat (closed/open per step), clap; five synthesized kits (Standard, Boom, Acid, Soft, Metal), built-in grooves, save your own groove

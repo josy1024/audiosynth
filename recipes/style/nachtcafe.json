@@ -1,0 +1,309 @@
+{
+  "recipeVersion": 1,
+  "id": "nachtcafe",
+  "title": "Nachtcafé",
+  "intent": {
+    "prompt": "Jazz in einem kleinen Café spät in der Nacht",
+    "language": "de-AT",
+    "audience": "beginner",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Swing-Jazz zum Mitwippen: Walking Bass, Becken-Muster, leise Snare auf 2 und 4 und 7er-Akkorde.",
+    "changes": [
+      "118 BPM mit Shuffle: jeder zweite Sechzehntel kommt etwas später",
+      "Walking Bass in Dorisch, am Ende ein Leitton, der zurück zum Grundton zieht",
+      "Die Hats spielen das Ride-Muster ding, ding-ga-ding",
+      "Leise Snare auf 2 und 4, Kick nur ganz sparsam",
+      "7er-Akkorde wechseln jeden Takt: das klingt nach Jazz-Harmonie"
+    ],
+    "tryNext": [
+      "Swing ganz rauf und hören, wie das Becken schaukelt",
+      "Die Snare weg: noch ruhiger, wie spät nachts",
+      "Eine andere Akkordfolge unter Chords probieren"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": false,
+    "maxMasterDb": -6,
+    "scaleLock": false
+  },
+  "music": {
+    "bpm": 118,
+    "swingPercent": 64,
+    "rootMidi": 41,
+    "scale": "dorian"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.75,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 3,
+          "gate": 0.7
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 5,
+          "gate": 0.7
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.7
+        },
+        {
+          "note": null
+        },
+        {
+          "note": -1,
+          "gate": 0.35
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "high": {
+      "enabled": false,
+      "steps": [
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "drums": {
+      "kit": "sanft",
+      "enabled": true,
+      "kick": [
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        0.4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.4,
+        0,
+        0,
+        0
+      ],
+      "hat": [
+        0.6,
+        0,
+        0,
+        0,
+        0.6,
+        0,
+        0,
+        0.6,
+        0.6,
+        0,
+        0,
+        0,
+        0.6,
+        0,
+        0,
+        0.6
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "chords": {
+      "enabled": true,
+      "mode": "deepSeventhPad",
+      "volumeDb": -20
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "triangle",
+      "cutoffHz": 850,
+      "resonance": 0.05,
+      "drive": 0,
+      "subAmount": 0.3,
+      "accentAmount": 0.2,
+      "slideMs": 40,
+      "filterEnvAmount": 0.25,
+      "amp": {
+        "attackMs": 4,
+        "decayMs": 320,
+        "sustain": 0.25,
+        "releaseMs": 140
+      },
+      "filterEnv": {
+        "attackMs": 2,
+        "decayMs": 220,
+        "sustain": 0.2,
+        "releaseMs": 140
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": true,
+      "mix": 0.12
+    },
+    "delay": {
+      "enabled": false,
+      "mix": 0,
+      "time": "3/8",
+      "feedback": 0.2
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.26,
+      "size": 0.55
+    }
+  },
+  "mixer": {
+    "bassDb": -8,
+    "drumsDb": -13,
+    "chordsDb": -20,
+    "masterDb": -8
+  },
+  "backdrop": {
+    "kind": "bubbles",
+    "colors": [
+      "#c9b8a0",
+      "#8f8070"
+    ],
+    "count": 10,
+    "direction": 275,
+    "speed": 0.05,
+    "size": 0.7,
+    "reactsTo": "none"
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "chords",
+    "chorus",
+    "reverb"
+  ]
+}
