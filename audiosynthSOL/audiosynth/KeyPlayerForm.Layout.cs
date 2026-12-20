@@ -145,7 +145,7 @@ namespace audiosynth
             btnHelp.FlatAppearance.BorderSize = 0;
             btnHelp.Click += (_, _) => MessageBox.Show(this, HelpText, "Keys and help", MessageBoxButtons.OK, MessageBoxIcon.Information);
             grpMixer.Controls.Add(btnHelp);
-            BuildKeyLayoutButton(grpMixer, new Point(760, 24), new Size(140, 28)); // above "? Keys and help", right of the knobs and the kids cap label
+            BuildKeyLayoutButton(grpMixer, new Point(760, 24), new Size(140, 28)); // above "? Keys and help", right of the knobs
 
             // --- 5. The columns without their volume knobs ---
             int dx = 12;

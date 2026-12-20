@@ -6,6 +6,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ## [Unreleased]
 
 ### Changed
+- **No volume cap from styles (D43):** kids styles no longer limit MASTER to -12 dB and beginner styles no longer to -6 dB, so the speakers get as loud as the MASTER knob says. The orange "Kids-Deckel" label is gone. Kids styles still keep their notes in the scale.
 - **Docs tidy (#98, part 1):** the course moved from `LearningSynth.md` in the repo root to `docs/learning/LearningSynth.md` and the shipped Phase 1 work packages to `docs/archive/phase1-work-packages.md`, all links updated; `Prompts.md` stays in the root. The screenshots still sit in `doc/` — moving the PNGs to `docs/images/` needs a real git push (the connector only writes UTF-8 text). No app change.
 
 ### Fixed

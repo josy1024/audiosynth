@@ -16,7 +16,6 @@ namespace audiosynth.Core
         string RecipeId,
         IReadOnlyDictionary<string, double> ParameterChanges,
         RecipePatternPlan Patterns,
-        double? MasterCeilingDb,
         bool StartAtNextBar,
         string Mode,
         IReadOnlyList<string> Warnings);
@@ -175,18 +174,15 @@ namespace audiosynth.Core
             if (r.Mixer?.MasterDb != null)
                 warnings.Add("Master volume stays as you set it (D17); the recipe's masterDb is ignored.");
 
-            double? ceiling = null;
-            if (r.Safety?.KidsMode == true || r.Intent.Audience == "kids")
-                ceiling = Math.Min(-12, r.Safety.MaxMasterDb ?? -12);
-            else if (r.Safety?.MaxMasterDb is { } cap)
-                ceiling = cap;
+            // D43 (josy 2026-12-20): no recipe caps MASTER any more, kids or not; safety.maxMasterDb
+            // is read but ignored. Only the MASTER knob sets the volume.
 
             var patterns = new RecipePatternPlan(
                 r.Lanes?.Bass, r.Lanes?.High, r.Lanes?.Drums, r.Lanes?.Chords,
                 r.Music?.RootMidi, r.Music?.Scale, r.Voices?.High, r.Lanes?.Noise);
 
             return new RecipeApplyPlan(
-                r.Id, changes, patterns, ceiling,
+                r.Id, changes, patterns,
                 StartAtNextBar: !string.Equals(r.Apply.StartAt, "immediate", StringComparison.OrdinalIgnoreCase),
                 Mode: r.Apply.Mode,
                 warnings);

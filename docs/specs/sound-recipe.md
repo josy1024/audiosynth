@@ -149,7 +149,7 @@ Each phase is shippable on its own.
   Master vol".)* A recipe never changes the master volume: `masterVolume` in
   `apply.preserve` wins over `mixer.masterDb` and over `safety.maxMasterDb`.
   Open for P1.4: how the kids cap (`maxMasterDb`) is enforced without
-  touching the master knob.
+  touching the master knob. *(Cap removed by D43.)*
 
 - **D18. Style popup with picture cards, no scrolling.** *(josy, 2026-12-19:
   "Definitiv nicht scrollen".)* The style bar stays slim (Styles / Eigenes /
@@ -159,7 +159,7 @@ Each phase is shippable on its own.
 - **D19. #18 decisions.** *(josy, 2026-12-19.)* Style undo is the style
   history (#22, last 10 states, ↶ Style button + list); Ctrl+Z stays loop
   undo, no extra key. Preview starts immediately with auto-play. Kids
-  master ceiling is shown at the MASTER knob.
+  master ceiling is shown at the MASTER knob *(ceiling removed by D43)*.
 - **D20. #28 decisions.** *(josy, 2026-12-19.)* Saving or importing an own
   recipe with an id that is already used (own or shipped) never overwrites:
   it is saved as `<id>-2`, title "<Titel> 2", and so on. The style popup
@@ -298,3 +298,10 @@ not sound fully like their name yet. That count is the phase-2 build order.
   and, when it has chords, the chord progression. Values are clamped to the box 1 knobs (a 1.2 s
   release plays as 0.8 s). Back and A/B restore the player's values; Apply is one ↶ step.
   Drum velocities stay on/off for now.
+
+- **D43. No volume cap from recipes** (josy 2026-12-20: "remove kids audio cap (-12db) speakers are
+  too quiet"; all caps, not only kids). No recipe limits MASTER any more: the kids ceiling (-12 dB)
+  and the beginner styles' `safety.maxMasterDb` (-6 dB) are gone, and so is the orange
+  "Kids-Deckel" label at MASTER. Only the MASTER knob sets the volume. `maxMasterDb` is still
+  read from recipes and ignored. The kids gate stays: a kids recipe without `kidsMode` and
+  `scaleLock` is still blocked. Replaces the ceiling parts of D17 and D19.

@@ -1231,7 +1231,7 @@ namespace audiosynth
 
         private void knobMasterVol_ValueChanged(object? sender, EventArgs e)
         {
-            ApplyMasterCeiling(); // D17: user value, kids ceiling on top
+            ApplyMasterVolume(); // D17 + D43: the knob alone sets the volume, no recipe cap
             // Right-click MASTER = mute: separate flag, knob value unchanged, dragging while
             // muted updates the value and stays silent until right-click unmutes. Also runs
             // after Reset Audio, so a fresh engine inherits the mute the knob shows.

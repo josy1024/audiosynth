@@ -27,9 +27,7 @@ namespace audiosynth
         private SequencerStep[]? enginePatternBefore;
         private bool[]? engineDrumsBefore;
         private double engineRootBefore;
-        private double? masterCeilingDb;
         private string? presetBeforePreview;
-        private Label lblMasterCeiling = null!;
 
         private void BuildStyleBar()
         {
@@ -65,16 +63,6 @@ namespace audiosynth
             TopBarButton("📂 Open", 224, 92, ShowOpenPopup, "Open a built-in or own sound, or start empty.");
             TopBarButton("⬇ Import", 322, 92, ImportRecipeUi, "Import a recipe or preset JSON from a file or the clipboard into Own.");
             TopBarButton("⬆ Export", 420, 92, ExportSoundUi, "Write the current sound as a recipe JSON file to share.");
-
-            lblMasterCeiling = new Label
-            {
-                Text = "", ForeColor = Color.Orange, AutoSize = true,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-            };
-            knobMasterVol.Parent?.Controls.Add(lblMasterCeiling);
-            // Right of MASTER in the mixer row (D19 + bottom mixer row).
-            lblMasterCeiling.Location = new Point(knobMasterVol.Right + 6, knobMasterVol.Top + 32);
-            lblMasterCeiling.BringToFront();
 
             BuildUndoButtons(518);
 
@@ -454,8 +442,6 @@ namespace audiosynth
             RestoreEngineBefore();
             if (previewFullState != null) ApplyPresetJsonKeepMaster(presetBeforePreview);
             previewFullState = null;
-            masterCeilingDb = null;
-            ApplyMasterCeiling();
             pnlPreviewCard.Visible = false;
             previewEntry = null;
             previewIsB = false;
@@ -469,8 +455,6 @@ namespace audiosynth
             SetHighVox((null, VoxSettings.Default));
             knobNoise.Value = 0; // own start: no weather bed from the last style
             ApplyNoise();
-            masterCeilingDb = null;
-            ApplyMasterCeiling();
             UpdateAllStepButtons();
         }
 
@@ -490,8 +474,6 @@ namespace audiosynth
         {
             foreach (var (address, value) in plan.ParameterChanges)
                 ApplyParameterToEngine(address, value);
-            masterCeilingDb = plan.MasterCeilingDb;
-            ApplyMasterCeiling();
 
             var p = plan.Patterns;
             // HIGH Vox (D25): no HIGH controls yet, so a style without a HIGH line also ends one.
@@ -532,15 +514,9 @@ namespace audiosynth
             if (high.Line == null) synthEngine.Groovebox.High.ReleaseAll();
         }
 
-        private void ApplyMasterCeiling()
-        {
-            if (lblMasterCeiling != null)
-                lblMasterCeiling.Text = masterCeilingDb != null
-                    ? $"Kids-Deckel {masterCeilingDb.Value:0} dB" : "";
-            var user = knobMasterVol.Value / 100.0;
-            var ceiling = masterCeilingDb is { } db ? Math.Pow(10, db / 20.0) : 1.0;
-            synthEngine.Groovebox.MasterVolume = (float)Math.Min(user, ceiling);
-        }
+        /// <summary>MASTER knob to the engine. D43 (josy 2026-12-20): no recipe cap on top.</summary>
+        private void ApplyMasterVolume() =>
+            synthEngine.Groovebox.MasterVolume = knobMasterVol.Value / 100f;
 
         // P1.6 import / save-own (D14: open JSON, no built-in AI needed); D23: old preset files too.
         private void ImportRecipeUi()
