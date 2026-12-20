@@ -35,14 +35,13 @@ jobs:
         working-directory: audiosynthSOL
         run: dotnet test --no-build --verbosity normal
 
+      # Publish and the smoke test also run on pull requests, so a startup crash shows before merge.
       - name: Publish
-        if: github.event_name == 'push'
         run: dotnet publish audiosynthSOL/audiosynth/audiosynth.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true --output ./publish
 
       # Unit tests never open the window; #33 crashed in the KeyPlayerForm constructor
       # with green CI. Start the published exe and fail if it dies within 15 s.
       - name: Startup smoke test
-        if: github.event_name == 'push'
         shell: pwsh
         run: |
           $p = Start-Process -FilePath ./publish/audiosynth.exe -PassThru
