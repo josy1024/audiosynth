@@ -7,15 +7,15 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ### Added
 - **DnB pack (D49):** two new styles, **Downhill** (beginner, 174 BPM: two-step beat, rolling low bass, a mountain biker racing down a trail on the card) and **Fahrrad-Flitzer** (kids, 160 BPM: simple two-step, bouncy bass in the scale, a bike-bell line on HIGH). Drum Groove (ADVANCED) gets **DnB Two-Step** and **DnB Rolling**.
-
-### Fixed
-- **Saved grooves keep their number:** loading a sound clamped the drum groove to Shuffle, the last groove so far; now every built-in groove survives save → load.
 - **SIMPLE shows what plays (D44):** big picture buttons above the steps pick what they play: whale = Bass, big drum = Kick, small drum = Snare, bell = Hat, hands = Clap. The steps take that track's colour, the beats are numbered 1 · 2 · 3 · 4 and their first steps stand out. A step you switch on plays once (the bass while stopped, so it never cuts the loop).
 - **Style card in SIMPLE (D48):** the style's picture, title and one line about it, next to Play and the kit. Click = pick a style.
 - **Kit and slider pictures (D46, D47):** the kit button shows drum, elephant (Boom), lemon (Acid), teddy (Soft) or robot (Metal); Tempo goes snail ↔ rabbit, Sound moon ↔ sun, Volume small ↔ big speaker. All drawn in colour.
 
 ### Changed
 - **One SIMPLE / ADVANCED button (D45):** it says where it goes; F2 switches too.
+
+### Fixed
+- **Saved grooves keep their number:** loading a sound clamped the drum groove to Shuffle, the last groove so far; now every built-in groove survives save → load.
 
 ## [v0.5.2] — No volume cap, styles sound like they say, tidier code
 
