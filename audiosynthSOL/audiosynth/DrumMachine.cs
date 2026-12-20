@@ -121,7 +121,7 @@ namespace audiosynth
 
         // Feel (humanize) queue: hits waiting out their deterministic delay.
         // Fixed size, no allocation in the audio path; a full queue drops the oldest.
-        private struct PendingHit { public int DelaySamples; public DrumInstrument Instrument; public bool OpenHat; }
+        private struct PendingHit { public int DelaySamples; public DrumInstrument Instrument; public bool OpenHat; public double Velocity; }
         private readonly PendingHit[] pending = new PendingHit[64];
         private int pendingCount;
         public DrumKit Kit
@@ -148,6 +148,38 @@ namespace audiosynth
             for (int s = 0; s < 16; s++) lane[s] = s % 4 == 2;
             return lane;
         }
+
+        // --- Natural rest (D28, D40). Only touched while Natural > 0, so 0 stays bit-exact. ---
+        private int varCount;                     // running hit number for pitch/decay variation
+        private double kickDecayCoef, snareDecayCoef, snareToneDecay, snareTone2Decay, hatDecayVar = 1.0, clapTailCoef;
+        private double snareToneHz, snarePitchEnv, snareToneAmp, snareTone2Amp, snareTone2Phase;
+        private readonly double snarePitchDecay;
+        private int kickHold;
+        private double kickBlipPhase;
+        private const double KickBlipHz = 1800.0;
+        private readonly int[] clapEdges = new int[9];
+        private readonly double[] lastVoice = new double[4];
+        private readonly double[] declickOffset = new double[4];
+        private readonly double[] declickFade = new double[4];
+        private readonly bool[] declickArm = new bool[4];
+        private readonly double declickStep;
+
+        /// <summary>Re-trigger without a click (D28): the jump from the old voice to the new hit
+        /// fades out over 2.5 ms instead of snapping. Natural &gt; 0 only.</summary>
+        private double Declick(int voice, double v)
+        {
+            if (declickArm[voice]) { declickOffset[voice] = lastVoice[voice] - v; declickFade[voice] = 1.0; declickArm[voice] = false; }
+            if (declickFade[voice] > 0.0)
+            {
+                v += declickOffset[voice] * declickFade[voice];
+                declickFade[voice] = Math.Max(0.0, declickFade[voice] - declickStep);
+            }
+            lastVoice[voice] = v;
+            return v;
+        }
+
+        private double Vary(int salt, double depth) =>
+            1.0 + NaturalDrums.HitVariation(varCount, salt) * depth * Natural01;
 
         // --- Kick Voice State ---
         private double kickPhase;
@@ -177,6 +209,8 @@ namespace audiosynth
             hatFilter = new StateVariableFilter(sampleRate);
             clapFilterSvf = new StateVariableFilter(sampleRate);
             ducker = new SidechainDucker(sampleRate);
+            declickStep = 1.0 / (0.0025 * sampleRate);
+            snarePitchDecay = Math.Exp(-1.0 / (0.015 * sampleRate));
             kit = new KitCoefficients(DrumKits.Standard, sampleRate);
             WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 1);
             LoadPatternPreset(DrumPatternType.House);
@@ -357,17 +391,29 @@ namespace audiosynth
             }
             // Feel (D28): each hit waits its deterministic delay (see NaturalDrums).
             // Manual pad hits (TriggerInstrument) stay immediate: playing is playing.
+            // D40: grid hits get accents on the beats, empty steps may get quiet ghost notes
+            // (snare and hat only, and only on a lane that plays at all).
             for (int inst = 0; inst < 4; inst++)
             {
-                if (!stepGrid[inst, s]) continue;
+                double velocity;
+                if (stepGrid[inst, s]) velocity = NaturalDrums.AccentGain(s, a);
+                else if (NaturalDrums.Ghost(inst, s, a) && LaneHasHits(inst)) velocity = NaturalDrums.GhostVelocity;
+                else continue;
                 int delay = (int)Math.Round(NaturalDrums.FeelDelayMs(inst, s, a) * sampleRate / 1000.0);
                 EnqueuePending(new PendingHit
                 {
                     DelaySamples = delay,
                     Instrument = (DrumInstrument)inst,
-                    OpenHat = inst == (int)DrumInstrument.HiHat && openHat[s],
+                    OpenHat = inst == (int)DrumInstrument.HiHat && stepGrid[inst, s] && openHat[s],
+                    Velocity = velocity,
                 });
             }
+        }
+
+        private bool LaneHasHits(int inst)
+        {
+            for (int i = 0; i < 16; i++) if (stepGrid[inst, i]) return true;
+            return false;
         }
 
         private void EnqueuePending(PendingHit hit)
@@ -392,45 +438,93 @@ namespace audiosynth
                 i--;
                 switch (hit.Instrument)
                 {
-                    case DrumInstrument.Kick: TriggerKick(); break;
-                    case DrumInstrument.Snare: TriggerSnare(); break;
-                    case DrumInstrument.HiHat: TriggerHat(hit.OpenHat); break;
-                    case DrumInstrument.Clap: TriggerClap(); break;
+                    case DrumInstrument.Kick: TriggerKick(hit.Velocity); break;
+                    case DrumInstrument.Snare: TriggerSnare(hit.Velocity); break;
+                    case DrumInstrument.HiHat: TriggerHat(hit.OpenHat, hit.Velocity); break;
+                    case DrumInstrument.Clap: TriggerClap(hit.Velocity); break;
                 }
             }
         }
 
-        public void TriggerKick()
+        public void TriggerKick() => TriggerKick(1.0);
+        public void TriggerSnare() => TriggerSnare(1.0);
+        public void TriggerHat(bool isOpen = false) => TriggerHat(isOpen, 1.0);
+        public void TriggerClap() => TriggerClap(1.0);
+
+        private void TriggerKick(double velocity)
         {
+            double a = Natural01;
+            if (a > 0.0) declickArm[0] = kickAmp > 0.001;
             kickPhase = 0.0;
             kickCurrentFreq = kit.Kit.KickStartHz; // pitch sweep start
-            kickAmp = Variation();
+            kickAmp = Variation() * velocity;
             kickClickAmp = 1.0;
+            if (a > 0.0)
+            {
+                // D28: ±1.5 % pitch and ±5 % decay per hit, a short hold before the decay, a pitched click.
+                varCount++;
+                kickCurrentFreq *= Vary(1, 0.015);
+                kickDecayCoef = Math.Pow(kit.KickDecay, 1.0 / Vary(2, 0.05));
+                kickHold = (int)(0.008 * sampleRate * a);
+                kickBlipPhase = 0.0;
+            }
             ducker.Trigger(Natural01); // sidechain: kick ducks the bass (D28)
         }
 
-        public void TriggerSnare()
+        private void TriggerSnare(double velocity)
         {
+            double a = Natural01;
+            if (a > 0.0) declickArm[1] = snareAmp > 0.001;
             snareTonePhase = 0.0;
             snareRingPhase = 0.0;
-            snareAmp = Variation();
+            snareAmp = Variation() * velocity;
             snareNoiseFilter = 0.0;
+            if (a > 0.0)
+            {
+                // D28: two tones with their own (shorter) decays, a noise envelope apart from them,
+                // a small pitch drop at the start, ±1.5 % pitch and ±5 % decay per hit.
+                varCount++;
+                snareToneHz = kit.Kit.SnareToneHz * Vary(3, 0.015);
+                snareDecayCoef = Math.Pow(kit.SnareDecay, 1.0 / Vary(4, 0.05));
+                snareToneDecay = Math.Pow(snareDecayCoef, 1.5);
+                snareTone2Decay = Math.Pow(snareDecayCoef, 2.2);
+                snareToneAmp = snareAmp;
+                snareTone2Amp = snareAmp;
+                snareTone2Phase = 0.0;
+                snarePitchEnv = 1.0;
+            }
         }
 
-        public void TriggerHat(bool isOpen = false)
+        private void TriggerHat(bool isOpen, double velocity)
         {
-            hatAmp = (isOpen ? 1.0 : 0.85) * Variation();
+            double a = Natural01;
+            if (a > 0.0) declickArm[2] = hatAmp > 0.001; // a closed hat cuts the open one, without a click
+            hatAmp = (isOpen ? 1.0 : 0.85) * Variation() * velocity;
             hatNoiseFilter = 0.0;
             hatOpen = isOpen;
             // 808 squares start from fixed phase offsets: same hit, same attack.
             for (int i = 0; i < hat808Phase.Length; i++) hat808Phase[i] = i * 0.137 % 1.0;
+            if (a > 0.0) { varCount++; hatDecayVar = Vary(5, 0.05); }
         }
 
-        public void TriggerClap()
+        private void TriggerClap(double velocity)
         {
-            clapAmp = Variation();
+            double a = Natural01;
+            if (a > 0.0) declickArm[3] = clapAmp > 0.001;
+            clapAmp = Variation() * velocity;
             clapSampleCounter = 0;
             clapFilter = 0.0;
+            if (a > 0.0)
+            {
+                // D28: uneven, slightly random burst gaps and a tiny room tail.
+                varCount++;
+                var c = kit;
+                int bursts = Math.Clamp(c.Kit.ClapBursts, 1, clapEdges.Length - 1);
+                clapEdges[0] = 0;
+                for (int b = 1; b <= bursts; b++)
+                    clapEdges[b] = clapEdges[b - 1] + Math.Max(8, (int)(c.ClapBurstSamples * Vary(10 + b, 0.3)));
+                clapTailCoef = Math.Pow(c.ClapTailDecay, 1.0 / (1.0 + 0.5 * a));
+            }
         }
 
         /// <summary>Mono sample (legacy path). At Natural 0 this is bit-identical
@@ -462,15 +556,26 @@ namespace audiosynth
                 // Soft saturation adds audible 2nd/3rd harmonics so kick cuts through on all speakers
                 double body = Math.Tanh(sine * k.KickDrive) * kickAmp;
                 double click = kickClickAmp > 0.001 ? (random.NextDouble() * 2.0 - 1.0) * k.KickClick * kickClickAmp : 0.0;
+                if (a > 0.0 && kickClickAmp > 0.001)
+                {
+                    // Pitched click (D28): a short 1.8 kHz blip instead of the noise tick.
+                    double blip = Math.Sin(2.0 * Math.PI * kickBlipPhase) * k.KickClick * kickClickAmp;
+                    click = click * (1.0 - a) + blip * a;
+                    kickBlipPhase += KickBlipHz / sampleRate;
+                    if (kickBlipPhase >= 1.0) kickBlipPhase -= 1.0;
+                }
 
                 double kick = (body + click) * 1.35 * k.KickLevel * KickVolume;
+                if (a > 0.0) kick = Declick(0, kick);
                 mixedL += kick; mixedR += kick; // centred
 
                 kickPhase += kickCurrentFreq / sampleRate;
                 if (kickPhase >= 1.0) kickPhase -= 1.0;
 
                 kickCurrentFreq = Math.Max(k.KickEndHz, kickCurrentFreq * c.KickSweep);
-                kickAmp *= c.KickDecay;
+                if (a <= 0.0) kickAmp *= c.KickDecay;
+                else if (kickHold > 0) kickHold--;          // short hold before the decay (D28)
+                else kickAmp *= kickDecayCoef;
                 kickClickAmp *= c.KickClickDecay;
             }
 
@@ -491,15 +596,35 @@ namespace audiosynth
                 if (k.SnareRing > 0)
                     tone = tone * (1 - k.SnareRing) + Math.Sin(2.0 * Math.PI * snareRingPhase) * k.SnareRing;
 
-                double snare = (tone * k.SnareToneMix + noise * (1 - k.SnareToneMix)) * snareAmp * k.SnareLevel * SnareVolume;
+                double snare;
+                if (a <= 0.0)
+                    snare = (tone * k.SnareToneMix + noise * (1 - k.SnareToneMix)) * snareAmp * k.SnareLevel * SnareVolume;
+                else
+                {
+                    // Tone on its own shorter envelope plus a second, higher tone; noise keeps the main one.
+                    double toneEnv = snareAmp * (1.0 - a) + snareToneAmp * a;
+                    double tone2 = Math.Sin(2.0 * Math.PI * snareTone2Phase) * snareTone2Amp * 0.3 * a;
+                    snare = ((tone * toneEnv + tone2) * k.SnareToneMix + noise * snareAmp * (1 - k.SnareToneMix)) * k.SnareLevel * SnareVolume;
+                    snare = Declick(1, snare);
+                }
                 mixedL += snare; mixedR += snare; // centred
 
-                snareTonePhase += k.SnareToneHz / sampleRate;
+                if (a <= 0.0) snareTonePhase += k.SnareToneHz / sampleRate;
+                else
+                {
+                    double hz = snareToneHz * (1.0 + 0.08 * a * snarePitchEnv); // small pitch drop (D28)
+                    snareTonePhase += hz / sampleRate;
+                    snareTone2Phase += hz * 1.62 / sampleRate;
+                    if (snareTone2Phase >= 1.0) snareTone2Phase -= 1.0;
+                    snarePitchEnv *= snarePitchDecay;
+                    snareToneAmp *= snareToneDecay;
+                    snareTone2Amp *= snareTone2Decay;
+                }
                 if (snareTonePhase >= 1.0) snareTonePhase -= 1.0;
                 snareRingPhase += k.SnareToneHz * 1.47 / sampleRate;
                 if (snareRingPhase >= 1.0) snareRingPhase -= 1.0;
 
-                snareAmp *= c.SnareDecay;
+                snareAmp *= a <= 0.0 ? c.SnareDecay : snareDecayCoef;
             }
 
             // 3. Hi-hat (high-passed noise, optionally metallic square partials)
@@ -541,6 +666,7 @@ namespace audiosynth
                 double hatVoice = hat * hatAmp * k.HatLevel * HatVolume;
                 if (a > 0.0)
                 {
+                    hatVoice = Declick(2, hatVoice);
                     NaturalDrums.PanGains(0.35 * a, out double panL, out double panR); // a bit right
                     mixedL += hatVoice * panL; mixedR += hatVoice * panR;
                 }
@@ -550,7 +676,7 @@ namespace audiosynth
                 if (a > 0.0)
                 {
                     // 808 decay: open rings ~1.6x longer, closed ~1.25x at Natural 100.
-                    double stretch = 1.0 + (hatOpen ? 0.6 : 0.25) * a;
+                    double stretch = (1.0 + (hatOpen ? 0.6 : 0.25) * a) * hatDecayVar; // ±5 % per hit
                     decay = Math.Pow(decay, 1.0 / stretch);
                 }
                 hatAmp *= decay;
@@ -563,12 +689,29 @@ namespace audiosynth
                 clapFilter = (whiteNoise - clapFilter * k.ClapBrightness) * 0.85;
 
                 int burstSamples = c.ClapBurstSamples;
-                bool inBursts = clapSampleCounter < burstSamples * k.ClapBursts;
+                bool inBursts;
                 double burstEnv = 1.0;
-                if (inBursts)
+                if (a <= 0.0)
                 {
-                    int posInBurst = clapSampleCounter % burstSamples;
-                    burstEnv = 1.0 - (double)posInBurst / burstSamples;
+                    inBursts = clapSampleCounter < burstSamples * k.ClapBursts;
+                    if (inBursts)
+                    {
+                        int posInBurst = clapSampleCounter % burstSamples;
+                        burstEnv = 1.0 - (double)posInBurst / burstSamples;
+                    }
+                }
+                else
+                {
+                    // Uneven bursts (D28): each burst its own length, set at the hit.
+                    int bursts = Math.Clamp(k.ClapBursts, 1, clapEdges.Length - 1);
+                    inBursts = clapSampleCounter < clapEdges[bursts];
+                    if (inBursts)
+                    {
+                        int b = 1;
+                        while (clapSampleCounter >= clapEdges[b]) b++;
+                        int len = clapEdges[b] - clapEdges[b - 1];
+                        burstEnv = 1.0 - (double)(clapSampleCounter - clapEdges[b - 1]) / len;
+                    }
                 }
 
                 double clap = clapFilter;
@@ -583,12 +726,13 @@ namespace audiosynth
                 double clapVoice = clap * clapAmp * burstEnv * k.ClapLevel * ClapVolume * 1.1;
                 if (a > 0.0)
                 {
+                    clapVoice = Declick(3, clapVoice);
                     NaturalDrums.PanGains(-0.35 * a, out double panL, out double panR); // a bit left
                     mixedL += clapVoice * panL; mixedR += clapVoice * panR;
                 }
                 else { mixedL += clapVoice; mixedR += clapVoice; }
                 clapSampleCounter++;
-                clapAmp *= inBursts ? c.ClapBurstDecay : c.ClapTailDecay;
+                clapAmp *= inBursts ? c.ClapBurstDecay : (a <= 0.0 ? c.ClapTailDecay : clapTailCoef); // tiny room tail (D28)
             }
 
             // Drum bus (D28): gentle saturation glue, identity at Natural 0.
