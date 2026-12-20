@@ -21,6 +21,13 @@ namespace audiosynth
         public Core.Reverb ReverbL { get; }
         public Core.Reverb ReverbR { get; }
         public double ReverbAmount { set { ReverbL.Amount=value; ReverbR.Amount=value; } }
+        /// <summary>ROOM details (D37) on both channels; the drum room send keeps its own small room.</summary>
+        public void SetRoomDetails(double size, double decay, double predelayMs)
+        {
+            ReverbL.Size = ReverbR.Size = size;
+            ReverbL.Decay = ReverbR.Decay = decay;
+            ReverbL.PredelayMs = ReverbR.PredelayMs = predelayMs;
+        }
         /// <summary>ECHO (D35): tempo-synced echo on bass, HIGH and chords; drums and mic stay dry.</summary>
         public Core.Echo Echo { get; }
         // Natural drums room send (D28): the same Schroeder room as ROOM, fed

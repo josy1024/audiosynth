@@ -88,6 +88,9 @@ namespace audiosynth.Core
             else if (r.Lanes?.Chords?.VolumeDb is { } laneDb) changes["mixer.chordsVolume"] = DbToPercent(laneDb);
             if (r.Fx?.Reverb?.Enabled == true && r.Fx.Reverb.Mix is { } reverbMix)
                 changes["fx.reverb.amount"] = Math.Max(0, Math.Min(100, reverbMix * 100));
+            // ROOM SIZE (D37) from the style's reverb size (0-1); a reverb without size = the standard room.
+            if (r.Fx?.Reverb?.Enabled == true)
+                changes["fx.reverb.size"] = Math.Max(0, Math.Min(100, (r.Fx.Reverb.Size ?? 0.5) * 100));
             // ECHO (D35): the recipe's delay mix maps onto the knob (0.45 wet = 100); a style
             // that turns its delay off turns ECHO off. The time travels in sixteenths.
             if (r.Fx?.Delay is { } delay)

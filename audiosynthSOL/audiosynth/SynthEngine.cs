@@ -54,6 +54,7 @@ namespace audiosynth
         public DrumMachine Drums => Groovebox.Drums;
         public StereoChorus Chorus => Groovebox.Chorus;
         public double ReverbAmount { set => Groovebox.ReverbAmount = value; }
+        public void SetRoomDetails(double size, double decay, double predelayMs) => Groovebox.SetRoomDetails(size, decay, predelayMs);
         public double EchoAmount { set => Groovebox.Echo.Amount = value; }
         /// <summary>Echo time in sixteenths (D35).</summary>
         public double EchoSixteenths { get => Groovebox.Echo.Sixteenths; set => Groovebox.Echo.Sixteenths = value; }

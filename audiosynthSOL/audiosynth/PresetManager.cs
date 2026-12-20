@@ -116,6 +116,10 @@ namespace audiosynth
         /// <summary>ROOM reverb 0-100 (D29); 0 in presets from before the reverb.</summary>
         public float ReverbAmount { get; set; } = 0f;
         public bool ReverbBypassed { get; set; } = false;
+        /// <summary>ROOM details (D37); defaults = the room before the details.</summary>
+        public float ReverbSize { get; set; } = 50f;
+        public float ReverbDecay { get; set; } = 50f;
+        public float ReverbPredelayMs { get; set; } = 0f;
         /// <summary>ECHO 0-100 (D35); 0 in presets from before the echo.</summary>
         public float EchoAmount { get; set; } = 0f;
         public bool EchoBypassed { get; set; } = false;
@@ -445,6 +449,9 @@ namespace audiosynth
 
             p.ChorusWet = Clamp(p.ChorusWet, 0f, 100f, 50f);
             p.ReverbAmount = Clamp(p.ReverbAmount, 0f, 100f, 0f);
+            p.ReverbSize = Clamp(p.ReverbSize, 0f, 100f, 50f);
+            p.ReverbDecay = Clamp(p.ReverbDecay, 0f, 100f, 50f);
+            p.ReverbPredelayMs = Clamp(p.ReverbPredelayMs, 0f, 100f, 0f);
             p.EchoAmount = Clamp(p.EchoAmount, 0f, 100f, 0f);
             p.MetalAmount = Clamp(p.MetalAmount, 0f, 100f, 0f);
             p.MetalRatio = double.IsFinite(p.MetalRatio) ? Math.Clamp(p.MetalRatio, 0.5, 12) : 3.5;
