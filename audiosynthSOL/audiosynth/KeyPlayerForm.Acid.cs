@@ -164,13 +164,14 @@ namespace audiosynth
                 var b = laneButtons[i];
                 if (b == null) continue;
                 bool on = !isDrumStepMode && (int)selectedLane == i;
-                b.BackColor = on ? ((StepLane)i == StepLane.Accent ? UiColors.Acid : UiColors.Bass) : UiColors.ButtonOff;
+                b.BackColor = on ? LaneOnColor((StepLane)i) : UiColors.ButtonOff;
             }
         }
 
         /// <summary>Bass-mode click on step <paramref name="index"/> for the selected lane.</summary>
         private void EditBassStep(int index, MouseButtons button)
         {
+            if (isHighTrack) { EditHighStep(index, button); return; } // the lanes edit HIGH (D19)
             var seq = synthEngine.Sequencer;
             bool left = button == MouseButtons.Left;
             bool right = button == MouseButtons.Right;
@@ -235,7 +236,7 @@ namespace audiosynth
         /// <summary>GATE lane: a bar on the right edge shows the gate length; a slide draws a link to the next step.</summary>
         private void StepButton_Paint(object? sender, PaintEventArgs e)
         {
-            if (isDrumStepMode || sender is not Button btn || btn.Tag is not int i) return;
+            if (isDrumStepMode || isHighTrack || sender is not Button btn || btn.Tag is not int i) return;
             var step = synthEngine.Sequencer.GetStep(i);
             var g = e.Graphics;
             if (selectedLane == StepLane.Gate)
