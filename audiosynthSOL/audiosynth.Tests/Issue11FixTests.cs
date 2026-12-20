@@ -123,7 +123,9 @@ public class Issue11FixTests
     {
         var r = Load("nachtzug");
         var noDrums = r with { Lanes = r.Lanes! with { Drums = null } };
-        var resolved = RecipeResolver.Resolve(noDrums);
+        var caps = new HashSet<string>(AppCapabilities.WireNames);
+        caps.Remove("noise"); // native since Phase 2.2; force the fallback this test is about
+        var resolved = RecipeResolver.Resolve(noDrums, caps);
         Assert.Null(resolved.Effective.Lanes!.Drums!.Kick);
         Assert.Null(resolved.Effective.Lanes.Drums.Snare);
     }

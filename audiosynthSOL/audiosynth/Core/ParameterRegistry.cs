@@ -16,6 +16,7 @@ namespace audiosynth.Core
         Reverb,
         HighVox,
         Delay,
+        Noise,
     }
 
     public static class AppCapabilities
@@ -23,7 +24,7 @@ namespace audiosynth.Core
         public static IReadOnlySet<Capability> Current { get; } = new HashSet<Capability>
         {
             Capability.AcidCore, Capability.NoteLoop, Capability.MicLoop,
-            Capability.Drums, Capability.Chords, Capability.Chorus, Capability.Reverb, Capability.HighVox,
+            Capability.Drums, Capability.Chords, Capability.Chorus, Capability.Reverb, Capability.HighVox, Capability.Noise,
             Capability.Delay,
         };
 
@@ -43,6 +44,7 @@ namespace audiosynth.Core
             Capability.Reverb => "reverb",
             Capability.HighVox => "highVox",
             Capability.Delay => "delay",
+            Capability.Noise => "noise",
             _ => throw new ArgumentOutOfRangeException(nameof(capability)),
         };
     }
@@ -111,6 +113,11 @@ namespace audiosynth.Core
         public const string DelayAmount = "fx.delay.amount";
         /// <summary>Echo time in sixteenths (3 = 3/16, D35).</summary>
         public const string DelayTime = "fx.delay.time";
+        public const string NoiseAmount = "fx.noise.amount";
+        public const string NoiseType = "fx.noise.type";
+        public const string NoiseFilterHz = "fx.noise.filterHz";
+        public const string NoiseMovement = "fx.noise.movement";
+        public const string NoiseVolumeDb = "fx.noise.volumeDb";
         public const string MasterVolume = "mixer.masterVolume";
 
         public static ParameterRegistry CreateRegistry() => new ParameterRegistry()
@@ -128,6 +135,11 @@ namespace audiosynth.Core
             .Register(new(ReverbAmount, 0, 100, 0, "%", "Raum", "Reverb amount", Capability.Reverb))
             .Register(new(DelayAmount, 0, 100, 0, "%", "Echo", "Echo amount", Capability.Delay))
             .Register(new(DelayTime, 0.5, 8, 3, "/16", "Echo-Zeit", "Echo time (sixteenths)", Capability.Delay))
+            .Register(new(NoiseAmount, 0, 100, 0, "%", "Regen und Wind", "Noise amount", Capability.Noise))
+            .Register(new(NoiseType, 0, 3, 1, "type", "Wetter", "Noise type (rain/wind/air/metal)", Capability.Noise))
+            .Register(new(NoiseFilterHz, 60, 12000, 1100, "Hz", "Hell oder dunkel", "Noise filter", Capability.Noise))
+            .Register(new(NoiseMovement, 0, 100, 50, "%", "Bewegung", "Noise movement", Capability.Noise))
+            .Register(new(NoiseVolumeDb, -60, 0, -26, "dB", "Wetter laut", "Noise volume", Capability.Noise))
             .Register(new(MasterVolume, 0, 100, 100, "%", "Gesamt laut", "Master volume", Capability.AcidCore, SafetyRelevant: true));
     }
 }

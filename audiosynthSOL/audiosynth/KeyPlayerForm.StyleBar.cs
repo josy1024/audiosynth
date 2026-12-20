@@ -352,6 +352,11 @@ namespace audiosynth
                 ["fx.reverb.amount"] = knobRoom.IsBypassed ? 0 : knobRoom.Value,
                 ["fx.delay.amount"] = knobEcho.IsBypassed ? 0 : knobEcho.Value,
                 ["fx.delay.time"] = synthEngine.EchoSixteenths,
+                ["fx.noise.amount"] = knobNoise.IsBypassed ? 0 : knobNoise.Value,
+                ["fx.noise.type"] = (double)noiseType,
+                ["fx.noise.filterHz"] = noiseFilterHz,
+                ["fx.noise.movement"] = noiseMovement,
+                ["fx.noise.volumeDb"] = noiseVolumeDb,
             };
             commandHistory.ApplyWithoutUndo(values);
         }
@@ -446,6 +451,8 @@ namespace audiosynth
             synthEngine.Sequencer.ClearPattern(synthEngine.Sequencer.CurrentPatternChoice);
             synthEngine.Drums.ImportGridFlat(new bool[64]);
             SetHighVox((null, VoxSettings.Default));
+            knobNoise.Value = 0; // own start: no weather bed from the last style
+            ApplyNoise();
             masterCeilingDb = null;
             ApplyMasterCeiling();
             UpdateAllStepButtons();

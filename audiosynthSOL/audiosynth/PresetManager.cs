@@ -121,6 +121,15 @@ namespace audiosynth
         public bool EchoBypassed { get; set; } = false;
         /// <summary>Echo time in sixteenths, set by the style (3 = 3/16).</summary>
         public double EchoSixteenths { get; set; } = 3;
+        /// <summary>Noise lane amount 0-100 (Phase 2.2, D29); 0 in older presets.</summary>
+        public float NoiseAmount { get; set; } = 0f;
+        public bool NoiseBypassed { get; set; } = false;
+        /// <summary>Noise type rain/wind/air/metal; null/unknown loads as wind, so the default is wind too
+        /// (a fresh state must survive save → load unchanged).</summary>
+        public string? NoiseType { get; set; } = "wind";
+        public float NoiseFilterHz { get; set; } = 1100f;
+        public float NoiseMovement { get; set; } = 50f;
+        public float NoiseVolumeDb { get; set; } = -26f;
         public bool ChordsEnabled { get; set; } = false;
         public int ChordProgression { get; set; } = 0;
         public int ChordVolume { get; set; } = 45;
@@ -434,6 +443,12 @@ namespace audiosynth
             p.ReverbAmount = Clamp(p.ReverbAmount, 0f, 100f, 0f);
             p.EchoAmount = Clamp(p.EchoAmount, 0f, 100f, 0f);
             p.EchoSixteenths = double.IsFinite(p.EchoSixteenths) ? Math.Clamp(p.EchoSixteenths, 0.5, 8) : 3;
+            p.NoiseAmount = Clamp(p.NoiseAmount, 0f, 100f, 0f);
+            p.NoiseType = Core.NoiseLane.TryParseType(p.NoiseType, out var noiseType)
+                ? Core.NoiseLane.TypeName(noiseType) : "wind";
+            p.NoiseFilterHz = Clamp(p.NoiseFilterHz, 60f, 12000f, 1100f);
+            p.NoiseMovement = Clamp(p.NoiseMovement, 0f, 100f, 50f);
+            p.NoiseVolumeDb = Clamp(p.NoiseVolumeDb, -60f, 0f, -26f);
             p.ChordProgression = Math.Clamp(p.ChordProgression, 0, 3);
             p.ChordVolume = Math.Clamp(p.ChordVolume, 0, 100);
             p.MasterVol = Clamp(p.MasterVol, 0f, 100f, 100f);
