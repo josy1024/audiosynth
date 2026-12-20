@@ -25,7 +25,6 @@ namespace audiosynth
         private KnobControl knobVoxVol = null!;
         private bool syncingVox;
         private string bassBoxTitle = "1. Bass Sound";
-        private static readonly string[] HarmonyNames = { "Unison", "+3rd", "+5th", "Triad" };
 
         private void BuildHighTrack()
         {
@@ -78,7 +77,7 @@ namespace audiosynth
             btnVoxHarmony.Click += (_, _) =>
             {
                 var s = synthEngine.Groovebox.High.Settings;
-                synthEngine.Groovebox.High.Settings = s with { Harmony = (VoxHarmony)(((int)s.Harmony + 1) % 4) };
+                synthEngine.Groovebox.High.Settings = s with { Harmony = HighTrackPanel.NextHarmony(s.Harmony) };
                 SyncVoxKnobs();
             };
             pnlVox.Controls.Add(btnVoxHarmony);
@@ -123,7 +122,7 @@ namespace audiosynth
         private void ShowHighTrackState()
         {
             if (btnTrackHigh == null) return;
-            bool high = isHighTrack && !isDrumStepMode;
+            bool high = HighTrackPanel.IsHighShown(isHighTrack, isDrumStepMode);
             if (isDrumStepMode && isHighTrack) { isHighTrack = false; }
             synthEngine.Groovebox.LiveToHigh = high;
             btnTrackHigh.BackColor = high ? UiColors.High : UiColors.ButtonOff;
@@ -144,38 +143,23 @@ namespace audiosynth
         private void EditHighStep(int index, MouseButtons button)
         {
             var high = synthEngine.Groovebox.High;
-            var line = high.Line;
             bool left = button == MouseButtons.Left;
-            line = selectedLane switch
-            {
-                StepLane.Note => left ? HighLineEdit.ToggleActive(line, index) : HighLineEdit.CycleNote(line, index),
-                StepLane.Gate => HighLineEdit.CycleGate(line, index, left ? +1 : -1),
-                StepLane.Accent => HighLineEdit.SetAccent(line, index),
-                StepLane.Octave => HighLineEdit.ShiftOctave(line, index, left ? +1 : -1),
-                _ => line, // SLIDE: the Vox voice does not slide
-            };
+            var line = HighTrackPanel.Click(high.Line, selectedLane, index, left);
             high.Line = line;
-            if (left && selectedLane == StepLane.Note && line != null && line[index].Active) PreviewHighStep(line[index]);
+            if (HighTrackPanel.PlaysPreview(selectedLane, left, line, index)) PreviewHighStep(line![index]);
         }
 
         private void NudgeHighStep(int index, int dir)
         {
             var high = synthEngine.Groovebox.High;
-            high.Line = selectedLane switch
-            {
-                StepLane.Note => HighLineEdit.NudgeNote(high.Line, index, dir),
-                StepLane.Gate => HighLineEdit.CycleGate(high.Line, index, dir),
-                StepLane.Accent => HighLineEdit.SetAccent(high.Line, index, dir > 0),
-                StepLane.Octave => HighLineEdit.ShiftOctave(high.Line, index, dir),
-                _ => high.Line,
-            };
+            high.Line = HighTrackPanel.Drag(high.Line, selectedLane, index, dir);
         }
 
         /// <summary>A short taste of the note you just set, while stopped (like the bass steps).</summary>
         private void PreviewHighStep(HighStep step)
         {
             if (synthEngine.Sequencer.IsRunning) return;
-            double hz = synthEngine.Sequencer.BaseRootFrequency * Math.Pow(2.0, (step.NoteOffset + synthEngine.Sequencer.TranspositionSemitones) / 12.0);
+            double hz = HighTrackPanel.StepHz(synthEngine.Sequencer.BaseRootFrequency, step.NoteOffset, synthEngine.Sequencer.TranspositionSemitones);
             synthEngine.Groovebox.High.LiveNoteOn(hz, step.Velocity);
             var t = new System.Windows.Forms.Timer { Interval = 250 };
             t.Tick += (_, _) => { t.Stop(); t.Dispose(); synthEngine.Groovebox.High.LiveNoteOff(); };
@@ -186,14 +170,7 @@ namespace audiosynth
         {
             var line = synthEngine.Groovebox.High.Line;
             var s = line?[i] ?? default;
-            string value = !s.Active ? "·" : selectedLane switch
-            {
-                StepLane.Gate => $"{s.Gate * 100:0}%",
-                StepLane.Accent => HighLineEdit.IsAccent(s) ? "A" : "·",
-                StepLane.Slide => "–",
-                StepLane.Octave => $"{(int)Math.Floor(s.NoteOffset / 12.0):+0;-0;0}",
-                _ => HighNoteName(s.NoteOffset),
-            };
+            string value = HighTrackPanel.StepValue(s, selectedLane, synthEngine.Sequencer.TranspositionSemitones);
             btn.Text = $"{i + 1}\r\n{value}";
             bool accent = s.Active && HighLineEdit.IsAccent(s);
             btn.FlatAppearance.BorderSize = accent ? 2 : 1;
@@ -203,11 +180,6 @@ namespace audiosynth
             else { btn.BackColor = i % 4 == 0 ? Color.FromArgb(50, 56, 65) : Color.FromArgb(36, 40, 48); btn.ForeColor = Color.Gray; }
         }
 
-        private string HighNoteName(int offset)
-        {
-            int midi = Math.Clamp(33 + offset + synthEngine.Sequencer.TranspositionSemitones, 0, 127); // root A1 = MIDI 33
-            return $"{NoteNames[midi % 12]}{midi / 12 - 1}";
-        }
 
         // ---------------- Vox knobs ----------------
 
@@ -215,14 +187,8 @@ namespace audiosynth
         {
             if (syncingVox) return;
             var high = synthEngine.Groovebox.High;
-            high.Settings = high.Settings with
-            {
-                Vowel = knobVoxVowel.Value / 100f,
-                Vibrato = knobVoxVibrato.Value / 100f,
-                Brightness = knobVoxBright.Value / 100f,
-                AttackMs = knobVoxAttack.Value,
-                ReleaseMs = knobVoxRelease.Value,
-            };
+            high.Settings = HighTrackPanel.FromKnobs(high.Settings, knobVoxVowel.Value, knobVoxVibrato.Value,
+                knobVoxBright.Value, knobVoxAttack.Value, knobVoxRelease.Value);
         }
 
         /// <summary>Knobs follow the engine (style, preset, undo); no echo back.</summary>
@@ -230,17 +196,18 @@ namespace audiosynth
         {
             if (knobVoxVowel == null) return;
             var s = synthEngine.Groovebox.High.Settings;
+            var k = HighTrackPanel.ToKnobs(s);
             syncingVox = true;
-            knobVoxVowel.Value = s.Vowel * 100f;
-            knobVoxVibrato.Value = s.Vibrato * 100f;
-            knobVoxBright.Value = s.Brightness * 100f;
-            knobVoxAttack.Value = s.AttackMs;
-            knobVoxRelease.Value = s.ReleaseMs;
+            knobVoxVowel.Value = k.vowel;
+            knobVoxVibrato.Value = k.vibrato;
+            knobVoxBright.Value = k.brightness;
+            knobVoxAttack.Value = k.attackMs;
+            knobVoxRelease.Value = k.releaseMs;
             syncingVox = false;
-            btnVoxHarmony.Text = HarmonyNames[(int)s.Harmony];
+            btnVoxHarmony.Text = HighTrackPanel.HarmonyName(s.Harmony);
         }
 
         private void ApplyVoxVol() =>
-            synthEngine.Groovebox.High.Volume = knobVoxVol.IsBypassed ? 0f : knobVoxVol.Value / 100f;
+            synthEngine.Groovebox.High.Volume = HighTrackPanel.Volume(knobVoxVol.Value, knobVoxVol.IsBypassed);
     }
 }
