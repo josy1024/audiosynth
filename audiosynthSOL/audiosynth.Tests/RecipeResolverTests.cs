@@ -160,4 +160,27 @@ public class RecipeResolverTests
         Assert.Equal(ResolveGrade.Reduced, resolved.Grade);
         Assert.False(resolved.Effective.Lanes!.Chords!.Enabled);
     }
+
+    /// <summary>from #11</summary>
+    [Fact]
+    public void DelayEchoDoesNotCascade()
+    {
+        var resolved = RecipeResolver.Resolve(Load("classic-acid"));
+        var before = Load("classic-acid").Lanes!.Bass!.Steps.Count(s => s.Note != null);
+        var after = resolved.Effective.Lanes!.Bass!.Steps.Count(s => s.Note != null);
+        Assert.True(after - before <= before, $"echoes {after - before} > notes {before}");
+    }
+
+    /// <summary>from #11</summary>
+    [Fact]
+    public void NoiseFallbackKeepsMissingDrumLaneMissing()
+    {
+        var r = Load("nachtzug");
+        var noDrums = r with { Lanes = r.Lanes! with { Drums = null } };
+        var caps = new HashSet<string>(AppCapabilities.WireNames);
+        caps.Remove("noise"); // native since Phase 2.2; force the fallback this test is about
+        var resolved = RecipeResolver.Resolve(noDrums, caps);
+        Assert.Null(resolved.Effective.Lanes!.Drums!.Kick);
+        Assert.Null(resolved.Effective.Lanes.Drums.Snare);
+    }
 }

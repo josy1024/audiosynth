@@ -121,4 +121,18 @@ public class RecipeLoaderTests
           "safety": {{safety}}, "music": {{music}}, "lanes": {{lanes}}, "requires": {{requires}}
         }
         """;
+
+    /// <summary>from #11</summary>
+    [Fact]
+    public void LoaderReturnsErrorOnUnexpectedShape()
+    {
+        var result = RecipeLoader.Load(
+            "{\"recipeVersion\":1,\"id\":\"test-recipe\",\"title\":\"T\"," +
+            "\"intent\":{\"prompt\":\"x\",\"audience\":\"kids\",\"source\":\"manual\"}," +
+            "\"explanation\":{\"summary\":\"s\",\"changes\":[],\"tryNext\":[]}," +
+            "\"apply\":{\"mode\":\"merge\",\"startAt\":\"nextBar\"}," +
+            "\"lanes\":{\"bass\":{\"steps\":[\"boom\"]}}}");
+        Assert.False(result.Success);
+        Assert.NotEmpty(result.Errors);
+    }
 }

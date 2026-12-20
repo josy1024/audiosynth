@@ -1,6 +1,8 @@
 using System;
+using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Windows.Forms;
 using audiosynth;
 using audiosynth.Core;
 using Xunit;
@@ -120,5 +122,45 @@ public sealed class UiPolishTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !File.Exists(Path.Combine(dir.FullName, "AGENTS.md"))) dir = dir.Parent;
         return dir?.FullName ?? throw new DirectoryNotFoundException("repo root");
+    }
+
+    /// <summary>from #28</summary>
+    [Theory]
+    [InlineData(40)]
+    [InlineData(440)]
+    [InlineData(1200)]
+    [InlineData(5000)]
+    public void KlangSliderRoundTrips(double hz)
+    {
+        var back = SimpleScale.ToHz(SimpleScale.ToPosition(hz));
+        Assert.InRange(back, hz * 0.995, hz * 1.005);
+    }
+
+    /// <summary>from #28</summary>
+    [Fact]
+    public void KlangSliderIsLogarithmic()
+    {
+        // The middle of the slider is ~447 Hz, not 2520 Hz (linear).
+        Assert.InRange(SimpleScale.ToHz(SimpleScale.Steps / 2), 430, 460);
+    }
+
+    /// <summary>from #28</summary>
+    [Fact]
+    public void ClickFlashAttachDoesNotThrow()
+    {
+        // #33 crashed in the KeyPlayerForm constructor right here.
+        using var form = new Form();
+        form.Controls.Add(new Button());
+        var ex = Record.Exception(() => ClickFlash.Attach(form));
+        Assert.Null(ex);
+    }
+
+    /// <summary>from #28</summary>
+    [Fact]
+    public void ClickFlashRingSurroundsTheControl()
+    {
+        var ring = ClickFlash.RingBounds(new Rectangle(100, 50, 40, 20));
+        var grow = ClickFlash.Gap + ClickFlash.Thickness;
+        Assert.Equal(new Rectangle(100 - grow, 50 - grow, 40 + 2 * grow, 20 + 2 * grow), ring);
     }
 }

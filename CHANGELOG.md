@@ -12,6 +12,9 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 - **? Keys and help knows HIGH:** the help box names the BASS / HIGH / DRUMS tracks, what HIGH does (steps, keys and loop 1 on the Vox voice, the Vox knobs, NOTE clicks), that loop 1 follows the selected track, VOX VOL in the mixer and the ROOM hover panel. The text now lives in `Core/UiText.cs`.
 - **Learning docs:** [LearningSynth.md](LearningSynth.md), a step-by-step course with one lesson per style (listen, try, why, make it yours), a learning tree, a concept map and loop, drum and recipe labs; [docs/guides/high-track.md](docs/guides/high-track.md) explains the HIGH track feature by feature. Specs, the style list, README and ROADMAP link to both and back.
 
+### Changed
+- **Tests named by behaviour (#97):** the tests from `Issue11FixTests` and `Issue28FixTests` now live where someone would look for them — recipe apply/preview, kids safety, parameter list, recipe resolver/loader/import, command-history knob echo and UI polish (Simple slider, click flash). Move only: no test checks anything different and the test count is unchanged.
+
 ## [v0.5.1] — HIGH track, ECHO, METAL, ROOM details, Natural drums complete
 
 ### Added
