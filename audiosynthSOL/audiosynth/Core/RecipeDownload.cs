@@ -19,7 +19,8 @@ namespace audiosynth.Core
                 .Select(m => m.Groups[1].Value).Distinct().ToList();
 
         public static async Task<Result> ReloadAsync(string cacheFolder,
-            HttpClient? http = null, CancellationToken ct = default, IProgress<(int Done, int Total)>? progress = null)
+            HttpClient? http = null, CancellationToken ct = default, IProgress<(int Done, int Total)>? progress = null,
+            string? appBuild = null)
         {
             http ??= Shared;
             var skipped = new List<string>();
@@ -46,6 +47,7 @@ namespace audiosynth.Core
                     catch { skipped.Add(file); }
                     done++; progress?.Report((done, files.Count));
                 }
+                if (ok > 0) DownloadInfo.Write(cacheFolder, appBuild ?? DownloadInfo.CurrentBuild); // D61
                 return new Result(ok, skipped, null);
             }
             catch (Exception ex)

@@ -299,7 +299,7 @@ namespace audiosynth
         private void ApplyNeighbourStyle(int direction)
         {
             RecipeLibrary library;
-            try { library = RecipeLibrary.Load(RecipeFolders.Default()); }
+            try { library = RecipeLibrary.LoadDefault(); }
             catch (Exception ex)
             {
                 lblStatusBar.Text = ex.Message;
@@ -419,7 +419,7 @@ namespace audiosynth
         private static RecipeLibraryEntry? FindStyleEntry(string? id)
         {
             if (id == null) return null;
-            try { return RecipeLibrary.Load(RecipeFolders.Default()).Entries.FirstOrDefault(e => e.Id == id); }
+            try { return RecipeLibrary.LoadDefault().Entries.FirstOrDefault(e => e.Id == id); }
             catch (Exception) { return null; }
         }
 

@@ -153,7 +153,7 @@ namespace audiosynth
         private void ShowStylePopup()
         {
             RecipeLibrary library;
-            try { library = RecipeLibrary.Load(RecipeFolders.Default()); }
+            try { library = RecipeLibrary.LoadDefault(); }
             catch (Exception ex)
             {
                 MessageBox.Show(this, ex.Message, UiText.RecipesTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -515,7 +515,7 @@ namespace audiosynth
         /// replaces or hides one of them (#28: auto-number instead).</summary>
         private static System.Collections.Generic.IEnumerable<string> TakenRecipeIds()
         {
-            try { return RecipeLibrary.Load(RecipeFolders.Default()).Entries.Select(e => e.Id).ToList(); }
+            try { return RecipeLibrary.LoadDefault().Entries.Select(e => e.Id).ToList(); }
             catch (Exception) { return Array.Empty<string>(); }
         }
 

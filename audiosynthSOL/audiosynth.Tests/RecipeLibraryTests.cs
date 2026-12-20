@@ -207,6 +207,63 @@ public sealed class RecipeLibraryTests : IDisposable
 
     // ---- helpers ------------------------------------------------------------------------
 
+    // ---------------- D61: a newer app beats an older download ----------------
+
+    [Fact]
+    public void A_download_from_before_D61_does_not_hide_the_bundled_style()
+    {
+        // josy's cache from before the update: no download-info.json, an old copy of a bundled style.
+        WriteRecipe(folders.DownloadedFolder, "classic-acid.json", "classic-acid", "Old Acid", "beginner");
+        WriteRecipe(folders.DownloadedFolder, "brand-new.json", "brand-new", "Brand New", "kids");
+
+        var library = RecipeLibrary.Load(folders, "1.0.0+new");
+
+        Assert.Equal(RecipeSource.Bundled, library.Find("classic-acid")!.Source);
+        Assert.NotEqual("Old Acid", library.Find("classic-acid")!.Recipe.Title);
+        Assert.Equal(RecipeSource.Downloaded, library.Find("brand-new")!.Source); // only in the download: stays
+        Assert.Contains(library.Notes, n => n.Contains("older than the app"));
+    }
+
+    [Fact]
+    public void A_download_by_another_build_loses_to_the_bundled_style()
+    {
+        WriteRecipe(folders.DownloadedFolder, "classic-acid.json", "classic-acid", "Old Acid", "beginner");
+        DownloadInfo.Write(folders.DownloadedFolder, "1.0.0+old");
+
+        Assert.Equal(RecipeSource.Bundled, RecipeLibrary.Load(folders, "1.0.0+new").Find("classic-acid")!.Source);
+    }
+
+    [Fact]
+    public void A_download_by_this_build_wins_again()
+    {
+        WriteRecipe(folders.DownloadedFolder, "classic-acid.json", "classic-acid", "Fresh Acid", "beginner");
+        DownloadInfo.Write(folders.DownloadedFolder, "1.0.0+new");
+
+        var entry = RecipeLibrary.Load(folders, "1.0.0+new").Find("classic-acid")!;
+        Assert.Equal(RecipeSource.Downloaded, entry.Source);
+        Assert.Equal("Fresh Acid", entry.Recipe.Title);
+    }
+
+    [Fact]
+    public void An_own_recipe_still_beats_everything()
+    {
+        WriteRecipe(folders.DownloadedFolder, "classic-acid.json", "classic-acid", "Old Acid", "beginner");
+        WriteRecipe(folders.OwnFolder, "mine.json", "classic-acid", "Mein Acid", "beginner");
+
+        Assert.Equal(RecipeSource.Own, RecipeLibrary.Load(folders, "1.0.0+new").Find("classic-acid")!.Source);
+    }
+
+    [Fact]
+    public void Download_info_round_trips_and_a_broken_file_counts_as_older()
+    {
+        DownloadInfo.Write(folders.DownloadedFolder, "1.0.0+abc");
+        Assert.Equal("1.0.0+abc", DownloadInfo.Read(folders.DownloadedFolder));
+        File.WriteAllText(Path.Combine(folders.DownloadedFolder, DownloadInfo.FileName), "{ not json");
+        Assert.Null(DownloadInfo.Read(folders.DownloadedFolder));
+        Assert.True(DownloadInfo.DownloadIsOlderThanApp(null, "1.0.0+abc"));
+        Assert.False(string.IsNullOrWhiteSpace(DownloadInfo.CurrentBuild));
+    }
+
     private static void WriteRecipe(string folder, string fileName, string id, string title, string audience,
         Action<JsonNode>? change = null)
     {

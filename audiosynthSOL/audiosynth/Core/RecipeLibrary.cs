@@ -56,7 +56,7 @@ namespace audiosynth.Core
     /// <summary>
     /// The recipe library (P1.2): bundled, downloaded (cache, read only here) and own recipes in
     /// one view. Same id: own beats downloaded beats bundled, and the entry says which sources
-    /// it replaced. Every file goes through <see cref="RecipeLoader"/>; a broken, invalid,
+    /// it replaced; a download that an older app build fetched loses to the bundled style (D61). Every file goes through <see cref="RecipeLoader"/>; a broken, invalid,
     /// unreadable or oversized file is skipped with a note and never stops the rest. Missing
     /// folders are normal (no own recipes yet, never downloaded). Reading only: nothing is
     /// written or downloaded here.
@@ -89,11 +89,27 @@ namespace audiosynth.Core
         public RecipeLibraryEntry? Find(string id) =>
             Entries.FirstOrDefault(e => string.Equals(e.Id, id, StringComparison.Ordinal));
 
-        public static RecipeLibrary Load(RecipeFolders folders)
+        /// <summary>The app's library: the default folders, checked against the running build (D61).</summary>
+        public static RecipeLibrary LoadDefault() => Load(RecipeFolders.Default(), DownloadInfo.CurrentBuild);
+
+        /// <param name="appBuild">The running app's build. When given and the cache was fetched by
+        /// another build, downloaded copies of bundled styles are passed over (D61). Null: no check.</param>
+        public static RecipeLibrary Load(RecipeFolders folders, string? appBuild = null)
         {
             var notes = new List<string>();
             var bundled = ReadSource(folders.BundledFolder, RecipeSource.Bundled, notes, mustExist: true);
             var downloaded = ReadSource(folders.DownloadedFolder, RecipeSource.Downloaded, notes, mustExist: false);
+            if (appBuild != null && downloaded.Count > 0
+                && DownloadInfo.DownloadIsOlderThanApp(DownloadInfo.Read(folders.DownloadedFolder), appBuild))
+            {
+                var bundledIds = new HashSet<string>(bundled.Select(c => c.Recipe.Id), StringComparer.Ordinal);
+                var older = downloaded.Where(c => bundledIds.Contains(c.Recipe.Id)).ToList();
+                if (older.Count > 0)
+                {
+                    notes.Add($"{older.Count} downloaded styles are older than the app; the bundled ones play. Download again to use the newest.");
+                    downloaded = downloaded.Except(older).ToList();
+                }
+            }
             var own = ReadSource(folders.OwnFolder, RecipeSource.Own, notes, mustExist: false);
 
             var indexOrder = ReadIndexOrder(folders.BundledFolder)
