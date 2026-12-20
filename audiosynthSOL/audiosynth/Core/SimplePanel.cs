@@ -142,6 +142,43 @@ namespace audiosynth.Core
         public static bool PlaysOnClick(bool turnedOn, SimpleTrack track, bool running) =>
             turnedOn && (track != SimpleTrack.Bass || !running);
 
+        // ---------------- D59 sound on click, D60 Music / Drums switches ----------------
+
+        /// <summary>How long a click preview of the bass sounds before its note off.</summary>
+        public const int PreviewNoteMs = 220;
+
+        /// <summary>A track picture plays its sound (D59): drums always, the whale only while stopped.</summary>
+        public static bool TabPlaysOnClick(SimpleTrack track, bool running) => track != SimpleTrack.Bass || !running;
+
+        /// <summary>The track row (D60): Music | Bass | Drums | Kick | Snare | Hat | Clap | Surprise.</summary>
+        public const int MusicSlot = 0, DrumsSlot = 2, SurpriseSlot = 7, TrackRowTop = 106, TrackRowHeight = 64;
+        private const int SwitchWidth = 104, TabWidth = 136, SurpriseWidth = 160, RowGap = 10;
+
+        public static int TabSlot(SimpleTrack track) => track switch
+        {
+            SimpleTrack.Bass => 1,
+            SimpleTrack.Kick => 3,
+            SimpleTrack.Snare => 4,
+            SimpleTrack.Hat => 5,
+            _ => 6,
+        };
+
+        public static Rectangle TrackRowSlot(int slot)
+        {
+            int Width(int s) => s is MusicSlot or DrumsSlot ? SwitchWidth : s == SurpriseSlot ? SurpriseWidth : TabWidth;
+            int x = GridLeft;
+            for (int s = 0; s < slot; s++) x += Width(s) + RowGap;
+            return new Rectangle(x, TrackRowTop, Width(slot), TrackRowHeight);
+        }
+
+        public static string SwitchText(bool music) => music ? "Music" : "Drums";
+
+        /// <summary>Green = on, grey = off (D60).</summary>
+        public static Color SwitchBack(bool on) => on ? Color.FromArgb(38, 120, 70) : Color.FromArgb(70, 74, 84);
+
+        public static string SwitchTip(bool music, bool on) => (music ? "Bass, chords and HIGH" : "The drums")
+            + (on ? " are on. Click = off." : " are off. Click = on.");
+
         // ---------------- toggle, kit, style card, sliders (D45 – D48) ----------------
 
         /// <summary>The one SIMPLE / ADVANCED button says where it goes (D45).</summary>

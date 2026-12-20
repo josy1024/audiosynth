@@ -210,6 +210,7 @@ namespace audiosynth
                     {
                         EditBassStep(index, e.Button);
                     }
+                    PlayAdvancedStepClick(index); // D59: a step switched on plays once
                     UpdateStepButtonAppearance(index, index == synthEngine.Groovebox.ActiveStepIndex);
                 };
                 btn.MouseMove += (s, e) =>

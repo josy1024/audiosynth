@@ -25,5 +25,9 @@ namespace audiosynth
 
         /// <summary>NoteOff only: how long after the key went up this event was sent (the UI debounces key-up), so the loop recorder measures the real key length.</summary>
         public int ReleaseDelayMs { get; init; }
+
+        /// <summary>D59: a click preview (a step or the whale picture). Always plays on the bass voice,
+        /// never on HIGH, and never goes into a loop recording.</summary>
+        public bool Preview { get; init; }
     }
 }
