@@ -27,6 +27,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 
 ### Phase "Understand" (SIMPLE, josy 2026-12-20: click, play, understand why it grooves)
 - [x] V1: beats 1 · 2 · 3 · 4, track pictures above the steps, click = listen, one SIMPLE / ADVANCED button + F2 (D44, D45)
+- [x] DnB pack D49: Downhill, Fahrrad-Flitzer, DnB Two-Step/Rolling grooves
 - [x] V2: style card in SIMPLE, kit and slider pictures kids know (D46 – D48)
 - [ ] V3: "What happens if …?" experiments (without bass, without drums, twice as fast, only the 1)
 - [ ] V4: steps bounce on the beat, style background, 🎲 surprise
