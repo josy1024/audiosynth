@@ -129,6 +129,19 @@ namespace audiosynth.Core
         public const string NoiseVolumeDb = "fx.noise.volumeDb";
         public const string MasterVolume = "mixer.masterVolume";
 
+        // Bass sound a style describes (josy 2026-12-20): ranges are the box 1 knobs, times in seconds.
+        public const string BassWaveform = "bass.waveform";          // (int)WaveType
+        public const string BassSubMix = "bass.sub.mix";
+        public const string BassAmpAttack = "bass.amp.attack";
+        public const string BassAmpDecay = "bass.amp.decay";
+        public const string BassAmpSustain = "bass.amp.sustain";
+        public const string BassAmpRelease = "bass.amp.release";
+        public const string BassFilterAttack = "bass.filterEnv.attack";
+        public const string BassFilterDecay = "bass.filterEnv.decay";
+        public const string BassFilterSustain = "bass.filterEnv.sustain";
+        public const string BassEnvDepth = "bass.filterEnv.amount";
+        public const string ChordsProgression = "chords.progression";  // (int)ChordProgressionType
+
         public static ParameterRegistry CreateRegistry() => new ParameterRegistry()
             .Register(new(Bpm, 60, 200, 125, "BPM", "Tempo", "Tempo (BPM)", Capability.AcidCore))
             .Register(new(Swing, 50, 75, 50, "%", "Wippen", "Swing", Capability.AcidCore))
@@ -154,6 +167,17 @@ namespace audiosynth.Core
             .Register(new(NoiseFilterHz, 60, 12000, 1100, "Hz", "Hell oder dunkel", "Noise filter", Capability.Noise))
             .Register(new(NoiseMovement, 0, 100, 50, "%", "Bewegung", "Noise movement", Capability.Noise))
             .Register(new(NoiseVolumeDb, -60, 0, -26, "dB", "Wetter laut", "Noise volume", Capability.Noise))
-            .Register(new(MasterVolume, 0, 100, 100, "%", "Gesamt laut", "Master volume", Capability.AcidCore, SafetyRelevant: true));
+            .Register(new(MasterVolume, 0, 100, 100, "%", "Gesamt laut", "Master volume", Capability.AcidCore, SafetyRelevant: true))
+            .Register(new(BassWaveform, 0, 6, 1, "wave", "Klangform", "Bass waveform", Capability.AcidCore))
+            .Register(new(BassSubMix, 0, 100, 0, "%", "Tiefer Unterton", "Sub 1 mix", Capability.AcidCore))
+            .Register(new(BassAmpAttack, 0.002, 0.8, 0.002, "s", "Weich anfangen", "Amp attack", Capability.AcidCore))
+            .Register(new(BassAmpDecay, 0.02, 1.5, 0.35, "s", "Abklingen", "Amp decay", Capability.AcidCore))
+            .Register(new(BassAmpSustain, 0, 100, 45, "%", "Halten", "Amp sustain", Capability.AcidCore))
+            .Register(new(BassAmpRelease, 0.02, 0.8, 0.12, "s", "Ausklingen", "Amp release", Capability.AcidCore))
+            .Register(new(BassFilterAttack, 0.002, 0.5, 0.002, "s", "Wah anfangen", "Filter attack", Capability.AcidCore))
+            .Register(new(BassFilterDecay, 0.02, 1.2, 0.22, "s", "Wah abklingen", "Filter decay", Capability.AcidCore))
+            .Register(new(BassFilterSustain, 0, 100, 15, "%", "Wah halten", "Filter sustain", Capability.AcidCore))
+            .Register(new(BassEnvDepth, -6.5, 6.5, 0, "oct", "Wah stark", "Filter envelope depth", Capability.AcidCore))
+            .Register(new(ChordsProgression, 0, 3, 0, "type", "Akkordfolge", "Chord progression", Capability.Chords));
     }
 }

@@ -5,6 +5,9 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Fixed
+- **Styles sound like they say (D42):** a style now sets the bass waveform, sub, attack/release, filter envelope and ENV DEPTH it describes, and its chord progression (Kirschblätter, Wald am Morgen: Minor Pad; Disco Funk: Acid Fifths). Before, the bass kept whatever was set, so e.g. Unterwasser played without its soft sine. Back restores your values. Releases longer than 0.8 s (Unterwasser, Weltraum, Kirschblätter) play at the knob's 0.8 s.
+
 ### Added
 - **? Keys and help knows HIGH:** the help box names the BASS / HIGH / DRUMS tracks, what HIGH does (steps, keys and loop 1 on the Vox voice, the Vox knobs, NOTE clicks), that loop 1 follows the selected track, VOX VOL in the mixer and the ROOM hover panel. The text now lives in `Core/UiText.cs`.
 - **Learning docs:** [LearningSynth.md](LearningSynth.md), a step-by-step course with one lesson per style (listen, try, why, make it yours), a learning tree, a concept map and loop, drum and recipe labs; [docs/guides/high-track.md](docs/guides/high-track.md) explains the HIGH track feature by feature. Specs, the style list, README and ROADMAP link to both and back.

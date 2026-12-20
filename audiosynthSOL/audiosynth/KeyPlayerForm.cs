@@ -725,6 +725,18 @@ namespace audiosynth
                 case "mixer.bassVolume": knobSeqVol.Value = (float)value; break;
                 case "mixer.drumsVolume": knobDrumMasterVol.Value = (float)value; break;
                 case "mixer.chordsVolume": knobChordVol.Value = (float)value; break;
+                // The bass sound and chord progression a style describes (josy 2026-12-20)
+                case DefaultParameters.BassWaveform: if (comboBoxWaveType.Items.Contains((WaveType)(int)Math.Round(value))) comboBoxWaveType.SelectedItem = (WaveType)(int)Math.Round(value); break;
+                case DefaultParameters.BassSubMix: knobSub1Mix.Value = (float)value; break;
+                case DefaultParameters.BassAmpAttack: knobAmpAttack.Value = (float)value; break;
+                case DefaultParameters.BassAmpDecay: knobAmpDecay.Value = (float)value; break;
+                case DefaultParameters.BassAmpSustain: knobAmpSustain.Value = (float)value; break;
+                case DefaultParameters.BassAmpRelease: knobAmpRelease.Value = (float)value; break;
+                case DefaultParameters.BassFilterAttack: knobFilterAttack.Value = (float)value; break;
+                case DefaultParameters.BassFilterDecay: knobFilterDecay.Value = (float)value; break;
+                case DefaultParameters.BassFilterSustain: knobFilterSustain.Value = (float)value; break;
+                case DefaultParameters.BassEnvDepth: knobEnvMod.Value = (float)value; break;
+                case DefaultParameters.ChordsProgression: cboChordProg.SelectedIndex = Math.Clamp((int)Math.Round(value), 0, cboChordProg.Items.Count - 1); break;
             }
         }
 
