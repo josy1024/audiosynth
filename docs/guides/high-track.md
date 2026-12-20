@@ -197,7 +197,6 @@ The HIGH line, the Vox knobs, HARMONY and VOX VOL are part of the sound:
 * SLIDE between HIGH notes.
 * HIGH editing in the Simple view.
 * Recording the HIGH loop on top of a style's line (REC starts empty; use DUB after a first pass).
-* The ? Keys and help box still describes only BASS and DRUMS.
 
 ## 13. No HIGH sound? Checklist
 
