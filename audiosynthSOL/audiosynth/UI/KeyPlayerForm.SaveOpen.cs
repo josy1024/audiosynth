@@ -84,7 +84,7 @@ namespace audiosynth
         private void ShowOpenPopup()
         {
             RecipeLibrary library;
-            try { library = RecipeLibrary.Load(RecipeFolders.Default()); }
+            try { library = RecipeLibrary.LoadDefault(); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 lblStatusBar.Text = $"Own sounds cannot be read: {ex.Message}";

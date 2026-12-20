@@ -5,6 +5,9 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Fixed
+- **A newer app beats an older download (D61):** after an app update, styles you downloaded earlier no longer hide what the update brought to the same styles (that is why the new backgrounds stayed invisible). The download now remembers which app fetched it; with a different app, the bundled styles play, styles that exist only in the download stay, and downloading again makes the downloaded copies win again.
+
 ## [v0.6.0] — SIMPLE: click, play, understand
 
 ### Added
