@@ -25,6 +25,13 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
 
+### Phase "Understand" (SIMPLE, josy 2026-12-20: click, play, understand why it grooves)
+- [x] V1: beats 1 · 2 · 3 · 4, track pictures above the steps, click = listen, one SIMPLE / ADVANCED button + F2 (D44, D45)
+- [x] V2: style card in SIMPLE, kit and slider pictures kids know (D46 – D48)
+- [ ] V3: "What happens if …?" experiments (without bass, without drums, twice as fast, only the 1)
+- [ ] V4: steps bounce on the beat, style background, 🎲 surprise
+- [ ] V5: missions from LearningSynth inside the app
+
 ## Release Plan
 Each release gets a spec in `docs/specs/` before it is built. Releases without a spec yet need grilling (`/grill-me`) first.
 

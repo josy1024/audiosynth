@@ -1,0 +1,284 @@
+using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using audiosynth.Core;
+
+namespace audiosynth
+{
+    /// <summary>
+    /// Small coloured drawings for SIMPLE (D44, D46, D47): track pictures (whale, big drum, small
+    /// drum, bell, hands), kit pictures (drum, elephant, lemon, teddy, robot) and the slider ends
+    /// (snail, rabbit, moon, sun, speakers). Drawn like the style cards, no image files; emoji glyphs
+    /// would only show in black and white on WinForms buttons. Each is drawn on a 100 × 100 grid
+    /// and scaled to the size asked for. The caller owns (and disposes) the bitmap.
+    /// </summary>
+    public static class SimplePictures
+    {
+        public static Bitmap Track(SimpleTrack track, int size) => Draw(size, g =>
+        {
+            switch (track)
+            {
+                case SimpleTrack.Bass: Whale(g); break;
+                case SimpleTrack.Kick: BigDrum(g, Color.FromArgb(220, 60, 60)); break;
+                case SimpleTrack.Snare: SmallDrum(g); break;
+                case SimpleTrack.Hat: Bell(g); break;
+                default: Hands(g); break;
+            }
+        });
+
+        public static Bitmap Kit(string picture, int size) => Draw(size, g =>
+        {
+            switch (picture)
+            {
+                case "elephant": Elephant(g); break;
+                case "lemon": Lemon(g); break;
+                case "teddy": Teddy(g); break;
+                case "robot": Robot(g); break;
+                default: BigDrum(g, Color.FromArgb(220, 60, 60)); break;
+            }
+        });
+
+        public static Bitmap Slider(SimplePicture picture, int size) => Draw(size, g =>
+        {
+            switch (picture)
+            {
+                case SimplePicture.Snail: Snail(g); break;
+                case SimplePicture.Rabbit: Rabbit(g); break;
+                case SimplePicture.Moon: Moon(g); break;
+                case SimplePicture.Sun: Sun(g); break;
+                case SimplePicture.SpeakerSmall: Speaker(g, 1); break;
+                default: Speaker(g, 3); break;
+            }
+        });
+
+        private static Bitmap Draw(int size, Action<Graphics> paint)
+        {
+            var bmp = new Bitmap(size, size);
+            using var g = Graphics.FromImage(bmp);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.ScaleTransform(size / 100f, size / 100f);
+            paint(g);
+            return bmp;
+        }
+
+        // ---------------- helpers ----------------
+
+        private static void Ellipse(Graphics g, Color c, float x, float y, float w, float h)
+        { using var b = new SolidBrush(c); g.FillEllipse(b, x, y, w, h); }
+
+        private static void Circle(Graphics g, Color c, float cx, float cy, float r) => Ellipse(g, c, cx - r, cy - r, r * 2, r * 2);
+
+        private static void Rect(Graphics g, Color c, float x, float y, float w, float h)
+        { using var b = new SolidBrush(c); g.FillRectangle(b, x, y, w, h); }
+
+        private static void Line(Graphics g, Color c, float w, float x1, float y1, float x2, float y2)
+        {
+            using var p = new Pen(c, w) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            g.DrawLine(p, x1, y1, x2, y2);
+        }
+
+        private static void Poly(Graphics g, Color c, params PointF[] points)
+        { using var b = new SolidBrush(c); g.FillPolygon(b, points); }
+
+        private static void Eye(Graphics g, float x, float y, float r = 4)
+        {
+            Circle(g, Color.White, x, y, r * 1.5f);
+            Circle(g, Color.Black, x, y, r);
+        }
+
+        private static void Smile(Graphics g, float x, float y, float w)
+        {
+            using var p = new Pen(Color.Black, 3) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            g.DrawArc(p, x - w / 2, y - w / 3, w, w / 1.5f, 20, 140);
+        }
+
+        // ---------------- tracks ----------------
+
+        private static void Whale(Graphics g)
+        {
+            var body = Color.FromArgb(70, 130, 220);
+            Ellipse(g, body, 8, 34, 72, 46);
+            Poly(g, body, new PointF(72, 56), new PointF(96, 36), new PointF(92, 60), new PointF(98, 78));
+            Ellipse(g, Color.FromArgb(200, 225, 255), 18, 60, 48, 18);
+            Eye(g, 28, 50);
+            Smile(g, 36, 66, 16);
+            Line(g, Color.FromArgb(120, 200, 255), 3, 40, 30, 36, 14);
+            Line(g, Color.FromArgb(120, 200, 255), 3, 40, 30, 46, 14);
+        }
+
+        private static void BigDrum(Graphics g, Color shell)
+        {
+            Ellipse(g, shell, 12, 42, 76, 44);
+            Rect(g, shell, 12, 42, 76, 22);
+            Ellipse(g, Color.FromArgb(250, 240, 220), 12, 28, 76, 30);
+            using (var p = new Pen(Color.FromArgb(240, 200, 60), 3))
+                for (var x = 20; x <= 80; x += 15) g.DrawLine(p, x, 46, x + 4, 78);
+            Line(g, Color.FromArgb(150, 100, 50), 5, 30, 8, 48, 38);
+            Line(g, Color.FromArgb(150, 100, 50), 5, 76, 6, 58, 38);
+            Circle(g, Color.FromArgb(240, 220, 180), 30, 8, 5);
+            Circle(g, Color.FromArgb(240, 220, 180), 76, 6, 5);
+        }
+
+        private static void SmallDrum(Graphics g)
+        {
+            var shell = Color.FromArgb(60, 130, 220);
+            Rect(g, shell, 20, 50, 60, 24);
+            Ellipse(g, shell, 20, 64, 60, 18);
+            Ellipse(g, Color.FromArgb(250, 245, 235), 20, 40, 60, 20);
+            using (var p = new Pen(Color.White, 2))
+                for (var x = 26; x <= 74; x += 12) g.DrawLine(p, x, 54, x, 76);
+            Line(g, Color.FromArgb(150, 100, 50), 4, 32, 14, 46, 46);
+            Line(g, Color.FromArgb(150, 100, 50), 4, 70, 14, 56, 46);
+        }
+
+        private static void Bell(Graphics g)
+        {
+            var gold = Color.FromArgb(245, 200, 40);
+            Poly(g, gold, new PointF(50, 14), new PointF(74, 40), new PointF(82, 74), new PointF(18, 74), new PointF(26, 40));
+            Ellipse(g, gold, 28, 16, 44, 40);
+            Rect(g, Color.FromArgb(215, 165, 20), 14, 72, 72, 8);
+            Circle(g, Color.FromArgb(200, 140, 20), 50, 86, 7);
+            Circle(g, Color.FromArgb(200, 140, 20), 50, 12, 5);
+            Line(g, Color.White, 3, 88, 30, 96, 24);
+            Line(g, Color.White, 3, 12, 30, 4, 24);
+        }
+
+        private static void Hands(Graphics g)
+        {
+            var skin = Color.FromArgb(250, 200, 160);
+            var edge = Color.FromArgb(220, 160, 120);
+            foreach (var (dx, tilt) in new[] { (-14f, -18f), (14f, 18f) })
+            {
+                var state = g.Save();
+                g.TranslateTransform(50 + dx, 58);
+                g.RotateTransform(tilt);
+                Ellipse(g, edge, -15, -14, 30, 38);
+                Ellipse(g, skin, -14, -13, 28, 36);
+                for (var f = 0; f < 4; f++) Ellipse(g, skin, -13 + f * 7, -36, 7, 26);
+                Ellipse(g, skin, dx < 0 ? 10 : -20, -8, 10, 20);
+                g.Restore(state);
+            }
+            Line(g, Color.Gold, 3, 50, 6, 50, 16);
+            Line(g, Color.Gold, 3, 32, 12, 38, 20);
+            Line(g, Color.Gold, 3, 68, 12, 62, 20);
+        }
+
+        // ---------------- kits ----------------
+
+        private static void Elephant(Graphics g)
+        {
+            var grey = Color.FromArgb(150, 160, 180);
+            Ellipse(g, Color.FromArgb(120, 130, 155), 4, 22, 36, 44);   // ear
+            Ellipse(g, grey, 24, 22, 54, 50);                           // head
+            Ellipse(g, Color.FromArgb(120, 130, 155), 62, 22, 34, 44);  // ear
+            using (var p = new Pen(grey, 14) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                g.DrawBezier(p, 51, 62, 51, 82, 40, 92, 30, 86);       // trunk
+            Eye(g, 40, 44); Eye(g, 62, 44);
+            Ellipse(g, Color.FromArgb(255, 170, 180), 30, 54, 8, 6);
+            Ellipse(g, Color.FromArgb(255, 170, 180), 64, 54, 8, 6);
+        }
+
+        private static void Lemon(Graphics g)
+        {
+            var yellow = Color.FromArgb(250, 220, 40);
+            Ellipse(g, yellow, 10, 24, 80, 56);
+            Circle(g, yellow, 10, 52, 8);
+            Circle(g, yellow, 90, 52, 8);
+            Poly(g, Color.FromArgb(80, 170, 70), new PointF(52, 26), new PointF(68, 6), new PointF(76, 18));
+            // sour face: squeezed eyes and a wavy mouth
+            Line(g, Color.Black, 3, 34, 44, 44, 48); Line(g, Color.Black, 3, 34, 52, 44, 48);
+            Line(g, Color.Black, 3, 66, 44, 56, 48); Line(g, Color.Black, 3, 66, 52, 56, 48);
+            using var p = new Pen(Color.Black, 3) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            g.DrawBezier(p, 40, 64, 46, 58, 54, 70, 60, 64);
+        }
+
+        private static void Teddy(Graphics g)
+        {
+            var fur = Color.FromArgb(180, 120, 70);
+            var light = Color.FromArgb(225, 180, 130);
+            Circle(g, fur, 24, 24, 14); Circle(g, fur, 76, 24, 14);
+            Circle(g, light, 24, 24, 7); Circle(g, light, 76, 24, 7);
+            Circle(g, fur, 50, 54, 38);
+            Ellipse(g, light, 34, 56, 32, 24);
+            Circle(g, Color.FromArgb(60, 35, 20), 50, 60, 6);
+            Eye(g, 36, 44); Eye(g, 64, 44);
+            Smile(g, 50, 72, 14);
+        }
+
+        private static void Robot(Graphics g)
+        {
+            var metal = Color.FromArgb(150, 170, 190);
+            Line(g, metal, 4, 50, 18, 50, 6);
+            Circle(g, Color.FromArgb(240, 80, 80), 50, 6, 6);
+            Rect(g, metal, 16, 18, 68, 58);
+            Rect(g, Color.FromArgb(110, 130, 150), 8, 36, 10, 22);
+            Rect(g, Color.FromArgb(110, 130, 150), 82, 36, 10, 22);
+            Circle(g, Color.FromArgb(80, 220, 255), 36, 40, 9);
+            Circle(g, Color.FromArgb(80, 220, 255), 64, 40, 9);
+            Circle(g, Color.Black, 36, 40, 4); Circle(g, Color.Black, 64, 40, 4);
+            Rect(g, Color.FromArgb(60, 70, 85), 30, 60, 40, 8);
+            using var p = new Pen(metal, 2);
+            for (var x = 38; x < 70; x += 8) g.DrawLine(p, x, 60, x, 68);
+        }
+
+        // ---------------- slider ends ----------------
+
+        private static void Snail(Graphics g)
+        {
+            Ellipse(g, Color.FromArgb(150, 210, 110), 6, 62, 84, 20);            // body
+            Circle(g, Color.FromArgb(150, 210, 110), 84, 58, 10);                 // head
+            Line(g, Color.FromArgb(120, 180, 90), 3, 84, 50, 80, 34);
+            Line(g, Color.FromArgb(120, 180, 90), 3, 90, 50, 94, 34);
+            Circle(g, Color.Black, 80, 34, 3); Circle(g, Color.Black, 94, 34, 3);
+            Circle(g, Color.FromArgb(200, 120, 60), 44, 48, 26);                   // shell
+            using var p = new Pen(Color.FromArgb(240, 190, 120), 4);
+            g.DrawArc(p, 30, 34, 28, 28, 0, 300);
+            g.DrawArc(p, 38, 42, 12, 12, 0, 300);
+        }
+
+        private static void Rabbit(Graphics g)
+        {
+            var fur = Color.FromArgb(235, 235, 240);
+            var pink = Color.FromArgb(255, 170, 190);
+            Ellipse(g, fur, 30, 2, 16, 44); Ellipse(g, fur, 54, 2, 16, 44);
+            Ellipse(g, pink, 34, 8, 8, 32); Ellipse(g, pink, 58, 8, 8, 32);
+            Circle(g, fur, 50, 62, 30);
+            Eye(g, 40, 56); Eye(g, 60, 56);
+            Circle(g, pink, 50, 68, 5);
+            Line(g, Color.Gray, 2, 30, 70, 14, 66); Line(g, Color.Gray, 2, 70, 70, 86, 66);
+            // speed lines: fast
+            Line(g, Color.FromArgb(120, 200, 255), 3, 2, 50, 14, 50);
+            Line(g, Color.FromArgb(120, 200, 255), 3, 0, 62, 12, 62);
+        }
+
+        private static void Moon(Graphics g)
+        {
+            Circle(g, Color.FromArgb(240, 230, 150), 48, 50, 36);
+            Circle(g, Color.FromArgb(20, 25, 34), 66, 38, 32);       // bite in the SIMPLE background colour: the crescent
+            Circle(g, Color.White, 80, 76, 3); Circle(g, Color.White, 88, 18, 2); Circle(g, Color.White, 20, 14, 2);
+        }
+
+        private static void Sun(Graphics g)
+        {
+            for (var a = 0; a < 360; a += 45)
+            {
+                double r = a * Math.PI / 180;
+                Line(g, Color.Orange, 6, 50 + 30 * (float)Math.Cos(r), 50 + 30 * (float)Math.Sin(r),
+                    50 + 46 * (float)Math.Cos(r), 50 + 46 * (float)Math.Sin(r));
+            }
+            Circle(g, Color.Gold, 50, 50, 26);
+            Eye(g, 41, 45, 3); Eye(g, 59, 45, 3);
+            Smile(g, 50, 58, 16);
+        }
+
+        private static void Speaker(Graphics g, int waves)
+        {
+            var box = Color.FromArgb(200, 210, 225);
+            Rect(g, box, 10, 38, 18, 26);
+            Poly(g, box, new PointF(28, 38), new PointF(52, 18), new PointF(52, 84), new PointF(28, 64));
+            using var p = new Pen(Color.FromArgb(120, 200, 255), 6) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            for (var i = 0; i < waves; i++)
+                g.DrawArc(p, 46 - i * 2 + 4, 36 - i * 12, 20 + i * 14, 30 + i * 24, -50, 100);
+        }
+    }
+}
