@@ -45,3 +45,8 @@ Done means every box holds:
   window (`ClickFlash.cs`).
 - **Own recipes never overwrite.** Saving or importing a used id gives `<id>-2`
   ("Mein Loop 2"), see `RecipeImport.ImportJson`.
+- **New sound setting = registry first.** Register it in `DefaultParameters.CreateRegistry()`
+  with range, default and `PresetField:` (its `GrooveboxPreset` property). Loading clamps it
+  from there (`PresetParameters.Clamp`); don't add a hand-written line to `Sanitize`.
+  `ParameterListTests` goes red if the field is missing, its default differs, or a value
+  does not survive save → load (#92). Saving and loading the knobs in `KeyPlayerForm` is still by hand.

@@ -52,7 +52,9 @@ namespace audiosynth.Core
     }
 
     /// <summary>One addressable parameter. The address is stable forever: recipes, presets,
-    /// undo, mutate and later MIDI/voice/AI/MCP all speak these addresses, never UI controls.</summary>
+    /// undo, mutate and later MIDI/voice/AI/MCP all speak these addresses, never UI controls.
+    /// <paramref name="PresetField"/> is its field in the save file (<see cref="GrooveboxPreset"/>):
+    /// the save file is clamped from this range and default (#92).</summary>
     public sealed record ParameterDefinition(
         string Address,
         double Minimum,
@@ -62,7 +64,8 @@ namespace audiosynth.Core
         string PlainName,
         string TechnicalName,
         Capability Capability,
-        bool SafetyRelevant = false)
+        bool SafetyRelevant = false,
+        string? PresetField = null)
     {
         public double Clamp(double value) => Math.Clamp(value, Minimum, Maximum);
     }
@@ -143,41 +146,41 @@ namespace audiosynth.Core
         public const string ChordsProgression = "chords.progression";  // (int)ChordProgressionType
 
         public static ParameterRegistry CreateRegistry() => new ParameterRegistry()
-            .Register(new(Bpm, 60, 200, 125, "BPM", "Tempo", "Tempo (BPM)", Capability.AcidCore))
-            .Register(new(Swing, 50, 75, 50, "%", "Wippen", "Swing", Capability.AcidCore))
-            .Register(new(BassCutoff, 40, 5000, 1200, "Hz", "Hell oder dunkel", "Filter cutoff", Capability.AcidCore))
-            .Register(new(BassResonance, 0.5, 14, 1.0, "Q", "Pfeifen", "Filter resonance", Capability.AcidCore))
-            .Register(new(BassDrive, 0, 100, 0, "%", "Kratzen", "Drive", Capability.AcidCore))
-            .Register(new(BassAccent, 0, 100, 50, "%", "Betonen", "Accent amount", Capability.AcidCore))
-            .Register(new(BassSlideMs, 10, 200, 60, "ms", "Gleiten", "Slide time", Capability.AcidCore))
-            .Register(new(BassVolume, 0, 100, 100, "%", "Bass laut", "Bass volume", Capability.AcidCore))
-            .Register(new(DrumsVolume, 0, 100, 80, "%", "Trommeln laut", "Drums volume", Capability.Drums))
-            .Register(new(ChordsVolume, 0, 100, 45, "%", "Akkorde laut", "Chords volume", Capability.Chords))
-            .Register(new(ChorusMix, 0, 100, 50, "%", "Breiter Klang", "Chorus mix", Capability.Chorus))
-            .Register(new(ReverbAmount, 0, 100, 0, "%", "Raum", "Reverb amount", Capability.Reverb))
-            .Register(new(ReverbSize, 0, 100, 50, "%", "Raumgröße", "Room size", Capability.Reverb))
-            .Register(new(ReverbDecay, 0, 100, 50, "%", "Nachhall", "Room decay", Capability.Reverb))
-            .Register(new(ReverbPredelay, 0, 100, 0, "ms", "Vorverzögerung", "Room pre-delay", Capability.Reverb))
-            .Register(new(BassMetal, 0, 100, 0, "%", "Metall", "FM metal amount", Capability.FmMetal))
-            .Register(new(BassMetalRatio, 0.5, 12, 3.5, "x", "Metall-Farbe", "FM ratio", Capability.FmMetal))
-            .Register(new(DelayAmount, 0, 100, 0, "%", "Echo", "Echo amount", Capability.Delay))
-            .Register(new(DelayTime, 0.5, 8, 3, "/16", "Echo-Zeit", "Echo time (sixteenths)", Capability.Delay))
-            .Register(new(NoiseAmount, 0, 100, 0, "%", "Regen und Wind", "Noise amount", Capability.Noise))
-            .Register(new(NoiseType, 0, 3, 1, "type", "Wetter", "Noise type (rain/wind/air/metal)", Capability.Noise))
-            .Register(new(NoiseFilterHz, 60, 12000, 1100, "Hz", "Hell oder dunkel", "Noise filter", Capability.Noise))
-            .Register(new(NoiseMovement, 0, 100, 50, "%", "Bewegung", "Noise movement", Capability.Noise))
-            .Register(new(NoiseVolumeDb, -60, 0, -26, "dB", "Wetter laut", "Noise volume", Capability.Noise))
-            .Register(new(MasterVolume, 0, 100, 100, "%", "Gesamt laut", "Master volume", Capability.AcidCore, SafetyRelevant: true))
-            .Register(new(BassWaveform, 0, 6, 1, "wave", "Klangform", "Bass waveform", Capability.AcidCore))
-            .Register(new(BassSubMix, 0, 100, 0, "%", "Tiefer Unterton", "Sub 1 mix", Capability.AcidCore))
-            .Register(new(BassAmpAttack, 0.002, 0.8, 0.002, "s", "Weich anfangen", "Amp attack", Capability.AcidCore))
-            .Register(new(BassAmpDecay, 0.02, 1.5, 0.35, "s", "Abklingen", "Amp decay", Capability.AcidCore))
-            .Register(new(BassAmpSustain, 0, 100, 45, "%", "Halten", "Amp sustain", Capability.AcidCore))
-            .Register(new(BassAmpRelease, 0.02, 0.8, 0.12, "s", "Ausklingen", "Amp release", Capability.AcidCore))
-            .Register(new(BassFilterAttack, 0.002, 0.5, 0.002, "s", "Wah anfangen", "Filter attack", Capability.AcidCore))
-            .Register(new(BassFilterDecay, 0.02, 1.2, 0.22, "s", "Wah abklingen", "Filter decay", Capability.AcidCore))
-            .Register(new(BassFilterSustain, 0, 100, 15, "%", "Wah halten", "Filter sustain", Capability.AcidCore))
-            .Register(new(BassEnvDepth, -6.5, 6.5, 0, "oct", "Wah stark", "Filter envelope depth", Capability.AcidCore))
-            .Register(new(ChordsProgression, 0, 3, 0, "type", "Akkordfolge", "Chord progression", Capability.Chords));
+            .Register(new(Bpm, 60, 200, 125, "BPM", "Tempo", "Tempo (BPM)", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Bpm)))
+            .Register(new(Swing, 50, 75, 50, "%", "Wippen", "Swing", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Swing)))
+            .Register(new(BassCutoff, 40, 5000, 1200, "Hz", "Hell oder dunkel", "Filter cutoff", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Cutoff)))
+            .Register(new(BassResonance, 0.5, 14, 1.0, "Q", "Pfeifen", "Filter resonance", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Resonance)))
+            .Register(new(BassDrive, 0, 100, 0, "%", "Kratzen", "Drive", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Drive)))
+            .Register(new(BassAccent, 0, 100, 50, "%", "Betonen", "Accent amount", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.AccentAmount)))
+            .Register(new(BassSlideMs, 10, 200, 60, "ms", "Gleiten", "Slide time", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.SlideTimeMs)))
+            .Register(new(BassVolume, 0, 100, 100, "%", "Bass laut", "Bass volume", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.SeqVol)))
+            .Register(new(DrumsVolume, 0, 100, 80, "%", "Trommeln laut", "Drums volume", Capability.Drums, PresetField: nameof(GrooveboxPreset.DrumMasterVol)))
+            .Register(new(ChordsVolume, 0, 100, 45, "%", "Akkorde laut", "Chords volume", Capability.Chords, PresetField: nameof(GrooveboxPreset.ChordVolume)))
+            .Register(new(ChorusMix, 0, 100, 50, "%", "Breiter Klang", "Chorus mix", Capability.Chorus, PresetField: nameof(GrooveboxPreset.ChorusWet)))
+            .Register(new(ReverbAmount, 0, 100, 0, "%", "Raum", "Reverb amount", Capability.Reverb, PresetField: nameof(GrooveboxPreset.ReverbAmount)))
+            .Register(new(ReverbSize, 0, 100, 50, "%", "Raumgröße", "Room size", Capability.Reverb, PresetField: nameof(GrooveboxPreset.ReverbSize)))
+            .Register(new(ReverbDecay, 0, 100, 50, "%", "Nachhall", "Room decay", Capability.Reverb, PresetField: nameof(GrooveboxPreset.ReverbDecay)))
+            .Register(new(ReverbPredelay, 0, 100, 0, "ms", "Vorverzögerung", "Room pre-delay", Capability.Reverb, PresetField: nameof(GrooveboxPreset.ReverbPredelayMs)))
+            .Register(new(BassMetal, 0, 100, 0, "%", "Metall", "FM metal amount", Capability.FmMetal, PresetField: nameof(GrooveboxPreset.MetalAmount)))
+            .Register(new(BassMetalRatio, 0.5, 12, 3.5, "x", "Metall-Farbe", "FM ratio", Capability.FmMetal, PresetField: nameof(GrooveboxPreset.MetalRatio)))
+            .Register(new(DelayAmount, 0, 100, 0, "%", "Echo", "Echo amount", Capability.Delay, PresetField: nameof(GrooveboxPreset.EchoAmount)))
+            .Register(new(DelayTime, 0.5, 8, 3, "/16", "Echo-Zeit", "Echo time (sixteenths)", Capability.Delay, PresetField: nameof(GrooveboxPreset.EchoSixteenths)))
+            .Register(new(NoiseAmount, 0, 100, 0, "%", "Regen und Wind", "Noise amount", Capability.Noise, PresetField: nameof(GrooveboxPreset.NoiseAmount)))
+            .Register(new(NoiseType, 0, 3, 1, "type", "Wetter", "Noise type (rain/wind/air/metal)", Capability.Noise, PresetField: nameof(GrooveboxPreset.NoiseType)))
+            .Register(new(NoiseFilterHz, 60, 12000, 1100, "Hz", "Hell oder dunkel", "Noise filter", Capability.Noise, PresetField: nameof(GrooveboxPreset.NoiseFilterHz)))
+            .Register(new(NoiseMovement, 0, 100, 50, "%", "Bewegung", "Noise movement", Capability.Noise, PresetField: nameof(GrooveboxPreset.NoiseMovement)))
+            .Register(new(NoiseVolumeDb, -60, 0, -26, "dB", "Wetter laut", "Noise volume", Capability.Noise, PresetField: nameof(GrooveboxPreset.NoiseVolumeDb)))
+            .Register(new(MasterVolume, 0, 100, 100, "%", "Gesamt laut", "Master volume", Capability.AcidCore, SafetyRelevant: true, PresetField: nameof(GrooveboxPreset.MasterVol)))
+            .Register(new(BassWaveform, 0, 6, 1, "wave", "Klangform", "Bass waveform", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Waveform)))
+            .Register(new(BassSubMix, 0, 100, 0, "%", "Tiefer Unterton", "Sub 1 mix", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Sub1Mix)))
+            .Register(new(BassAmpAttack, 0.002, 0.8, 0.002, "s", "Weich anfangen", "Amp attack", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.AmpAttack)))
+            .Register(new(BassAmpDecay, 0.02, 1.5, 0.35, "s", "Abklingen", "Amp decay", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.AmpDecay)))
+            .Register(new(BassAmpSustain, 0, 100, 45, "%", "Halten", "Amp sustain", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.AmpSustain)))
+            .Register(new(BassAmpRelease, 0.02, 0.8, 0.12, "s", "Ausklingen", "Amp release", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.AmpRelease)))
+            .Register(new(BassFilterAttack, 0.002, 0.5, 0.002, "s", "Wah anfangen", "Filter attack", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.FilterAttack)))
+            .Register(new(BassFilterDecay, 0.02, 1.2, 0.22, "s", "Wah abklingen", "Filter decay", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.FilterDecay)))
+            .Register(new(BassFilterSustain, 0, 100, 15, "%", "Wah halten", "Filter sustain", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.FilterSustain)))
+            .Register(new(BassEnvDepth, -6.5, 6.5, 0, "oct", "Wah stark", "Filter envelope depth", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.EnvDepth)))
+            .Register(new(ChordsProgression, 0, 3, 0, "type", "Akkordfolge", "Chord progression", Capability.Chords, PresetField: nameof(GrooveboxPreset.ChordProgression)));
     }
 }

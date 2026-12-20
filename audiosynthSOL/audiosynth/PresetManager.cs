@@ -397,26 +397,15 @@ namespace audiosynth
             p.Name = string.IsNullOrWhiteSpace(p.Name) ? "Custom Preset" : p.Name;
             p.Waveform = Enum.IsDefined(typeof(WaveType), p.Waveform) ? p.Waveform : (int)WaveType.Saw;
             if (p.Octave.HasValue) p.Octave = Math.Clamp(p.Octave.Value, -3, 4);
+            // Every registered sound setting: range and default come from the parameter registry (#92).
+            PresetParameters.Clamp(p, PresetParameters.Registry);
 
-            p.Sub1Mix = Clamp(p.Sub1Mix, 0f, 100f, 0f);
             p.Sub1Pitch = Clamp(p.Sub1Pitch, -24f, 24f, -12f);
             p.Sub1Wave = Math.Clamp(p.Sub1Wave, 0, 2);
             p.Sub2Mix = Clamp(p.Sub2Mix, 0f, 100f, 0f);
             p.Sub2Pitch = Clamp(p.Sub2Pitch, -24f, 24f, -24f);
             p.Sub2Wave = Math.Clamp(p.Sub2Wave, 0, 2);
 
-            p.Cutoff = Clamp(p.Cutoff, 40f, 5000f, 1200f);
-            p.Resonance = Clamp(p.Resonance, 0.5f, 14f, 1f);
-            p.EnvDepth = Clamp(p.EnvDepth, -6.5f, 6.5f, 0f);
-            p.FilterAttack = Clamp(p.FilterAttack, 0.002f, 0.5f, 0.002f);
-            p.FilterDecay = Clamp(p.FilterDecay, 0.02f, 1.2f, 0.22f);
-            p.FilterSustain = Clamp(p.FilterSustain, 0f, 100f, 15f);
-            p.AmpAttack = Clamp(p.AmpAttack, 0.002f, 0.8f, 0.002f);
-            p.AmpDecay = Clamp(p.AmpDecay, 0.02f, 1.5f, 0.35f);
-            p.AmpSustain = Clamp(p.AmpSustain, 0f, 100f, 45f);
-            p.AmpRelease = Clamp(p.AmpRelease, 0.02f, 0.8f, 0.12f);
-
-            p.Bpm = Math.Clamp(p.Bpm, (int)StepSequencer.MinBpm, (int)StepSequencer.MaxBpm);
             p.PatternChoice = Math.Clamp(p.PatternChoice, 0, 1);
             p.TranspositionSemitones = Math.Clamp(p.TranspositionSemitones, -24, 24);
             p.Arrangement = Math.Clamp(p.Arrangement, 0, 3);
@@ -432,15 +421,9 @@ namespace audiosynth
             p.PatternBAccents = Length(p.PatternBAccents, 16);
             p.PatternBSlides = Length(p.PatternBSlides, 16);
             p.PatternBOctaves = Length(p.PatternBOctaves, 16)?.Select(v => Math.Clamp(v, -1, 1)).ToArray();
-            p.Swing = Clamp(p.Swing, 50f, 75f, 50f);
-            p.Drive = Clamp(p.Drive, 0f, 100f, 0f);
-            p.AccentAmount = Clamp(p.AccentAmount, 0f, 100f, 50f);
-            p.SlideTimeMs = Clamp(p.SlideTimeMs, 10f, 200f, 60f);
-            p.SeqVol = Clamp(p.SeqVol, 0f, 100f, 100f);
             p.KeysVol = Clamp(p.KeysVol, 0f, 100f, 100f);
 
             p.DrumPattern = Math.Clamp(p.DrumPattern, 0, (int)DrumPatternType.Shuffle);
-            p.DrumMasterVol = Clamp(p.DrumMasterVol, 0f, 100f, 80f);
             p.KickVol = Clamp(p.KickVol, 0f, 100f, 100f);
             p.SnareVol = Clamp(p.SnareVol, 0f, 100f, 80f);
             p.HatVol = Clamp(p.HatVol, 0f, 100f, 65f);
@@ -449,25 +432,6 @@ namespace audiosynth
             p.DrumOpenHat = Length(p.DrumOpenHat, 16);
             p.DrumKit = Core.DrumKits.Find(p.DrumKit)?.Id; // unknown → null = "standard"
             p.NaturalAmount = Clamp(p.NaturalAmount, 0f, 100f, 0f);
-
-            p.ChorusWet = Clamp(p.ChorusWet, 0f, 100f, 50f);
-            p.ReverbAmount = Clamp(p.ReverbAmount, 0f, 100f, 0f);
-            p.ReverbSize = Clamp(p.ReverbSize, 0f, 100f, 50f);
-            p.ReverbDecay = Clamp(p.ReverbDecay, 0f, 100f, 50f);
-            p.ReverbPredelayMs = Clamp(p.ReverbPredelayMs, 0f, 100f, 0f);
-            p.EchoAmount = Clamp(p.EchoAmount, 0f, 100f, 0f);
-            p.MetalAmount = Clamp(p.MetalAmount, 0f, 100f, 0f);
-            p.MetalRatio = double.IsFinite(p.MetalRatio) ? Math.Clamp(p.MetalRatio, 0.5, 12) : 3.5;
-            p.EchoSixteenths = double.IsFinite(p.EchoSixteenths) ? Math.Clamp(p.EchoSixteenths, 0.5, 8) : 3;
-            p.NoiseAmount = Clamp(p.NoiseAmount, 0f, 100f, 0f);
-            p.NoiseType = Core.NoiseLane.TryParseType(p.NoiseType, out var noiseType)
-                ? Core.NoiseLane.TypeName(noiseType) : "wind";
-            p.NoiseFilterHz = Clamp(p.NoiseFilterHz, 60f, 12000f, 1100f);
-            p.NoiseMovement = Clamp(p.NoiseMovement, 0f, 100f, 50f);
-            p.NoiseVolumeDb = Clamp(p.NoiseVolumeDb, -60f, 0f, -26f);
-            p.ChordProgression = Math.Clamp(p.ChordProgression, 0, 3);
-            p.ChordVolume = Math.Clamp(p.ChordVolume, 0, 100);
-            p.MasterVol = Clamp(p.MasterVol, 0f, 100f, 100f);
             return p;
         }
 
