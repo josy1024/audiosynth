@@ -47,7 +47,7 @@ namespace audiosynth
 
         /// <summary>A loop that is recording owns ↶ for its passes (loop pedal behaviour).</summary>
         private bool LoopIsRecording =>
-            synthEngine.Groovebox.BassLoop.IsRecording || synthEngine.Groovebox.CurrentMicLoop.IsRecording;
+            synthEngine.Groovebox.BassLoop.IsRecording || synthEngine.Groovebox.HighLoop.IsRecording || synthEngine.Groovebox.CurrentMicLoop.IsRecording;
 
         private void UndoTick()
         {
@@ -57,7 +57,7 @@ namespace audiosynth
             {
                 return;
             }
-            bool suspended = recipeApplier.PreviewActive || synthEngine.Groovebox.BassLoop.IsRecording;
+            bool suspended = recipeApplier.PreviewActive || synthEngine.Groovebox.BassLoop.IsRecording || synthEngine.Groovebox.HighLoop.IsRecording;
             undoHistory.Observe(snapshot, DateTime.Now, suspended);
             UpdateUndoButtons();
             lastUndoSnapshot = snapshot;

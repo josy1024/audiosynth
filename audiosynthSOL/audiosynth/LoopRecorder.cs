@@ -17,7 +17,7 @@ namespace audiosynth
 
     public enum LoopCommandKind { Toggle, Clear, Undo }
 
-    public enum LoopTarget { BassLoop, MicLoop }
+    public enum LoopTarget { BassLoop, MicLoop, HighLoop }
 
     /// <summary>UI → audio thread: a loop switch event, applied at the start of the next audio block.</summary>
     public sealed class LoopCommand
@@ -204,6 +204,96 @@ namespace audiosynth
             if (!s.Active) return;
             s.GateLength = gate;
             sequencer.SetStep(note.Pattern, note.Step, s);
+        }
+    }
+}
+
+namespace audiosynth
+{
+    /// <summary>
+    /// HIGH loop (D39, josy 2026-12-20): like the bass note loop, but live notes played on the HIGH
+    /// track go into the HIGH line of the Vox voice. One HIGH loop (no slots yet), nearest step,
+    /// gate from how long the key was held, pitch relative to the root and the transposition.
+    /// REC empties the line, DUB replaces only the steps you play. Runs on the audio thread.
+    /// </summary>
+    public sealed class HighLoopRecorder : LoopStateMachine
+    {
+        public const int MinOffset = -24;
+        public const int MaxOffset = 48;
+        public const float DefaultGate = 0.8f;
+
+        private readonly StepSequencer sequencer;
+        private readonly VoxVoice voice;
+        private HighStep[]? undo;
+        private bool hasUndo;
+        private readonly Dictionary<int, (int Step, long Start)> held = new();
+
+        public HighLoopRecorder(StepSequencer sequencer, VoxVoice voice)
+        {
+            this.sequencer = sequencer;
+            this.voice = voice;
+        }
+
+        private HighStep[] Working() => voice.Line ?? new HighStep[VoxVoice.StepCount];
+
+        protected override void BeginPass(bool record)
+        {
+            SaveUndo();
+            if (record) voice.Line = null;
+        }
+
+        protected override void SaveUndo()
+        {
+            undo = voice.Line;
+            hasUndo = true;
+        }
+
+        protected override void ClearContent()
+        {
+            voice.Line = null;
+            held.Clear();
+        }
+
+        protected override bool RestoreSnapshot()
+        {
+            if (!hasUndo) return false;
+            voice.Line = undo;
+            hasUndo = false;
+            held.Clear();
+            return true;
+        }
+
+        protected override bool HasContent => voice.Line != null;
+
+        /// <summary>Semitones from the root, minus the transposition, folded by octaves into −24 … +48.</summary>
+        public static int OffsetFor(double frequency, double rootFrequency, int transposition)
+        {
+            int semis = (int)Math.Round(12.0 * Math.Log2(frequency / rootFrequency)) - transposition;
+            while (semis > MaxOffset) semis -= 12;
+            while (semis < MinOffset) semis += 12;
+            return semis;
+        }
+
+        public void NoteOn(int id, double frequency, long sampleClock, float velocity = 0.9f)
+        {
+            if (!IsRecording || !sequencer.IsRunning || sequencer.CurrentStepIndex < 0) return;
+            int step = (int)Math.Round(sequencer.CurrentStepPosition) % VoxVoice.StepCount;
+            int offset = OffsetFor(frequency, sequencer.BaseRootFrequency, sequencer.TranspositionSemitones);
+            var line = Working();
+            line[step] = new HighStep(true, offset, DefaultGate, velocity);
+            voice.Line = line;
+            held[id] = (step, sampleClock);
+        }
+
+        public void NoteOff(int id, long sampleClock, long releaseDelaySamples = 0)
+        {
+            if (!held.Remove(id, out var note)) return;
+            long length = Math.Max(0, sampleClock - note.Start - releaseDelaySamples);
+            float gate = Math.Clamp(length / (float)Math.Max(1, sequencer.StepSampleLength), 0.1f, 0.95f);
+            var line = voice.Line;
+            if (line == null || !line[note.Step].Active) return;
+            line[note.Step] = line[note.Step] with { Gate = gate };
+            voice.Line = line;
         }
     }
 }

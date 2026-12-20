@@ -322,6 +322,7 @@ namespace audiosynth
             foreach (var b in laneButtons) if (b != null) b.Visible = !drums;
             foreach (var b in new[] { btnModeKick, btnModeSnare, btnModeHat, btnModeClap, btnDrumRecord }) b.Visible = drums;
             if (btnTrackDrums != null) btnTrackDrums.BackColor = drums ? UiColors.Drums : UiColors.ButtonOff;
+            ShowHighTrackState();
         }
     }
 }

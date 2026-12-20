@@ -109,7 +109,7 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
   - [x] Noise lane, 6 recipes: NOISE knob + type button Rain/Wind/Air/Metal, recipe filter/movement/volume honoured, deterministic, transport-gated, saved/undo *(D29)*
   - [x] Delay, 6 recipes: ECHO knob, tempo-synced *(D29, D35)*
   - [x] HIGH Vox voice, 4 recipes: the four styles play their HIGH line with the Vox voice (formants, vibrato, harmony), saved and undoable *(loop-pedal D25, #71)*
-  - [ ] HIGH next slices: `BASS | HIGH | DRUMS` track switch with step editing and live playing (D19), box 1 shows the Vox knobs + VOX VOL in the mixer (D26), HIGH loop recording and slots (v0.5.1); harmony choices (spec Q3) still open
+  - [x] HIGH next slices: `BASS | HIGH | DRUMS` track switch with step editing and live playing (D19), box 1 shows the Vox knobs + VOX VOL in the mixer (D26), harmony choices (D38), HIGH loop like the bass loop (D39); slots A/B later
   - [x] FM metal, 2 recipes: METAL knob next to ECHO *(D29, D36)*
   - Natural form decided: the D28 "Natural" knob on every kit, not a sixth kit (josy, 2026-12-19)
 - [x] **Natural drums (D28):** one "Natural" amount knob, 0 = today's sound (the D21 golden tests guard it), more = more of the list below. Ordered by effect for the effort:
@@ -131,8 +131,8 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
 Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 3 *(grilling)*
 - [ ] Slot model A/B (ready for A–D) with BASS + HIGH per slot; preset v4 with a slot list
 - [x] HIGH Vox voice (formant filter, vowel morph, vibrato, harmony), played by four styles *(#71, v0.5.0)*
-- [ ] Second note lane HIGH: step editing and live playing with the Vox voice
-- [ ] `BASS | HIGH` lane switch, HIGH loop recording
+- [x] Second note lane HIGH: step editing and live playing with the Vox voice *(D19)*
+- [x] `BASS | HIGH | DRUMS` track switch, HIGH loop recording *(D19, D39)*
 
 ### v0.6.0 — Drums+ & Export
 *Prepared 2026-12-19 with a different scope: sound recipes and style popup, ROOM, HIGH Vox, Natural drums, MASTER mute (see [CHANGELOG.md](CHANGELOG.md)). The items below stay open for later releases.*

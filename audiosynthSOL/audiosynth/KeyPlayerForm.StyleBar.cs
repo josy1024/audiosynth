@@ -516,6 +516,8 @@ namespace audiosynth
         {
             synthEngine.Groovebox.High.Settings = high.Settings;
             synthEngine.Groovebox.High.Line = high.Line;
+            SyncVoxKnobs();
+            if (isHighTrack) UpdateAllStepButtons();
             if (high.Line == null) synthEngine.Groovebox.High.ReleaseAll();
         }
 

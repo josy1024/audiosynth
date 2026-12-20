@@ -83,6 +83,7 @@ namespace audiosynth
             BuildGrooveSaveButton();
             BuildAudioPickers();
             BuildPolish();
+            BuildHighTrack();
             ClickFlash.Attach(this);
             ApplyAcidKnobsToEngine();
             ApplyMicSettingsToEngine();
@@ -284,6 +285,8 @@ namespace audiosynth
                 }
                 return;
             }
+
+            if (isHighTrack) { ApplyHighStepLook(btn, i, isPlayingCursor); return; } // D19
 
             var step = synthEngine.Sequencer.GetStep(i);
             bool isActive = step.Active;
@@ -869,6 +872,7 @@ namespace audiosynth
             if (sender == btnModeBass)
             {
                 isDrumStepMode = false;
+                isHighTrack = false; // BASS | HIGH | DRUMS (D19)
             }
             else
             {
@@ -1074,6 +1078,8 @@ namespace audiosynth
                 NaturalAmount = knobNatural.Value,
                 NaturalBypassed = knobNatural.IsBypassed,
                 HighVox = Core.HighVoxMapping.ToPreset(synthEngine.Groovebox.High.Line, synthEngine.Groovebox.High.Settings),
+                VoxVolume = knobVoxVol.Value,
+                VoxBypassed = knobVoxVol.IsBypassed,
                 ChorusEnabled = !knobChorusDepth.IsBypassed,
                 ChorusWet = knobChorusDepth.Value,
                 ChorusWetBypassed = knobChorusDepth.IsBypassed,
@@ -1176,6 +1182,12 @@ namespace audiosynth
                 synthEngine.Drums.ImportOpenHats(p.DrumOpenHat);
                 SetDrumKit(Core.DrumKits.OrDefault(p.DrumKit));
                 SetHighVox(Core.HighVoxMapping.FromPreset(p.HighVox));
+                if (knobVoxVol != null)
+                {
+                    knobVoxVol.Value = Math.Clamp(p.VoxVolume, 0f, 100f);
+                    knobVoxVol.IsBypassed = p.VoxBypassed;
+                    ApplyVoxVol();
+                }
                 knobDrumMasterVol.Value = p.DrumMasterVol;
                 // The knob's bypass is the drums on/off switch now (old presets: either flag means off)
                 knobDrumMasterVol.IsBypassed = !p.DrumsEnabled || p.DrumMasterBypassed;

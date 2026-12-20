@@ -13,6 +13,9 @@ namespace audiosynth
         public static readonly Color Drums = Color.FromArgb(226, 75, 74);
         public static readonly Color Keys = Color.FromArgb(29, 158, 117);
         public static readonly Color Fx = Color.FromArgb(127, 119, 221);
+        /// <summary>HIGH track and Vox (D19, D26): the FX violet, a beat step a little darker.</summary>
+        public static readonly Color High = Color.FromArgb(127, 119, 221);
+        public static readonly Color HighBeat = Color.FromArgb(104, 96, 196);
         public static readonly Color Mic = Color.FromArgb(212, 83, 126);
         public static readonly Color Global = Color.FromArgb(140, 150, 165);
         public static readonly Color Playing = Color.FromArgb(80, 255, 120);
