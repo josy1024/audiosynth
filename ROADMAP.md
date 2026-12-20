@@ -105,7 +105,7 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
 - [x] **Open JSON import (P1.6, P1.7):** recipes generated externally (chat, script, agent) import through the same validation, preview and undo; own recipes in `%AppData%/AudioSynth/recipes/`, Git refresh into an AppData cache on explicit click, progress/cancel/30s timeout (D11, D14). Phase 1 done in code; kids test with a real child still open (P1.8)
 - [ ] **Sound enablers by recipe impact** (each removes a fallback, with a resolver test):
   - [x] One-knob reverb, 12/12 recipes: **ROOM** next to CHORUS WET, stereo, saved with the sound, part of undo *(D29, #65)*
-  - [ ] ROOM hover details in Advanced: size, decay, mix, pre-delay *(D29)*
+  - [x] ROOM hover details in Advanced: size, decay, mix, pre-delay *(D29, D37)*
   - [x] Noise lane, 6 recipes: NOISE knob + type button Rain/Wind/Air/Metal, recipe filter/movement/volume honoured, deterministic, transport-gated, saved/undo *(D29)*
   - [x] Delay, 6 recipes: ECHO knob, tempo-synced *(D29, D35)*
   - [x] HIGH Vox voice, 4 recipes: the four styles play their HIGH line with the Vox voice (formants, vibrato, harmony), saved and undoable *(loop-pedal D25, #71)*
