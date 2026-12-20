@@ -3,22 +3,24 @@
 Reihenfolge wie auf den Style-Knöpfen: erst Kids und Staunen, dann Beginner und Groove.
 Alle Rezepte sind Sound Recipe v1, offline nutzbar, mit Erklärung und Undo-Snapshot beim Übernehmen.
 
-| Rezept | Für | BPM | Lernfokus | Braucht | Datei |
-|---|---|---|---|---|---|
-| Regenbogen Hüpfen | kids | 118 | Tonleiter ohne falsche Töne, Oktav-Hüpfer | acidCore, drums, reverb | `regenbogen-huepfen.json` |
-| Dino Stampfen | kids | 82 | Tief und schwer: Grundton, Sub, Pausen | acidCore, drums, reverb | `dino-stampfen.json` |
-| Regen auf Blechdach | kids | 96 | Noise als Natursound, Tropfen als Töne | acidCore, drums, highVox, noise, reverb | `regen-auf-blechdach.json` |
-| Wald am Morgen | kids | 92 | Zwei Stimmen: Bass plus Zwitschern | acidCore, drums, highVox, chords, noise, reverb | `wald-morgen.json` |
-| Kirschblätter im Wind | kids | 72 | Langsam und weich: Attack, Release, Raum | acidCore, highVox, drums, chords, noise, chorus, delay, reverb | `cherry-blossom-wind.json` |
-| Unterwasser | kids | 76 | Filter: dumpf gegen hell, Chorus | acidCore, drums, chorus, reverb | `unterwasser.json` |
-| Weltraum Schweben | kids | 84 | Echo/Delay und lange Töne | acidCore, drums, highVox, delay, reverb | `weltraum-schweben.json` |
-| Feuerwerk | kids | 124 | Accents als Ereignisse, sichere Lautstärke | acidCore, drums, noise, fmMetal, delay, reverb | `feuerwerk.json` |
-| Roboter aus Eisen | beginner | 112 | Klangfarbe: FM-Metall, Resonanz, Drive | acidCore, drums, noise, fmMetal, delay, reverb | `robot-iron.json` |
-| Nachtzug | beginner | 108 | Rhythmus-Muster: Rattern und Gleichmäßigkeit | acidCore, drums, noise, delay, reverb | `nachtzug.json` |
-| Disco Funk | beginner | 116 | Swing und Offbeat-Groove | acidCore, drums, chords, chorus, reverb | `disco-funk.json` |
-| Classic Acid | beginner | 132 | Accent, Slide, Resonanz | acidCore, drums, delay, reverb | `classic-acid.json` |
+| Rezept | Für | BPM | Lernfokus | Braucht | Datei | Lektion |
+|---|---|---|---|---|---|---|
+| Regenbogen Hüpfen | kids | 118 | Tonleiter ohne falsche Töne, Oktav-Hüpfer | acidCore, drums, reverb | `regenbogen-huepfen.json` | [Lektion 1](../../LearningSynth.md#lesson-01) |
+| Dino Stampfen | kids | 82 | Tief und schwer: Grundton, Sub, Pausen | acidCore, drums, reverb | `dino-stampfen.json` | [Lektion 2](../../LearningSynth.md#lesson-02) |
+| Regen auf Blechdach | kids | 96 | Noise als Natursound, Tropfen als Töne | acidCore, drums, highVox, noise, reverb | `regen-auf-blechdach.json` | [Lektion 3](../../LearningSynth.md#lesson-03) |
+| Wald am Morgen | kids | 92 | Zwei Stimmen: Bass plus Zwitschern | acidCore, drums, highVox, chords, noise, reverb | `wald-morgen.json` | [Lektion 4](../../LearningSynth.md#lesson-04) |
+| Kirschblätter im Wind | kids | 72 | Langsam und weich: Attack, Release, Raum | acidCore, highVox, drums, chords, noise, chorus, delay, reverb | `cherry-blossom-wind.json` | [Lektion 5](../../LearningSynth.md#lesson-05) |
+| Unterwasser | kids | 76 | Filter: dumpf gegen hell, Chorus | acidCore, drums, chorus, reverb | `unterwasser.json` | [Lektion 6](../../LearningSynth.md#lesson-06) |
+| Weltraum Schweben | kids | 84 | Echo/Delay und lange Töne | acidCore, drums, highVox, delay, reverb | `weltraum-schweben.json` | [Lektion 7](../../LearningSynth.md#lesson-07) |
+| Feuerwerk | kids | 124 | Accents als Ereignisse, sichere Lautstärke | acidCore, drums, noise, fmMetal, delay, reverb | `feuerwerk.json` | [Lektion 8](../../LearningSynth.md#lesson-08) |
+| Roboter aus Eisen | beginner | 112 | Klangfarbe: FM-Metall, Resonanz, Drive | acidCore, drums, noise, fmMetal, delay, reverb | `robot-iron.json` | [Lektion 9](../../LearningSynth.md#lesson-09) |
+| Nachtzug | beginner | 108 | Rhythmus-Muster: Rattern und Gleichmäßigkeit | acidCore, drums, noise, delay, reverb | `nachtzug.json` | [Lektion 10](../../LearningSynth.md#lesson-10) |
+| Disco Funk | beginner | 116 | Swing und Offbeat-Groove | acidCore, drums, chords, chorus, reverb | `disco-funk.json` | [Lektion 11](../../LearningSynth.md#lesson-11) |
+| Classic Acid | beginner | 132 | Accent, Slide, Resonanz | acidCore, drums, delay, reverb | `classic-acid.json` | [Lektion 12](../../LearningSynth.md#lesson-12) |
 
 ## Hinweise
+
+- Zu jedem Stil gibt es eine Lektion zum Ausprobieren in [LearningSynth.md](../../LearningSynth.md) (Englisch); die HIGH-Spur erklärt [docs/guides/high-track.md](../../docs/guides/high-track.md).
 
 - `requires` zeigt ehrlich, welche Bausteine die App noch braucht (z. B. `noise`, `fmMetal`, `highVox`, `delay`, `reverb`). Bis dahin Fallback plus Meldung.
 - Kids-Rezepte deckeln die Master-Lautstärke auf -12 dB und sperren die Tonleiter.

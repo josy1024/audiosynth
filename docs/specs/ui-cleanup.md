@@ -2,6 +2,7 @@
 
 - **Status:** `in-progress`
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md) (v0.4.x GUI items)
+- **Learn it:** [LearningSynth.md](../../LearningSynth.md) lessons [0](../../LearningSynth.md#lesson-00), [10](../../LearningSynth.md#lesson-10), [Drum lab](../../LearningSynth.md#lesson-drums), [Save and share lab](../../LearningSynth.md#lesson-share)
 - **Decided:** josy, 2026-12-19, in chat with Claude (guided decisions)
 - **Issues:** save/open, undo, drum grooves, UI polish (one PR each, linked below when opened)
 

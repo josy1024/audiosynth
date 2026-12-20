@@ -3,6 +3,7 @@
 - **Status:** phase 1 + 2 `shipped` *(v0.3.0, built with the proposals below; keys changed to 1 / 5; manual checks incl. a real microphone still open)*; phase 3 `grilling`
 - **Idea:** [../ideas/loop-pedal-record.md](../ideas/loop-pedal-record.md)
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
+- **How to use / learn it:** [HIGH track guide](../guides/high-track.md) · lessons [3](../../LearningSynth.md#lesson-03), [4](../../LearningSynth.md#lesson-04), [7](../../LearningSynth.md#lesson-07), [Loop lab](../../LearningSynth.md#lesson-loops) in [LearningSynth.md](../../LearningSynth.md)
 - **Target Release:** three phases — `v0.3.1` note loop (BASS), `v0.3.2` mic loop + WAV export, `v0.5.1` HIGH Vox lane: shipped (Vox voice in v0.5.0, HIGH track, knobs and loop in v0.5.1; slots A/B later; tracked in [CHANGELOG.md](../../CHANGELOG.md))
 
 ## Goal

@@ -1,6 +1,6 @@
 # Roadmap — AudioSynth (Bass Groovebox)
 
-> **Connected Workflow:** [Ideas (`docs/ideas/`)](docs/ideas/README.md) → [Specs & Grilling (`docs/specs/`)](docs/specs/README.md) → **Roadmap** → [Changelog (`CHANGELOG.md`)](CHANGELOG.md) → [Releasing (`RELEASING.md`)](RELEASING.md)
+> **Connected Workflow:** [Ideas (`docs/ideas/`)](docs/ideas/README.md) → [Specs & Grilling (`docs/specs/`)](docs/specs/README.md) → **Roadmap** → [Changelog (`CHANGELOG.md`)](CHANGELOG.md) → [Releasing (`RELEASING.md`)](RELEASING.md) → [Guides (`docs/guides/`)](docs/guides/high-track.md) and [LearningSynth (`LearningSynth.md`)](LearningSynth.md)
 
 **Direction:** a playable, user-friendly acid groovebox — click, play, understand why it grooves. A sound playground for kids and groovebox beginners on a solid, transparent, forgiving, robust base. Make it stable and fast first (latency, audio device, mix bus), then make it sound like acid (accent/slide), then make it easy to use (GUI refactor, style buttons) and grow it (drums, modulation, FX). Keep room for creativity; AI may not be necessary at all.
 

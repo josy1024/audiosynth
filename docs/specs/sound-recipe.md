@@ -4,6 +4,7 @@
 - **Schema:** [`recipes/sound-recipe.schema.json`](../../recipes/sound-recipe.schema.json)
 - **Style recipes:** [`recipes/style/`](../../recipes/style/INDEX.md) *(12 recipes, kids first, then beginner)*
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
+- **Learn with the styles:** [LearningSynth.md](../../LearningSynth.md), one lesson per style recipe; [Save and share lab](../../LearningSynth.md#lesson-share) for own recipes
 - **Target Release:** proposal — phase 1 in the next minor after the v0.4 GUI work; later phases each shippable on their own
 
 ## Goal

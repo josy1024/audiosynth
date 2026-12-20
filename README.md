@@ -7,7 +7,7 @@
 
 * transparency and open - i want to share progress
 
-* [CHANGELOG](CHANGELOG.md) · [ROADMAP](ROADMAP.md)
+* [CHANGELOG](CHANGELOG.md) · [ROADMAP](ROADMAP.md) · **[LearningSynth: learn by playing](LearningSynth.md)**
 
 ## Screenshots - 2026-12
 
@@ -29,7 +29,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 * ROOM reverb knob and stereo chorus; styles with reverb get real reverb; rest the mouse on ROOM for SIZE, DECAY, MIX, PRE-DLY
 * NOISE knob with Rain/Wind/Air/Metal type button: styles that ask for weather get their real noise bed
 * HIGH Vox: styles with a high line sing it with a synthetic choir voice (Wald am Morgen, Kirschblätter im Wind, Weltraum Schweben, Regen auf Blechdach)
-* HIGH track: switch BASS | HIGH | DRUMS to edit the high line step by step, play it live on the keys and record a HIGH loop over the bass; VOWEL, VIBRATO, BRIGHTNESS, ATTACK, RELEASE, HARMONY and VOX VOL
+* HIGH track ([guide](docs/guides/high-track.md)): switch BASS | HIGH | DRUMS to edit the high line step by step, play it live on the keys and record a HIGH loop over the bass; VOWEL, VIBRATO, BRIGHTNESS, ATTACK, RELEASE, HARMONY and VOX VOL
 * ECHO: tempo-synced ping-pong echo on bass, HIGH and chords, one knob; METAL: a ringing FM strike on the bass (Robot, Fireworks)
 * chords/pad layer with progressions
 * note loop and mic loop (REC / PLAY / DUB, undo a pass, mic loop WAV export)
@@ -58,6 +58,8 @@ Style popup: click a picture, hear the style, Apply or Back:
 
 ## Documentation
 
+* [LearningSynth.md](LearningSynth.md) - step-by-step lessons, one per style, plus loop, drum and recipe labs
+* [docs/guides/high-track.md](docs/guides/high-track.md) - how to use the HIGH track, feature by feature
 * [CHANGELOG.md](CHANGELOG.md)
 * [ROADMAP.md](ROADMAP.md)
 * [RELEASING.md](RELEASING.md)

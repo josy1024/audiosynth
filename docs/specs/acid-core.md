@@ -2,6 +2,7 @@
 
 - **Status:** `shipped` *(v0.3.0; Q2 built as the proposal; listening checks still open, see Verification)*
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
+- **Learn it:** [LearningSynth.md](../../LearningSynth.md) lessons [1](../../LearningSynth.md#lesson-01), [2](../../LearningSynth.md#lesson-02), [6](../../LearningSynth.md#lesson-06), [9](../../LearningSynth.md#lesson-09), [12](../../LearningSynth.md#lesson-12)
 - **Target Release:** `v0.3.0` (tracked in [CHANGELOG.md](../../CHANGELOG.md)); the note loop follows in `v0.3.1` ([loop-pedal.md](loop-pedal.md), phase 1)
 
 ## Goal
