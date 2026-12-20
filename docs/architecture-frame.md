@@ -154,6 +154,12 @@ Warum das die wichtigste Rahmenentscheidung ist:
 - Lizenz und Beitragsregeln klären, bevor Community-Rezepte kommen:
   wer darf Rezepte einreichen, welche Prüfung, welche Namensrechte.
   Bis dahin nur eigene und mitgelieferte Rezepte.
+- **Quellordner (#96, josy 2026-12-20: "Keep namespaces"):** der Code liegt in
+  `audiosynth/Audio/` (Klang, Stimmen, Mixer, Geräte, Mikrofon), `audiosynth/UI/`
+  (Fenster, Knöpfe, Anzeigen) und `audiosynth/Core/` (Zustand, Register, Rezepte,
+  Undo, fensterfreie Panel-Logik). Die Namespaces bleiben `audiosynth` und
+  `audiosynth.Core`, egal in welchem Ordner eine Datei liegt: Verschieben ändert
+  keinen Code.
 
 ## 12. Bewusste Nicht-Ziele als Rahmen
 
