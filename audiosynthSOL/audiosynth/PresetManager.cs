@@ -116,6 +116,11 @@ namespace audiosynth
         /// <summary>ROOM reverb 0-100 (D29); 0 in presets from before the reverb.</summary>
         public float ReverbAmount { get; set; } = 0f;
         public bool ReverbBypassed { get; set; } = false;
+        /// <summary>ECHO 0-100 (D35); 0 in presets from before the echo.</summary>
+        public float EchoAmount { get; set; } = 0f;
+        public bool EchoBypassed { get; set; } = false;
+        /// <summary>Echo time in sixteenths, set by the style (3 = 3/16).</summary>
+        public double EchoSixteenths { get; set; } = 3;
         public bool ChordsEnabled { get; set; } = false;
         public int ChordProgression { get; set; } = 0;
         public int ChordVolume { get; set; } = 45;
@@ -427,6 +432,8 @@ namespace audiosynth
 
             p.ChorusWet = Clamp(p.ChorusWet, 0f, 100f, 50f);
             p.ReverbAmount = Clamp(p.ReverbAmount, 0f, 100f, 0f);
+            p.EchoAmount = Clamp(p.EchoAmount, 0f, 100f, 0f);
+            p.EchoSixteenths = double.IsFinite(p.EchoSixteenths) ? Math.Clamp(p.EchoSixteenths, 0.5, 8) : 3;
             p.ChordProgression = Math.Clamp(p.ChordProgression, 0, 3);
             p.ChordVolume = Math.Clamp(p.ChordVolume, 0, 100);
             p.MasterVol = Clamp(p.MasterVol, 0f, 100f, 100f);

@@ -186,10 +186,18 @@ namespace audiosynth
             grpBackingFx.Controls.Add(knobNatural);
             foreach (Control c in grpBackingFx.Controls)
             {
-                if (c is Label l && l.Text == "Chord progression:") l.Location = new Point(12, 294);
+                if (c is Label l && l.Text == "Chord progression:") l.Location = new Point(12, 296);
             }
-            cboChordProg.Location = new Point(12, 312);
-            cboChordProg.Size = new Size(301, 21);
+            // D35: label and list share one line, so the ECHO / METAL row fits below them.
+            cboChordProg.Location = new Point(126, 292);
+            cboChordProg.Size = new Size(187, 21);
+            knobEcho = new KnobControl { Location = new Point(12, 316), Size = new Size(76, 80),
+                Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "ECHO",
+                ValueFormat = "{0:F0}%", ArcColor = UiColors.Fx, CanBypass = true,
+                Description = "Echo: repeats in time with the tempo (the style sets the length, e.g. 3/16). More = louder and more repeats. Right-click: off." };
+            knobEcho.ValueChanged += (_, _) => ApplyEcho();
+            knobEcho.BypassChanged += (_, _) => ApplyEcho();
+            grpBackingFx.Controls.Add(knobEcho);
 
             knobMicFeedback.Location = new Point(88, 48);
             chkMicFollow.Location = new Point(8, 152);
@@ -225,6 +233,10 @@ namespace audiosynth
         private KnobControl knobNatural = null!;
 
         /// <summary>ROOM knob to the engine; bypassed = no reverb.</summary>
+        private KnobControl knobEcho = null!;
+        /// <summary>ECHO knob to the engine (D35); bypassed = 0 = no echo.</summary>
+        private void ApplyEcho() => synthEngine.EchoAmount = knobEcho.IsBypassed ? 0 : knobEcho.Value;
+
         private void ApplyRoom() => synthEngine.ReverbAmount = knobRoom.IsBypassed ? 0 : knobRoom.Value;
 
         /// <summary>NATURAL knob to the drums (D28); bypassed = 0 = today's sound.</summary>

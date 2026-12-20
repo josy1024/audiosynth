@@ -350,6 +350,8 @@ namespace audiosynth
                 ["mixer.chordsVolume"] = knobChordVol.Value,
                 ["mixer.masterVolume"] = knobMasterVol.Value,
                 ["fx.reverb.amount"] = knobRoom.IsBypassed ? 0 : knobRoom.Value,
+                ["fx.delay.amount"] = knobEcho.IsBypassed ? 0 : knobEcho.Value,
+                ["fx.delay.time"] = synthEngine.EchoSixteenths,
             };
             commandHistory.ApplyWithoutUndo(values);
         }

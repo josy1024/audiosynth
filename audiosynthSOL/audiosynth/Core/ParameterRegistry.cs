@@ -15,6 +15,7 @@ namespace audiosynth.Core
         Chorus,
         Reverb,
         HighVox,
+        Delay,
     }
 
     public static class AppCapabilities
@@ -23,6 +24,7 @@ namespace audiosynth.Core
         {
             Capability.AcidCore, Capability.NoteLoop, Capability.MicLoop,
             Capability.Drums, Capability.Chords, Capability.Chorus, Capability.Reverb, Capability.HighVox,
+            Capability.Delay,
         };
 
         /// <summary>Current capabilities as wire names, for the recipe resolver.</summary>
@@ -40,6 +42,7 @@ namespace audiosynth.Core
             Capability.Chorus => "chorus",
             Capability.Reverb => "reverb",
             Capability.HighVox => "highVox",
+            Capability.Delay => "delay",
             _ => throw new ArgumentOutOfRangeException(nameof(capability)),
         };
     }
@@ -105,6 +108,9 @@ namespace audiosynth.Core
         public const string ChordsVolume = "mixer.chordsVolume";
         public const string ChorusMix = "fx.chorus.mix";
         public const string ReverbAmount = "fx.reverb.amount";
+        public const string DelayAmount = "fx.delay.amount";
+        /// <summary>Echo time in sixteenths (3 = 3/16, D35).</summary>
+        public const string DelayTime = "fx.delay.time";
         public const string MasterVolume = "mixer.masterVolume";
 
         public static ParameterRegistry CreateRegistry() => new ParameterRegistry()
@@ -120,6 +126,8 @@ namespace audiosynth.Core
             .Register(new(ChordsVolume, 0, 100, 45, "%", "Akkorde laut", "Chords volume", Capability.Chords))
             .Register(new(ChorusMix, 0, 100, 50, "%", "Breiter Klang", "Chorus mix", Capability.Chorus))
             .Register(new(ReverbAmount, 0, 100, 0, "%", "Raum", "Reverb amount", Capability.Reverb))
+            .Register(new(DelayAmount, 0, 100, 0, "%", "Echo", "Echo amount", Capability.Delay))
+            .Register(new(DelayTime, 0.5, 8, 3, "/16", "Echo-Zeit", "Echo time (sixteenths)", Capability.Delay))
             .Register(new(MasterVolume, 0, 100, 100, "%", "Gesamt laut", "Master volume", Capability.AcidCore, SafetyRelevant: true));
     }
 }

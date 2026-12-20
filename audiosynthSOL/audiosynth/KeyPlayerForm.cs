@@ -590,6 +590,7 @@ namespace audiosynth
             RefreshDrumKitUi();
             ApplyNatural();
             ApplyRoom();
+            ApplyEcho();
             knobDrumMasterVol_ValueChanged(null, EventArgs.Empty);
             knobKickVol_ValueChanged(null, EventArgs.Empty);
             knobSnareVol_ValueChanged(null, EventArgs.Empty);
@@ -701,6 +702,8 @@ namespace audiosynth
                 case "bass.accent": synthEngine.BassVoice.AccentAmount = (float)(value / 100.0); knobAccent.Value = (float)value; break;
                 case "bass.slideMs": synthEngine.BassVoice.SlideTimeMs = (float)value; knobSlide.Value = (float)value; break;
                 case "fx.reverb.amount": if (value > 0) knobRoom.IsBypassed = false; knobRoom.Value = (float)value; ApplyRoom(); break;
+                case "fx.delay.amount": if (value > 0) knobEcho.IsBypassed = false; knobEcho.Value = (float)value; ApplyEcho(); break;
+                case "fx.delay.time": synthEngine.EchoSixteenths = value; break;
                 case "fx.chorus.mix": synthEngine.Chorus.IsEnabled = value > 0; synthEngine.Chorus.WetMix = (float)(value / 100.0); break;
                 case "mixer.bassVolume": knobSeqVol.Value = (float)value; break;
                 case "mixer.drumsVolume": knobDrumMasterVol.Value = (float)value; break;
@@ -1062,6 +1065,9 @@ namespace audiosynth
                 ChorusWetBypassed = knobChorusDepth.IsBypassed,
                 ReverbAmount = knobRoom.Value,
                 ReverbBypassed = knobRoom.IsBypassed,
+                EchoAmount = knobEcho.Value,
+                EchoBypassed = knobEcho.IsBypassed,
+                EchoSixteenths = synthEngine.EchoSixteenths,
                 ChordsEnabled = !knobChordVol.IsBypassed,
                 ChordProgression = (int)synthEngine.Chords.Progression,
                 ChordVolume = (int)MathF.Round(knobChordVol.Value),
@@ -1162,6 +1168,10 @@ namespace audiosynth
                 knobRoom.Value = p.ReverbAmount;
                 knobRoom.IsBypassed = p.ReverbBypassed;
                 ApplyRoom();
+                synthEngine.EchoSixteenths = p.EchoSixteenths;
+                knobEcho.Value = p.EchoAmount;
+                knobEcho.IsBypassed = p.EchoBypassed;
+                ApplyEcho();
                 knobNatural.Value = p.NaturalAmount;
                 knobNatural.IsBypassed = p.NaturalBypassed;
                 ApplyNatural();

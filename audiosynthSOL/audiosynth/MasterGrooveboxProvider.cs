@@ -21,6 +21,8 @@ namespace audiosynth
         public Core.Reverb ReverbL { get; }
         public Core.Reverb ReverbR { get; }
         public double ReverbAmount { set { ReverbL.Amount=value; ReverbR.Amount=value; } }
+        /// <summary>ECHO (D35): tempo-synced echo on bass, HIGH and chords; drums and mic stay dry.</summary>
+        public Core.Echo Echo { get; }
         // Natural drums room send (D28): the same Schroeder room as ROOM, fed
         // wet-only from the stereo drums, amount follows the Natural knob.
         private readonly Core.Reverb drumRoomL;
@@ -104,6 +106,7 @@ namespace audiosynth
             Drums = new DrumMachine(sampleRate) { IsEnabled = false };
             Chorus = new StereoChorus(sampleRate) { IsEnabled = false };
             ReverbL = new Core.Reverb(sampleRate, channel: 0); ReverbR = new Core.Reverb(sampleRate, channel: 1); // stereo room
+            Echo = new Core.Echo(sampleRate, StepSequencer.MinBpm);
             drumRoomL = new Core.Reverb(sampleRate, channel: 0); drumRoomR = new Core.Reverb(sampleRate, channel: 1);
             Chords = new PolyChordSynth(sampleRate) { IsEnabled = false };
             High = new VoxVoice(sampleRate);
@@ -251,6 +254,7 @@ namespace audiosynth
             // send returns exactly 0, so the legacy mix is unchanged.
             drumRoomL.Amount = Drums.NaturalAmount * 0.45;
             drumRoomR.Amount = Drums.NaturalAmount * 0.45;
+            Echo.Bpm = Sequencer.BPM;
             var monitor = MicMonitor ? monitorRing : null;
             if (monitor != null && monitorBlock.Length < frames) monitorBlock = new float[frames];
 
@@ -299,6 +303,9 @@ namespace audiosynth
                 Chorus.Process(bassSample, out float leftBass, out float rightBass);
                 float chordSample = Chords.GetNextSample();
                 High.Process(out float leftHigh, out float rightHigh);
+                // ECHO (D35) on the melodic parts; at 0 the sum passes untouched.
+                float melodicL = leftBass + leftHigh + chordSample, melodicR = rightBass + rightHigh + chordSample;
+                Echo.Process(ref melodicL, ref melodicR);
 
                 // Drum room send (D28): short room around the drums only,
                 // independent of the ROOM knob on the whole mix.
@@ -330,8 +337,8 @@ namespace audiosynth
                 // Mute sits at the master stage, so bass, HIGH, drums, chords, mic loops and
                 // reverb tails all go silent; scope/spectrum tap this output and show the silence.
                 float effectiveMaster = EffectiveMasterVolume(MasterVolume, muteGain <= 0f) * muteGain;
-                buffer[offset + (i * 2)] = MixBus(ReverbL.Process(leftBass + leftHigh + drumL + drumRoomWetL + chordSample + micSample), effectiveMaster);
-                buffer[offset + (i * 2) + 1] = MixBus(ReverbR.Process(rightBass + rightHigh + drumR + drumRoomWetR + chordSample + micSample), effectiveMaster);
+                buffer[offset + (i * 2)] = MixBus(ReverbL.Process(melodicL + drumL + drumRoomWetL + micSample), effectiveMaster);
+                buffer[offset + (i * 2) + 1] = MixBus(ReverbR.Process(melodicR + drumR + drumRoomWetR + micSample), effectiveMaster);
             }
 
             monitor?.Write(monitorBlock.AsSpan(0, frames));
