@@ -6,7 +6,7 @@
 
 ## Phases at a glance (for Claude + Muse)
 * Phase 1 Sound Recipes: DONE in code (P1.0-P1.8), kids test open
-* Phase 2 Sound enablers: ~~reverb~~ ROOM done (#65), ~~noise~~ NOISE lane done (6 recipes), delay (6, still fallback), HIGH Vox (voice done, #71; controls next), FM metal (2, still fallback), **natural drums** (one "Natural" knob, 0 = today's sound, D28: Feel/filter/808/stereo/sidechain done, all slices done)
+* Phase 2 Sound enablers: ~~reverb~~ ROOM done (#65), ~~noise~~ NOISE lane done (6 recipes), ~~delay~~ ECHO done (D35), ~~HIGH Vox~~ voice + HIGH track done (#71, D19/D26/D38/D39), ~~FM metal~~ METAL done (D36), ~~natural drums~~ done (one "Natural" knob, 0 = today's sound, D28/D40) — Phase 2 complete in v0.5.1
 * Phase 3 Loops+: more mic loops, save/load loop audio, mix WAV export (#55, #56)
 * Phase 4 GUI finish: ~~BPM to MASTER~~ done (#63), ~~scope/spectrum normalize~~ done (#54), transport, dark, 150%, UI leftovers (recent sounds, shorter footer help, debug log file)
 * ~~Bug first: audio output headset (#52)~~ fixed in #59
@@ -15,7 +15,7 @@
 
 ## Phases in detail (grilled)
 * Phase 1 DONE: Q1 note offsets, Q2 three sources own>downloaded>bundled, Q3 style popup D18 no scroll, Q4 German first, Q5 open JSON external, Q6 MCP later, D15 creativity/AI maybe unnecessary, D17 master preserved, D19 preview immediate/history, D20 number suffix/clipboard choice/smaller cards, D21 drum kits
-* Phase 2: reverb 12/12 done (#65: ROOM knob, stereo, saved, undo; hover details size/decay/mix/predelay still open), noise 6 done (NOISE knob + Rain/Wind/Air/Metal type button, deterministic, transport-gated), delay 6, HIGH Vox 4, FM metal 2; each removes fallback, resolver test. Natural drums (D28): per-hit velocity variation (#68), Feel, real filters, 808 hat, stereo + room, drum bus + sidechain done behind one "Natural" amount, 0 = today's sound (D21 golden tests stay); accents/ghosts (D40), pitch/decay variation, click-free re-trigger, snare/kick/clap detail done
+* Phase 2: reverb 12/12 done (#65: ROOM knob, stereo, saved, undo; hover details size/decay/mix/predelay done, D37), noise 6 done (NOISE knob + Rain/Wind/Air/Metal type button, deterministic, transport-gated), delay 6, HIGH Vox 4, FM metal 2; each removes fallback, resolver test. Natural drums (D28): per-hit velocity variation (#68), Feel, real filters, 808 hat, stereo + room, drum bus + sidechain done behind one "Natural" amount, 0 = today's sound (D21 golden tests stay); accents/ghosts (D40), pitch/decay variation, click-free re-trigger, snare/kick/clap detail done
 * Phase 3: more mic loops, save/load loop audio, mix WAV export #55 #56
 * Phase 4: BPM to MASTER done (#63, next to MASTER in the mixer row), scope/spectrum normalize done (#54), MASTER right-click mute done, GUI split/transport/dark/150%; UI cleanup D22-D27 done (#45-#48), left: recent sounds, shorter footer help (the `?` dialog has it), debug log file
 * Phase 5 optional: text AI, voice push-to-talk, MCP read/propose, only if playing alone not fun
@@ -127,12 +127,15 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
   - [x] Open hat per step *(D25, #47)*
 - [ ] **Later, only if playing alone does not deliver the fun:** built-in text AI, voice push-to-talk and MCP as thin adapters producing the same recipe JSON (D14–D16)
 
-### v0.5.1 — HIGH Vox Lane
+### v0.5.1 — HIGH track, ECHO, METAL (released 2026-12-20)
 Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 3 *(grilling)*
-- [ ] Slot model A/B (ready for A–D) with BASS + HIGH per slot; preset v4 with a slot list
+- [ ] Slot model A/B (ready for A–D) with BASS + HIGH per slot; preset v4 with a slot list *(moved to a later release; one HIGH loop per sound for now, D39)*
 - [x] HIGH Vox voice (formant filter, vowel morph, vibrato, harmony), played by four styles *(#71, v0.5.0)*
 - [x] Second note lane HIGH: step editing and live playing with the Vox voice *(D19)*
 - [x] `BASS | HIGH | DRUMS` track switch, HIGH loop recording *(D19, D39)*
+- [x] Vox knobs in box 1, VOX VOL in the mixer, harmony Unison / +3rd / +5th / Triad *(D26, D38)*
+- [x] ECHO tempo-synced delay *(D35)*, METAL FM tone *(D36)*, ROOM hover details *(D37)*
+- [x] Natural drums complete: accents/ghosts, per-hit pitch/decay, click-free re-trigger, snare/kick/clap detail *(D28, D40)*
 
 ### v0.6.0 — Drums+ & Export
 *Prepared 2026-12-19 with a different scope: sound recipes and style popup, ROOM, HIGH Vox, Natural drums, MASTER mute (see [CHANGELOG.md](CHANGELOG.md)). The items below stay open for later releases.*
@@ -140,14 +143,14 @@ Spec: [docs/specs/loop-pedal.md](docs/specs/loop-pedal.md) phase 3 *(grilling)*
 - [ ] Per-step probability and ratchets *(velocity, accent and ghosts: Natural drums, D28)*
 - [x] Five drum kits (Standard, Boom, Acid, Soft, Metal), suggested by recipes (D21)
 - [x] Six more grooves (Disco, Hip-Hop, Reggaeton, Techno, Rock, Shuffle), open hat per step, save own grooves *(D25, #47)*
-- [ ] Natural drums: see Sound enablers (D28)
+- [x] Natural drums: see Sound enablers (D28, done in v0.5.1)
 - [ ] Tune and decay per drum voice
 - [ ] **Export the whole loop (mix) as WAV**, reusing the WAV writer from v0.3.2
 
 ### v0.7.0 — Modulation & FX
 Goal: modular feel without patch cables.
 - [ ] Second LFO, small mod matrix (source → target → amount)
-- [ ] Tempo-synced delay *(reverb: ROOM done, #65)*
+- [x] Tempo-synced delay: ECHO *(v0.5.1, D35; reverb: ROOM, #65)*
 
 ### Later
 - [ ] **USB MIDI keyboard input** *(moved from v0.2.1; spec ready: [docs/specs/midi-keyboard-input.md](docs/specs/midi-keyboard-input.md))*: MIDI input service, velocity (→ accent), sustain (CC 64), pitch bend, mono note stack, device in the settings; MIDI foot switch for the loop
@@ -167,6 +170,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
+- [x] HIGH track with Vox knobs and HIGH loop, ECHO, METAL, ROOM details, Natural drums complete (v0.5.1, 2026-12-20)
 - [x] Sound recipes and style popup, one save system, one undo, ROOM reverb, HIGH Vox, Natural drums, MASTER mute, audio output picker and monitor (v0.5.0, 2026-12-20)
 - [x] GUI prerelease: mixer row with KEYS/MIDI level, BASS/DRUMS track switch, color set, help button (v0.4.0)
 - [x] Acid core (accent, slide, octave, gate, swing, drive), note loop, mic loop with WAV export (v0.3.0)

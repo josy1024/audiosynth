@@ -5,6 +5,8 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+## [v0.5.1] — HIGH track, ECHO, METAL, ROOM details, Natural drums complete
+
 ### Added
 - **Natural drums, the rest (D28, D40):** with Natural up, the beats get a little louder and the in-between steps softer, and quiet ghost snares and hats fill some gaps between the eighths (automatic, no new clicks). Every hit varies a little in pitch (±1.5 %) and length (±5 %). A new hit no longer clicks when it cuts the old one, and a closed hat cuts the open hat cleanly. The snare has two tones with their own decays and a small pitch drop, the kick a pitched 1.8 kHz click and a short hold, the clap uneven bursts and a tiny room tail. Natural 0 still sounds exactly as before.
 - **HIGH track (loop-pedal D19, D26, D38, D39):** the track switch reads BASS | HIGH | DRUMS. With HIGH selected, the step buttons and lanes edit the HIGH line (NOTE click = on/off, right-click = next note, drag = ±1 semitone; GATE, ACCENT, OCT), the keys play the Vox voice live, and loop 1 records a HIGH loop over the bass. Box 1 becomes "1. HIGH Vox" with VOWEL, VIBRATO, BRIGHTNESS, ATTACK, RELEASE and HARMONY (Unison / +3rd / +5th / Triad). VOX VOL joins the mixer. All saved with the sound, undoable.
@@ -14,6 +16,10 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 - **Noise lane (Phase 2.2, D29 type + amount):** a NOISE knob as fourth FX knob (CHORUS WET / ROOM / NATURAL / NOISE) with a type button under it cycling Rain / Wind / Air / Metal. The six styles that ask for noise (Regen auf Blechdach, Wald am Morgen, Kirschblätter im Wind, Feuerwerk, Roboter aus Eisen, Nachtzug) now get their real bed — rain patter, LFO-swept wind, breathing air, ringing metal — from the recipe's type/amount/filter/movement/volume, instead of hat-ghost substitutes. Deterministic seeded noise (same render every time), stereo decorrelated, plays with the transport and fades out on Stop, right-click = off, saved with the sound/session and part of undo/A/B. Amount 0 is exact silence; MASTER mute and the kids ceiling cover it. Unknown noise types are named in the preview and stay off. Still fallback: delay (6 recipes), FM metal (2).
 - **Listen in from the style popup (D33):** in "Was willst du spielen?" a right-click or holding a card for 0.5 s plays that style right away; the popup stays open, so the next card can be heard too. A normal click still chooses.
 - **◀ ▶ styles in Simple (D34):** two buttons next to Simple apply the previous / next style directly (↶ undoes it), in the order of the style popup.
+
+### Changed
+- **FX box:** the "Chord progression:" label reads "Chords:" so the new ECHO / METAL row fits under CHORUS and ROOM; the mixer strip is 4 px tighter for VOX VOL.
+- **Recipes:** delay and FM metal are native now, so the 8 styles that asked for them no longer get the pattern-echo or square-resonance fallback.
 
 ## [v0.5.0] — Sound recipes, styles, ROOM, HIGH Vox, Natural drums
 

@@ -25,10 +25,12 @@ Style popup: click a picture, hear the style, Apply or Back:
 * Simple / Advanced views over the same loop and state: Simple is big steps plus Tempo, Klang, Volume; Advanced is the full groovebox
 * acid bass sequencer: 16 steps, accent, slide, gate, octave, swing, drive, resonant filter, pattern A/B, arrangement chains
 * drums: kick, snare, hat (closed/open per step), clap; five synthesized kits (Standard, Boom, Acid, Soft, Metal), built-in grooves, save your own groove
-* NATURAL knob: 0 = the classic drum sound, exactly; more = human Feel timing, real drum filters, 808-style hat, stereo placement with room send, kick ducks the bass (sidechain)
-* ROOM reverb knob and stereo chorus; styles with reverb get real reverb
+* NATURAL knob: 0 = the classic drum sound, exactly; more = human Feel timing, accents and quiet ghost notes, a little pitch/decay variation per hit, click-free re-triggers, real drum filters, 808-style hat, richer snare/kick/clap, stereo placement with room send, kick ducks the bass (sidechain)
+* ROOM reverb knob and stereo chorus; styles with reverb get real reverb; rest the mouse on ROOM for SIZE, DECAY, MIX, PRE-DLY
 * NOISE knob with Rain/Wind/Air/Metal type button: styles that ask for weather get their real noise bed
 * HIGH Vox: styles with a high line sing it with a synthetic choir voice (Wald am Morgen, Kirschblätter im Wind, Weltraum Schweben, Regen auf Blechdach)
+* HIGH track: switch BASS | HIGH | DRUMS to edit the high line step by step, play it live on the keys and record a HIGH loop over the bass; VOWEL, VIBRATO, BRIGHTNESS, ATTACK, RELEASE, HARMONY and VOX VOL
+* ECHO: tempo-synced ping-pong echo on bass, HIGH and chords, one knob; METAL: a ringing FM strike on the bass (Robot, Fireworks)
 * chords/pad layer with progressions
 * note loop and mic loop (REC / PLAY / DUB, undo a pass, mic loop WAV export)
 * one save system: Save · Open · Import · Export, your sound is an own recipe JSON, never overwritten; one undo/redo for every change
@@ -42,15 +44,17 @@ Style popup: click a picture, hear the style, Apply or Back:
 
 * right-click a knob = off / mute (red OFF dot, value stays, turning still works); right-click MASTER = mute everything, right-click again = exact level back
 * NOISE knob + type button (Rain/Wind/Air/Metal): weather bed under the loop, plays with the transport, fades out on Stop
+* HIGH next to BASS above the steps: the steps, the keys and loop 1 now work on the HIGH voice; BASS switches back
+* hover ROOM for half a second (Advanced): a small panel with the room details
 * drag or mouse wheel turns knobs; a click lights the knob ring
 * `? Keys and help` lists all keys; click the status bar or press F3 for the last messages
 
 ## status
 
 * Phase 1 Sound Recipes: done in code, kids test with a real child still open
-* Phase 2 sound enablers: ROOM reverb, HIGH Vox and the NOISE lane (Rain/Wind/Air/Metal) done, Natural drums mostly done; still open: tempo-synced delay (ECHO), FM metal (METALL) - recipes that ask for those still get an honest fallback, shown in the preview
+* Phase 2 sound enablers: done - ROOM, NOISE, ECHO, METAL, HIGH Vox with its own track and loop, Natural drums; every style recipe plays natively, no fallback left
 * next: more mic loops and whole-loop WAV export, see [ROADMAP](ROADMAP.md)
-* v0.5.0 is released, see [CHANGELOG](CHANGELOG.md) and [Releases](https://github.com/josy1024/audiosynth/releases)
+* v0.5.1 is released, see [CHANGELOG](CHANGELOG.md) and [Releases](https://github.com/josy1024/audiosynth/releases)
 
 ## Documentation
 
