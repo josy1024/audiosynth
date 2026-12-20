@@ -6,7 +6,6 @@ namespace audiosynth
     /// <summary>Loop pedal UI: BASS note loop (v0.3.1, key R) and mic loop (v0.3.2, key L).</summary>
     public partial class KeyPlayerForm
     {
-        private const int HoldToClearMs = 1000;
         private const int KeyReleaseDelayMs = 50; // NoteOffTimer interval
 
         private Button btnLoop = null!;
@@ -26,12 +25,11 @@ namespace audiosynth
         private MicInput? micInput;
         private readonly Timer micRetryTimer = new Timer { Interval = 5000 };
 
-        /// <summary>One hold-to-clear switch (button or key): tap = toggle on release, hold 1 s = clear.</summary>
+        /// <summary>A hold-to-clear switch: the rules live in <see cref="Core.HoldSwitch"/>, the timer here.</summary>
         private sealed class LoopSwitch
         {
-            public readonly Timer HoldTimer = new Timer { Interval = HoldToClearMs };
-            public bool IsDown;
-            public bool Cleared;
+            public readonly Timer HoldTimer = new Timer { Interval = Core.HoldSwitch.HoldToClearMs };
+            public readonly Core.HoldSwitch State = new();
         }
 
         private readonly LoopSwitch bassSwitch = new();
@@ -187,9 +185,7 @@ namespace audiosynth
             drumSwitch.HoldTimer.Tick += (_, _) =>
             {
                 drumSwitch.HoldTimer.Stop();
-                if (!drumSwitch.IsDown) return;
-                drumSwitch.Cleared = true;
-                ClearSelectedDrumLane();
+                if (drumSwitch.State.HoldElapsed()) ClearSelectedDrumLane();
             };
             // ● REC button: click = record on/off, hold 1 s = clear the selected drum (same as key 3)
             btnDrumRecord.MouseDown += (_, e) =>
@@ -202,19 +198,19 @@ namespace audiosynth
             };
         }
 
-        private int SelectedMicBars => cboMicBars.SelectedIndex switch { 0 => 1, 2 => 4, _ => 2 };
+        private int SelectedMicBars => Core.LoopPanel.MicBars(cboMicBars.SelectedIndex);
 
         /// <summary>Gain, volume, feedback, follow, monitor and latency compensation into the engine.</summary>
         private void ApplyMicSettingsToEngine()
         {
             var box = synthEngine.Groovebox;
-            box.MicGain = MathF.Pow(10f, knobMicGain.Value / 20f);
+            box.MicGain = Core.LoopPanel.DbToGain(knobMicGain.Value);
             box.MicLoopVolume = knobMicVol.IsBypassed ? 0f : knobMicVol.Value / 100f;
             box.MicFollowSlot = chkMicFollow.Checked;
             box.MicMonitor = chkMicMonitor.Checked;
-            float feedback = MathF.Pow(10f, knobMicFeedback.Value / 20f);
-            int latencyMs = synthEngine.Options.LatencyMs + MicInput.CaptureBufferMs + settings.Audio.MicOffsetMs;
-            int latency = Math.Max(0, latencyMs * synthEngine.SampleRate / 1000);
+            float feedback = Core.LoopPanel.DbToGain(knobMicFeedback.Value);
+            int latency = Core.LoopPanel.LatencySamples(synthEngine.Options.LatencyMs, MicInput.CaptureBufferMs,
+                settings.Audio.MicOffsetMs, synthEngine.SampleRate);
             foreach (var loop in new[] { box.MicLoopA, box.MicLoopB })
             {
                 loop.Feedback = feedback;
@@ -262,9 +258,7 @@ namespace audiosynth
             sw.HoldTimer.Tick += (_, _) =>
             {
                 sw.HoldTimer.Stop();
-                if (!sw.IsDown) return;
-                sw.Cleared = true;
-                SendLoopCommand(target, LoopCommandKind.Clear);
+                if (sw.State.HoldElapsed()) SendLoopCommand(target, LoopCommandKind.Clear);
             };
             button.MouseDown += (_, e) => { if (e.Button == MouseButtons.Left) LoopSwitchDown(sw); };
             button.MouseUp += (_, e) => { if (e.Button == MouseButtons.Left) LoopSwitchUp(sw, target); };
@@ -272,19 +266,16 @@ namespace audiosynth
 
         private static void LoopSwitchDown(LoopSwitch sw)
         {
-            if (sw.IsDown) return;
-            sw.IsDown = true;
-            sw.Cleared = false;
+            if (!sw.State.Down()) return; // key auto-repeat
             sw.HoldTimer.Stop();
             sw.HoldTimer.Start();
         }
 
         private void LoopSwitchUp(LoopSwitch sw, LoopTarget target)
         {
-            if (!sw.IsDown) return;
-            sw.IsDown = false;
+            if (!sw.State.IsDown) return;
             sw.HoldTimer.Stop();
-            if (!sw.Cleared) SendLoopCommand(target, LoopCommandKind.Toggle);
+            if (sw.State.Up()) SendLoopCommand(target, LoopCommandKind.Toggle);
         }
 
         private void SendLoopCommand(LoopTarget target, LoopCommandKind kind)
@@ -292,7 +283,7 @@ namespace audiosynth
             if (target == LoopTarget.MicLoop && kind == LoopCommandKind.Toggle && !EnsureMicInput())
                 return; // the status bar says why
 
-            if (target == LoopTarget.BassLoop && isHighTrack) target = LoopTarget.HighLoop; // loop 1 follows the track (D39)
+            target = Core.LoopPanel.Retarget(target, isHighTrack); // loop 1 follows the track (D39)
             lastUndoIsDrumLane = false;
             if (kind == LoopCommandKind.Toggle)
             {
@@ -311,20 +302,15 @@ namespace audiosynth
             if (kind == LoopCommandKind.Clear)
             {
                 lastLoopTarget = target;
-                lblStatusBar.Text = target == LoopTarget.HighLoop
-                    ? "HIGH loop cleared — Ctrl+Z / ↶ brings it back."
-                    : target == LoopTarget.BassLoop
-                    ? "Note loop cleared (pattern emptied) — Ctrl+Z / ↶ brings it back."
-                    : "Mic loop cleared — Ctrl+Z / ↶ brings it back.";
+                lblStatusBar.Text = Core.LoopPanel.ClearedMessage(target);
             }
         }
 
         private void DrumSwitchUp()
         {
-            if (!drumSwitch.IsDown) return;
-            drumSwitch.IsDown = false;
+            if (!drumSwitch.State.IsDown) return;
             drumSwitch.HoldTimer.Stop();
-            if (!drumSwitch.Cleared) btnDrumRecord_Click(this, EventArgs.Empty);
+            if (drumSwitch.State.Up()) btnDrumRecord_Click(this, EventArgs.Empty);
         }
 
         private void ClearSelectedDrumLane()
@@ -361,7 +347,7 @@ namespace audiosynth
             }
 
             synthEngine.Groovebox.Enqueue(new LoopCommand { Kind = LoopCommandKind.Undo, Target = lastLoopTarget });
-            lblStatusBar.Text = lastLoopTarget == LoopTarget.BassLoop ? "Undo: note loop back to before the last pass." : "Undo: mic loop back to before the last pass.";
+            lblStatusBar.Text = Core.LoopPanel.UndoMessage(lastLoopTarget);
         }
 
         private static bool IsKey(Keys k, Keys digit, Keys numpad) => k == digit || k == numpad;
@@ -409,16 +395,6 @@ namespace audiosynth
             else if (IsKey(e.KeyCode, Keys.D3, Keys.NumPad3)) DrumSwitchUp();
         }
 
-        private static (Color color, string text) LoopLook(LoopState state, string name, bool blink) => state switch
-        {
-            LoopState.ArmedRec => (blink ? Color.Crimson : Color.FromArgb(90, 40, 40), $"● {name}"),
-            LoopState.Recording => (Color.Crimson, "● REC"),
-            LoopState.Playing => (Color.ForestGreen, "▶ PLAY"),
-            LoopState.ArmedDub => (blink ? Color.DarkOrange : Color.FromArgb(90, 60, 20), "● DUB"),
-            LoopState.Dubbing => (Color.DarkOrange, "● DUB"),
-            _ => (Color.FromArgb(70, 75, 85), $"● {name}")
-        };
-
         /// <summary>UI timer: loop button states, blinking while armed, step buttons after recording, mic meter.</summary>
         private void UpdateLoopUiFromEngine()
         {
@@ -431,27 +407,23 @@ namespace audiosynth
             var micState = micLoop.State;
             string slot = synthEngine.Sequencer.CurrentPatternChoice == SequencerPatternChoice.PatternA ? "A" : "B";
 
-            var (c1, t1) = LoopLook(bassState, "LOOP 1", blink);
+            var (c1, t1) = Core.LoopPanel.Look(bassState, "LOOP 1", blink);
             SetButtonLook(btnLoop, c1, t1);
 
-            var (c2, t2) = LoopLook(micState, "MIC", blink);
-            string micText = micState switch
-            {
-                LoopState.Empty => $"● MIC {slot}",
-                // While recording: which bar of how many, so you know when it starts playing back
-                LoopState.Recording => $"● REC {MicBarNow(micLoop)}/{micLoop.Bars}",
-                _ => $"{t2} {slot}"
-            };
+            var (c2, t2) = Core.LoopPanel.Look(micState, "MIC", blink);
+            // While recording: which bar of how many, so you know when it starts playing back
+            string micText = Core.LoopPanel.MicButtonText(micState, t2, slot,
+                Core.LoopPanel.MicBarNow(micLoop.Position, micLoop.LengthSamples, micLoop.Bars), micLoop.Bars);
             SetButtonLook(btnMic, c2, micText);
 
             if (bassState != lastBassLoopState)
             {
-                if (lastBassLoopState >= 0) ShowLoopMessage(BassLoopMessage(bassState));
+                if (lastBassLoopState >= 0) ShowLoopMessage(Core.LoopPanel.BassLoopMessage(bassState));
                 lastBassLoopState = bassState;
             }
             if (micState != lastMicLoopState)
             {
-                if (lastMicLoopState >= 0) ShowLoopMessage(MicLoopMessage(micState, slot, micLoop.Bars));
+                if (lastMicLoopState >= 0) ShowLoopMessage(Core.LoopPanel.MicLoopMessage(micState, slot, micLoop.Bars));
                 lastMicLoopState = micState;
             }
 
@@ -471,64 +443,26 @@ namespace audiosynth
             if (b.Text != text) b.Text = text;
         }
 
-        private static int MicBarNow(MicLoop loop)
-        {
-            int barLength = Math.Max(1, loop.LengthSamples / Math.Max(1, loop.Bars));
-            return Math.Clamp(loop.Position / barLength + 1, 1, loop.Bars);
-        }
-
         private void ShowLoopMessage(string? message)
         {
             if (!string.IsNullOrEmpty(message)) lblStatusBar.Text = message;
         }
 
-        private static string? BassLoopMessage(LoopState state) => state switch
-        {
-            LoopState.ArmedRec => "Note loop armed — recording starts on step 1 of the next bar. Play on the note keys.",
-            LoopState.Recording => "Note loop REC — play now; notes land on the steps of this pattern. Press 1 to play it back.",
-            LoopState.Playing => "Note loop plays (it is the pattern). Press 1 to overdub, hold 1 to clear, Ctrl+Z = undo.",
-            LoopState.ArmedDub => "Note loop: overdub starts on the next bar…",
-            LoopState.Dubbing => "Note loop DUB — played steps are replaced, the rest stays. Press 1 to stop.",
-            LoopState.Empty => "Note loop empty — press 1 to record.",
-            _ => null
-        };
-
-        private static string? MicLoopMessage(LoopState state, string slot, int bars) => state switch
-        {
-            LoopState.ArmedRec => $"Mic loop {slot} armed — recording starts on step 1 of the next bar.",
-            LoopState.Recording => $"Mic loop {slot} REC — sing / play now. After {bars} bar{(bars == 1 ? "" : "s")} it plays back by itself.",
-            LoopState.Playing => $"Mic loop {slot} plays with the sequencer while Pattern {slot} runs (MIC VOL sets the level). Press 5 to overdub, hold 5 to clear.",
-            LoopState.ArmedDub => $"Mic loop {slot}: overdub starts on the next bar…",
-            LoopState.Dubbing => $"Mic loop {slot} DUB — your new take is layered on top. Press 5 to stop.",
-            LoopState.Empty => $"Mic loop {slot} empty — press 5 (or ● MIC) to record.",
-            _ => null
-        };
-
         /// <summary>Default mic gain: typical laptop / USB mics peak around −25 dBFS.</summary>
         private const float DefaultMicGainDb = 18f;
-        private const float MeterFloorDb = -60f;
-        private const float MeterTargetDb = -12f;
-
-        /// <summary>Meter position 0…1 on a dB scale (−60 … 0 dBFS), so quiet signals still show.</summary>
-        public static float MeterFraction(float peak)
-        {
-            if (peak <= 0f) return 0f;
-            float db = 20f * MathF.Log10(peak);
-            return Math.Clamp((db - MeterFloorDb) / -MeterFloorDb, 0f, 1f);
-        }
 
         private void pnlMicMeter_Paint(object? sender, PaintEventArgs e)
         {
             float peak = micInput?.IsRunning == true ? synthEngine.Groovebox.MicPeak : 0f;
             int w = pnlMicMeter.ClientSize.Width;
             int h = pnlMicMeter.ClientSize.Height;
-            int filled = (int)(w * MeterFraction(peak));
-            var color = peak >= 0.95f ? Color.Red : peak >= 0.25f ? Color.Gold : Color.SpringGreen;
+            int filled = (int)(w * Core.LoopPanel.MeterFraction(peak));
+            var color = Core.LoopPanel.MeterColor(peak);
             using (var brush = new SolidBrush(color))
                 e.Graphics.FillRectangle(brush, 0, 0, filled, h);
 
             // Target mark at −12 dBFS: turn MIC GAIN up until your voice reaches it
-            int mark = (int)(w * MeterFraction(MathF.Pow(10f, MeterTargetDb / 20f)));
+            int mark = (int)(w * Core.LoopPanel.MeterFraction(Core.LoopPanel.DbToGain(Core.LoopPanel.MeterTargetDb)));
             using var pen = new Pen(Color.Gold);
             e.Graphics.DrawLine(pen, mark, 0, mark, h);
         }
