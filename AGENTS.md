@@ -49,4 +49,6 @@ Done means every box holds:
   with range, default and `PresetField:` (its `GrooveboxPreset` property). Loading clamps it
   from there (`PresetParameters.Clamp`); don't add a hand-written line to `Sanitize`.
   `ParameterListTests` goes red if the field is missing, its default differs, or a value
-  does not survive save → load (#92). Saving and loading the knobs in `KeyPlayerForm` is still by hand.
+  does not survive save → load (#92). The window saves and loads it through `ParameterKnobs`
+  (#94): add its knob field name there, or, without a knob, to `Special` plus
+  `KeyPlayerForm.ReadSpecialParameter` / `WriteSpecialParameter`. `ParameterKnobsTests` goes red otherwise.

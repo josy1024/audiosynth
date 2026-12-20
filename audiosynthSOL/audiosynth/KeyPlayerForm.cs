@@ -1033,9 +1033,7 @@ namespace audiosynth
                 Name = name,
                 SoundShapingEnabled = synthEngine.BassVoice.SoundShapingEnabled,
                 Octave = CurrentOctave,
-                Waveform = (int)(WaveType)(comboBoxWaveType.SelectedItem ?? WaveType.Saw),
                 UseAntiAliasing = chkAntiAliasing.Checked,
-                Sub1Mix = knobSub1Mix.Value,
                 Sub1Bypassed = knobSub1Mix.IsBypassed,
                 Sub1Pitch = knobSub1Pitch.Value,
                 Sub1Wave = cboSub1Wave.SelectedIndex,
@@ -1043,29 +1041,13 @@ namespace audiosynth
                 Sub2Bypassed = knobSub2Mix.IsBypassed,
                 Sub2Pitch = knobSub2Pitch.Value,
                 Sub2Wave = cboSub2Wave.SelectedIndex,
-                Cutoff = knobCutoff.Value,
                 CutoffBypassed = knobCutoff.IsBypassed,
-                Resonance = knobResonance.Value,
                 ResonanceBypassed = knobResonance.IsBypassed,
-                EnvDepth = knobEnvMod.Value,
                 EnvModBypassed = knobEnvMod.IsBypassed,
-                FilterAttack = knobFilterAttack.Value,
-                FilterDecay = knobFilterDecay.Value,
-                FilterSustain = knobFilterSustain.Value,
                 Filter24dB = chkFilter24dB.Checked,
-                AmpAttack = knobAmpAttack.Value,
-                AmpDecay = knobAmpDecay.Value,
-                AmpSustain = knobAmpSustain.Value,
-                AmpRelease = knobAmpRelease.Value,
-                Bpm = (int)Math.Round(knobBpm.Value),
-                Swing = knobSwing.Value,
                 SwingBypassed = knobSwing.IsBypassed,
-                Drive = knobDrive.Value,
                 DriveBypassed = knobDrive.IsBypassed,
-                AccentAmount = knobAccent.Value,
                 AccentBypassed = knobAccent.IsBypassed,
-                SlideTimeMs = knobSlide.Value,
-                SeqVol = knobSeqVol.Value,
                 SeqVolBypassed = knobSeqVol.IsBypassed,
                 KeysVol = knobKeysVol.Value,
                 KeysVolBypassed = knobKeysVol.IsBypassed,
@@ -1074,7 +1056,6 @@ namespace audiosynth
                 Arrangement = (int)synthEngine.Sequencer.Arrangement,
                 DrumsEnabled = !knobDrumMasterVol.IsBypassed,
                 DrumPattern = (int)synthEngine.Drums.Pattern,
-                DrumMasterVol = knobDrumMasterVol.Value,
                 DrumMasterBypassed = knobDrumMasterVol.IsBypassed,
                 KickVol = knobKickVol.Value,
                 KickBypassed = knobKickVol.IsBypassed,
@@ -1093,30 +1074,15 @@ namespace audiosynth
                 VoxVolume = knobVoxVol.Value,
                 VoxBypassed = knobVoxVol.IsBypassed,
                 ChorusEnabled = !knobChorusDepth.IsBypassed,
-                ChorusWet = knobChorusDepth.Value,
                 ChorusWetBypassed = knobChorusDepth.IsBypassed,
-                ReverbAmount = knobRoom.Value,
                 ReverbBypassed = knobRoom.IsBypassed,
-                ReverbSize = knobRoomSize.Value,
-                ReverbDecay = knobRoomDecay.Value,
-                ReverbPredelayMs = knobRoomPredelay.Value,
-                EchoAmount = knobEcho.Value,
                 EchoBypassed = knobEcho.IsBypassed,
-                EchoSixteenths = synthEngine.EchoSixteenths,
-                MetalAmount = knobMetal.Value,
                 MetalBypassed = knobMetal.IsBypassed,
-                MetalRatio = synthEngine.BassVoice.MetalRatio,
-                NoiseAmount = knobNoise.Value,
                 NoiseBypassed = knobNoise.IsBypassed,
-                NoiseType = Core.NoiseLane.TypeName(noiseType),
-                NoiseFilterHz = (float)noiseFilterHz,
-                NoiseMovement = (float)noiseMovement,
-                NoiseVolumeDb = (float)noiseVolumeDb,
                 ChordsEnabled = !knobChordVol.IsBypassed,
-                ChordProgression = (int)synthEngine.Chords.Progression,
-                ChordVolume = (int)MathF.Round(knobChordVol.Value),
-                MasterVol = knobMasterVol.Value
             };
+            // Every registered setting (#94): read from its knob or control via the registry.
+            ParameterKnobs.Capture(preset, parameterRegistry, ReadParameterFromUi);
             PresetManager.StoreSteps(preset, SequencerPatternChoice.PatternA, patA);
             PresetManager.StoreSteps(preset, SequencerPatternChoice.PatternB, patB);
             return preset;
@@ -1128,7 +1094,9 @@ namespace audiosynth
             isApplyingPreset = true;
             try
             {
-                comboBoxWaveType.SelectedItem = (WaveType)p.Waveform;
+                // Every registered setting first (#94): knob values, dropdowns, noise and style values.
+                // Bypass flags and the Apply… calls below then hand them to the engine, as before.
+                ParameterKnobs.Apply(p, parameterRegistry, WriteParameterToUi);
                 synthEngine.BassVoice.SoundShapingEnabled = p.SoundShapingEnabled;
                 if (p.Octave.HasValue)
                 {
@@ -1137,23 +1105,12 @@ namespace audiosynth
                 }
                 chkAntiAliasing.Checked = p.UseAntiAliasing;
 
-                knobCutoff.Value = p.Cutoff;
                 knobCutoff.IsBypassed = p.CutoffBypassed;
-                knobResonance.Value = p.Resonance;
                 knobResonance.IsBypassed = p.ResonanceBypassed;
-                knobEnvMod.Value = p.EnvDepth;
                 knobEnvMod.IsBypassed = p.EnvModBypassed;
-                knobFilterAttack.Value = p.FilterAttack;
-                knobFilterDecay.Value = p.FilterDecay;
-                knobFilterSustain.Value = p.FilterSustain;
                 chkFilter24dB.Checked = p.Filter24dB;
 
-                knobAmpAttack.Value = p.AmpAttack;
-                knobAmpDecay.Value = p.AmpDecay;
-                knobAmpSustain.Value = p.AmpSustain;
-                knobAmpRelease.Value = p.AmpRelease;
 
-                knobSub1Mix.Value = p.Sub1Mix;
                 knobSub1Mix.IsBypassed = p.Sub1Bypassed;
                 knobSub1Pitch.Value = p.Sub1Pitch;
                 cboSub1Wave.SelectedIndex = Math.Clamp(p.Sub1Wave, 0, 2);
@@ -1163,15 +1120,9 @@ namespace audiosynth
                 knobSub2Pitch.Value = p.Sub2Pitch;
                 cboSub2Wave.SelectedIndex = Math.Clamp(p.Sub2Wave, 0, 2);
 
-                knobBpm.Value = p.Bpm;
-                knobSwing.Value = p.Swing;
                 knobSwing.IsBypassed = p.SwingBypassed;
-                knobDrive.Value = p.Drive;
                 knobDrive.IsBypassed = p.DriveBypassed;
-                knobAccent.Value = p.AccentAmount;
                 knobAccent.IsBypassed = p.AccentBypassed;
-                knobSlide.Value = p.SlideTimeMs;
-                knobSeqVol.Value = p.SeqVol;
                 knobSeqVol.IsBypassed = p.SeqVolBypassed;
                 knobKeysVol.Value = p.KeysVol;
                 knobKeysVol.IsBypassed = p.KeysVolBypassed;
@@ -1200,7 +1151,6 @@ namespace audiosynth
                     knobVoxVol.IsBypassed = p.VoxBypassed;
                     ApplyVoxVol();
                 }
-                knobDrumMasterVol.Value = p.DrumMasterVol;
                 // The knob's bypass is the drums on/off switch now (old presets: either flag means off)
                 knobDrumMasterVol.IsBypassed = !p.DrumsEnabled || p.DrumMasterBypassed;
                 knobKickVol.Value = p.KickVol;
@@ -1213,43 +1163,25 @@ namespace audiosynth
                 knobClapVol.IsBypassed = p.ClapBypassed;
 
                 synthEngine.Chorus.IsEnabled = p.ChorusEnabled;
-                knobChorusDepth.Value = p.ChorusWet;
                 knobChorusDepth.IsBypassed = !p.ChorusEnabled || p.ChorusWetBypassed;
-                knobRoom.Value = p.ReverbAmount;
                 knobRoom.IsBypassed = p.ReverbBypassed;
-                knobRoomSize.Value = p.ReverbSize;
-                knobRoomDecay.Value = p.ReverbDecay;
-                knobRoomPredelay.Value = p.ReverbPredelayMs;
                 ApplyRoomDetails();
                 ApplyRoom();
-                synthEngine.EchoSixteenths = p.EchoSixteenths;
-                knobEcho.Value = p.EchoAmount;
                 knobEcho.IsBypassed = p.EchoBypassed;
                 ApplyEcho();
-                synthEngine.BassVoice.MetalRatio = p.MetalRatio;
-                knobMetal.Value = p.MetalAmount;
                 knobMetal.IsBypassed = p.MetalBypassed;
                 ApplyMetal();
                 knobNatural.Value = p.NaturalAmount;
                 knobNatural.IsBypassed = p.NaturalBypassed;
                 ApplyNatural();
-                knobNoise.Value = p.NoiseAmount;
                 knobNoise.IsBypassed = p.NoiseBypassed;
-                noiseType = Core.NoiseLane.TryParseType(p.NoiseType, out var presetNoiseType)
-                    ? presetNoiseType : Core.NoiseType.Wind;
-                noiseFilterHz = p.NoiseFilterHz;
-                noiseMovement = p.NoiseMovement;
-                noiseVolumeDb = p.NoiseVolumeDb;
                 ApplyNoise();
 
                 synthEngine.Chords.IsEnabled = p.ChordsEnabled;
                 if (!p.ChordsEnabled) synthEngine.Chords.ReleaseAll();
-                cboChordProg.SelectedIndex = Math.Clamp(p.ChordProgression, 0, 3);
                 synthEngine.Chords.Progression = (ChordProgressionType)cboChordProg.SelectedIndex;
-                knobChordVol.Value = Math.Clamp(p.ChordVolume, 0, 100);
                 knobChordVol.IsBypassed = !p.ChordsEnabled;
 
-                knobMasterVol.Value = p.MasterVol;
 
                 knobDrumMasterVol_ValueChanged(null, EventArgs.Empty);
                 knobChorusDepth_ValueChanged(null, EventArgs.Empty);
