@@ -108,4 +108,14 @@ public sealed class ParameterListTests : IDisposable
         Assert.Equal("wind", preset.NoiseType);
         Assert.Equal((int)WaveType.Saw, preset.Waveform);
     }
+
+    /// <summary>from #11</summary>
+    [Fact]
+    public void RegistryRangesAreTheAppRanges()
+    {
+        var registry = DefaultParameters.CreateRegistry();
+        Assert.Equal(60, registry.Get("transport.bpm").Minimum);
+        Assert.Equal(200, registry.Get("transport.bpm").Maximum);
+        Assert.Equal(14, registry.Get("bass.filter.resonance").Maximum);
+    }
 }

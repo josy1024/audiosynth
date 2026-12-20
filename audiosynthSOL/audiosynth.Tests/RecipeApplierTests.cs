@@ -7,8 +7,11 @@ using Xunit;
 
 namespace audiosynth.Tests;
 
-public class RecipeApplierTests
+public class RecipeApplierTests : IDisposable
 {
+    private readonly string own = Path.Combine(Path.GetTempPath(), "audiosynth-applier-" + Guid.NewGuid());
+    public void Dispose() { if (Directory.Exists(own)) Directory.Delete(own, true); }
+
     private static SoundRecipe Load(string id)
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -103,5 +106,76 @@ public class RecipeApplierTests
         var fastPlan = applier.Plan(RecipeResolver.Resolve(fast));
         Assert.Equal(200, fastPlan.ParameterChanges["transport.bpm"]);
         Assert.Contains(fastPlan.Warnings, w => w.Contains("BPM"));
+    }
+
+    /// <summary>from #11</summary>
+    [Fact]
+    public void UndoRestoresTheLoopNotOnlyKnobs()
+    {
+        var (state, history, applier) = Rig();
+        applier.Apply(RecipeResolver.Resolve(Load("classic-acid")));
+        Assert.NotNull(state.Patterns.Bass);
+        Assert.Equal(36, state.Patterns.RootMidi);
+        Assert.True(history.Undo());
+        Assert.Null(state.Patterns.Bass);
+        Assert.Null(state.Patterns.RootMidi);
+    }
+
+    /// <summary>from #11</summary>
+    [Fact]
+    public void PreviewToggleAddsNoUndoStepsAndHandTurnsSurvive()
+    {
+        var (state, history, applier) = Rig();
+        applier.Preview(RecipeResolver.Resolve(Load("dino-stampfen")));
+        history.Execute(GrooveboxCommand.Set("mixer.chordsVolume", 33)); // hand turn during preview
+        applier.RevertPreview();
+        Assert.Equal(33, state.Get("mixer.chordsVolume"));
+        Assert.True(history.Undo()); // only the hand turn
+        Assert.False(history.CanUndo);
+    }
+
+    /// <summary>from #11</summary>
+    [Fact]
+    public void ApplyDuringPreviewRevertsFirst()
+    {
+        var (state, _, applier) = Rig();
+        applier.Preview(RecipeResolver.Resolve(Load("dino-stampfen")));
+        applier.Apply(RecipeResolver.Resolve(Load("classic-acid")));
+        Assert.Equal(132, state.Get("transport.bpm"));
+        Assert.False(applier.PreviewActive);
+    }
+
+    /// <summary>from #11</summary>
+    [Fact]
+    public void ImmediateStartsImmediately()
+    {
+        var (_, _, applier) = Rig();
+        var r = Load("classic-acid");
+        var now = r with { Apply = r.Apply with { StartAt = "immediate" } };
+        Assert.False(applier.Plan(RecipeResolver.Resolve(now)).StartAtNextBar);
+        Assert.True(applier.Plan(RecipeResolver.Resolve(r)).StartAtNextBar);
+    }
+
+    /// <summary>from #11</summary>
+    [Fact]
+    public void ChordsLaneVolumeUsedWhenMixerMissing()
+    {
+        var (_, _, applier) = Rig();
+        var r = Load("disco-funk");
+        var noMixer = r with { Mixer = r.Mixer! with { ChordsDb = null } };
+        var plan = applier.Plan(RecipeResolver.Resolve(noMixer));
+        Assert.True(plan.ParameterChanges.ContainsKey("mixer.chordsVolume"));
+    }
+
+    /// <summary>from #28</summary>
+    [Fact]
+    public void OwnBeginnerRecipeDoesNotCapMaster()
+    {
+        var state = new GrooveboxState(DefaultParameters.CreateRegistry());
+        var saved = RecipeImport.SaveOwn("Laut", "x", state, own);
+        Assert.True(saved.Success, string.Join("; ", saved.Errors));
+        var plan = new RecipeApplier(state, new CommandHistory(state, (_, _) => { }))
+            .Plan(RecipeResolver.Resolve(saved.Recipe!));
+        Assert.Null(plan.MasterCeilingDb);
     }
 }

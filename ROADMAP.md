@@ -24,6 +24,7 @@
 Bugs and active work for the next release (log completed changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)):
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
+- [x] Tests named by behaviour (#97): `Issue11FixTests` / `Issue28FixTests` moved into RecipeApplier, KidsSafety, ParameterList, RecipeResolver, RecipeLoader, CommandHistory, RecipeImport and UiPolish tests; move only, same test count
 
 ## Release Plan
 Each release gets a spec in `docs/specs/` before it is built. Releases without a spec yet need grilling (`/grill-me`) first.
