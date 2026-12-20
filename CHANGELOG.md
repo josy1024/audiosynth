@@ -6,6 +6,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ## [Unreleased]
 
 ### Added
+- **Reset Drums + Clear All in SIMPLE (#113):** two buttons right of the big steps. Reset Drums empties only the drums (bass and HIGH keep playing), Clear All empties bass, HIGH and drums — knobs, style and mic loops stay. No confirm dialog; ↶ brings the patterns back in one step.
 - **DnB pack (D49):** two new styles, **Downhill** (beginner, 174 BPM: two-step beat, rolling low bass, a mountain biker racing down a trail on the card) and **Fahrrad-Flitzer** (kids, 160 BPM: simple two-step, bouncy bass in the scale, a bike-bell line on HIGH). Drum Groove (ADVANCED) gets **DnB Two-Step** and **DnB Rolling**.
 - **SIMPLE shows what plays (D44):** big picture buttons above the steps pick what they play: whale = Bass, big drum = Kick, small drum = Snare, bell = Hat, hands = Clap. The steps take that track's colour, the beats are numbered 1 · 2 · 3 · 4 and their first steps stand out. A step you switch on plays once (the bass while stopped, so it never cuts the loop).
 - **Style card in SIMPLE (D48):** the style's picture, title and one line about it, next to Play and the kit. Click = pick a style.
