@@ -75,9 +75,11 @@ namespace audiosynth
                 Font = new Font("Segoe UI", 18F, FontStyle.Bold), TabStop = false,
             };
             play.Click += (_, _) => btnSeqPlayStop.PerformClick();
+            keyTips.SetToolTip(play, "Play / stop the loop.");
             pnlSimple.Controls.Add(play);
             BuildSimpleStyleCard();
             BuildSimpleTrackTabs();
+            BuildSimpleActions();
 
             // D44: beat numbers 1 · 2 · 3 · 4 above the groups of four steps.
             for (var beat = 1; beat <= 4; beat++)
@@ -138,6 +140,48 @@ namespace audiosynth
         }
 
         private static readonly Color BeatBorder = Color.FromArgb(159, 179, 200);
+
+        /// <summary>Reset Drums / Clear All (#113): right of the grid, away from Play, no
+        /// confirm dialog — one ↶ step brings the patterns back (D24). The sequencer keeps
+        /// running; ADVANCED shows the same cleared state.</summary>
+        private void BuildSimpleActions()
+        {
+            pnlSimple.Controls.Add(SimpleActionButton(
+                SimplePanel.ResetDrumsText, SimplePanel.ResetDrumsLocation, SimplePanel.ResetDrumsTip,
+                Color.FromArgb(122, 52, 52), () =>
+                {
+                    undoHistory.SetNextLabel(SimplePanel.ResetDrumsLabel);
+                    SimplePanel.ResetDrums(synthEngine.Drums);
+                    MarkDrumPatternCustom();
+                    RefreshSimpleSteps(force: true);
+                    UpdateAllStepButtons();
+                    lblStatusBar.Text = "Drums cleared — ↶ brings them back.";
+                }));
+            pnlSimple.Controls.Add(SimpleActionButton(
+                SimplePanel.ClearAllText, SimplePanel.ClearAllLocation, SimplePanel.ClearAllTip,
+                Color.FromArgb(84, 44, 66), () =>
+                {
+                    undoHistory.SetNextLabel(SimplePanel.ClearAllLabel);
+                    SimplePanel.ClearAll(synthEngine.Sequencer, synthEngine.Drums, synthEngine.Groovebox.High);
+                    MarkDrumPatternCustom();
+                    RefreshSimpleSteps(force: true);
+                    UpdateAllStepButtons();
+                    lblStatusBar.Text = "Bass, HIGH and drums cleared — ↶ brings them back.";
+                }));
+        }
+
+        private Button SimpleActionButton(string text, Point location, string tip, Color back, Action click)
+        {
+            var b = new Button
+            {
+                Text = text, Location = location, Size = SimplePanel.ActionSize,
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = back,
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold), TabStop = false,
+            };
+            b.Click += (_, _) => click();
+            keyTips.SetToolTip(b, tip);
+            return b;
+        }
 
         private (TrackBar Track, Label Label) SimpleSlider(string label, int top, int min, int max, int value, Action<int> apply, string pictures)
         {

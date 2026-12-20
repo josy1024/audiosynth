@@ -177,6 +177,34 @@ namespace audiosynth.Core
         /// <summary>A slider position for a knob value: rounded and kept inside the slider.</summary>
         public static int SliderValue(double knobValue, int min, int max) => Math.Clamp((int)Math.Round(knobValue), min, max);
 
+        // ---------------- actions: Reset Drums / Clear All (#113) ----------------
+
+        public const string ResetDrumsText = "Reset Drums";
+        public const string ClearAllText = "Clear All";
+        /// <summary>Undo step names (D24): what ↶ says it takes back.</summary>
+        public const string ResetDrumsLabel = "Reset drums";
+        public const string ClearAllLabel = "Clear all";
+        public const string ResetDrumsTip = "Empty only the drums. Bass and HIGH keep playing. ↶ brings the drums back.";
+        public const string ClearAllTip = "Empty bass, HIGH and drums. Knobs, style and mic loops stay. ↶ brings it all back.";
+
+        /// <summary>Right of the big grid, away from Play, smaller than the steps.</summary>
+        public static readonly Point ResetDrumsLocation = new(1004, 198);
+        public static readonly Point ClearAllLocation = new(1004, 266);
+        public static readonly Size ActionSize = new(166, 56);
+
+        /// <summary>Reset Drums: the drum grid only, bass and HIGH untouched.</summary>
+        public static void ResetDrums(DrumMachine drums) => drums.ClearAll();
+
+        /// <summary>Clear All: bass pattern A and B, the HIGH line and the drums.
+        /// Knobs, style, settings and mic loops are not patterns and stay.</summary>
+        public static void ClearAll(StepSequencer bass, DrumMachine drums, VoxVoice high)
+        {
+            bass.ClearPattern(SequencerPatternChoice.PatternA);
+            bass.ClearPattern(SequencerPatternChoice.PatternB);
+            drums.ClearAll();
+            high.Line = null;
+        }
+
         /// <summary>The Volume label: red "— MUTE" while MASTER is muted.</summary>
         public static (string text, Color color) VolumeLabel(string volume, bool muted) =>
             muted ? (volume + " — MUTE", MutedColor) : (volume, Color.White);

@@ -29,6 +29,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] V1: beats 1 · 2 · 3 · 4, track pictures above the steps, click = listen, one SIMPLE / ADVANCED button + F2 (D44, D45)
 - [x] DnB pack D49: Downhill, Fahrrad-Flitzer, DnB Two-Step/Rolling grooves
 - [x] V2: style card in SIMPLE, kit and slider pictures kids know (D46 – D48)
+- [x] Reset Drums + Clear All in SIMPLE (#113): drums only, or bass + HIGH + drums; knobs/style/mic loops stay, one ↶ step back
 - [ ] V3: "What happens if …?" experiments (without bass, without drums, twice as fast, only the 1)
 - [ ] V4: bouncing steps, 🎲 surprise, a subtle background per style (josy 2026-12-20; grilled: D50–D54 in [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md), backgrounds first for Unterwasser, Dino, Downhill; plan: [docs/ideas/simple-playfulness.md](docs/ideas/simple-playfulness.md))
 - [ ] V5: missions from LearningSynth inside the app
