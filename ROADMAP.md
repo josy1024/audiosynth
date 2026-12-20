@@ -110,7 +110,7 @@ Goal: click a style, hear a preview, understand what changed, keep playing. A re
   - [x] Delay, 6 recipes: ECHO knob, tempo-synced *(D29, D35)*
   - [x] HIGH Vox voice, 4 recipes: the four styles play their HIGH line with the Vox voice (formants, vibrato, harmony), saved and undoable *(loop-pedal D25, #71)*
   - [ ] HIGH next slices: `BASS | HIGH | DRUMS` track switch with step editing and live playing (D19), box 1 shows the Vox knobs + VOX VOL in the mixer (D26), HIGH loop recording and slots (v0.5.1); harmony choices (spec Q3) still open
-  - [ ] FM metal, 2 recipes *(D29: "METALL" knob; name still to decide under the English UI, D26)*
+  - [x] FM metal, 2 recipes: METAL knob next to ECHO *(D29, D36)*
   - Natural form decided: the D28 "Natural" knob on every kit, not a sixth kit (josy, 2026-12-19)
 - [ ] **Natural drums (D28):** one "Natural" amount knob, 0 = today's sound (the D21 golden tests guard it), more = more of the list below. Ordered by effect for the effort:
   - [ ] Velocity, accent and ghost notes per drum step *(per-hit ±12 % velocity variation done, #68)*

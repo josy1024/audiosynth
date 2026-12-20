@@ -198,6 +198,13 @@ namespace audiosynth
             knobEcho.ValueChanged += (_, _) => ApplyEcho();
             knobEcho.BypassChanged += (_, _) => ApplyEcho();
             grpBackingFx.Controls.Add(knobEcho);
+            knobMetal = new KnobControl { Location = new Point(96, 316), Size = new Size(76, 80),
+                Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "METAL",
+                ValueFormat = "{0:F0}%", ArcColor = UiColors.Fx, CanBypass = true,
+                Description = "Metal: turns the bass into a ringing, bell-like metal tone (FM). 0 = normal bass. Right-click: off." };
+            knobMetal.ValueChanged += (_, _) => ApplyMetal();
+            knobMetal.BypassChanged += (_, _) => ApplyMetal();
+            grpBackingFx.Controls.Add(knobMetal);
 
             knobMicFeedback.Location = new Point(88, 48);
             chkMicFollow.Location = new Point(8, 152);
@@ -234,6 +241,9 @@ namespace audiosynth
 
         /// <summary>ROOM knob to the engine; bypassed = no reverb.</summary>
         private KnobControl knobEcho = null!;
+        private KnobControl knobMetal = null!;
+        /// <summary>METAL knob to the bass voice (D36); bypassed = 0 = today's bass.</summary>
+        private void ApplyMetal() => synthEngine.BassVoice.MetalAmount = knobMetal.IsBypassed ? 0f : knobMetal.Value / 100f;
         /// <summary>ECHO knob to the engine (D35); bypassed = 0 = no echo.</summary>
         private void ApplyEcho() => synthEngine.EchoAmount = knobEcho.IsBypassed ? 0 : knobEcho.Value;
 

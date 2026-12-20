@@ -121,6 +121,10 @@ namespace audiosynth
         public bool EchoBypassed { get; set; } = false;
         /// <summary>Echo time in sixteenths, set by the style (3 = 3/16).</summary>
         public double EchoSixteenths { get; set; } = 3;
+        /// <summary>METAL 0-100 (D36); 0 in presets from before it. Ratio from the style.</summary>
+        public float MetalAmount { get; set; } = 0f;
+        public bool MetalBypassed { get; set; } = false;
+        public double MetalRatio { get; set; } = 3.5;
         public bool ChordsEnabled { get; set; } = false;
         public int ChordProgression { get; set; } = 0;
         public int ChordVolume { get; set; } = 45;
@@ -433,6 +437,8 @@ namespace audiosynth
             p.ChorusWet = Clamp(p.ChorusWet, 0f, 100f, 50f);
             p.ReverbAmount = Clamp(p.ReverbAmount, 0f, 100f, 0f);
             p.EchoAmount = Clamp(p.EchoAmount, 0f, 100f, 0f);
+            p.MetalAmount = Clamp(p.MetalAmount, 0f, 100f, 0f);
+            p.MetalRatio = double.IsFinite(p.MetalRatio) ? Math.Clamp(p.MetalRatio, 0.5, 12) : 3.5;
             p.EchoSixteenths = double.IsFinite(p.EchoSixteenths) ? Math.Clamp(p.EchoSixteenths, 0.5, 8) : 3;
             p.ChordProgression = Math.Clamp(p.ChordProgression, 0, 3);
             p.ChordVolume = Math.Clamp(p.ChordVolume, 0, 100);

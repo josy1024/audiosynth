@@ -42,8 +42,11 @@ public class RecipeResolverTests
     [Fact]
     public void OriginalRecipeStaysUnchanged()
     {
+        // Without METAL the resolver swaps the waveform; the original recipe must not change.
         var recipe = Load("robot-iron");
-        var resolved = RecipeResolver.Resolve(recipe);
+        var withoutFm = new System.Collections.Generic.HashSet<string>(AppCapabilities.WireNames);
+        withoutFm.Remove("fmMetal");
+        var resolved = RecipeResolver.Resolve(recipe, withoutFm);
         Assert.Equal("fm", recipe.Voices!.Bass!.Waveform);
         Assert.True(recipe.Fx!.Reverb!.Enabled);
         Assert.Equal("square", resolved.Effective.Voices!.Bass!.Waveform);
@@ -111,8 +114,11 @@ public class RecipeResolverTests
     [Fact]
     public void FmMetalBecomesSquareWithResonanceAndDrive()
     {
+        // The fallback still works for an app without METAL (D36 made fmMetal native).
         var recipe = Load("robot-iron");
-        var resolved = RecipeResolver.Resolve(recipe);
+        var withoutFm = new System.Collections.Generic.HashSet<string>(AppCapabilities.WireNames);
+        withoutFm.Remove("fmMetal");
+        var resolved = RecipeResolver.Resolve(recipe, withoutFm);
         var bass = resolved.Effective.Voices!.Bass!;
         Assert.Contains(resolved.Substitutions, s => s.Rule == "square-resonance");
         Assert.Equal("square", bass.Waveform);

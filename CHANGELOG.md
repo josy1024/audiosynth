@@ -6,6 +6,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ## [Unreleased]
 
 ### Added
+- **METAL (D36):** an FM metal tone on the bass, knob next to ECHO. 0 = today's bass, more = a ringing, bell-like strike that settles. Robot and Fireworks set it with their own colour (FM ratio); other styles turn it off. Right-click = off; saved, undoable.
 - **ECHO (D35):** a tempo-synced echo on bass, HIGH and chords behind one knob in the FX box (new row under the chord progression). More = louder and more repeats, bouncing left/right; the style sets the length (e.g. 3/16) and it follows the tempo. Right-click = off; saved with the sound and the session, undoable. The six delay styles no longer use the pattern-echo fallback.
 - **Listen in from the style popup (D33):** in "Was willst du spielen?" a right-click or holding a card for 0.5 s plays that style right away; the popup stays open, so the next card can be heard too. A normal click still chooses.
 - **◀ ▶ styles in Simple (D34):** two buttons next to Simple apply the previous / next style directly (↶ undoes it), in the order of the style popup.
