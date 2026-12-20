@@ -15,6 +15,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ### Changed
 - **One SIMPLE / ADVANCED button (D45):** it says where it goes; F2 switches too.
+- **Every style has a background, and you can see it (D55):** the SIMPLE backgrounds are about twice as visible and a bit larger. All 14 styles now have one: rain lines, drifting cherry petals, rising forest lights, stars drifting out of the middle, sparks bursting on the kick (Feuerwerk), robot squares on a grid that flashes on the beat, night-train light streaks, rainbow bands, disco dots on the beat, an acid wave that grows with the filter and turning bike wheels (Fahrrad-Flitzer).
 
 ### Fixed
 - **Saved grooves keep their number:** loading a sound clamped the drum groove to Shuffle, the last groove so far; now every built-in groove survives save → load.

@@ -308,6 +308,15 @@
     "drumsDb": -11,
     "masterDb": -12
   },
+  "backdrop": {
+    "kind": "wheels",
+    "colors": ["#ff8fc8", "#d2e6ff"],
+    "count": 14,
+    "direction": 180,
+    "speed": 0.4,
+    "size": 0.4,
+    "reactsTo": "bpm"
+  },
   "requires": [
     "acidCore",
     "drums",

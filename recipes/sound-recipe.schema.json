@@ -273,7 +273,11 @@
             "dots",
             "stars",
             "wave",
-            "bands"
+            "bands",
+            "petals",
+            "squares",
+            "sparks",
+            "wheels"
           ],
           "type": "string"
         },
