@@ -129,6 +129,15 @@ Built in **one PR** (josy).
 - **D54. Animation on / off** (josy 2026-12-20). Right-click on the style card (D48) switches
   the background animation on or off for **all** styles; saved, on by default, the status bar
   says "Animation off / on" and the card's tooltip names the right-click.
+- **D55. Clearer backgrounds, every style has one** (josy 2026-12-20: "deutlicher und machs für
+  alle presets"). About twice as visible: base alpha 70, at most 115 of 255 (about 45 %), shapes
+  about 20 % larger; steps stay readable. All 14 styles get a `"backdrop"` block after josy's
+  list in `docs/ideas/simple-playfulness.md`. Four new kinds so the list looks as written:
+  `petals` (Kirschblätter: pink petals drifting sideways, slowly turning), `squares` (Roboter:
+  grey / orange squares plus a grid that pulses on the beat), `sparks` (Feuerwerk: a burst of
+  sparks from below on each kick, otherwise dark) and `wheels` (Fahrrad-Flitzer: horizontal lines
+  plus turning wheels at the edge). The others use the existing kinds. D54's off switch still
+  turns all of them off.
 
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug
