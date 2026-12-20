@@ -1,6 +1,6 @@
 # Specs (Phase 2: Grilling & Planning)
 
-> Using the features rather than building them? See the guides in [`docs/guides/`](../guides/high-track.md) and the lessons in [LearningSynth.md](../../LearningSynth.md).
+> Using the features rather than building them? See the guides in [`docs/guides/`](../guides/high-track.md) and the lessons in [docs/learning/LearningSynth.md](../learning/LearningSynth.md).
 
 This folder holds **grilled, implementation-ready specifications** for features and non-trivial fixes.
 

@@ -5,9 +5,9 @@ two slightly detuned saws per note, three vowel formants (A → E → I → O �
 breath and an ensemble chorus. It runs on the same clock, key and transposition as the bass, so
 it always fits.
 
-> **Learn it step by step:** [LearningSynth.md](../../LearningSynth.md), lessons
-> [3 Regen auf Blechdach](../../LearningSynth.md#lesson-03), [4 Wald am Morgen](../../LearningSynth.md#lesson-04),
-> [7 Weltraum Schweben](../../LearningSynth.md#lesson-07) and [Loop lab](../../LearningSynth.md#lesson-loops).
+> **Learn it step by step:** [docs/learning/LearningSynth.md](../learning/LearningSynth.md), lessons
+> [3 Regen auf Blechdach](../learning/LearningSynth.md#lesson-03), [4 Wald am Morgen](../learning/LearningSynth.md#lesson-04),
+> [7 Weltraum Schweben](../learning/LearningSynth.md#lesson-07) and [Loop lab](../learning/LearningSynth.md#lesson-loops).
 > Decisions behind it: [loop-pedal spec](../specs/loop-pedal.md) D18, D19, D25, D26, D38, D39.
 > Released in v0.5.0 (voice) and v0.5.1 (track, knobs, loop), see [CHANGELOG](../../CHANGELOG.md).
 
@@ -208,4 +208,4 @@ The HIGH line, the Vox knobs, HARMONY and VOX VOL are part of the sound:
 
 ---
 
-Back to the lessons: [LearningSynth.md](../../LearningSynth.md) · Overview: [README](../../README.md)
+Back to the lessons: [docs/learning/LearningSynth.md](../learning/LearningSynth.md) · Overview: [README](../../README.md)
