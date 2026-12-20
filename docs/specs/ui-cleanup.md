@@ -62,6 +62,9 @@ also save, and a consistent English UI that shows what is off and what happened.
 - **D40. Natural accents and ghosts are automatic** (josy 2026-12-20, part of D28). No new clicks:
   more Natural adds accents on the downbeats and quiet ghost snares/hats between the hits,
   deterministic per step. Natural 0 stays today's sound.
+- **D41. "Chords:" label and violet HIGH** (josy 2026-12-20, confirmed after v0.5.1). The FX box
+  label reads **Chords:** (was "Chord progression:") so the ECHO / METAL row fits. The HIGH track
+  button, its steps and the Vox knobs use the FX violet (`UiColors.High`), no own colour.
 - **D30. One Play/Stop** (josy 2026-12-20). START SEQUENCER becomes a plain **Play / Stop** for
   everything that runs on the clock: bass, drums, HIGH and chords. Drums no longer free-run while
   stopped, so bass and drums always share step 1. The step lights run only while playing. Muting
