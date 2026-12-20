@@ -1138,7 +1138,7 @@ namespace audiosynth
                 if (stepsB != null) synthEngine.Sequencer.ImportPattern(SequencerPatternChoice.PatternB, stepsB);
 
                 synthEngine.Drums.IsEnabled = p.DrumsEnabled;
-                var grooveType = (DrumPatternType)Math.Clamp(p.DrumPattern, 0, (int)DrumPatternType.Shuffle);
+                var grooveType = (DrumPatternType)Math.Clamp(p.DrumPattern, 0, (int)DrumPatterns.Last);
                 SelectGroove(grooveType);
                 synthEngine.Drums.Pattern = grooveType;
                 if (p.DrumGridFlat != null) synthEngine.Drums.ImportGridFlat(p.DrumGridFlat);

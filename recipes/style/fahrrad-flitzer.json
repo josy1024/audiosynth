@@ -1,0 +1,317 @@
+{
+  "recipeVersion": 1,
+  "id": "fahrrad-flitzer",
+  "title": "Fahrrad-Flitzer",
+  "intent": {
+    "prompt": "Mit dem Fahrrad flitzen, die Klingel macht ding ding",
+    "language": "de-AT",
+    "audience": "kids",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Schnell wie ein Fahrrad: Bum auf der 1, Tak auf 2 und 4, oben klingelt die Klingel.",
+    "changes": [
+      "160 BPM: schnell, aber die Snare zählt ruhig 2 und 4",
+      "Der Bass hüpft in einer Tonleiter, in der nichts falsch klingt",
+      "Oben spielt die Klingel ein kurzes Ding-Ding",
+      "Hats wie Speichen, die sich drehen"
+    ],
+    "tryNext": [
+      "Langsamer machen: aus dem Flitzen wird gemütliches Radeln",
+      "Eine eigene Klingel-Melodie in HIGH setzen",
+      "Kick dazu auf die 3: jetzt geht es bergauf"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": true,
+    "maxMasterDb": -12,
+    "scaleLock": true
+  },
+  "music": {
+    "bpm": 160,
+    "swingPercent": 50,
+    "rootMidi": 45,
+    "scale": "majorPentatonic"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.5,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.4
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.4
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 4,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 2,
+          "gate": 0.4
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.4
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "high": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 24,
+          "gate": 0.2
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 24,
+          "gate": 0.2
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "drums": {
+      "kit": "standard",
+      "enabled": true,
+      "kick": [
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0
+      ],
+      "hat": [
+        0.7,
+        0,
+        0.7,
+        0,
+        0.7,
+        0,
+        0.7,
+        0,
+        0.7,
+        0,
+        0.7,
+        0,
+        0.7,
+        0,
+        0.7,
+        0
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "chords": {
+      "enabled": false
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "triangle",
+      "cutoffHz": 1400,
+      "resonance": 0.15,
+      "drive": 0.05,
+      "subAmount": 0.35,
+      "accentAmount": 0.3,
+      "slideMs": 40,
+      "filterEnvAmount": 0.35,
+      "amp": {
+        "attackMs": 2,
+        "decayMs": 220,
+        "sustain": 0.35,
+        "releaseMs": 120
+      },
+      "filterEnv": {
+        "attackMs": 2,
+        "decayMs": 200,
+        "sustain": 0.2,
+        "releaseMs": 120
+      }
+    },
+    "high": {
+      "waveform": "sine",
+      "cutoffHz": 5000,
+      "resonance": 0.05,
+      "drive": 0,
+      "subAmount": 0,
+      "accentAmount": 0.1,
+      "slideMs": 40,
+      "filterEnvAmount": 0.4,
+      "amp": {
+        "attackMs": 1,
+        "decayMs": 160,
+        "sustain": 0.0,
+        "releaseMs": 260
+      },
+      "filterEnv": {
+        "attackMs": 2,
+        "decayMs": 180,
+        "sustain": 0.2,
+        "releaseMs": 220
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": false,
+      "mix": 0
+    },
+    "delay": {
+      "enabled": false,
+      "mix": 0,
+      "time": "3/16",
+      "feedback": 0.3
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.14,
+      "size": 0.45
+    }
+  },
+  "mixer": {
+    "bassDb": -9,
+    "drumsDb": -11,
+    "masterDb": -12
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "highVox",
+    "reverb"
+  ]
+}

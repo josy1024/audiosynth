@@ -11,8 +11,8 @@ public sealed class RecipeLibraryTests : IDisposable
     {
         // INDEX.md order: kids first, then beginner
         "regenbogen-huepfen", "dino-stampfen", "regen-auf-blechdach", "wald-morgen",
-        "cherry-blossom-wind", "unterwasser", "weltraum-schweben", "feuerwerk",
-        "robot-iron", "nachtzug", "disco-funk", "classic-acid",
+        "cherry-blossom-wind", "unterwasser", "weltraum-schweben", "feuerwerk", "fahrrad-flitzer",
+        "robot-iron", "nachtzug", "disco-funk", "classic-acid", "downhill",
     };
 
     private readonly string root = Path.Combine(Path.GetTempPath(), $"audiosynth-lib-{Guid.NewGuid():N}");
@@ -35,12 +35,12 @@ public sealed class RecipeLibraryTests : IDisposable
     public void BundledRecipesShipNextToTheApp()
     {
         var shipped = Path.Combine(AppContext.BaseDirectory, "recipes", "style");
-        Assert.Equal(12, Directory.GetFiles(shipped, "*.json").Length);
+        Assert.Equal(StyleOrder.Length, Directory.GetFiles(shipped, "*.json").Length);
         Assert.True(File.Exists(Path.Combine(shipped, "INDEX.md")));
     }
 
     [Fact]
-    public void OfflineStartShowsTheTwelveBundledInStyleBarOrder()
+    public void OfflineStartShowsTheBundledInStyleBarOrder()
     {
         var library = RecipeLibrary.Load(folders);
 
@@ -89,8 +89,8 @@ public sealed class RecipeLibraryTests : IDisposable
 
         var ids = RecipeLibrary.Load(folders).Entries.Select(e => e.Id).ToList();
 
-        Assert.Equal(StyleOrder, ids.Take(12));
-        Assert.Equal(new[] { "katzen-tanz", "apfel-beat", "zebra-groove" }, ids.Skip(12));
+        Assert.Equal(StyleOrder, ids.Take(StyleOrder.Length));
+        Assert.Equal(new[] { "katzen-tanz", "apfel-beat", "zebra-groove" }, ids.Skip(StyleOrder.Length));
     }
 
     [Fact]
@@ -100,8 +100,8 @@ public sealed class RecipeLibraryTests : IDisposable
 
         var ids = RecipeLibrary.Load(folders).Entries.Select(e => e.Id).ToList();
 
-        // After the 8 bundled kids recipes (not in the bundled INDEX), before the beginner ones.
-        Assert.Equal(8, ids.IndexOf("sternschnuppe"));
+        // After the 9 bundled kids recipes (not in the bundled INDEX), before the beginner ones.
+        Assert.Equal(9, ids.IndexOf("sternschnuppe"));
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public sealed class RecipeLibraryTests : IDisposable
 
         var library = RecipeLibrary.Load(folders);
 
-        Assert.Equal(13, library.Entries.Count);
+        Assert.Equal(StyleOrder.Length + 1, library.Entries.Count);
         Assert.NotNull(library.Find("gutes-rezept"));
         Assert.Equal(3, library.Notes.Count);
         Assert.Contains(library.Notes, n => n.Contains("kaputt.json") && n.Contains(UiText.SourceOwn));
@@ -134,7 +134,7 @@ public sealed class RecipeLibraryTests : IDisposable
 
         var library = RecipeLibrary.Load(folders);
 
-        Assert.Equal(12, library.Entries.Count);
+        Assert.Equal(StyleOrder.Length, library.Entries.Count);
         Assert.Equal(3, library.Notes.Count);
         Assert.Contains(library.Notes, n => n.Contains("riesig.json") && n.Contains("too big"));
     }

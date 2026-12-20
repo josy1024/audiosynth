@@ -32,6 +32,8 @@ namespace audiosynth
             ("Techno", DrumPatternType.Techno),
             ("Rock", DrumPatternType.Rock),
             ("Shuffle", DrumPatternType.Shuffle),
+            ("DnB Two-Step", DrumPatternType.DnbTwoStep),
+            ("DnB Rolling", DrumPatternType.DnbRolling),
             ("Custom (PO-32)", DrumPatternType.Custom),
         };
 

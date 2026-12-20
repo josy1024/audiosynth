@@ -142,6 +142,62 @@ namespace audiosynth
                     using (var b = new SolidBrush(Color.FromArgb(190, 240, 210))) g.FillRectangle(b, 100, 14, 20, 36);
                     Circle(98, 92, 7, Color.FromArgb(230, 255, 235)); Circle(122, 80, 5, Color.FromArgb(230, 255, 235));
                     break;
+                case "downhill": // D49: mountain biker racing down a trail (own drawing, no logo)
+                {
+                    Sky(Color.FromArgb(90, 170, 240), Color.FromArgb(210, 235, 255));
+                    using (var b = new SolidBrush(Color.FromArgb(150, 170, 200)))           // far mountains
+                        g.FillPolygon(b, new[] { new Point(0, 70), new Point(45, 22), new Point(90, 60), new Point(140, 18), new Point(220, 66), new Point(220, 118), new Point(0, 118) });
+                    using (var b = new SolidBrush(Color.FromArgb(110, 80, 50)))             // steep trail
+                        g.FillPolygon(b, new[] { new Point(0, 52), new Point(220, 112), new Point(220, 118), new Point(0, 118) });
+                    using (var b = new SolidBrush(Color.FromArgb(70, 150, 70)))
+                        g.FillPolygon(b, new[] { new Point(0, 64), new Point(220, 118), new Point(0, 118) });
+                    foreach (var (x, y) in new[] { (22, 86), (48, 98), (190, 86) })          // pine trees
+                    {
+                        using var b = new SolidBrush(Color.FromArgb(25, 100, 55));
+                        g.FillPolygon(b, new[] { new Point(x - 9, y), new Point(x, y - 30), new Point(x + 9, y) });
+                    }
+                    foreach (var (x, y, r) in new[] { (64, 62, 9f), (54, 58, 7f), (46, 54, 5f) }) // dust cloud
+                        Circle(x, y, r, Color.FromArgb(190, 225, 205, 180));
+                    var state = g.Save();
+                    g.TranslateTransform(112, 72);
+                    g.RotateTransform(15);                                                     // the bike tips down the slope
+                    using (var tyre = new Pen(Color.FromArgb(30, 30, 30), 4))
+                    { g.DrawEllipse(tyre, -34, -2, 22, 22); g.DrawEllipse(tyre, 10, -2, 22, 22); }
+                    Line(-23, 9, -6, -6, Color.FromArgb(230, 60, 40), 4);                    // frame
+                    Line(-6, -6, 21, 9, Color.FromArgb(230, 60, 40), 4);
+                    Line(-23, 9, 4, 9, Color.FromArgb(230, 60, 40), 4);
+                    Line(4, 9, -6, -6, Color.FromArgb(230, 60, 40), 3);
+                    Line(18, -10, 21, 9, Color.FromArgb(60, 60, 60), 3);                      // fork
+                    Line(-6, -12, 12, -20, Color.FromArgb(40, 90, 200), 6);                  // rider body
+                    Line(12, -20, 18, -10, Color.FromArgb(240, 200, 160), 3);                // arm
+                    Line(-6, -12, 2, 4, Color.FromArgb(40, 40, 60), 4);                      // leg
+                    Circle(18, -26, 7, Color.FromArgb(250, 210, 40));                          // helmet
+                    g.Restore(state);
+                    foreach (var y in new[] { 52, 62, 72 })                                    // speed lines
+                        Line(74, y - 18, 88, y - 14, Color.White, 2);
+                    break;
+                }
+                case "fahrrad-flitzer": // D49: a bike flitting along, the bell going ding
+                {
+                    Sky(Color.FromArgb(120, 200, 255), Color.FromArgb(225, 245, 255));
+                    Sun(30, 26, 15);
+                    using (var b = new SolidBrush(Color.FromArgb(110, 200, 90))) g.FillRectangle(b, 0, 92, 220, 26);
+                    using (var b = new SolidBrush(Color.FromArgb(200, 190, 170))) g.FillRectangle(b, 0, 96, 220, 8);
+                    using (var tyre = new Pen(Color.FromArgb(40, 40, 40), 4))
+                    { g.DrawEllipse(tyre, 62, 68, 28, 28); g.DrawEllipse(tyre, 120, 68, 28, 28); }
+                    var frame = Color.FromArgb(255, 120, 180);
+                    Line(76, 82, 98, 62, frame, 4); Line(98, 62, 134, 82, frame, 4);
+                    Line(76, 82, 112, 82, frame, 4); Line(112, 82, 98, 62, frame, 3);
+                    Line(130, 56, 134, 82, Color.FromArgb(60, 60, 60), 3);                    // fork
+                    Line(122, 54, 138, 54, Color.FromArgb(60, 60, 60), 4);                    // handlebar
+                    Circle(140, 50, 5, Color.Gold);                                            // bell
+                    Line(94, 58, 104, 58, Color.FromArgb(60, 60, 60), 5);                     // saddle
+                    using (var font = new Font("Segoe UI", 11F, FontStyle.Bold))
+                        g.DrawString("ding!", font, Brushes.DarkOrange, 150, 26);
+                    foreach (var y in new[] { 66, 76, 86 })                                    // speed lines
+                        Line(24, y, 52, y, Color.White, 3);
+                    break;
+                }
                 default:
                     Sky(Color.FromArgb(52, 64, 96), Color.FromArgb(90, 110, 150));
                     using (var font = new Font("Segoe UI", 44F, FontStyle.Bold))

@@ -1,0 +1,242 @@
+{
+  "recipeVersion": 1,
+  "id": "downhill",
+  "title": "Downhill",
+  "intent": {
+    "prompt": "Schnell den Berg runter: Drum and Bass mit rollendem Bass",
+    "language": "de-AT",
+    "audience": "beginner",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Drum and Bass mit 174 BPM: Kick, Snare auf 2 und 4, rollender tiefer Bass. Wie Bergab-Rasen.",
+    "changes": [
+      "174 BPM: doppelt so schnell wie ein ruhiger Beat, aber die Snare kommt nur auf 2 und 4",
+      "Two-Step: Kick auf der 1 und kurz nach der 3, Snare auf 2 und 4",
+      "Tiefer Bass rollt mit Slides über den Takt",
+      "Schnelle Hats treiben, ein bisschen ROOM gibt Weite"
+    ],
+    "tryNext": [
+      "Tempo auf 140 runter: plötzlich klingt es halb so schnell",
+      "Kick-Steps verschieben und hören, wie der Beat stolpert",
+      "Cutoff zu: der Bass wird ein dunkles Brummen"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": false,
+    "maxMasterDb": -6,
+    "scaleLock": true
+  },
+  "music": {
+    "bpm": 174,
+    "swingPercent": 50,
+    "rootMidi": 38,
+    "scale": "minor"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.8,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.5,
+          "slide": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 3,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.8,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.4,
+          "slide": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 5,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "drums": {
+      "kit": "acid",
+      "enabled": true,
+      "kick": [
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0
+      ],
+      "hat": [
+        0.7,
+        0,
+        0.7,
+        0,
+        0.7,
+        0,
+        0.7,
+        0,
+        0.7,
+        0,
+        0.7,
+        0,
+        0.7,
+        0,
+        0.7,
+        0
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "chords": {
+      "enabled": false
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "saw",
+      "cutoffHz": 520,
+      "resonance": 0.25,
+      "drive": 0.3,
+      "subAmount": 0.6,
+      "accentAmount": 0.4,
+      "slideMs": 70,
+      "filterEnvAmount": 0.35,
+      "amp": {
+        "attackMs": 2,
+        "decayMs": 300,
+        "sustain": 0.6,
+        "releaseMs": 120
+      },
+      "filterEnv": {
+        "attackMs": 2,
+        "decayMs": 260,
+        "sustain": 0.2,
+        "releaseMs": 120
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": false,
+      "mix": 0
+    },
+    "delay": {
+      "enabled": false,
+      "mix": 0,
+      "time": "3/16",
+      "feedback": 0.3
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.12,
+      "size": 0.45
+    }
+  },
+  "mixer": {
+    "bassDb": -8,
+    "drumsDb": -9,
+    "masterDb": -8
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "reverb"
+  ]
+}

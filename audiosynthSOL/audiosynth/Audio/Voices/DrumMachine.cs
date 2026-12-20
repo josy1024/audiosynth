@@ -26,7 +26,16 @@ namespace audiosynth
         Reggaeton = 8,
         Techno = 9,
         Rock = 10,
-        Shuffle = 11
+        Shuffle = 11,
+        // D49: DnB pack.
+        DnbTwoStep = 12,
+        DnbRolling = 13
+    }
+
+    public static class DrumPatterns
+    {
+        /// <summary>The highest groove number; loading a sound keeps every groove up to here.</summary>
+        public const DrumPatternType Last = DrumPatternType.DnbRolling;
     }
 
     /// <summary>
@@ -273,6 +282,9 @@ namespace audiosynth
                 DrumPatternType.Techno => ("x...x...x...x...", "................", "..o...o...o...o.", "....x.......x..."),
                 DrumPatternType.Rock => ("x.......x.x.....", "....x.......x...", "x.x.x.x.x.x.x.o.", "................"),
                 DrumPatternType.Shuffle => ("x.......x..x....", "....x.......x...", "x..xx..xx..xx..x", "................"),
+                // D49: kick on 1 and the and of 3, snare on 2 and 4; Rolling adds 16th hats and a second kick.
+                DrumPatternType.DnbTwoStep => ("x.........x.....", "....x.......x...", "x.x.x.x.x.x.x.o.", "................"),
+                DrumPatternType.DnbRolling => ("x.........x..x..", "....x.......x...", "xxxxxxxxxxxxxxo.", "................"),
                 _ => (null as string, "", "", ""),
             };
             if (kick == null) return false;
