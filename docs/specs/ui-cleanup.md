@@ -139,6 +139,25 @@ Built in **one PR** (josy).
   plus turning wheels at the edge). The others use the existing kinds. D54's off switch still
   turns all of them off.
 
+### SIMPLE hand-test feedback (josy 2026-12-20)
+
+- **D57. Stop stops everything** (josy 2026-12-20). Play/Pause in SIMPLE and START/STOP in
+  ADVANCED stop the drums and the noise bed too. The drums no longer run free while the sequencer
+  is stopped; a drum key or pad still plays its hit.
+- **D58. A style turns its parts back on** (josy 2026-12-20). Picking a style switches Bass,
+  Drums (and Kick / Snare / Hat / Clap), Chords and HIGH Vox back on (knob on/off) and sets the
+  style's volumes. Master volume and Master mute stay as they are. Back restores the on/off
+  states from before the preview.
+- **D59. Sound on click** (josy 2026-12-20). The track pictures in SIMPLE play their sound when
+  clicked (whale = a short bass note on the root, the drums their hit). A step switched on plays
+  once in SIMPLE and ADVANCED (the D44 rule: drums always, the bass only while stopped); the bass
+  preview was cut off at once before and is now a short note.
+- **D60. Music and Drums switches in SIMPLE** (josy 2026-12-20). Two on/off switches in the
+  track row: **Music | Bass | Drums | Kick | Snare | Hat | Clap | Surprise**. Music sits under
+  Play/Pause and switches Bass, Chords and HIGH Vox; Drums switches the drums (the noise bed rides
+  along). They work like the knobs' on/off (right-click), so ADVANCED shows the same. Green = on,
+  grey = off; English text with a note and a drum picture.
+
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug
 - [ ] App starts, fits 1280×752 including the title bar
