@@ -59,6 +59,9 @@ also save, and a consistent English UI that shows what is off and what happened.
   its D21 sound and the golden tests stay; more = velocity and ghosts, per-hit variation, Feel
   (humanize), click-free re-trigger, real filters, 808 hat, snare/kick/clap detail, stereo + room,
   drum bus + sidechain. The list with numbers is in ROADMAP.md.
+- **D40. Natural accents and ghosts are automatic** (josy 2026-12-20, part of D28). No new clicks:
+  more Natural adds accents on the downbeats and quiet ghost snares/hats between the hits,
+  deterministic per step. Natural 0 stays today's sound.
 - **D30. One Play/Stop** (josy 2026-12-20). START SEQUENCER becomes a plain **Play / Stop** for
   everything that runs on the clock: bass, drums, HIGH and chords. Drums no longer free-run while
   stopped, so bass and drums always share step 1. The step lights run only while playing. Muting

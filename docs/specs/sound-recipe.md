@@ -282,3 +282,13 @@ not sound fully like their name yet. That count is the phase-2 build order.
 
 - **D29. Phase 2 grilling (josy, 2026-12-19).** Reverb: RAUM knob, hover detail layer in Erweitert (size/decay/mix/predelay). Noise: type + amount. Delay: ECHO knob tempo-synced. HIGH: Vox directly, no pling first. FM: METALL knob. Natural drums kit (realistic acoustic kit) added to Phase 2.
   - *Update (josy, 2026-12-19, #65):* the knob is called **ROOM**, not RAUM (English UI, ui-cleanup D26). It sits next to CHORUS WET; the chord progression moved one row lower. Right-click = off. The value is saved with the sound and in the session and is part of undo; a style's reverb moves the knob.
+- **D35. ECHO** (josy 2026-12-20). One **ECHO** knob = how much echo (mix and repeats together).
+  The echo time follows the tempo; the style sets it (e.g. `3/16`), default `3/16`. Right-click = off,
+  like ROOM. Saved with the sound and the session, part of undo. Place: a new knob row in the FX box
+  under the chord progression, ECHO first.
+- **D36. METAL** (josy 2026-12-20). The FM metal sound (Robot, Fireworks) gets a knob named
+  **METAL** (English UI), next to ECHO in the new FX row. 0 = today's bass, more = bell/metal FM tone
+  on the bass. Styles set it; right-click = off; saved, undoable.
+- **D37. ROOM details on hover** (josy 2026-12-20). In Advanced, resting the mouse on ROOM for about
+  0.5 s opens a small panel next to it with four mini knobs: size, decay, mix, pre-delay. It closes
+  when the mouse leaves both. Saved with the sound, undoable.
