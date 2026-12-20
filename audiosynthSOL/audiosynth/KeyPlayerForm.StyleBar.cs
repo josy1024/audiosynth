@@ -148,21 +148,8 @@ namespace audiosynth
             return b;
         }
 
-        private static string StyleEmoji(string id) => id switch
-        {
-            "regenbogen-huepfen" => "🌈", "dino-stampfen" => "🦖",
-            "regen-auf-blechdach" => "🌧️", "wald-morgen" => "🌲",
-            "cherry-blossom-wind" => "🌸", "unterwasser" => "🐠",
-            "weltraum-schweben" => "🚀", "feuerwerk" => "🎆",
-            "robot-iron" => "🤖", "nachtzug" => "🚂",
-            "disco-funk" => "🪩", "classic-acid" => "🧪",
-            _ => "🎵",
-        };
-
         /// <summary>Style popup with picture cards (Josef, 2026-12-19: no scrolling).
         /// Kids green, beginner blue, own recipes after. Click closes and previews.</summary>
-        private const int StylesPerPage = 15;
-
         private void ShowStylePopup()
         {
             RecipeLibrary library;
@@ -207,7 +194,7 @@ namespace audiosynth
             }
             // Pages ◀ ▶ with 15 cards each, still no scrolling (josy, #28).
             var cards = new System.Collections.Generic.List<Button>();
-            var pageCount = Math.Max(1, (library.Entries.Count + StylesPerPage - 1) / StylesPerPage);
+            var pageCount = StyleBarPanel.PageCount(library.Entries.Count);
             var page = 0;
             var btnPrev = new Button { Text = "◀", Location = new Point(24, 596), Size = new Size(90, 48) };
             var btnNext = new Button { Text = "▶", Location = new Point(950, 596), Size = new Size(90, 48) };
@@ -257,21 +244,19 @@ namespace audiosynth
                     old.Dispose();
                 }
                 cards.Clear();
-                var first = page * StylesPerPage;
-                for (var i = first; i < Math.Min(library.Entries.Count, first + StylesPerPage); i++)
+                var (first, count) = StyleBarPanel.PageRange(page, library.Entries.Count);
+                for (var i = first; i < first + count; i++)
                 {
                     var entry = library.Entries[i];
                     var slot = i - first;
-                    var kids = entry.Recipe.Intent.Audience == "kids";
-                    var bpm = entry.Recipe.Music?.Bpm;
                     var card = new Button
                     {
-                        Text = $"{entry.Recipe.Title}\r\n{(bpm != null ? bpm.Value.ToString("0") + " BPM" : "")} · {entry.SourceLabel}",
-                        Location = new Point(24 + (slot % 5) * 208, 72 + (slot / 5) * 168),
+                        Text = StyleBarPanel.CardText(entry.Recipe.Title, entry.Recipe.Music?.Bpm, entry.SourceLabel),
+                        Location = StyleBarPanel.CardLocation(slot),
                         Size = new Size(196, 156),
                         FlatStyle = FlatStyle.Flat,
                         ForeColor = Color.White,
-                        BackColor = kids ? Color.FromArgb(30, 77, 51) : Color.FromArgb(38, 54, 92),
+                        BackColor = StyleBarPanel.CardColor(entry.Recipe.Intent.Audience),
                         Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                         TabStop = false,
                     };
@@ -304,7 +289,7 @@ namespace audiosynth
                     cards.Add(card);
                     form.Controls.Add(card);
                 }
-                lblPage.Text = $"Seite {page + 1} von {pageCount}";
+                lblPage.Text = StyleBarPanel.PageLabel(page, pageCount);
                 btnPrev.Enabled = page > 0;
                 btnNext.Enabled = page < pageCount - 1;
             }
@@ -324,44 +309,8 @@ namespace audiosynth
         /// restores registry defaults instead of the player's values (#18).</summary>
         private void SyncStateFromKnobs()
         {
-            var values = new System.Collections.Generic.Dictionary<string, double>
-            {
-                ["transport.bpm"] = knobBpm.Value,
-                ["transport.swing"] = knobSwing.Value,
-                ["bass.filter.cutoff"] = knobCutoff.Value,
-                ["bass.filter.resonance"] = knobResonance.Value,
-                ["bass.drive"] = knobDrive.Value,
-                ["bass.accent"] = knobAccent.Value,
-                ["bass.slideMs"] = knobSlide.Value,
-                ["mixer.bassVolume"] = knobSeqVol.Value,
-                ["mixer.drumsVolume"] = knobDrumMasterVol.Value,
-                ["mixer.chordsVolume"] = knobChordVol.Value,
-                ["mixer.masterVolume"] = knobMasterVol.Value,
-                ["fx.reverb.amount"] = knobRoom.IsBypassed ? 0 : knobRoom.Value,
-                ["fx.reverb.size"] = knobRoomSize.Value,
-                ["fx.reverb.decay"] = knobRoomDecay.Value,
-                ["fx.reverb.predelay"] = knobRoomPredelay.Value,
-                ["fx.delay.amount"] = knobEcho.IsBypassed ? 0 : knobEcho.Value,
-                ["fx.delay.time"] = synthEngine.EchoSixteenths,
-                ["bass.fm.amount"] = knobMetal.IsBypassed ? 0 : knobMetal.Value,
-                ["bass.fm.ratio"] = synthEngine.BassVoice.MetalRatio,
-                ["fx.noise.amount"] = knobNoise.IsBypassed ? 0 : knobNoise.Value,
-                ["fx.noise.type"] = (double)noiseType,
-                ["fx.noise.filterHz"] = noiseFilterHz,
-                ["fx.noise.movement"] = noiseMovement,
-                ["fx.noise.volumeDb"] = noiseVolumeDb,
-                [DefaultParameters.BassWaveform] = comboBoxWaveType.SelectedItem is WaveType w ? (double)w : (double)WaveType.Saw,
-                [DefaultParameters.BassSubMix] = knobSub1Mix.Value,
-                [DefaultParameters.BassAmpAttack] = knobAmpAttack.Value,
-                [DefaultParameters.BassAmpDecay] = knobAmpDecay.Value,
-                [DefaultParameters.BassAmpSustain] = knobAmpSustain.Value,
-                [DefaultParameters.BassAmpRelease] = knobAmpRelease.Value,
-                [DefaultParameters.BassFilterAttack] = knobFilterAttack.Value,
-                [DefaultParameters.BassFilterDecay] = knobFilterDecay.Value,
-                [DefaultParameters.BassFilterSustain] = knobFilterSustain.Value,
-                [DefaultParameters.BassEnvDepth] = knobEnvMod.Value,
-                [DefaultParameters.ChordsProgression] = Math.Max(0, cboChordProg.SelectedIndex),
-            };
+            // Every registered setting (#95): what you hear, bypassed amount knobs as 0.
+            var values = StyleBarPanel.SnapshotValues(parameterRegistry, ReadParameterFromUi, IsParameterBypassed);
             commandHistory.ApplyWithoutUndo(values);
         }
 
@@ -394,12 +343,7 @@ namespace audiosynth
             // Direct call: PerformClick does nothing while the style popup (modal) is open (D33).
             if (!synthEngine.Sequencer.IsRunning) btnSeqPlayStop_Click(this, EventArgs.Empty);
 
-            var subs = previewResolved.Substitutions
-                .Select(s => entry.Recipe.Intent.Audience == "kids" ? s.MessageKids : s.MessageBeginner);
-            lblPreviewText.Text =
-                $"{entry.Recipe.Title}  ({entry.SourceLabel})\r\n{entry.Recipe.Explanation.Summary}\r\n" +
-                (subs.Any() ? string.Join(" ", subs) + "\r\n" : "") +
-                "Probier: " + string.Join(" · ", entry.Recipe.Explanation.TryNext);
+            lblPreviewText.Text = StyleBarPanel.PreviewText(entry.Recipe, entry.SourceLabel, previewResolved.Substitutions);
             pnlPreviewCard.Visible = true;
             pnlPreviewCard.BringToFront();
         }
@@ -421,7 +365,7 @@ namespace audiosynth
                 if (RecipeImport.FullState(previewEntry.Recipe) is { } sound) ApplyFullStateKeepMaster(sound);
                 previewIsB = true;
             }
-            btnPreviewAB.Text = previewIsB ? "A / B: B" : "A / B: A";
+            btnPreviewAB.Text = StyleBarPanel.AbLabel(previewIsB);
         }
 
         private void CommitPreviewUi()
@@ -479,20 +423,15 @@ namespace audiosynth
             // HIGH Vox (D25): no HIGH controls yet, so a style without a HIGH line also ends one.
             SetHighVox((HighVoxMapping.LineFromRecipe(p.High), HighVoxMapping.SettingsFromRecipe(p.HighVoice, p.Scale)));
             if (p.RootMidi is { } root)
-                synthEngine.Sequencer.BaseRootFrequency = 440.0 * Math.Pow(2, (root - 69) / 12.0);
+                synthEngine.Sequencer.BaseRootFrequency = StyleBarPanel.MidiToHz(root);
             if (p.Bass != null)
-            {
-                var steps = p.Bass.Steps.Select(s => s.Note == null
-                    ? SequencerStep.Empty
-                    : new SequencerStep(true, s.Note.Value, (float)(s.Gate ?? 0.65), s.Accent, s.Slide)).ToArray();
-                synthEngine.Sequencer.ImportPattern(synthEngine.Sequencer.CurrentPatternChoice, steps);
-            }
+                synthEngine.Sequencer.ImportPattern(synthEngine.Sequencer.CurrentPatternChoice, StyleBarPanel.BassSteps(p.Bass));
             if (p.Drums != null)
             {
                 void Lane(DrumInstrument inst, System.Collections.Generic.IReadOnlyList<double>? lane)
                 {
                     if (lane != null)
-                        synthEngine.Drums.ImportLane(inst, lane.Select(v => v >= 0.05).ToArray()); // ghost notes stay audible (#18)
+                        synthEngine.Drums.ImportLane(inst, StyleBarPanel.DrumSteps(lane));
                 }
                 Lane(DrumInstrument.Kick, p.Drums.Kick);
                 Lane(DrumInstrument.Snare, p.Drums.Snare);
