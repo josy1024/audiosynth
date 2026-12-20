@@ -74,7 +74,7 @@ namespace audiosynth
                 var idx = i;
                 simpleSteps[i] = new Button
                 {
-                    Location = new Point(40 + (i % 8) * 138, 130 + (i / 8) * 138),
+                    Location = SimplePanel.StepLocation(i),
                     Size = new Size(126, 126), FlatStyle = FlatStyle.Flat,
                     ForeColor = Color.White, TabStop = false,
                     Font = new Font("Segoe UI", 16F, FontStyle.Bold),
@@ -143,9 +143,9 @@ namespace audiosynth
             syncingSimple = true;
             try
             {
-                SetIfDifferent(trkSimpleTempo, (int)Math.Round(knobBpm.Value));
+                SetIfDifferent(trkSimpleTempo, knobBpm.Value);
                 SetIfDifferent(trkSimpleKlang, Core.SimpleScale.ToPosition(knobCutoff.Value));
-                SetIfDifferent(trkSimpleVolume, (int)Math.Round(knobMasterVol.Value));
+                SetIfDifferent(trkSimpleVolume, knobMasterVol.Value);
             }
             finally { syncingSimple = false; }
         }
@@ -155,14 +155,12 @@ namespace audiosynth
         private void RefreshSimpleMuteLabel()
         {
             if (lblSimpleVolume == null) return;
-            bool muted = knobMasterVol.IsBypassed;
-            lblSimpleVolume.Text = muted ? UiText.Volume + " — MUTE" : UiText.Volume;
-            lblSimpleVolume.ForeColor = muted ? Color.FromArgb(225, 85, 85) : Color.White;
+            (lblSimpleVolume.Text, lblSimpleVolume.ForeColor) = SimplePanel.VolumeLabel(UiText.Volume, knobMasterVol.IsBypassed);
         }
 
-        private static void SetIfDifferent(TrackBar trk, int value)
+        private static void SetIfDifferent(TrackBar trk, double knobValue)
         {
-            value = Math.Clamp(value, trk.Minimum, trk.Maximum);
+            int value = SimplePanel.SliderValue(knobValue, trk.Minimum, trk.Maximum);
             if (trk.Value != value) trk.Value = value;
         }
 
@@ -170,22 +168,17 @@ namespace audiosynth
         /// Redraws only when a step or the playhead changed.</summary>
         private void RefreshSimpleSteps(bool force = false)
         {
-            var bits = 0;
-            for (var i = 0; i < 16; i++)
-                if (synthEngine.Sequencer.IsStepActive(i)) bits |= 1 << i;
-            var playhead = synthEngine.Sequencer.IsRunning ? synthEngine.Groovebox.ActiveStepIndex : -1;
-            if (!force && bits == simpleDrawnBits && playhead == simpleDrawnStep) return;
+            var bits = SimplePanel.StepBits(synthEngine.Sequencer.IsStepActive);
+            var playhead = SimplePanel.Playhead(synthEngine.Sequencer.IsRunning, synthEngine.Groovebox.ActiveStepIndex);
+            if (!SimplePanel.NeedsRedraw(force, bits, playhead, simpleDrawnBits, simpleDrawnStep)) return;
             simpleDrawnBits = bits;
             simpleDrawnStep = playhead;
-            for (var i = 0; i < 16; i++)
+            for (var i = 0; i < SimplePanel.StepCount; i++)
             {
-                var active = (bits & (1 << i)) != 0;
-                var here = i == playhead;
-                // Same playhead as the main step grid (lime, black text).
-                simpleSteps[i].BackColor = here ? Color.FromArgb(80, 255, 120)
-                    : active ? Color.FromArgb(46, 125, 82) : Color.FromArgb(42, 48, 60);
-                simpleSteps[i].ForeColor = here ? Color.Black : Color.White;
-                simpleSteps[i].Text = active ? "●" : "○";
+                var (back, fore, text) = SimplePanel.StepLook(SimplePanel.IsActive(bits, i), i == playhead);
+                simpleSteps[i].BackColor = back;
+                simpleSteps[i].ForeColor = fore;
+                simpleSteps[i].Text = text;
             }
         }
 
