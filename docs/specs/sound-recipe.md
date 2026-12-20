@@ -313,3 +313,13 @@ not sound fully like their name yet. That count is the phase-2 build order.
   **DnB Two-Step** (kick on 1 and the and of 3, snare on 2 and 4, 8th hats with an open hat) and
   **DnB Rolling** (two-step with 16th hats and a second kick). Not taken: Jungle Break and Liquid
   styles, Jungle and Halftime grooves.
+- **D56. Jazz styles, step 1** (josy 2026-12-20, idea: `docs/ideas/jazz.md`). Two styles from
+  what the engine has today, no new sound code. **Katzen-Jazzclub** (kids, 92 BPM, minor
+  pentatonic, scale locked): walking bass on the quarters, seventh chords (`deepSeventhPad`),
+  the hats play the ride rhythm, a short scat line on HIGH Vox; card: a cat with sunglasses at a
+  piano in a spotlight; backdrop: warm spotlight dots on the beat. **Nachtcafé** (beginner,
+  118 BPM, dorian): walking bass with a leading note, quiet snare on 2 and 4, seventh chords;
+  card: a café window at night with a steaming cup; backdrop: slow rising smoke rings.
+  **Counting:** the normal 16th grid with a light shuffle (swing ~62 %), so beat numbers and
+  tempo stay right (josy 2026-12-20). Real 8th-note jazz swing needs an engine option later;
+  E-Piano chords and a jazz kit are steps 2 and 3 of the idea.
