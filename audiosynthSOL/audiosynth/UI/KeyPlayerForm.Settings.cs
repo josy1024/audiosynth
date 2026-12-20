@@ -56,6 +56,13 @@ namespace audiosynth
 
             ApplyAudioChoices(session);
 
+            // D53 / D54: the style's background and the animation switch survive a restart.
+            if (session != null)
+            {
+                currentStyleId = session.StyleId;
+                animationOn = !session.AnimationOff;
+            }
+
             if (session?.KeyLayout is { } savedLayout && Enum.TryParse(savedLayout, out KeyboardLayout layout) && Enum.IsDefined(layout))
                 SetKeyLayout(layout, showStatus: false);
 
@@ -310,6 +317,8 @@ namespace audiosynth
                 MonitorDevice = monitorChoice,
                 SoundName = soundName,
                 SoundChanged = SoundChanged,
+                StyleId = currentStyleId,
+                AnimationOff = !animationOn,
             };
         }
 

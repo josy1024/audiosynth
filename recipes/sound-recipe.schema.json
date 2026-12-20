@@ -241,6 +241,68 @@
       ],
       "type": "object"
     },
+    "backdrop": {
+      "additionalProperties": false,
+      "description": "D53: optional subtle background in SIMPLE. Unknown values give a load warning and no background.",
+      "properties": {
+        "colors": {
+          "items": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array"
+        },
+        "count": {
+          "maximum": 40,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "direction": {
+          "description": "Degrees: 0 = right, 90 = down, 270 = up.",
+          "maximum": 360,
+          "minimum": 0,
+          "type": "number"
+        },
+        "kind": {
+          "enum": [
+            "bubbles",
+            "lines",
+            "circles",
+            "dots",
+            "stars",
+            "wave",
+            "bands"
+          ],
+          "type": "string"
+        },
+        "reactsTo": {
+          "enum": [
+            "none",
+            "kick",
+            "beat",
+            "bpm",
+            "filter"
+          ],
+          "type": "string"
+        },
+        "size": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "speed": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
     "explanation": {
       "additionalProperties": false,
       "properties": {

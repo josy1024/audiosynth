@@ -164,6 +164,10 @@ namespace audiosynth
         public string? OutputDevice { get; set; }
         /// <summary>Monitor device picked in the app: "" = first headset, null = never picked.</summary>
         public string? MonitorDevice { get; set; }
+        /// <summary>The style last applied (D48 card, D51 base, D53 background); null = none.</summary>
+        public string? StyleId { get; set; }
+        /// <summary>D54: true when the SIMPLE background animation was switched off (right-click on the style card).</summary>
+        public bool AnimationOff { get; set; }
         /// <summary>True when the crash handler wrote this session (D17); the next start says so.</summary>
         public bool Crashed { get; set; }
         /// <summary>D27: the name in the title bar, and whether the sound changed since it was opened or saved.</summary>

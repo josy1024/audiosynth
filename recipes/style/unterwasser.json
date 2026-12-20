@@ -232,6 +232,15 @@
     "drumsDb": -11,
     "masterDb": -12
   },
+  "backdrop": {
+    "kind": "bubbles",
+    "colors": ["#78c8ff", "#3c9ad2"],
+    "count": 22,
+    "direction": 270,
+    "speed": 0.15,
+    "size": 0.35,
+    "reactsTo": "none"
+  },
   "requires": [
     "acidCore",
     "drums",

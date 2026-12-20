@@ -102,6 +102,34 @@ meaning; words stay short and English (D26).
 - **D48. Style card in SIMPLE** (josy 2026-12-20). Next to Play and Kit: the style's drawn
   picture, its title and the recipe's one-line summary. Click = open the style popup.
 
+### SIMPLE: playfulness (V4, grilled with josy 2026-12-20)
+Plan and josy's background list: [docs/ideas/simple-playfulness.md](../ideas/simple-playfulness.md).
+Built in **one PR** (josy).
+- **D50. Bouncing steps** (josy 2026-12-20). A step that is playing lights up (bright border,
+  brighter fill) and fades back over about 150 ms. Glow only, the step does not change size.
+- **D51. 🎲 Surprise** (josy 2026-12-20). A drawn dice with the word **Surprise**, right of the
+  track pictures (D44). One click varies the **whole groove**: bass and all four drums, not HIGH
+  (SIMPLE has no HIGH track to see it). The base is always the **current style's original
+  pattern**, so clicks never drift away (no style: the current pattern). Per click: bass 2–4
+  steps (a note from the scale, or on / off), each drum 1–3 steps. Kept: kick on 1 and snare /
+  clap on 2 and 4 when the style has them. One click = one ↶ step.
+- **D52. Background per style, SIMPLE only** (josy 2026-12-20). Drawn in the SIMPLE panel
+  itself; the steps stay normal buttons on top, so the background shows in the gaps and margins.
+  Subtle: low contrast, at most 40 particles, about 30 frames per second; paused while SIMPLE is
+  hidden or the window is minimised. Not in ADVANCED.
+- **D53. Optional `"backdrop"` block in the recipe JSON** (josy 2026-12-20: "nicht jeder Style
+  braucht Backgrounds"). Schema change, all fields optional:
+  `kind` (bubbles | lines | circles | dots | stars | wave | bands), `colors` (1–3), `count`
+  (≤ 40), `direction` (degrees, 270 = up), `speed` (0–1), `size` (0–1), `reactsTo`
+  (none | kick | beat | bpm | filter). A style without the block looks as today; unknown values
+  give a load warning and no background, never an error. First three: **Unterwasser** (bubbles
+  rising), **Dino** (big soft circles, ground pulse on the kick), **Downhill** (diagonal lines,
+  speed follows the BPM). The other styles from the list follow later as JSON only. 💾 Save
+  keeps the style's backdrop in the own recipe.
+- **D54. Animation on / off** (josy 2026-12-20). Right-click on the style card (D48) switches
+  the background animation on or off for **all** styles; saved, on by default, the status bar
+  says "Animation off / on" and the card's tooltip names the right-click.
+
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug
 - [ ] App starts, fits 1280×752 including the title bar

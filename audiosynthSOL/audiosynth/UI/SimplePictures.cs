@@ -51,6 +51,40 @@ namespace audiosynth
             }
         });
 
+        /// <summary>D51: a dice for 🎲 Surprise, tilted a little, with coloured dots.</summary>
+        public static Bitmap Dice(int size) => Draw(size, g =>
+        {
+            var state = g.Save();
+            g.TranslateTransform(50, 52);
+            g.RotateTransform(-12);
+            using (var path = RoundedSquare(-34, -34, 68, 16))
+            {
+                using var fill = new SolidBrush(Color.White);
+                g.FillPath(fill, path);
+                using var pen = new Pen(Color.FromArgb(60, 60, 80), 4);
+                g.DrawPath(pen, path);
+            }
+            // five: four corners and the middle, each dot its own colour
+            Circle(g, Color.FromArgb(220, 60, 60), -17, -17, 7);
+            Circle(g, Color.FromArgb(52, 118, 200), 17, -17, 7);
+            Circle(g, Color.FromArgb(186, 150, 20), 0, 0, 7);
+            Circle(g, Color.FromArgb(60, 160, 80), -17, 17, 7);
+            Circle(g, Color.FromArgb(190, 72, 130), 17, 17, 7);
+            g.Restore(state);
+        });
+
+        private static GraphicsPath RoundedSquare(float x, float y, float side, float radius)
+        {
+            var path = new GraphicsPath();
+            float d = radius * 2;
+            path.AddArc(x, y, d, d, 180, 90);
+            path.AddArc(x + side - d, y, d, d, 270, 90);
+            path.AddArc(x + side - d, y + side - d, d, d, 0, 90);
+            path.AddArc(x, y + side - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
         private static Bitmap Draw(int size, Action<Graphics> paint)
         {
             var bmp = new Bitmap(size, size);
