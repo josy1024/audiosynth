@@ -329,6 +329,15 @@
     "drumsDb": -11,
     "masterDb": -12
   },
+  "backdrop": {
+    "kind": "dots",
+    "colors": ["#8fd16a", "#d8f08a"],
+    "count": 24,
+    "direction": 270,
+    "speed": 0.06,
+    "size": 0.3,
+    "reactsTo": "none"
+  },
   "requires": [
     "acidCore",
     "drums",

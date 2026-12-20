@@ -478,6 +478,37 @@ namespace audiosynth
                         }
                         using (var pen = new Pen(color, 3)) g.DrawLines(pen, points);
                         break;
+                    case "petal": // D55 cherry blossom: a turning petal, Size = long half axis, Length = short one
+                    {
+                        var state = g.Save();
+                        g.TranslateTransform(item.X, item.Y);
+                        g.RotateTransform(item.Angle);
+                        using (var brush = new SolidBrush(color)) g.FillEllipse(brush, -item.Size, -item.Length, item.Size * 2, item.Length * 2);
+                        g.Restore(state);
+                        break;
+                    }
+                    case "square": // D55 Roboter
+                        using (var brush = new SolidBrush(color)) g.FillRectangle(brush, item.X - item.Size, item.Y - item.Size, item.Size * 2, item.Size * 2);
+                        break;
+                    case "grid": // D55 Roboter: Size = cell width, over the whole panel
+                        using (var pen = new Pen(color, 1))
+                        {
+                            for (float x = item.Size; x < pnlSimple.Width; x += item.Size) g.DrawLine(pen, x, 0, x, pnlSimple.Height);
+                            for (float y = item.Size; y < pnlSimple.Height; y += item.Size) g.DrawLine(pen, 0, y, pnlSimple.Width, y);
+                        }
+                        break;
+                    case "wheel": // D55 Fahrrad-Flitzer: rim plus four spokes, Angle = how far it turned
+                        using (var pen = new Pen(color, 3))
+                        {
+                            g.DrawEllipse(pen, item.X - item.Size, item.Y - item.Size, item.Size * 2, item.Size * 2);
+                            for (int s = 0; s < 4; s++)
+                            {
+                                double sa = (item.Angle + s * 45) * Math.PI / 180;
+                                float sx = (float)Math.Cos(sa) * item.Size, sy = (float)Math.Sin(sa) * item.Size;
+                                g.DrawLine(pen, item.X - sx, item.Y - sy, item.X + sx, item.Y + sy);
+                            }
+                        }
+                        break;
                 }
             }
         }

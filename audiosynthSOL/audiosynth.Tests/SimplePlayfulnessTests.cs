@@ -160,7 +160,19 @@ public sealed class SimplePlayfulnessTests : IDisposable
     [InlineData("unterwasser", "bubbles", "none")]
     [InlineData("dino-stampfen", "circles", "kick")]
     [InlineData("downhill", "lines", "bpm")]
-    public void The_three_first_styles_have_their_background(string id, string kind, string reacts)
+    // D55: every other style after josy's list
+    [InlineData("regen-auf-blechdach", "lines", "none")]
+    [InlineData("cherry-blossom-wind", "petals", "none")]
+    [InlineData("wald-morgen", "dots", "none")]
+    [InlineData("weltraum-schweben", "stars", "none")]
+    [InlineData("feuerwerk", "sparks", "kick")]
+    [InlineData("robot-iron", "squares", "beat")]
+    [InlineData("nachtzug", "lines", "beat")]
+    [InlineData("regenbogen-huepfen", "bands", "none")]
+    [InlineData("disco-funk", "dots", "beat")]
+    [InlineData("classic-acid", "wave", "filter")]
+    [InlineData("fahrrad-flitzer", "wheels", "bpm")]
+    public void Every_style_has_its_background(string id, string kind, string reacts)
     {
         var result = RecipeLoader.LoadFile(StyleFile(id));
         Assert.True(result.Success, string.Join("; ", result.Errors));
@@ -175,8 +187,97 @@ public sealed class SimplePlayfulnessTests : IDisposable
     [Fact]
     public void A_style_without_a_backdrop_block_has_no_background()
     {
-        var result = RecipeLoader.LoadFile(StyleFile("classic-acid"));
-        Assert.Null(BackdropSpec.Parse(result.Recipe!.Raw));
+        Assert.Null(BackdropSpec.Parse(Root("""{"id":"x","title":"Ohne"}""")));
+    }
+
+    [Fact]
+    public void No_built_in_style_is_left_without_a_background()
+    {
+        var folder = Path.GetDirectoryName(StyleFile("unterwasser"))!;
+        var missing = Directory.GetFiles(folder, "*.json")
+            .Where(f => BackdropSpec.Parse(JsonDocument.Parse(File.ReadAllText(f)).RootElement) == null)
+            .Select(Path.GetFileName).ToList();
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void Backgrounds_are_about_twice_as_clear_as_before()
+    {
+        // D55: D52 capped at 64 of 255; now about 45 %, still below half so steps stay readable
+        Assert.InRange(BackdropScene.MaxAlpha, 110, 127);
+        var spec = BackdropSpec.Parse(JsonDocument.Parse(File.ReadAllText(StyleFile("unterwasser"))).RootElement)!;
+        var scene = new BackdropScene(spec, 1210, 634);
+        scene.Step(1 / 30.0, 120);
+        Assert.True(scene.Items().Average(i => i.Alpha) > 64);
+    }
+
+    [Fact]
+    public void Feuerwerk_is_dark_until_a_kick_then_a_burst_fades()
+    {
+        var spec = BackdropSpec.Parse(JsonDocument.Parse(File.ReadAllText(StyleFile("feuerwerk"))).RootElement)!;
+        var scene = new BackdropScene(spec, 1210, 634);
+        scene.Step(1 / 30.0, 120);
+        Assert.Empty(scene.Items());
+        scene.Step(1 / 30.0, 120, kick: true);
+        Assert.True(scene.Bursting);
+        Assert.Equal(spec.Count, scene.Items().Count());
+        for (int i = 0; i < 40; i++) scene.Step(1 / 30.0, 120); // 1.33 s, longer than a burst
+        Assert.False(scene.Bursting);
+        Assert.Empty(scene.Items());
+    }
+
+    [Fact]
+    public void Feuerwerk_skips_kicks_that_come_too_soon()
+    {
+        var spec = BackdropSpec.Parse(Root("""{"backdrop":{"kind":"sparks","count":10,"reactsTo":"kick"}}"""))!;
+        var scene = new BackdropScene(spec, 1210, 634, seed: 2);
+        scene.Step(1 / 30.0, 120, kick: true);
+        var first = scene.Items().First();
+        scene.Step(0.1, 120, kick: true); // 0.1 s later: same burst, not a new one at another place
+        scene.Step(0.0, 120);
+        Assert.True(scene.Bursting);
+        var later = new BackdropScene(spec, 1210, 634, seed: 2);
+        later.Step(1 / 30.0, 120, kick: true);
+        later.Step(0.1, 120);
+        Assert.Equal(later.Items().First(), scene.Items().First());
+    }
+
+    [Fact]
+    public void Flitzer_wheels_turn_faster_with_more_bpm()
+    {
+        var spec = BackdropSpec.Parse(JsonDocument.Parse(File.ReadAllText(StyleFile("fahrrad-flitzer"))).RootElement)!;
+        var slow = new BackdropScene(spec, 1210, 634);
+        var fast = new BackdropScene(spec, 1210, 634);
+        slow.Step(0.05, 80);
+        fast.Step(0.05, 160);
+        Assert.True(fast.WheelAngle > slow.WheelAngle);
+        Assert.Equal(2, fast.Items().Count(i => i.Shape == "wheel"));
+    }
+
+    [Fact]
+    public void Roboter_grid_lights_up_on_the_beat()
+    {
+        var spec = BackdropSpec.Parse(JsonDocument.Parse(File.ReadAllText(StyleFile("robot-iron"))).RootElement)!;
+        var scene = new BackdropScene(spec, 1210, 634);
+        scene.Step(1 / 30.0, 112);
+        int calm = scene.Items().First(i => i.Shape == "grid").Alpha;
+        scene.Step(1 / 30.0, 112, beat: true);
+        Assert.True(scene.Items().First(i => i.Shape == "grid").Alpha > calm);
+    }
+
+    [Fact]
+    public void Weltraum_stars_drift_out_from_the_middle()
+    {
+        var spec = BackdropSpec.Parse(Root("""{"backdrop":{"kind":"stars","count":1,"speed":1}}"""))!;
+        var scene = new BackdropScene(spec, 1000, 600, seed: 5);
+        var p0 = scene.Items().First();
+        float d0 = Math.Abs(p0.X - 500) + Math.Abs(p0.Y - 300);
+        scene.Step(0.1, 120);
+        var p1 = scene.Items().First();
+        float d1 = Math.Abs(p1.X - 500) + Math.Abs(p1.Y - 300);
+        Assert.True(d1 > d0 || d1 < 300 * 0.5f); // further out, or came back near the middle
+        for (int i = 0; i < 2000; i++) scene.Step(0.1, 120);
+        Assert.InRange(scene.Items().First().X, 0, 1000);
     }
 
     [Theory]
@@ -215,6 +316,10 @@ public sealed class SimplePlayfulnessTests : IDisposable
     [InlineData("stars")]
     [InlineData("wave")]
     [InlineData("bands")]
+    [InlineData("petals")]
+    [InlineData("squares")]
+    [InlineData("sparks")]
+    [InlineData("wheels")]
     public void Every_kind_stays_subtle(string kind)
     {
         var spec = BackdropSpec.Parse(Root("{\"backdrop\":{\"kind\":\"" + kind + "\",\"count\":40,\"size\":1,\"speed\":1,\"reactsTo\":\"kick\"}}"))!;

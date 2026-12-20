@@ -247,6 +247,15 @@
     "drumsDb": -11,
     "masterDb": -12
   },
+  "backdrop": {
+    "kind": "sparks",
+    "colors": ["#ffd25a", "#ff6a5a", "#8fd0ff"],
+    "count": 30,
+    "direction": 270,
+    "speed": 0.6,
+    "size": 0.5,
+    "reactsTo": "kick"
+  },
   "requires": [
     "acidCore",
     "drums",

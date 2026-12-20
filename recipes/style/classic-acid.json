@@ -243,6 +243,15 @@
     "drumsDb": -11,
     "masterDb": -8
   },
+  "backdrop": {
+    "kind": "wave",
+    "colors": ["#c8f03c"],
+    "count": 1,
+    "direction": 0,
+    "speed": 0.4,
+    "size": 0.6,
+    "reactsTo": "filter"
+  },
   "requires": [
     "acidCore",
     "drums",

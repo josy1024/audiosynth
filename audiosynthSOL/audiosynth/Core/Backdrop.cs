@@ -14,7 +14,7 @@ namespace audiosynth.Core
     public sealed record BackdropSpec(
         string Kind, IReadOnlyList<Color> Colors, int Count, double Direction, double Speed, double Size, string ReactsTo)
     {
-        public static readonly string[] Kinds = { "bubbles", "lines", "circles", "dots", "stars", "wave", "bands" };
+        public static readonly string[] Kinds = { "bubbles", "lines", "circles", "dots", "stars", "wave", "bands", "petals", "squares", "sparks", "wheels" };
         public static readonly string[] Reactions = { "none", "kick", "beat", "bpm", "filter" };
         public const int MaxCount = 40;
 
@@ -80,15 +80,26 @@ namespace audiosynth.Core
     /// </summary>
     public sealed class BackdropScene
     {
-        /// <summary>Most a thing ever shows: about a quarter over the background, so steps stay readable.</summary>
-        public const int MaxAlpha = 64;
-        private const int BaseAlpha = 38;
+        /// <summary>Most a thing ever shows: about 45 % over the background (D55), steps stay readable.</summary>
+        public const int MaxAlpha = 115;
+        private const int BaseAlpha = 70;
+        /// <summary>D55: shapes about 20 % larger than in D52.</summary>
+        private const float SizeBoost = 1.2f;
+        /// <summary>Feuerwerk: how long one burst of sparks lasts, and the shortest gap between bursts.</summary>
+        public const double BurstSeconds = 1.2, BurstGap = 0.8;
 
         private readonly BackdropSpec spec;
         private readonly Random random;
         private readonly (float x, float y, float phase, float scale)[] things;
         private float width, height;
         private double time;
+        private double burstAge = double.MaxValue;
+        private float burstX, burstY;
+        private double wheelAngle;
+
+        /// <summary>Fahrrad-Flitzer: how far the wheels have turned, in degrees (follows the tempo with "bpm").</summary>
+        public double WheelAngle => wheelAngle;
+        private float WheelRadius => (float)(4 + spec.Size * 60) * SizeBoost * 1.1f;
 
         /// <summary>0 – 1, jumps to 1 on a kick or beat (by <see cref="BackdropSpec.ReactsTo"/>) and fades.</summary>
         public double Pulse { get; private set; }
@@ -129,11 +140,21 @@ namespace audiosynth.Core
         {
             seconds = Math.Clamp(seconds, 0, 0.2); // after a pause: no big jump
             time += seconds;
-            if ((spec.ReactsTo == "kick" && kick) || (spec.ReactsTo == "beat" && beat)) Pulse = 1;
+            bool hit = (spec.ReactsTo == "kick" && kick) || (spec.ReactsTo == "beat" && beat);
+            if (hit) Pulse = 1;
             else Pulse = Math.Max(0, Pulse - seconds / 0.35);
             Filter = Math.Clamp(filter, 0, 1);
 
-            if (spec.Kind is "stars" or "wave" or "bands") return; // these move by time, not by position
+            if (spec.Kind == "sparks")
+            {
+                burstAge += seconds;
+                if (hit && burstAge >= BurstGap) StartBurst();
+                return;
+            }
+            if (spec.Kind == "stars") { ZoomStars(seconds); return; }
+            if (spec.Kind == "wheels")
+                wheelAngle = (wheelAngle + PixelsPerSecond(bpm) * seconds / WheelRadius * 180 / Math.PI) % 360;
+            if (spec.Kind is "wave" or "bands") return; // these move by time, not by position
             double angle = spec.Direction * Math.PI / 180;
             float dx = (float)(Math.Cos(angle) * PixelsPerSecond(bpm) * seconds);
             float dy = (float)(Math.Sin(angle) * PixelsPerSecond(bpm) * seconds);
@@ -153,10 +174,39 @@ namespace audiosynth.Core
 
         public double Filter { get; private set; } = 0.5;
 
+        /// <summary>Feuerwerk: true while a burst of sparks is in the air.</summary>
+        public bool Bursting => burstAge < BurstSeconds;
+
+        private void StartBurst()
+        {
+            burstAge = 0;
+            burstX = width * (0.15f + 0.7f * (float)random.NextDouble());
+            burstY = height * (0.35f + 0.25f * (float)random.NextDouble());
+        }
+
+        /// <summary>Weltraum: stars drift out from the middle (a slow zoom) and come back near it.</summary>
+        private void ZoomStars(double seconds)
+        {
+            float cx = width / 2, cy = height / 2;
+            float grow = 1 + (float)(spec.Speed * 0.25 * seconds);
+            for (int i = 0; i < things.Length; i++)
+            {
+                var (x, y, phase, scale) = things[i];
+                x = cx + (x - cx) * grow;
+                y = cy + (y - cy) * grow;
+                if (x < 0 || x > width || y < 0 || y > height)
+                {
+                    x = cx + (float)(random.NextDouble() - 0.5) * width * 0.3f;
+                    y = cy + (float)(random.NextDouble() - 0.5) * height * 0.3f;
+                }
+                things[i] = (x, y, phase, scale);
+            }
+        }
+
         /// <summary>What to draw now. Shapes: circle, ring, line, dot, band, wave.</summary>
         public IEnumerable<BackdropItem> Items()
         {
-            float baseSize = (float)(4 + spec.Size * 60);
+            float baseSize = (float)(4 + spec.Size * 60) * SizeBoost;
             int Alpha(float factor) => Math.Clamp((int)(BaseAlpha * factor * (1 + Pulse * 0.6)), 0, MaxAlpha);
             Color ColorOf(int i) => spec.Colors[i % spec.Colors.Count];
 
@@ -199,7 +249,8 @@ namespace audiosynth.Core
                     {
                         var t = things[i];
                         float twinkle = 0.6f + 0.4f * (float)Math.Sin(time * 2 * spec.Speed * 3 + t.phase);
-                        yield return new("dot", t.x, t.y, 1.5f + (float)spec.Size * 3, 0, 0, ColorOf(i), Alpha(twinkle * 1.4f));
+                        float out01 = Math.Min(1f, Math.Abs(t.x - width / 2) / (width / 2) + Math.Abs(t.y - height / 2) / (height / 2));
+                        yield return new("dot", t.x, t.y, (1.5f + (float)spec.Size * 3) * SizeBoost * (0.6f + out01), 0, 0, ColorOf(i), Alpha(twinkle * 1.4f));
                     }
                     break;
                 case "wave":
@@ -212,6 +263,51 @@ namespace audiosynth.Core
                         float y = (float)((things[i].y + time * spec.Speed * 20) % (height + 80)) - 40;
                         yield return new("band", width / 2, y, width, 24 + (float)spec.Size * 40, 0, ColorOf(i), Alpha(0.6f));
                     }
+                    break;
+                case "petals":
+                    for (int i = 0; i < things.Length; i++)
+                    {
+                        var t = things[i];
+                        float turn = (float)((time * 40 * (0.5 + spec.Speed) + t.phase * 57) % 360);
+                        float sway = (float)Math.Sin(time * 0.9 + t.phase) * 10;
+                        yield return new("petal", t.x, t.y + sway, baseSize * 0.35f * t.scale, baseSize * 0.18f * t.scale, turn, ColorOf(i), Alpha(1.1f));
+                    }
+                    break;
+                case "squares":
+                    // the grid first (behind), it flashes up on each beat; then the squares
+                    yield return new("grid", 0, 0, 58, 0, 0, ColorOf(0), Alpha(0.35f + (float)Pulse * 0.9f));
+                    for (int i = 0; i < Math.Min(things.Length, BackdropSpec.MaxCount - 1); i++)
+                    {
+                        var t = things[i];
+                        yield return new("square", t.x, t.y, baseSize * 0.3f * t.scale * (1 + (float)Pulse * 0.15f), 0, 0, ColorOf(i), Alpha(1.0f));
+                    }
+                    break;
+                case "sparks":
+                    if (!Bursting) break; // dark between the kicks
+                    float age = (float)burstAge;
+                    float fade = 1 - age / (float)BurstSeconds;
+                    float reach = (float)(80 + spec.Speed * 260) * (float)Math.Sqrt(age / BurstSeconds);
+                    for (int i = 0; i < things.Length; i++)
+                    {
+                        var t = things[i];
+                        float dir = (float)(i * 2 * Math.PI / things.Length + t.phase * 0.2);
+                        float x = burstX + (float)Math.Cos(dir) * reach * t.scale;
+                        float y = burstY + (float)Math.Sin(dir) * reach * t.scale + 60 * age * age; // gravity
+                        yield return new("line", x, y, 2.5f, baseSize * 0.4f * fade + 4, dir * 180 / (float)Math.PI, ColorOf(i), Alpha(1.6f * fade));
+                    }
+                    break;
+                case "wheels":
+                    float streak = baseSize * 2.2f;
+                    for (int i = 0; i < Math.Min(things.Length, BackdropSpec.MaxCount - 2); i++)
+                    {
+                        var t = things[i];
+                        yield return new("line", t.x, t.y, 3f, streak * t.scale, (float)spec.Direction, ColorOf(i), Alpha(1.2f));
+                    }
+                    // two wheels at the bottom edge, turning with the tempo
+                    float r = WheelRadius;
+                    float spin = (float)wheelAngle;
+                    yield return new("wheel", r + 24, height - r - 18, r, 0, spin, ColorOf(1), Alpha(1.3f));
+                    yield return new("wheel", width - r - 24, height - r - 18, r, 0, spin, ColorOf(1), Alpha(1.3f));
                     break;
             }
         }

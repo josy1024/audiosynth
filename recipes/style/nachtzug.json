@@ -240,6 +240,15 @@
     "drumsDb": -11,
     "masterDb": -8
   },
+  "backdrop": {
+    "kind": "lines",
+    "colors": ["#ffd98a", "#9fb4ff"],
+    "count": 14,
+    "direction": 180,
+    "speed": 0.6,
+    "size": 0.6,
+    "reactsTo": "beat"
+  },
   "requires": [
     "acidCore",
     "drums",
