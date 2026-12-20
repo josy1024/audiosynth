@@ -1,7 +1,7 @@
 namespace audiosynth
 {
     /// <summary>
-    /// v0.3 layout: mixer row with every volume, BASS / DRUMS track switch above the steps,
+    /// v0.3 layout: mixer row with every volume, BASS / HIGH / DRUMS track switch above the steps,
     /// chain (arrangement) inside the sequencer, help behind a "?" button, one color per sound source.
     /// Runs after the designer, ACID and loop controls are built, before the settings are applied.
     /// </summary>
@@ -14,16 +14,7 @@ namespace audiosynth
         private readonly ToolTip keyTips = new() { InitialDelay = 300 };
 
         /// <summary>Help after the play line; the play line depends on the key layout (KeyPlayerForm.Keys.cs).</summary>
-        private const string HelpTextRest =
-            "Knobs and steps: mouse wheel, or drag up / down with the left or right button. Shift / Ctrl = fine. " +
-            "Right-click a knob = off / bypass (e.g. DRUMS, CHORDS, CHORUS). Double-click = default.\r\n\r\n" +
-            "Steps: pick the track BASS or DRUMS. BASS lanes NOTE / GATE / ACCENT / SLIDE / OCT choose what the 16 buttons edit. " +
-            "DRUMS: pick KICK / SNARE / HAT / CLAP; 2 = play it, 3 = ● REC on / off, hold 3 (or ● REC) 1 s = clear that drum. HAT steps: click = closed ● → open O → off.\r\n\r\n" +
-            "Loops: 1 = note loop (REC → PLAY → DUB, hold 1 s = clear), 5 = mic loop (same), Ctrl+Z / ↶ = undo (while a loop records: its last pass), Ctrl+Y / ↷ = redo, right-click ↶ = list of steps. " +
-            "Loops start on the next bar and belong to Pattern A / B.\r\n\r\n" +
-            "Mixer: BASS = sequencer bass line, KEYS/MIDI = notes you play live, then drums, chords, mic loop and master. " +
-            "Right-click MASTER = mute everything (red OFF, volume stays), right-click again = sound back. " +
-            "NOISE = rain/wind/air/metal bed (button under the knob picks the type); it plays with the transport and fades out on Stop.";
+        private const string HelpTextRest = Core.UiText.KeysHelp;
 
         private void BuildLayout()
         {
