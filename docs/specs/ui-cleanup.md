@@ -178,7 +178,7 @@ buttons and knobs did not, so labels overlapped and the window was cut off.
 
 - **D67. The whole window scales to fit** (josy 2026-12-21). Positions, sizes, pictures and text
   all grow by one factor: the Windows scaling, but at most so much that the window still fits the
-  screen's work area (1920×1080 at 150 % gives about 137 %). Never below 100 %; a screen too small
+  screen's work area (1920×1080 at 150 % gives about 140 %). Never below 100 %; a screen too small
   even at 100 % keeps scrolling as before. Pop-ups (style picker, Save / Open, small dialogs) use
   the same factor. The layout stays designed at 100 % (1280×752).
 
