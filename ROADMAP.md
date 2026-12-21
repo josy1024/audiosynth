@@ -219,6 +219,4 @@ See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
 
 Quality: descriptions/tooltips for all controls.
 
-150% DPI fix PerMonitorV2.
-
-Simple labels 150%.
+Windows scaling: the whole window grows to fit the screen, e.g. 150 % laptops (D67).

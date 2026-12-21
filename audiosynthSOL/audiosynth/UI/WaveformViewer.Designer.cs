@@ -33,7 +33,7 @@
             // WaveformViewer
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
+            AutoScaleMode = AutoScaleMode.None; // D67: UiScaler grows the layout
             BackColor = Color.Black;
             DoubleBuffered = true;
             ForeColor = Color.LimeGreen;

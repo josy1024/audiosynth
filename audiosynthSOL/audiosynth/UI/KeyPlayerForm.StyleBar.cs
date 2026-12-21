@@ -234,6 +234,7 @@ namespace audiosynth
             form.Controls.Add(reload);
             form.FormClosed += (_, _) => reloadCts?.Cancel();
 
+            var popupScaled = false; // D67: cards of later pages grow on their own
             void ShowPage(int newPage)
             {
                 page = Math.Clamp(newPage, 0, pageCount - 1);
@@ -288,6 +289,7 @@ namespace audiosynth
                     keyTips.SetToolTip(card, "Click = choose · right-click or hold = listen in");
                     cards.Add(card);
                     form.Controls.Add(card);
+                    if (popupScaled) UiScaler.Apply(card);
                 }
                 lblPage.Text = StyleBarPanel.PageLabel(page, pageCount);
                 btnPrev.Enabled = page > 0;
@@ -296,6 +298,8 @@ namespace audiosynth
             btnPrev.Click += (_, _) => ShowPage(page - 1);
             btnNext.Click += (_, _) => ShowPage(page + 1);
             ShowPage(0);
+            UiScaler.Apply(form);
+            popupScaled = true;
             form.FormClosed += (_, _) =>
             {
                 foreach (var c in cards) c.Image?.Dispose(); // #28 GDI
@@ -530,6 +534,7 @@ namespace audiosynth
             var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(220, 76), Size = new Size(80, 28) };
             var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(312, 76), Size = new Size(80, 28) };
             form.Controls.AddRange(new Control[] { lbl, txt, ok, cancel });
+            UiScaler.Apply(form);
             form.AcceptButton = ok; form.CancelButton = cancel;
             return form.ShowDialog(this) == DialogResult.OK ? txt.Text : "";
         }

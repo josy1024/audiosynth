@@ -96,6 +96,8 @@ namespace audiosynth
         private void RestoreWindowBounds(Rectangle bounds)
         {
             if (bounds.Width < 200 || bounds.Height < 150) return;
+            // D67: only the place comes back; the size follows the scaling of this screen
+            bounds = new Rectangle(bounds.Location, Size);
             bool visible = Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(bounds));
             if (!visible) return;
             StartPosition = FormStartPosition.Manual;

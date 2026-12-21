@@ -5,11 +5,12 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Fixed
+- **Windows scaling 150 % (D67):** on a 1920 × 1080 laptop at 150 % the text grew but buttons and knobs did not, so labels overlapped and the window was cut off. Now the whole window grows by one factor: the Windows scaling, but only so far that it still fits the screen (about 140 % there). Positions, text, pictures, knobs, the style picker and Save / Open grow together; at 100 % nothing changes. Replaces the per-monitor DPI setting of the first quick fix; its smaller text on long button labels stays, and a screen too small even at 100 % still scrolls. `AUDIOSYNTH_UI_SCALE=1.4` forces a factor for testing.
+
 ## [v0.6.1] — Kids always hear something
 
 ### Added
-- Simple labels fit at 150%.
-- 150% scaling: PerMonitorV2 DPI, window clamped to working area with scroll.
 - **Mic loop in SIMPLE (D62):** a big microphone button below Clear All: click = record your voice, it plays along in time, click again = sing on top, hold 1 s = clear. The same loop as MIC in ADVANCED.
 
 ### Changed

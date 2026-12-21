@@ -84,6 +84,7 @@ namespace audiosynth
             BuildAudioPickers();
             BuildPolish();
             BuildHighTrack();
+            UiScaler.Apply(this); // D67: everything above is laid out at 100 %
             ClickFlash.Attach(this);
             ApplyAcidKnobsToEngine();
             ApplyMicSettingsToEngine();
@@ -790,14 +791,15 @@ namespace audiosynth
         private void pnlEnvMeter_Paint(object? sender, PaintEventArgs e)
         {
             var g = e.Graphics;
-            int w = pnlEnvMeter.ClientSize.Width;
-            int h = pnlEnvMeter.ClientSize.Height;
+            var design = UiScaler.BeginPaint(g, pnlEnvMeter.ClientSize); // D67
+            int w = design.Width;
+            int h = design.Height;
 
             float flt = Math.Clamp(synthEngine.BassVoice.CurrentFilterEnvLevel, 0f, 1f);
             float amp = Math.Clamp(synthEngine.BassVoice.CurrentAmpEnvLevel, 0f, 1f);
             double cutoff = synthEngine.BassVoice.CurrentModulatedCutoff;
 
-            using var lblFont = new Font("Segoe UI", 7f, FontStyle.Bold);
+            using var lblFont = UiScaler.PaintFont("Segoe UI", 7f, FontStyle.Bold);
             using var lblBrush = new SolidBrush(Color.FromArgb(185, 195, 210));
             using var trackBrush = new SolidBrush(Color.FromArgb(32, 38, 48));
             using var fltBrush = new SolidBrush(Color.FromArgb(245, 155, 45));

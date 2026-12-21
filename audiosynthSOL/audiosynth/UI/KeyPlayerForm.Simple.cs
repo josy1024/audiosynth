@@ -122,7 +122,7 @@ namespace audiosynth
             RefreshSimpleMuteLabel();
 
             pnlSimple.Paint += PaintBackdrop;
-            pnlSimple.Resize += (_, _) => backdropScene?.Resize(pnlSimple.Width, pnlSimple.Height);
+            pnlSimple.Resize += (_, _) => backdropScene?.Resize((int)(pnlSimple.Width / UiScaler.Factor), (int)(pnlSimple.Height / UiScaler.Factor)); // D67: the scene lives at 100 %
             Controls.Add(pnlSimple);
             // Follow styles, knobs, undo and the playhead while SIMPLE is shown (#28); about 30 frames
             // a second for the glow (D50) and the background (D52), paused when hidden or minimised.
@@ -191,7 +191,7 @@ namespace audiosynth
             foreach (var (picture, x) in new[] { (left, 196), (right, 1112) })
                 pnlSimple.Controls.Add(new PictureBox
                 {
-                    Image = SimplePictures.Slider(picture, 44), Location = new Point(x, top - 6),
+                    Image = SimplePictures.Slider(picture, UiScaler.Px(44)), Location = new Point(x, top - 6),
                     Size = new Size(44, 44), BackColor = pnlSimple.BackColor,
                 });
             var lbl = new Label
@@ -344,7 +344,7 @@ namespace audiosynth
                 var track = SimplePanel.Tracks[t];
                 var tab = new Button
                 {
-                    Text = SimplePanel.TrackName(track), Image = SimplePictures.Track(track, 52),
+                    Text = SimplePanel.TrackName(track), Image = SimplePictures.Track(track, UiScaler.Px(52)),
                     TextImageRelation = TextImageRelation.ImageBeforeText,
                     Location = SimplePanel.TrackRowSlot(SimplePanel.TabSlot(track)).Location,
                     Size = SimplePanel.TrackRowSlot(SimplePanel.TabSlot(track)).Size,
@@ -361,7 +361,7 @@ namespace audiosynth
             // D51: 🎲 Surprise, right of the track pictures.
             var dice = new Button
             {
-                Text = "Surprise", Image = SimplePictures.Dice(52),
+                Text = "Surprise", Image = SimplePictures.Dice(UiScaler.Px(52)),
                 TextImageRelation = TextImageRelation.ImageBeforeText,
                 Location = SimplePanel.TrackRowSlot(SimplePanel.SurpriseSlot).Location,
                 Size = SimplePanel.TrackRowSlot(SimplePanel.SurpriseSlot).Size,
@@ -429,7 +429,7 @@ namespace audiosynth
         {
             var spec = entry == null ? null : BackdropSpec.Parse(entry.Recipe.Raw);
             backdropScene = spec == null ? null
-                : new BackdropScene(spec, pnlSimple.Width, pnlSimple.Height, seed: entry!.Id.GetHashCode());
+                : new BackdropScene(spec, (int)(pnlSimple.Width / UiScaler.Factor), (int)(pnlSimple.Height / UiScaler.Factor), seed: entry!.Id.GetHashCode());
             backdropLastMs = simpleClock.Elapsed.TotalMilliseconds;
             pnlSimple.Invalidate();
         }
@@ -455,6 +455,7 @@ namespace audiosynth
             if (backdropScene == null || !animationOn) return;
             var g = e.Graphics;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            UiScaler.BeginPaint(g, pnlSimple.ClientSize); // D67
             foreach (var item in backdropScene.Items())
             {
                 var color = Color.FromArgb(item.Alpha, item.Color);
