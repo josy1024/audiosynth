@@ -220,3 +220,5 @@ See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
 Quality: descriptions/tooltips for all controls.
 
 150% DPI fix PerMonitorV2.
+
+Simple labels 150%.
