@@ -118,6 +118,15 @@ public sealed class UiScaleTests
         Assert.Contains("UiScaler.Apply(this)", File.ReadAllText(Path.Combine(src, "UI", "KeyPlayerForm.cs")));
     }
 
+    // josy 2026-12-21: with D67 no button text shrinks because its label is long
+    // (the quick fix made every label over 6 letters 2 pt smaller, at 100 % too).
+    [Fact]
+    public void Long_button_labels_keep_their_text_size()
+    {
+        var layout = File.ReadAllText(Path.Combine(RepoRoot(), "audiosynthSOL", "audiosynth", "UI", "KeyPlayerForm.Layout.cs"));
+        Assert.DoesNotContain("Text.Length>6", layout.Replace(" ", ""));
+    }
+
     private static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
