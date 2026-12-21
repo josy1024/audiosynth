@@ -252,7 +252,7 @@ namespace audiosynth
             foreach (var k in new[] { knobMicGain, knobMicVol, knobMicFeedback }) k.ArcColor = UiColors.Mic;
             knobBpm.ArcColor = UiColors.Global;
             knobMasterVol.ArcColor = UiColors.Global;
-            EnsureDescriptionsAndTooltips(this);
+            EnsureDescriptionsAndTooltips(this); foreach (Control c in Controls) FitLabels(c);
         }
 
         private KnobControl knobRoom = null!;
@@ -302,6 +302,7 @@ namespace audiosynth
             ApplyNoise();
         }
 
+        private void FitLabels(Control root){foreach(Control c in root.Controls){if(c is Button b){b.AutoEllipsis=false; if(b.Text.Length>6) b.Font=new Font(b.Font.FontFamily, Math.Max(8f,b.Font.Size-2f), b.Font.Style);} FitLabels(c);}}
         private void EnsureDescriptionsAndTooltips(Control root)
         {
             foreach (Control c in root.Controls)
