@@ -117,8 +117,9 @@ namespace audiosynth
             // Vibrant Royal Blue background (matching video screenshot)
             g.Clear(Color.FromArgb(6, 68, 160));
 
-            int w = Width;
-            int h = Height;
+            var design = UiScaler.BeginPaint(g, Size); // D67
+            int w = design.Width;
+            int h = design.Height;
             if (w <= 0 || h <= 0 || displayPoints == null || displayPoints.Length < 2) return;
 
             float midY = h * 0.5f;
@@ -153,7 +154,7 @@ namespace audiosynth
 
             // Small header tag
             using (var textBrush = new SolidBrush(Color.FromArgb(180, 220, 255)))
-            using (var font = new Font("Segoe UI", 7.5f, FontStyle.Bold))
+            using (var font = UiScaler.PaintFont("Segoe UI", 7.5f, FontStyle.Bold))
             {
                 g.DrawString("OSCILLOSCOPE (~10 WAVES)", font, textBrush, 6, 4);
             }

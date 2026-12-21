@@ -16,8 +16,8 @@ namespace audiosynth
 
         private void BuildSimpleSwitches()
         {
-            btnSimpleMusic = SimpleSwitch(true, SimplePanel.MusicSlot, SimplePictures.Note(40), ToggleSimpleMusic);
-            btnSimpleDrums = SimpleSwitch(false, SimplePanel.DrumsSlot, SimplePictures.Kit("drum", 40), ToggleSimpleDrums);
+            btnSimpleMusic = SimpleSwitch(true, SimplePanel.MusicSlot, SimplePictures.Note(UiScaler.Px(40)), ToggleSimpleMusic);
+            btnSimpleDrums = SimpleSwitch(false, SimplePanel.DrumsSlot, SimplePictures.Kit("drum", UiScaler.Px(40)), ToggleSimpleDrums);
             RefreshSimpleSwitches();
         }
 
@@ -151,7 +151,7 @@ namespace audiosynth
             var bounds = SimplePanel.MicLoopBounds;
             btnSimpleMic = new Button
             {
-                Text = "MIC", Image = SimplePictures.Mic(48), TextImageRelation = TextImageRelation.ImageAboveText,
+                Text = "MIC", Image = SimplePictures.Mic(UiScaler.Px(48)), TextImageRelation = TextImageRelation.ImageAboveText,
                 Location = bounds.Location, Size = bounds.Size, FlatStyle = FlatStyle.Flat,
                 ForeColor = Color.White, BackColor = Color.FromArgb(60, 60, 70), TabStop = false,
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),

@@ -79,7 +79,7 @@ namespace audiosynth
             btnSimpleKit.Text = $"{kit.Name} ▶";
             // D46: a picture a 4-year-old knows (drum, elephant, lemon, teddy, robot).
             var oldPicture = btnSimpleKit.Image;
-            btnSimpleKit.Image = SimplePictures.Kit(SimplePanel.KitPicture(kit.Id), 72);
+            btnSimpleKit.Image = SimplePictures.Kit(SimplePanel.KitPicture(kit.Id), UiScaler.Px(72));
             oldPicture?.Dispose();
             keyTips.SetToolTip(lblDrumKitName, kit.Description);
             keyTips.SetToolTip(btnSimpleKit, kit.Description + " " + UiText.NextKitHint);

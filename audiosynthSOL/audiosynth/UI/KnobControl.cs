@@ -319,14 +319,15 @@ namespace audiosynth
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
-            int w = Width;
-            int h = Height;
+            var design = UiScaler.BeginPaint(g, Size); // D67: draw at 100 %, the transform grows it
+            int w = design.Width;
+            int h = design.Height;
             if (w <= 0 || h <= 0) return;
 
             // 1. Draw Title Text
             Color titleColor = isBypassed ? Color.FromArgb(140, 146, 156) : Color.FromArgb(55, 65, 80);
             using (var titleBrush = new SolidBrush(titleColor))
-            using (var titleFont = new Font("Segoe UI", 7.0f, FontStyle.Bold))
+            using (var titleFont = UiScaler.PaintFont("Segoe UI", 7.0f, FontStyle.Bold))
             {
                 var sf = new StringFormat { Alignment = StringAlignment.Center };
                 g.DrawString(title, titleFont, titleBrush, w * 0.5f, 2, sf);
@@ -422,7 +423,7 @@ namespace audiosynth
                 using (var dotBrush = new SolidBrush(Color.FromArgb(220, 60, 60)))
                     g.FillEllipse(dotBrush, dot);
                 using (var offBrush = new SolidBrush(Color.FromArgb(225, 85, 85)))
-                using (var offFont = new Font("Segoe UI", 6f, FontStyle.Bold))
+                using (var offFont = UiScaler.PaintFont("Segoe UI", 6f, FontStyle.Bold))
                 {
                     var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
                     g.DrawString("OFF", offFont, offBrush, centerX, centerY + knobDiameter * 0.24f, sf);
@@ -434,7 +435,7 @@ namespace audiosynth
 
             Color valColor = isBypassed ? Color.FromArgb(130, 136, 146) : Color.FromArgb(25, 32, 45);
             using (var valBrush = new SolidBrush(valColor))
-            using (var valFont = new Font("Segoe UI", 7.5f, FontStyle.Bold))
+            using (var valFont = UiScaler.PaintFont("Segoe UI", 7.5f, FontStyle.Bold))
             {
                 var sf = new StringFormat { Alignment = StringAlignment.Center };
                 g.DrawString(valText, valFont, valBrush, w * 0.5f, h - 16, sf);

@@ -9,8 +9,9 @@ namespace audiosynth
     {
         private static Bitmap StyleCardImage(string id)
         {
-            var bmp = new Bitmap(220, 118);
+            var bmp = new Bitmap(UiScaler.Px(220), UiScaler.Px(118));
             using var g = Graphics.FromImage(bmp);
+            g.ScaleTransform(UiScaler.Factor, UiScaler.Factor); // D67: drawn at 220 × 118, grown
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             void Sky(Color top, Color bottom)
             {

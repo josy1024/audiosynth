@@ -31,10 +31,13 @@ namespace audiosynth
 
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
-            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+            // D67: the app knows the Windows scaling and grows its own layout by one factor
+            // (UiScaler); WinForms' own font-based auto-scaling is off (AutoScaleMode.None).
+            Application.SetHighDpiMode(HighDpiMode.SystemAware);
             ApplicationConfiguration.Initialize();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            UiScaler.Init();
             mainForm = new KeyPlayerForm();
             Application.Run(mainForm);
         }

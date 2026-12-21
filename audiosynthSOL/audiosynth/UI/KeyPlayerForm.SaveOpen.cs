@@ -166,6 +166,7 @@ namespace audiosynth
             };
             form.Controls.Add(close);
             form.CancelButton = close;
+            UiScaler.Apply(form);
             ClickFlash.Attach(form);
             form.ShowDialog(this);
         }

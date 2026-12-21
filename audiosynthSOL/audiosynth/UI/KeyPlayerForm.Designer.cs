@@ -998,7 +998,7 @@
 
             // KeyPlayerForm
             AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
+            AutoScaleMode = AutoScaleMode.None; // D67: UiScaler grows the layout
             ClientSize = new Size(1210, 710);
             Controls.Add(lblFooterInfo);
             Controls.Add(textBoxHistory);

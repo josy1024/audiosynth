@@ -20,7 +20,7 @@ namespace audiosynth
             // SpectrumViewer
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
+            AutoScaleMode = AutoScaleMode.None; // D67: UiScaler grows the layout
             Name = "SpectrumViewer";
             Size = new Size(320, 115);
             ResumeLayout(false);
