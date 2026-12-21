@@ -5,6 +5,8 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+## [v0.6.2] — Fits 150 % screens
+
 ### Fixed
 - **Windows scaling 150 % (D67):** on a 1920 × 1080 laptop at 150 % the text grew but buttons and knobs did not, so labels overlapped and the window was cut off. Now the whole window grows by one factor: the Windows scaling, but only so far that it still fits the screen (about 140 % there). Positions, text, pictures, knobs, the style picker and Save / Open grow together; at 100 % nothing changes. Replaces the first quick fix: no per-monitor DPI setting, and long button labels keep their full text size again (josy 2026-12-21); a screen too small even at 100 % still scrolls. `AUDIOSYNTH_UI_SCALE=1.4` forces a factor for testing.
 

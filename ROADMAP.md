@@ -162,6 +162,9 @@ Spec: [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md) D44–D60
 - [x] Mic loop in SIMPLE, switches bring 100 %, SIMPLE turns everything on (D62 – D64)
 - [x] Quieter rain, NATURAL starts at 10 % (D65, D66)
 
+### v0.6.2 — Fits 150 % screens (released 2026-12-21)
+- [x] The whole window scales to fit the screen, e.g. 150 % laptops (D67)
+
 ### v0.7.0 — Drums+ & Export
 *Was planned as v0.6.0; v0.6.0 became the SIMPLE release.*
 - [ ] All drum lanes visible at once (4 × 16 grid: KICK / SNARE / HAT / CLAP)
@@ -196,6 +199,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
+- [x] Fits 150 % screens: the whole window scales to fit, long labels keep their size (v0.6.2, 2026-12-21)
 - [x] Kids always hear something: mic loop in SIMPLE, switches and SIMPLE bring the sound back, quieter rain, NATURAL 10 %, a newer app beats an older download (v0.6.1, 2026-12-20)
 - [x] SIMPLE for kids: track pictures with sound, style card, kit and slider pictures, Surprise, backgrounds for every style, Reset Drums / Clear All, Music and Drums switches, Stop stops everything; DnB and jazz styles, 16 in all (v0.6.0, 2026-12-20)
 - [x] No volume cap from styles (D43), styles set their bass and chords (D42), Back restores CHORUS WET, one parameter list, window logic in `Core/`, source folders, docs tidy, startup check on PRs (v0.5.2)
