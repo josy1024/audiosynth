@@ -8,6 +8,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ## [v0.6.1] — Kids always hear something
 
 ### Added
+- 150% scaling: PerMonitorV2 DPI, window clamped to working area with scroll.
 - **Mic loop in SIMPLE (D62):** a big microphone button below Clear All: click = record your voice, it plays along in time, click again = sing on top, hold 1 s = clear. The same loop as MIC in ADVANCED.
 
 ### Changed

@@ -218,3 +218,5 @@ See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
 - [x] Cutoff LFO filter
 
 Quality: descriptions/tooltips for all controls.
+
+150% DPI fix PerMonitorV2.

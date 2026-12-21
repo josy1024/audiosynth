@@ -19,7 +19,7 @@ namespace audiosynth
         private void BuildLayout()
         {
             // 634 + 58 style bar + title fits 752 (#26); the preset row is gone (D22), the mixer moved up 30 px.
-            ClientSize = new Size(1210, 634);
+            ClientSize = new Size(Math.Min(1210, Screen.PrimaryScreen!.WorkingArea.Width), Math.Min(634, Screen.PrimaryScreen.WorkingArea.Height)); AutoScroll = true;
             // --- 1. Clutter out: key log, footer help, arp range, mode label ---
             textBoxHistory.Visible = false;
             lblFooterInfo.Visible = false;
