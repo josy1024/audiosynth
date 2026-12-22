@@ -9,7 +9,7 @@ namespace audiosynth
     /// </summary>
     public partial class KeyPlayerForm
     {
-        private Button? btnSimpleMusic, btnSimpleDrums;
+        private Button? btnSimpleMusic, btnSimpleDrums, btnSimpleKaraoke;
 
         /// <summary>The Chords on/off before Music went off, so Music on brings back what was there.</summary>
         private bool? chordsOnBeforeMusicOff;
@@ -18,6 +18,7 @@ namespace audiosynth
         {
             btnSimpleMusic = SimpleSwitch(true, SimplePanel.MusicSlot, SimplePictures.Note(UiScaler.Px(40)), ToggleSimpleMusic);
             btnSimpleDrums = SimpleSwitch(false, SimplePanel.DrumsSlot, SimplePictures.Kit("drum", UiScaler.Px(40)), ToggleSimpleDrums);
+            BuildSimpleKaraoke();
             RefreshSimpleSwitches();
         }
 
@@ -88,6 +89,34 @@ namespace audiosynth
             }
             Show(btnSimpleMusic, true, MusicOn);
             Show(btnSimpleDrums, false, DrumsOn);
+        }
+
+        // ---------------- D74: KARAOKE top row right ----------------
+
+        private void BuildSimpleKaraoke()
+        {
+            var bounds = SimplePanel.KaraokeBounds;
+            btnSimpleKaraoke = new Button
+            {
+                Text = UiText.KaraokeText,
+                Image = SimplePictures.Karaoke(UiScaler.Px(44)),
+                TextImageRelation = TextImageRelation.ImageAboveText,
+                Location = bounds.Location, Size = bounds.Size, FlatStyle = FlatStyle.Flat,
+                ForeColor = Color.White, BackColor = SimplePanel.SwitchBack(false), TabStop = false,
+                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+            };
+            btnSimpleKaraoke.FlatAppearance.BorderColor = Color.White;
+            btnSimpleKaraoke.Click += (_, _) => SetKaraoke(!synthEngine.Groovebox.Karaoke);
+            keyTips.SetToolTip(btnSimpleKaraoke, UiText.KaraokeTip);
+            pnlSimple.Controls.Add(btnSimpleKaraoke);
+        }
+
+        /// <summary>Green = on, grey = off, like Music and Drums; follows the ADVANCED checkbox.</summary>
+        private void RefreshSimpleKaraoke()
+        {
+            if (btnSimpleKaraoke == null) return;
+            var back = SimplePanel.SwitchBack(synthEngine.Groovebox.Karaoke);
+            if (btnSimpleKaraoke.BackColor != back) btnSimpleKaraoke.BackColor = back;
         }
 
         // ---------------- D58: a style turns its parts back on ----------------

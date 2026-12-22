@@ -25,6 +25,16 @@ namespace audiosynth
             !string.IsNullOrWhiteSpace(name) &&
             HeadsetWords.Any(w => name.Contains(w, StringComparison.OrdinalIgnoreCase));
 
+        private static readonly string[] SpeakerWords = { "speaker", "lautsprecher" };
+
+        /// <summary>True when the name says speakers (D73: the KARAOKE howling hint).
+        /// Windows names the built-in speakers "Speakers (Realtek …)" /
+        /// "Lautsprecher (Realtek …)"; speakers on the same jack get the same
+        /// name and the same hint, which fits them too. A headset never counts.</summary>
+        public static bool LooksLikeBuiltInSpeakers(string? name) =>
+            !string.IsNullOrWhiteSpace(name) && !LooksLikeHeadset(name) &&
+            SpeakerWords.Any(w => name.Contains(w, StringComparison.OrdinalIgnoreCase));
+
         /// <summary>The device for the monitor: the preferred name if it is there (exact, then partial),
         /// else the first headset, else null (no monitor without a headset).</summary>
         public static string? PickMonitorDevice(IEnumerable<string> names, string? preferred)

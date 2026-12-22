@@ -121,7 +121,7 @@ Facts from the code that matter here:
 ## Implementation Plan
 
 - [x] **Package 1: clear MIC states** (D68 – D71): states, countdown, On top / New, one round in SIMPLE (#126)
-- [ ] **Package 2: KARAOKE** (D72 – D74): live path, guard, delay, switch in both views
+- [x] **Package 2: KARAOKE** (D72 – D74): live path, guard, delay, switch in both views
 - [ ] **Package 3: voice effects** (D75): effect chain before the recorder, picker, latency per effect
 - [ ] **Finish:** hand test by josy, README and guide, CHANGELOG, then the release
 
@@ -145,10 +145,10 @@ One issue, one branch and one PR per package, in this order. Package 1 can go to
 - [x] `Replace` from Playing: old loop plays until the bar, new take replaces it, undo restores the old samples exactly
 - [x] `Replace` cancelled while armed: old loop unchanged, state Playing
 - [x] One round: DUB in SIMPLE stops after `bars` bars, also when it starts in bar 2; ADVANCED keeps running
-- [ ] KARAOKE off + `Normal`: output bit-identical to before
-- [ ] KARAOKE on, sequencer stopped: the mic is in the output; MASTER muted: silence
-- [ ] KARAOKE on: MONITOR gets nothing; after a restart KARAOKE is off
-- [ ] Closed loop: output fed back into the mic with 60 ms delay and gain above 1 stays bounded and gets quieter
+- [x] KARAOKE off + `Normal`: output bit-identical to before
+- [x] KARAOKE on, sequencer stopped: the mic is in the output; MASTER muted: silence
+- [x] KARAOKE on: MONITOR gets nothing; after a restart KARAOKE is off
+- [x] Closed loop: output fed back into the mic with 60 ms delay and gain above 1 stays bounded and gets quieter
 - [ ] Every effect: no NaN, bounded output, a click in the recording lands on its step (± 5 ms) after compensation
 
 ### By hand (josy, before the release)

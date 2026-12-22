@@ -134,6 +134,7 @@ namespace audiosynth
                 SyncSimpleSliders();
                 RefreshSimpleStyleCard();
                 RefreshSimpleSwitches(); // D60: follows right-clicks in ADVANCED
+                RefreshSimpleKaraoke(); // D74: follows the ADVANCED checkbox
                 AnimateBackdrop();
             };
             refresh.Start();
@@ -605,7 +606,9 @@ namespace audiosynth
         {
             pnlSimpleStyle = new Panel
             {
-                Location = new Point(428, 12), Size = new Size(742, 84), Cursor = Cursors.Hand,
+                // D74: narrower than before, KARAOKE sits top row right of the card.
+                Location = SimplePanel.StyleCardBounds.Location, Size = SimplePanel.StyleCardBounds.Size,
+                Cursor = Cursors.Hand,
                 BackColor = Color.FromArgb(32, 40, 56),
             };
             picSimpleStyle = new PictureBox
@@ -614,12 +617,12 @@ namespace audiosynth
             };
             lblSimpleStyleTitle = new Label
             {
-                Location = new Point(168, 6), Size = new Size(566, 32), ForeColor = Color.White,
+                Location = new Point(168, 6), Size = new Size(384, 32), ForeColor = Color.White,
                 Font = new Font("Segoe UI", 16F, FontStyle.Bold), AutoEllipsis = true,
             };
             lblSimpleStyleLine = new Label
             {
-                Location = new Point(168, 40), Size = new Size(566, 42), ForeColor = Color.FromArgb(200, 215, 230),
+                Location = new Point(168, 40), Size = new Size(384, 42), ForeColor = Color.FromArgb(200, 215, 230),
                 Font = new Font("Segoe UI", 10.5F), AutoEllipsis = true,
             };
             pnlSimpleStyle.Controls.AddRange(new Control[] { picSimpleStyle, lblSimpleStyleTitle, lblSimpleStyleLine });

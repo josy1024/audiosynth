@@ -19,6 +19,10 @@ namespace audiosynth
         private KnobControl knobMicFeedback = null!;
         private CheckBox chkMicFollow = null!;
         private CheckBox chkMicMonitor = null!;
+        private CheckBox chkKaraoke = null!;
+        private bool syncingMicSwitches; // KARAOKE / Monitor exclude each other without handler echo
+        private bool karaokeHintShown; // D73: the howling line, once per app run
+        private int lastKaraokeDuckCount;
         private Button btnMicExport = null!;
         private DoubleBufferedPanel pnlMicMeter = null!;
 
@@ -114,15 +118,17 @@ namespace audiosynth
             grpMic.Controls.Add(btnMic);
 
             // Length of the next fresh take, under Export: the tile above it is full width (D69).
+            // D74: Monitor + Karaoke share a row and the monitor picker sits under them,
+            // so Export and Length moved down into the free room (group height unchanged).
             grpMic.Controls.Add(new Label
             {
-                Text = "Length", Location = new Point(8, 250), Size = new Size(72, 18),
+                Text = "Length", Location = new Point(8, 274), Size = new Size(72, 18),
                 Font = new Font("Segoe UI", 8.5F), ForeColor = grpSynth.ForeColor,
             });
             cboMicBars = new ComboBox
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Location = new Point(86, 248),
+                Location = new Point(86, 272),
                 Size = new Size(76, 21),
                 TabStop = false
             };
@@ -134,7 +140,7 @@ namespace audiosynth
             knobMicGain = MakeKnob(grpMic, "MIC GAIN", -12f, 48f, DefaultMicGainDb, "{0:+0;-0;0} dB", mic,
                 "Microphone input gain. Speak and turn it up until the meter reaches the yellow mark; red = too loud.", new Point(4, 68));
             knobMicVol = MakeKnob(grpMic, "MIC VOL", 0f, 200f, 100f, "{0:F0}%", mic,
-                "Mic loop playback volume. Right-click = mute.", new Point(88, 68), canBypass: true);
+                "Mic loop playback volume. KARAOKE live voice follows it too (a little quieter). Right-click = mute.", new Point(88, 68), canBypass: true);
             knobMicFeedback = MakeKnob(grpMic, "FEEDBACK", -12f, 0f, -1f, "{0:F1} dB", mic,
                 "Feedback: how much quieter older layers get on every + On top pass (0 dB = no fade).", new Point(88, 68));
 
@@ -160,17 +166,30 @@ namespace audiosynth
             {
                 Text = "Monitor",
                 Location = new Point(8, 188),
+                Size = new Size(64, 18),
+                Font = new Font("Segoe UI", 8F),
+                TabStop = false
+            };
+            // D74: KARAOKE checkbox next to Monitor. Always off at app start, never saved (D73).
+            chkKaraoke = new CheckBox
+            {
+                Text = "Karaoke",
+                Location = new Point(76, 188),
                 Size = new Size(80, 18),
                 Font = new Font("Segoe UI", 8F),
                 TabStop = false
             };
             grpMic.Controls.Add(chkMicFollow);
             grpMic.Controls.Add(chkMicMonitor);
+            grpMic.Controls.Add(chkKaraoke);
+            keyTips.SetToolTip(chkMicMonitor,
+                "Monitor: hear the microphone on the headset only, never the speakers. KARAOKE switches it off.");
+            keyTips.SetToolTip(chkKaraoke, Core.UiText.KaraokeTip);
 
             btnMicExport = new Button
             {
                 Text = "Export WAV…",
-                Location = new Point(8, 214),
+                Location = new Point(8, 240),
                 Size = new Size(154, 26),
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
@@ -189,9 +208,23 @@ namespace audiosynth
             chkMicFollow.CheckedChanged += (_, _) => ApplyMicSettingsToEngine();
             chkMicMonitor.CheckedChanged += (_, _) =>
             {
-                if (chkMicMonitor.Checked && !EnsureMicInput()) chkMicMonitor.Checked = false;
+                if (syncingMicSwitches) return;
+                if (chkMicMonitor.Checked)
+                {
+                    if (chkKaraoke.Checked) SetKaraoke(false, announce: false); // D72: never both
+                    if (!EnsureMicInput())
+                    {
+                        syncingMicSwitches = true;
+                        chkMicMonitor.Checked = false;
+                        syncingMicSwitches = false;
+                    }
+                }
                 ApplyMicSettingsToEngine();
                 ApplyMonitorCheckbox();
+            };
+            chkKaraoke.CheckedChanged += (_, _) =>
+            {
+                if (!syncingMicSwitches) SetKaraoke(chkKaraoke.Checked);
             };
 
             micRetryTimer.Tick += (_, _) => RetryMic();
@@ -223,6 +256,7 @@ namespace audiosynth
             box.MicLoopVolume = knobMicVol.IsBypassed ? 0f : knobMicVol.Value / 100f;
             box.MicFollowSlot = chkMicFollow.Checked;
             box.MicMonitor = chkMicMonitor.Checked;
+            box.Karaoke = chkKaraoke.Checked; // D72: after Monitor, KARAOKE wins if both were set
             float feedback = Core.LoopPanel.DbToGain(knobMicFeedback.Value);
             int latency = Core.LoopPanel.LatencySamples(synthEngine.Options.LatencyMs, MicInput.CaptureBufferMs,
                 settings.Audio.MicOffsetMs, synthEngine.SampleRate);
@@ -232,6 +266,39 @@ namespace audiosynth
                 loop.LatencySamples = latency;
             }
             micInput?.Retarget(box.MicRing);
+        }
+
+        /// <summary>KARAOKE on/off (D72 – D74): one place for the SIMPLE button, the ADVANCED
+        /// checkbox and the mic-lost path, so both views and the engine always agree.
+        /// On switches Monitor off; a microphone that cannot start leaves it off.</summary>
+        private void SetKaraoke(bool on, bool announce = true)
+        {
+            if (on && !EnsureMicInput())
+            {
+                syncingMicSwitches = true;
+                chkKaraoke.Checked = false;
+                syncingMicSwitches = false;
+                synthEngine.Groovebox.Karaoke = false;
+                RefreshSimpleKaraoke();
+                return; // the status bar already says why the mic does not work
+            }
+            syncingMicSwitches = true;
+            chkKaraoke.Checked = on;
+            if (on) chkMicMonitor.Checked = false;
+            syncingMicSwitches = false;
+            if (on) synthEngine.SetMonitor(false); // headset output off too, not only the flag
+            ApplyMicSettingsToEngine();
+            RefreshSimpleKaraoke();
+            if (!announce) return;
+            if (on && !karaokeHintShown && AudioDevices.LooksLikeBuiltInSpeakers(synthEngine.MainOutputName))
+            {
+                karaokeHintShown = true;
+                lblStatusBar.Text = Core.UiText.KaraokeHowlingHint; // D73: one line, first click
+            }
+            else
+            {
+                lblStatusBar.Text = on ? Core.UiText.KaraokeOn : Core.UiText.KaraokeOff;
+            }
         }
 
         /// <summary>Start the microphone on first use (so Windows asks only when you want the mic).</summary>
@@ -253,6 +320,7 @@ namespace audiosynth
             BeginInvoke(new Action(() =>
             {
                 micInput?.Stop();
+                SetKaraoke(false, announce: false); // mic lost: KARAOKE off, status below says why
                 lblStatusBar.Text = $"{message} — retrying… (mic loops are kept)";
                 micRetryTimer.Start();
             }));
@@ -491,6 +559,15 @@ namespace audiosynth
             }
 
             if (micInput?.IsRunning == true) pnlMicMeter.Invalidate();
+
+            // D73: the feedback guard says so in the status bar when it turns KARAOKE down.
+            int ducks = box.KaraokeDuckCount;
+            if (ducks < lastKaraokeDuckCount) lastKaraokeDuckCount = ducks; // engine rebuilt
+            else if (ducks > lastKaraokeDuckCount)
+            {
+                lastKaraokeDuckCount = ducks;
+                if (box.Karaoke) lblStatusBar.Text = Core.UiText.KaraokeGuardDucked;
+            }
         }
 
         private static void SetButtonLook(Button b, Color color, string text)

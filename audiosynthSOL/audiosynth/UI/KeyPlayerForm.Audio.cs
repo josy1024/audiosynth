@@ -44,10 +44,10 @@ namespace audiosynth
             keyTips.SetToolTip(cboOutput,
                 UiText.OutputTip);
 
-            // MIC LOOP, right of the Monitor checkbox.
+            // MIC LOOP, under the Monitor / Karaoke row (D74), full width.
             cboMonitor = new ComboBox
             {
-                Location = new Point(chkMicMonitor.Right + 4, chkMicMonitor.Top - 2), DropDownStyle = ComboBoxStyle.DropDownList,
+                Location = new Point(8, 210), DropDownStyle = ComboBoxStyle.DropDownList,
                 DropDownWidth = 320, TabStop = false, Font = new Font("Segoe UI", 8F),
             };
             cboMonitor.Width = grpMic.ClientSize.Width - cboMonitor.Left - 6;

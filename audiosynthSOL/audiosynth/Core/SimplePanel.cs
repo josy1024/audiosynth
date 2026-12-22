@@ -197,6 +197,11 @@ namespace audiosynth.Core
         /// <summary>The split shows only while playing; every other state is the one tile (D69, D70).</summary>
         public static bool MicTileSplit(LoopState state) => state == LoopState.Playing;
 
+        /// <summary>D74: KARAOKE top row right, same right edge as the mic tile;
+        /// the style card gets narrower for it (it was 742 wide, ending at 1170).</summary>
+        public static readonly Rectangle KaraokeBounds = new(1004, 12, 166, 84);
+        public static readonly Rectangle StyleCardBounds = new(428, 12, 560, 84);
+
         public const string MicLoopTip = "Sing! Click: record your voice, it plays along in time. Red = RECORDING, amber = Ready (not recording yet), green = Playing. Hold 1 s: clear.";
         public const string MicOnTopTip = "+ On top: sing over your loop, the old take stays. In SIMPLE it stops by itself after one round. Hold 1 s: clear.";
         public const string MicNewTip = "New: record again and replace the old take. The old loop plays until the bar, then RECORDING starts. ↶ brings the old take back. Hold 1 s: clear.";

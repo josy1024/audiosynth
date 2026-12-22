@@ -81,6 +81,21 @@ namespace audiosynth
             }
         });
 
+        /// <summary>D74: KARAOKE — a microphone and the speaker it sings through.</summary>
+        public static Bitmap Karaoke(int size) => Draw(size, g =>
+        {
+            var state = g.Save();
+            g.TranslateTransform(-20, 0);
+            Microphone(g);
+            g.Restore(state);
+            var box = Color.FromArgb(200, 210, 225);
+            Rect(g, box, 58, 40, 10, 20);
+            Poly(g, box, new PointF(68, 40), new PointF(84, 26), new PointF(84, 74), new PointF(68, 60));
+            using var waves = new Pen(Color.FromArgb(120, 200, 255), 5) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            g.DrawArc(waves, 78, 34, 18, 32, -50, 100);
+            g.DrawArc(waves, 80, 24, 22, 52, -50, 100);
+        });
+
         private static void Microphone(Graphics g)
         {
             using var body = new SolidBrush(Color.FromArgb(200, 205, 215));
