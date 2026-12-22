@@ -23,6 +23,9 @@ namespace audiosynth
         private bool syncingMicSwitches; // KARAOKE / Monitor exclude each other without handler echo
         private bool karaokeHintShown; // D73: the howling line, once per app run
         private int lastKaraokeDuckCount;
+        private Button btnVoice = null!;
+        private Core.VoiceEffect? shownVoice; // ADVANCED + SIMPLE picker picture cache
+        private readonly System.Collections.Generic.Dictionary<(Core.VoiceEffect, int), Image> voiceImages = new();
         private Button btnMicExport = null!;
         private DoubleBufferedPanel pnlMicMeter = null!;
 
@@ -122,13 +125,13 @@ namespace audiosynth
             // so Export and Length moved down into the free room (group height unchanged).
             grpMic.Controls.Add(new Label
             {
-                Text = "Length", Location = new Point(8, 274), Size = new Size(72, 18),
+                Text = "Length", Location = new Point(8, 290), Size = new Size(72, 18),
                 Font = new Font("Segoe UI", 8.5F), ForeColor = grpSynth.ForeColor,
             });
             cboMicBars = new ComboBox
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Location = new Point(86, 272),
+                Location = new Point(86, 288),
                 Size = new Size(76, 21),
                 TabStop = false
             };
@@ -186,10 +189,30 @@ namespace audiosynth
                 "Monitor: hear the microphone on the headset only, never the speakers. KARAOKE switches it off.");
             keyTips.SetToolTip(chkKaraoke, Core.UiText.KaraokeTip);
 
+            // D75: the voice picker in ADVANCED, under the monitor picker; click
+            // cycles Normal → Hall → Echo → Robot → Monster → Mouse, picture + name.
+            btnVoice = new Button
+            {
+                Text = "Voice: Normal ▸",
+                Image = VoiceImage(Core.VoiceEffect.Normal, UiScaler.Px(18)),
+                TextImageRelation = TextImageRelation.ImageBeforeText,
+                Location = new Point(8, 234),
+                Size = new Size(154, 22),
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                ForeColor = Color.White,
+                BackColor = Color.FromArgb(70, 75, 85),
+                TabStop = false
+            };
+            btnVoice.FlatAppearance.BorderSize = 0;
+            btnVoice.Click += (_, _) => SetVoiceEffect(Core.VoiceEffects.Next(synthEngine.Groovebox.VoiceEffect));
+            grpMic.Controls.Add(btnVoice);
+            keyTips.SetToolTip(btnVoice, Core.UiText.VoiceTip);
+
             btnMicExport = new Button
             {
                 Text = "Export WAV…",
-                Location = new Point(8, 240),
+                Location = new Point(8, 258),
                 Size = new Size(154, 26),
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
@@ -258,8 +281,10 @@ namespace audiosynth
             box.MicMonitor = chkMicMonitor.Checked;
             box.Karaoke = chkKaraoke.Checked; // D72: after Monitor, KARAOKE wins if both were set
             float feedback = Core.LoopPanel.DbToGain(knobMicFeedback.Value);
+            // D75: the voice delay (Monster / Mouse 5 ms, the rest 0) joins the
+            // capture + output compensation, so the recorded click stays on its step.
             int latency = Core.LoopPanel.LatencySamples(synthEngine.Options.LatencyMs, MicInput.CaptureBufferMs,
-                settings.Audio.MicOffsetMs, synthEngine.SampleRate);
+                settings.Audio.MicOffsetMs, synthEngine.SampleRate) + box.VoiceEffectDelaySamples;
             foreach (var loop in new[] { box.MicLoopA, box.MicLoopB })
             {
                 loop.Feedback = feedback;
@@ -299,6 +324,40 @@ namespace audiosynth
             {
                 lblStatusBar.Text = on ? Core.UiText.KaraokeOn : Core.UiText.KaraokeOff;
             }
+        }
+
+        /// <summary>Voice effect (D75): one place for the SIMPLE picture button and the
+        /// ADVANCED button, so both views, the engine and the loop latency agree.</summary>
+        private void SetVoiceEffect(Core.VoiceEffect effect)
+        {
+            synthEngine.Groovebox.VoiceEffect = effect;
+            ApplyMicSettingsToEngine(); // latency compensation follows the voice delay
+            RefreshVoicePickers();
+            lblStatusBar.Text = Core.UiText.VoiceStatus(Core.VoiceEffects.Name(effect));
+        }
+
+        /// <summary>Picture + name on both pickers; only redraws when the voice changed.</summary>
+        private void RefreshVoicePickers()
+        {
+            var effect = synthEngine.Groovebox.VoiceEffect;
+            if (shownVoice == effect) return;
+            shownVoice = effect;
+            btnVoice.Text = $"Voice: {Core.VoiceEffects.Name(effect)} ▸";
+            btnVoice.Image = VoiceImage(effect, UiScaler.Px(18));
+            btnVoice.BackColor = effect == Core.VoiceEffect.Normal
+                ? Color.FromArgb(70, 75, 85) : Color.FromArgb(38, 120, 70);
+            RefreshSimpleVoice();
+        }
+
+        private Image VoiceImage(Core.VoiceEffect effect, int size)
+        {
+            // One bitmap per voice and size: SIMPLE and ADVANCED share the cache.
+            if (!voiceImages.TryGetValue((effect, size), out var image))
+            {
+                image = SimplePictures.Voice(effect, size);
+                voiceImages[(effect, size)] = image;
+            }
+            return image;
         }
 
         /// <summary>Start the microphone on first use (so Windows asks only when you want the mic).</summary>
@@ -692,6 +751,7 @@ namespace audiosynth
             micInput = null;
             foreach (var image in micTileImages.Values) image.Dispose();
             foreach (var image in micSimpleImages.Values) image.Dispose();
+            foreach (var image in voiceImages.Values) image.Dispose();
             micTileImages.Clear();
             micSimpleImages.Clear();
         }

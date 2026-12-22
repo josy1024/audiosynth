@@ -202,6 +202,10 @@ namespace audiosynth.Core
         public static readonly Rectangle KaraokeBounds = new(1004, 12, 166, 84);
         public static readonly Rectangle StyleCardBounds = new(428, 12, 560, 84);
 
+        /// <summary>D75: the voice picker, top row between Play (ends 170) and the
+        /// style card (starts 428); same height as KARAOKE, the window does not grow.</summary>
+        public static readonly Rectangle VoiceBounds = new(182, 12, 234, 84);
+
         public const string MicLoopTip = "Sing! Click: record your voice, it plays along in time. Red = RECORDING, amber = Ready (not recording yet), green = Playing. Hold 1 s: clear.";
         public const string MicOnTopTip = "+ On top: sing over your loop, the old take stays. In SIMPLE it stops by itself after one round. Hold 1 s: clear.";
         public const string MicNewTip = "New: record again and replace the old take. The old loop plays until the bar, then RECORDING starts. ↶ brings the old take back. Hold 1 s: clear.";
