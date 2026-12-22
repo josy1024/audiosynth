@@ -23,7 +23,8 @@ namespace audiosynth.Core
             "Loops: 1 = loop of the selected track, bass or HIGH (REC → PLAY → DUB, hold 1 s = clear), 5 = mic loop (tap = next state, hold 1 s = clear), Ctrl+Z / ↶ = undo (while a loop records: its last pass), Ctrl+Y / ↷ = redo, right-click ↶ = list of steps. " +
             "Loops start on the next bar; the bass loop belongs to Pattern A / B, the HIGH loop is one line for both. " +
             "Mic loop: red RECORDING means it records (also on top), amber Ready… counts down and does not record yet, green Playing does not record, grey Sing! is empty. " +
-            "While it plays, SIMPLE shows + On top (sing over it, the old take stays, stops after one round) and New (record again, replaces the old take; ↶ brings it back); in ADVANCED, 5 sings on top until you press 5 again.\r\n\r\n" +
+            "While it plays, SIMPLE shows + On top (sing over it, the old take stays, stops after one round) and New (record again, replaces the old take; ↶ brings it back); in ADVANCED, 5 sings on top until you press 5 again. " +
+            "KARAOKE (big button in SIMPLE, checkbox next to Monitor in ADVANCED) sends your live voice to the speakers, also while stopped; it is always off at app start and never saved, MIC VOL sets its level, MASTER mute silences it, and a feedback guard turns it down when it starts to howl. Monitor stays headset-only and switches off when KARAOKE goes on.\r\n\r\n" +
             "Mixer: BASS = sequencer bass line, KEYS/MIDI = notes you play live, then drums, chords, VOX VOL (HIGH), mic loop, BPM and master. " +
             "Right-click MASTER = mute everything (red OFF, volume stays), right-click again = sound back. " +
             "NOISE = rain/wind/air/metal bed (button under the knob picks the type); it plays with the transport and fades out on Stop. " +
@@ -71,7 +72,20 @@ namespace audiosynth.Core
         public static string MonitorNow(string device) => $"Now: {device}.";
         public const string MonitorOff = "Monitor off.";
         public static string MonitorTip(string now) =>
-            $"Monitor output: only the mic, always to the headphones — never the speakers. \"Auto\" = first headset. {now}";
+            $"Monitor output: only the mic, always to the headphones — never the speakers (that is KARAOKE). \"Auto\" = first headset. {now}";
+
+        // ── KARAOKE (D72 – D74, #127) ──
+        public const string KaraokeText = "KARAOKE";
+        public const string KaraokeTip =
+            "KARAOKE: hear your live voice through the speakers, also while the music is stopped. " +
+            "Always off at app start, never saved. MIC VOL sets the level, MASTER mute silences it, " +
+            "and a feedback guard turns it down when it starts to howl. Monitor (headset) switches off.";
+        public const string KaraokeOn = "Karaoke on — sing! Your voice comes out of the speakers.";
+        public const string KaraokeOff = "Karaoke off.";
+        /// <summary>D73: one line, first KARAOKE click on built-in speakers.</summary>
+        public const string KaraokeHowlingHint = "Howling? Move the microphone away from the speaker.";
+        public const string KaraokeGuardDucked =
+            "Karaoke turned down: it was starting to howl. Move the microphone away from the speaker.";
         public static string WindowsDefaultChanged(string status) => $"Windows default changed — {status}";
         /// <summary>Stability spec Decision 17 (josy 2026-12-20, #75).</summary>
         public static string NoSound(string device, string error) =>

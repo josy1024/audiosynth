@@ -229,8 +229,9 @@ namespace audiosynth
             knobMicFeedback.Location = new Point(88, 68);
             chkMicFollow.Location = new Point(8, 166);
             chkMicMonitor.Location = new Point(8, 188);
+            chkKaraoke.Location = new Point(76, 188); // D74: next to Monitor
             grpMic.Size = new Size(170, 316);
-            btnMicExport.Location = new Point(8, 214);
+            btnMicExport.Location = new Point(8, 240); // monitor picker sits at 210 (D74)
             grpMic.Height = 316; // 204 … 520: the room ACID gave up (#63), free for more mic loops (#55)
 
             // --- 6. Key hints ---

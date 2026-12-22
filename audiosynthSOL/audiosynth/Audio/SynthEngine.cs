@@ -47,6 +47,9 @@ namespace audiosynth
         public string MonitorDeviceName { get; private set; } = "";
         /// <summary>Device the monitor plays on, or null.</summary>
         public string? MonitorDeviceInUse { get; private set; }
+        /// <summary>Device the main mix plays on ("" = Windows would not say);
+        /// the KARAOKE howling hint (D73) reads it.</summary>
+        public string MainOutputName { get; private set; } = "";
 
         public MasterGrooveboxProvider Groovebox { get; private set; }
         public MonoBassVoice BassVoice => Groovebox.BassVoice;
@@ -240,6 +243,7 @@ namespace audiosynth
             // The device the mix must play on, by name, so the WaveOut fallback opens the same one (#75).
             var target = device ?? DefaultDevice();
             string targetName = target?.FriendlyName ?? "";
+            MainOutputName = targetName;
 
             var player = OutputChain.Open(targetName,
                 () =>

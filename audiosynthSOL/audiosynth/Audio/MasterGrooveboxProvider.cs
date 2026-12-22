@@ -75,12 +75,53 @@ namespace audiosynth
 
         /// <summary>MIC GAIN as a factor (1 = 0 dB).</summary>
         public float MicGain { get; set; } = 1.0f;
-        /// <summary>MIC VOL: mic loop playback level, 0…1.</summary>
+        /// <summary>MIC VOL: mic loop playback level, 0…1. KARAOKE live level is this × 0.7 (D73).</summary>
         public float MicLoopVolume { get; set; } = 1.0f;
+
+        private volatile bool micMonitor;
+        private volatile bool karaoke;
         /// <summary>MONITOR: hear the microphone on the headset (josy 2026-12-19). The mic goes only
         /// into <see cref="MonitorRing"/> (the separate headset output), never into the main mix,
-        /// so speakers cannot feed back. Without a monitor output nothing is heard.</summary>
-        public bool MicMonitor { get; set; }
+        /// so speakers cannot feed back. Without a monitor output nothing is heard.
+        /// KARAOKE (D72) is the one exception and the two exclude each other:
+        /// switching one on switches the other off, nobody hears themselves twice.</summary>
+        public bool MicMonitor
+        {
+            get => micMonitor && !karaoke;
+            set
+            {
+                micMonitor = value;
+                if (value) karaoke = false;
+            }
+        }
+
+        /// <summary>KARAOKE (D72 – D73, #127): the live mic goes to the main output
+        /// (speakers or whatever plays the mix), through the feedback guard, at
+        /// MIC VOL × <see cref="KaraokeLevel"/>. Safe by default: off at app start,
+        /// never saved, MASTER mute silences it, and it also works while the
+        /// sequencer is stopped (mic loops still stop, D57).</summary>
+        public bool Karaoke
+        {
+            get => karaoke;
+            set
+            {
+                karaoke = value;
+                if (value) micMonitor = false;
+            }
+        }
+
+        /// <summary>Live KARAOKE level = MIC VOL × this (D73).</summary>
+        public const float KaraokeLevel = 0.7f;
+        /// <summary>Mic backlog cap while KARAOKE is on, instead of the usual 100 ms:
+        /// capture 20 ms + this ring + output 30 ms (default) is the delay budget.</summary>
+        public const int KaraokeBacklogMs = 30;
+        private readonly Core.FeedbackGuard karaokeGuard;
+        private float karaokeGain; // ramps 0..1 over ~5 ms so the switch does not click
+        private bool karaokeGuardActive; // audio thread: guard holds state worth resetting
+        /// <summary>How often the feedback guard turned the live mic down (status bar).</summary>
+        public int KaraokeDuckCount => karaokeGuard.DuckCount;
+        /// <summary>Guard gain right now: 1 = untouched, about 0.25 = ducked once.</summary>
+        public float KaraokeGuardGain => karaokeGuard.Gain;
 
         private volatile FloatRingBuffer? monitorRing;
         /// <summary>Mono mic samples for the headset monitor output; null = no monitor output.</summary>
@@ -136,6 +177,7 @@ namespace audiosynth
             MicLoopA = new MicLoop(maxMicSamples, () => Sequencer.StepSampleLength);
             MicLoopB = new MicLoop(maxMicSamples, () => Sequencer.StepSampleLength);
             MicRing = new FloatRingBuffer(sampleRate); // 1 s
+            karaokeGuard = new Core.FeedbackGuard(sampleRate);
 
             // Connect sequencer step trigger to drum machine
             Sequencer.StepTriggered += stepIndex =>
@@ -292,8 +334,10 @@ namespace audiosynth
             var span = micBlock.AsSpan(0, frames);
             int got = MicRing.Read(span);
             span.Slice(got).Clear();
-            // If the capture ran ahead (e.g. after a stall), drop the backlog so the delay stays short
-            MicRing.DropOldest(sampleRate / 10);
+            // If the capture ran ahead (e.g. after a stall), drop the backlog so the delay stays
+            // short. While KARAOKE is on you hear yourself, so the cap is much lower (D73):
+            // 30 ms still leaves room for the 20 ms capture blocks, without dropouts.
+            MicRing.DropOldest(karaoke ? sampleRate * KaraokeBacklogMs / 1000 : sampleRate / 10);
 
             float gain = MicGain;
             float peak = micPeak * 0.85f;
@@ -378,10 +422,28 @@ namespace audiosynth
                     micSample *= MicLoopVolume;
                 }
                 float muteTarget = masterMuted ? 0f : 1f;
-                float muteStep = 1f / (0.005f * sampleRate);
-                muteGain = muteGain < muteTarget ? Math.Min(muteTarget, muteGain + muteStep)
-                    : Math.Max(muteTarget, muteGain - muteStep);
+                float rampStep = 1f / (0.005f * sampleRate); // ~5 ms, mute and KARAOKE
+                muteGain = muteGain < muteTarget ? Math.Min(muteTarget, muteGain + rampStep)
+                    : Math.Max(muteTarget, muteGain - rampStep);
                 if (monitor != null) monitorBlock[i] = MathF.Tanh(mic) * muteGain; // headset only, soft-limited, muted with MASTER
+
+                // KARAOKE (D72): live mic into the main mix, outside if (running) so singing
+                // without music works, and never back into MicLoop.Process (the loop records
+                // the raw mic above; the live signal must not record itself). Off = exactly
+                // nothing added, the output stays bit-identical. MASTER mute covers it below.
+                float karaokeTarget = karaoke ? 1f : 0f;
+                karaokeGain = karaokeGain < karaokeTarget ? Math.Min(karaokeTarget, karaokeGain + rampStep)
+                    : Math.Max(karaokeTarget, karaokeGain - rampStep);
+                if (karaokeGain > 0f)
+                {
+                    karaokeGuardActive = true;
+                    micSample += karaokeGuard.Process(mic) * karaokeGain * MicLoopVolume * KaraokeLevel;
+                }
+                else if (karaokeGuardActive)
+                {
+                    karaokeGuardActive = false;
+                    karaokeGuard.Reset(); // next KARAOKE starts fresh, not ducked
+                }
                 // The bus headroom (0.5) is made for bass + drums + chords; the mic gets it back,
                 // so a mic peak of 0 dBFS reaches full scale.
                 micSample *= MicBusBoost;
