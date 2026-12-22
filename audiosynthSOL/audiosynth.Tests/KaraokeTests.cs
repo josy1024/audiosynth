@@ -49,8 +49,12 @@ public class KaraokeTests
     {
         MasterGrooveboxProvider LoudBox()
         {
+            // One held bass note, sequencer stopped: deterministic, so the
+            // comparison below can be exact, sample for sample.
             var box = new MasterGrooveboxProvider(Rate);
-            box.Sequencer.Start();
+            box.Drums.IsEnabled = false;
+            box.Chords.IsEnabled = false;
+            box.High.Line = null;
             box.Enqueue(new NoteCommand { Action = NoteAction.NoteOn, Frequency = 110f, WaveType = WaveType.Saw });
             return box;
         }
