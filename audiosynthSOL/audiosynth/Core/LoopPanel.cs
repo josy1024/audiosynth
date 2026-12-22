@@ -24,10 +24,12 @@ namespace audiosynth.Core
             return true;
         }
 
-        /// <summary>The hold timer fired: true = clear now (the switch is still held).</summary>
+        /// <summary>The hold timer fired: true = clear now (the switch is still held).
+        /// Once only: several buttons share one switch (mic tile, + On top, New), and a
+        /// second clear would snapshot the empty loop over the undo.</summary>
         public bool HoldElapsed()
         {
-            if (!IsDown) return false;
+            if (!IsDown || Cleared) return false;
             Cleared = true;
             return true;
         }
@@ -39,7 +41,18 @@ namespace audiosynth.Core
             IsDown = false;
             return !Cleared;
         }
+
+        /// <summary>The button hid while held (the SIMPLE mic tile splits, D70): forget the press,
+        /// so no clear fires and the next press counts again.</summary>
+        public void Cancel()
+        {
+            IsDown = false;
+            Cleared = false;
+        }
     }
+
+    /// <summary>Pictures for the mic states (D69): colour is never the only sign.</summary>
+    public enum MicPicture { Microphone, MicrophoneDot, Speaker, MicrophonePlus }
 
     /// <summary>Texts, colours and small sums of the loop pedal panel (#95): window-free, so tested.</summary>
     public static class LoopPanel
@@ -62,13 +75,50 @@ namespace audiosynth.Core
             _ => (Color.FromArgb(70, 75, 85), $"● {name}")
         };
 
-        /// <summary>The ● MIC button text: slot when empty, bar count while recording.</summary>
-        public static string MicButtonText(LoopState state, string lookText, string slot, int barNow, int bars) => state switch
+        // ---------------- D68 – D69: clear MIC states ----------------
+        // Red means recording, always and only (REC and DUB). Waiting is amber with a
+        // countdown, playing is green, empty is grey. Orange is gone from the MIC button.
+        // SIMPLE and ADVANCED read this one function; LOOP 1 keeps Look above.
+
+        public static readonly Color MicEmptyColor = Color.FromArgb(70, 75, 85);
+        public static readonly Color MicArmedColor = Color.FromArgb(210, 150, 0); // amber, not orange
+        public static readonly Color MicRecordingColor = Color.Crimson;
+        public static readonly Color MicPlayingColor = Color.ForestGreen;
+
+        /// <summary>Colour, big word, small word and picture for a mic state (D69).
+        /// <paramref name="countdown"/> is <see cref="MicCountdown"/>, barNow/bars the recording bar.</summary>
+        public static (Color color, string big, string small, MicPicture picture) MicLook(
+            LoopState state, int countdown, int barNow, int bars) => state switch
         {
-            LoopState.Empty => $"● MIC {slot}",
-            LoopState.Recording => $"● REC {barNow}/{bars}",
-            _ => $"{lookText} {slot}"
+            LoopState.ArmedRec or LoopState.ArmedDub =>
+                (MicArmedColor, $"Ready… {Math.Clamp(countdown, 1, 4)}", "not recording yet", MicPicture.Microphone),
+            LoopState.Recording =>
+                (MicRecordingColor, "RECORDING", $"{Math.Clamp(barNow, 1, Math.Max(1, bars))} / {Math.Max(1, bars)}", MicPicture.MicrophoneDot),
+            LoopState.Playing =>
+                (MicPlayingColor, "Playing", "not recording", MicPicture.Speaker),
+            LoopState.Dubbing =>
+                (MicRecordingColor, "RECORDING", "on top", MicPicture.MicrophonePlus),
+            _ =>
+                (MicEmptyColor, "Sing!", "click = record", MicPicture.Microphone)
         };
+
+        /// <summary>Beats left until step 1 of the next bar, for the armed countdown:
+        /// 4 on beat 1 down to 1 on beat 4, never 0 or 5. Stopped (step −1) shows 4.</summary>
+        public static int MicCountdown(int activeStep)
+        {
+            if (activeStep < 0 || activeStep > 15) return 4;
+            return 4 - activeStep / 4;
+        }
+
+        /// <summary>How full the recording bar along the tile's lower edge is: 0 … 1 over the loop length.</summary>
+        public static double MicProgress(int position, int lengthSamples) =>
+            lengthSamples <= 0 ? 0 : Math.Clamp(position / (double)lengthSamples, 0, 1);
+
+        /// <summary>Where the level dot sits while recording, from the mic peak (0 = dead mic, left).</summary>
+        public static float MicLevelFraction(float micPeak) => MeterFraction(micPeak);
+
+        /// <summary>The slot lives in the ADVANCED group title now, not on the button (D69).</summary>
+        public static string MicGroupTitle(string slot) => $"5. MIC LOOP · {slot}";
 
         /// <summary>Which bar (1-based) the mic loop is in while recording.</summary>
         public static int MicBarNow(int position, int lengthSamples, int bars)
@@ -90,12 +140,12 @@ namespace audiosynth.Core
 
         public static string? MicLoopMessage(LoopState state, string slot, int bars) => state switch
         {
-            LoopState.ArmedRec => $"Mic loop {slot} armed — recording starts on step 1 of the next bar.",
-            LoopState.Recording => $"Mic loop {slot} REC — sing / play now. After {bars} bar{(bars == 1 ? "" : "s")} it plays back by itself.",
-            LoopState.Playing => $"Mic loop {slot} plays with the sequencer while Pattern {slot} runs (MIC VOL sets the level). Press 5 to overdub, hold 5 to clear.",
-            LoopState.ArmedDub => $"Mic loop {slot}: overdub starts on the next bar…",
-            LoopState.Dubbing => $"Mic loop {slot} DUB — your new take is layered on top. Press 5 to stop.",
-            LoopState.Empty => $"Mic loop {slot} empty — press 5 (or ● MIC) to record.",
+            LoopState.ArmedRec => $"Mic loop {slot}: Ready — not recording yet, recording starts on step 1 of the next bar.",
+            LoopState.Recording => $"Mic loop {slot} RECORDING — sing / play now. After {bars} bar{(bars == 1 ? "" : "s")} it plays back by itself.",
+            LoopState.Playing => $"Mic loop {slot} Playing — not recording. + On top sings over it, New records again and replaces it, hold 5 to clear.",
+            LoopState.ArmedDub => $"Mic loop {slot}: Ready — not recording yet, singing on top starts on the next bar…",
+            LoopState.Dubbing => $"Mic loop {slot} RECORDING on top — the old take stays under the new one. Press 5 to stop.",
+            LoopState.Empty => $"Mic loop {slot} empty — Sing! Click (or press 5) to record.",
             _ => null
         };
 

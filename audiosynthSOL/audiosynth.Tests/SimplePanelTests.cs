@@ -161,6 +161,32 @@ public sealed class SimplePanelTests
         foreach (var t in SimplePanel.Tracks) HasColour(SimplePictures.Track(t, 52));
         foreach (var k in new[] { "drum", "elephant", "lemon", "teddy", "robot" }) HasColour(SimplePictures.Kit(k, 72));
         foreach (var p in Enum.GetValues<SimplePicture>()) HasColour(SimplePictures.Slider(p, 44));
+        foreach (var p in Enum.GetValues<MicPicture>()) HasColour(SimplePictures.MicState(p, 40));
+    }
+
+    // ── D70: the mic tile splits while playing ─────────────────────────────
+
+    [Fact]
+    public void On_top_and_new_split_the_mic_tile_without_growing_it()
+    {
+        var tile = SimplePanel.MicLoopBounds;
+        var onTop = SimplePanel.MicOnTopBounds;
+        var @new = SimplePanel.MicNewBounds;
+        Assert.True(tile.Contains(onTop) && tile.Contains(@new), "split leaves the tile (window would grow)");
+        Assert.False(onTop.IntersectsWith(@new), "the two buttons overlap");
+        Assert.Equal(tile.Left, onTop.Left);
+        Assert.Equal(tile.Right, @new.Right);
+        Assert.Equal(tile.Top, onTop.Top);
+        Assert.Equal(tile.Bottom, @new.Bottom);
+        Assert.Equal("+ On top", SimplePanel.MicOnTopText);
+        Assert.Equal("New", SimplePanel.MicNewText);
+    }
+
+    [Fact]
+    public void The_tile_splits_only_while_playing()
+    {
+        foreach (LoopState state in Enum.GetValues<LoopState>())
+            Assert.Equal(state == LoopState.Playing, SimplePanel.MicTileSplit(state));
     }
 
     [Theory]

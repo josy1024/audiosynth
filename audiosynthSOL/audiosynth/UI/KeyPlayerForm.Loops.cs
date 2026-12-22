@@ -42,6 +42,13 @@ namespace audiosynth
         private int lastPatternVersion = -1;
         private LoopState lastBassLoopState = (LoopState)(-1);
         private LoopState lastMicLoopState = (LoopState)(-1);
+        // D69 tile paint: progress + level while recording, read by MicTile_Paint.
+        private bool micTileRecording;
+        private double micTileProgress;
+        private float micTileLevel;
+        private Core.MicPicture? lastMicPicture;
+        private readonly System.Collections.Generic.Dictionary<Core.MicPicture, Image> micTileImages = new();
+        private readonly System.Collections.Generic.Dictionary<Core.MicPicture, Image> micSimpleImages = new();
 
         private void BuildLoopControls()
         {
@@ -92,23 +99,31 @@ namespace audiosynth
 
             btnMic = new Button
             {
-                Text = "● MIC",
+                Text = "Sing!\nclick = record",
                 Location = new Point(8, 18),
-                Size = new Size(76, 26),
+                Size = new Size(154, 46),
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 ForeColor = Color.White,
+                TextImageRelation = TextImageRelation.ImageBeforeText,
                 TabStop = false
             };
             btnMic.FlatAppearance.BorderSize = 0;
+            btnMic.Paint += MicTile_Paint; // D69: progress bar + level dot while recording
             WireHoldSwitch(btnMic, micSwitch, LoopTarget.MicLoop);
             grpMic.Controls.Add(btnMic);
 
+            // Length of the next fresh take, under Export: the tile above it is full width (D69).
+            grpMic.Controls.Add(new Label
+            {
+                Text = "Length", Location = new Point(8, 250), Size = new Size(72, 18),
+                Font = new Font("Segoe UI", 8.5F), ForeColor = grpSynth.ForeColor,
+            });
             cboMicBars = new ComboBox
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Location = new Point(90, 20),
-                Size = new Size(72, 21),
+                Location = new Point(86, 248),
+                Size = new Size(76, 21),
                 TabStop = false
             };
             cboMicBars.Items.AddRange(new object[] { "1 bar", "2 bars", "4 bars" });
@@ -117,15 +132,15 @@ namespace audiosynth
 
             var mic = Color.FromArgb(240, 90, 120);
             knobMicGain = MakeKnob(grpMic, "MIC GAIN", -12f, 48f, DefaultMicGainDb, "{0:+0;-0;0} dB", mic,
-                "Microphone input gain. Speak and turn it up until the meter reaches the yellow mark; red = too loud.", new Point(4, 48));
+                "Microphone input gain. Speak and turn it up until the meter reaches the yellow mark; red = too loud.", new Point(4, 68));
             knobMicVol = MakeKnob(grpMic, "MIC VOL", 0f, 200f, 100f, "{0:F0}%", mic,
-                "Mic loop playback volume. Right-click = mute.", new Point(88, 48), canBypass: true);
+                "Mic loop playback volume. Right-click = mute.", new Point(88, 68), canBypass: true);
             knobMicFeedback = MakeKnob(grpMic, "FEEDBACK", -12f, 0f, -1f, "{0:F1} dB", mic,
-                "Overdub feedback: how much quieter older layers get on every DUB pass (0 dB = no fade).", new Point(4, 146));
+                "Feedback: how much quieter older layers get on every + On top pass (0 dB = no fade).", new Point(88, 68));
 
             pnlMicMeter = new DoubleBufferedPanel
             {
-                Location = new Point(8, 132),
+                Location = new Point(8, 150),
                 Size = new Size(154, 10),
                 BackColor = Color.FromArgb(32, 38, 48)
             };
@@ -136,7 +151,7 @@ namespace audiosynth
             {
                 Text = "Follow slot",
                 Checked = true,
-                Location = new Point(86, 156),
+                Location = new Point(8, 166),
                 Size = new Size(80, 18),
                 Font = new Font("Segoe UI", 8F),
                 TabStop = false
@@ -144,7 +159,7 @@ namespace audiosynth
             chkMicMonitor = new CheckBox
             {
                 Text = "Monitor",
-                Location = new Point(86, 180),
+                Location = new Point(8, 188),
                 Size = new Size(80, 18),
                 Font = new Font("Segoe UI", 8F),
                 TabStop = false
@@ -155,7 +170,7 @@ namespace audiosynth
             btnMicExport = new Button
             {
                 Text = "Export WAV…",
-                Location = new Point(8, 236),
+                Location = new Point(8, 214),
                 Size = new Size(154, 26),
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
@@ -253,7 +268,8 @@ namespace audiosynth
             }
         }
 
-        private void WireHoldSwitch(Button button, LoopSwitch sw, LoopTarget target)
+        private void WireHoldSwitch(Button button, LoopSwitch sw, LoopTarget target,
+            LoopCommandKind tap = LoopCommandKind.Toggle)
         {
             sw.HoldTimer.Tick += (_, _) =>
             {
@@ -261,7 +277,7 @@ namespace audiosynth
                 if (sw.State.HoldElapsed()) SendLoopCommand(target, LoopCommandKind.Clear);
             };
             button.MouseDown += (_, e) => { if (e.Button == MouseButtons.Left) LoopSwitchDown(sw); };
-            button.MouseUp += (_, e) => { if (e.Button == MouseButtons.Left) LoopSwitchUp(sw, target); };
+            button.MouseUp += (_, e) => { if (e.Button == MouseButtons.Left) LoopSwitchUp(sw, target, tap); };
         }
 
         private static void LoopSwitchDown(LoopSwitch sw)
@@ -271,21 +287,22 @@ namespace audiosynth
             sw.HoldTimer.Start();
         }
 
-        private void LoopSwitchUp(LoopSwitch sw, LoopTarget target)
+        private void LoopSwitchUp(LoopSwitch sw, LoopTarget target, LoopCommandKind tap = LoopCommandKind.Toggle)
         {
             if (!sw.State.IsDown) return;
             sw.HoldTimer.Stop();
-            if (sw.State.Up()) SendLoopCommand(target, LoopCommandKind.Toggle);
+            if (sw.State.Up()) SendLoopCommand(target, tap);
         }
 
         private void SendLoopCommand(LoopTarget target, LoopCommandKind kind)
         {
-            if (target == LoopTarget.MicLoop && kind == LoopCommandKind.Toggle && !EnsureMicInput())
+            if (target == LoopTarget.MicLoop && kind is LoopCommandKind.Toggle or LoopCommandKind.Replace
+                && !EnsureMicInput())
                 return; // the status bar says why
 
             target = Core.LoopPanel.Retarget(target, isHighTrack); // loop 1 follows the track (D39)
             lastUndoIsDrumLane = false;
-            if (kind == LoopCommandKind.Toggle)
+            if (kind is LoopCommandKind.Toggle or LoopCommandKind.Replace)
             {
                 lastLoopTarget = target;
                 // D5: pressing the switch while stopped starts the sequencer; recording begins on step 1
@@ -294,15 +311,27 @@ namespace audiosynth
 
             // A mic pass or clear is a ↶ step (D24); the bass loop shows up as a pattern change.
             if (target == LoopTarget.MicLoop && kind == LoopCommandKind.Clear) RecordMicLoopStep("Mic loop cleared");
+            else if (target == LoopTarget.MicLoop && kind == LoopCommandKind.Replace) RecordMicLoopStep("New mic take");
             else if (target == LoopTarget.MicLoop && kind == LoopCommandKind.Toggle && !synthEngine.Groovebox.CurrentMicLoop.IsRecording)
                 RecordMicLoopStep("Mic loop pass");
 
-            synthEngine.Groovebox.Enqueue(new LoopCommand { Kind = kind, Target = target, MicBars = SelectedMicBars });
+            synthEngine.Groovebox.Enqueue(new LoopCommand
+            {
+                Kind = kind,
+                Target = target,
+                MicBars = SelectedMicBars,
+                // D71: in SIMPLE, + On top (and key 5) stops after one round; ADVANCED runs on.
+                MicOneRound = target == LoopTarget.MicLoop && kind == LoopCommandKind.Toggle && simpleMode,
+            });
 
             if (kind == LoopCommandKind.Clear)
             {
                 lastLoopTarget = target;
                 lblStatusBar.Text = Core.LoopPanel.ClearedMessage(target);
+            }
+            else if (kind == LoopCommandKind.Replace)
+            {
+                lblStatusBar.Text = "New take: the old loop plays until the bar, then RECORDING replaces it. ↶ brings the old take back.";
             }
         }
 
@@ -415,12 +444,33 @@ namespace audiosynth
             var (c1, t1) = Core.LoopPanel.Look(bassState, "LOOP 1", blink);
             SetButtonLook(btnLoop, c1, t1);
 
-            var (c2, t2) = Core.LoopPanel.Look(micState, "MIC", blink);
-            // While recording: which bar of how many, so you know when it starts playing back
-            string micText = Core.LoopPanel.MicButtonText(micState, t2, slot,
+            // D68 – D69: one look for SIMPLE and ADVANCED; the slot is in the group title.
+            var micLook = Core.LoopPanel.MicLook(micState,
+                Core.LoopPanel.MicCountdown(box.ActiveStepIndex),
                 Core.LoopPanel.MicBarNow(micLoop.Position, micLoop.LengthSamples, micLoop.Bars), micLoop.Bars);
-            SetButtonLook(btnMic, c2, micText);
-            if (btnSimpleMic != null) SetButtonLook(btnSimpleMic, c2, micText); // D62: same loop in SIMPLE
+            string micText = $"{micLook.big}\n{micLook.small}";
+            string groupTitle = Core.LoopPanel.MicGroupTitle(slot);
+            if (grpMic.Text != groupTitle) grpMic.Text = groupTitle;
+            SetButtonLook(btnMic, micLook.color, micText);
+            if (btnSimpleMic != null) SetButtonLook(btnSimpleMic, micLook.color, micText); // same loop in SIMPLE
+            if (lastMicPicture != micLook.picture)
+            {
+                lastMicPicture = micLook.picture;
+                btnMic.Image = MicTileImage(micTileImages, micLook.picture, 28);
+                if (btnSimpleMic != null) btnSimpleMic.Image = MicTileImage(micSimpleImages, micLook.picture, 40);
+            }
+            RefreshSimpleMicSplit(micState); // D70: + On top / New while playing
+
+            // D69: progress bar + level dot while recording, on both tiles.
+            bool recording = micLoop.IsRecording;
+            micTileProgress = Core.LoopPanel.MicProgress(micLoop.Position, micLoop.LengthSamples);
+            micTileLevel = Core.LoopPanel.MicLevelFraction(micInput?.IsRunning == true ? box.MicPeak : 0f);
+            if (recording || micTileRecording)
+            {
+                btnMic.Invalidate();
+                btnSimpleMic?.Invalidate();
+            }
+            micTileRecording = recording;
 
             if (bassState != lastBassLoopState)
             {
@@ -447,6 +497,53 @@ namespace audiosynth
         {
             if (b.BackColor != color) b.BackColor = color;
             if (b.Text != text) b.Text = text;
+        }
+
+        /// <summary>State pictures, drawn once per picture and size (D67: through UiScaler).</summary>
+        private static Image MicTileImage(
+            System.Collections.Generic.Dictionary<Core.MicPicture, Image> cache, Core.MicPicture picture, int size)
+        {
+            if (!cache.TryGetValue(picture, out var image))
+                cache[picture] = image = SimplePictures.MicState(picture, UiScaler.Px(size));
+            return image;
+        }
+
+        /// <summary>D70: while playing, the SIMPLE tile is + On top and New; else the one tile.
+        /// A button that hides while held forgets the press, so no clear fires from nowhere.</summary>
+        private void RefreshSimpleMicSplit(LoopState micState)
+        {
+            if (btnSimpleMic == null || btnSimpleMicOnTop == null || btnSimpleMicNew == null) return;
+            bool split = Core.SimplePanel.MicTileSplit(micState);
+            if (btnSimpleMic.Visible == !split) return;
+            if (micSwitch.State.IsDown)
+            {
+                micSwitch.HoldTimer.Stop();
+                micSwitch.State.Cancel();
+            }
+            btnSimpleMic.Visible = !split;
+            btnSimpleMicOnTop.Visible = btnSimpleMicNew.Visible = split;
+        }
+
+        /// <summary>D69: while recording, a bar fills along the tile's lower edge over the loop
+        /// length and a level dot moves with the mic peak, so a dead microphone shows at once.
+        /// Sizes follow the (already scaled) control, so 150 % grows with it.</summary>
+        private void MicTile_Paint(object? sender, PaintEventArgs e)
+        {
+            if (!micTileRecording || sender is not Button tile) return;
+            var g = e.Graphics;
+            int w = tile.ClientSize.Width, h = tile.ClientSize.Height;
+            int barHeight = Math.Max(4, h / 12);
+            using (var track = new SolidBrush(Color.FromArgb(120, 0, 0, 0)))
+                g.FillRectangle(track, 0, h - barHeight, w, barHeight);
+            using (var fill = new SolidBrush(Color.White))
+                g.FillRectangle(fill, 0, h - barHeight, (int)(w * micTileProgress), barHeight);
+            int r = Math.Max(4, h / 10);
+            float cx = r + micTileLevel * Math.Max(0, w - 2 * r);
+            float cy = h - barHeight - r - 2;
+            using var dot = new SolidBrush(Color.FromArgb(250, 220, 60));
+            g.FillEllipse(dot, cx - r, cy - r, r * 2, r * 2);
+            using var edge = new Pen(Color.White, 2);
+            g.DrawEllipse(edge, cx - r, cy - r, r * 2, r * 2);
         }
 
         private void ShowLoopMessage(string? message)
@@ -478,13 +575,13 @@ namespace audiosynth
             var loop = synthEngine.Groovebox.CurrentMicLoop;
             if (loop.IsRecording)
             {
-                lblStatusBar.Text = "Mic loop is recording — press ● MIC (or 5) first, then export.";
+                lblStatusBar.Text = "Mic loop is RECORDING — press the mic tile (or 5) first, then export.";
                 return;
             }
             var samples = loop.ExportSamples();
             if (samples.Length == 0)
             {
-                lblStatusBar.Text = "This slot has no mic loop yet — record one with ● MIC (or 5).";
+                lblStatusBar.Text = "This slot has no mic loop yet — Sing! Click the mic tile (or press 5) to record.";
                 return;
             }
 
@@ -516,6 +613,10 @@ namespace audiosynth
             drumSwitch.HoldTimer.Dispose();
             micInput?.Dispose();
             micInput = null;
+            foreach (var image in micTileImages.Values) image.Dispose();
+            foreach (var image in micSimpleImages.Values) image.Dispose();
+            micTileImages.Clear();
+            micSimpleImages.Clear();
         }
     }
 }

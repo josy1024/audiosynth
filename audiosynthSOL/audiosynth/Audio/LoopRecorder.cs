@@ -15,7 +15,7 @@ namespace audiosynth
         Dubbing = 5
     }
 
-    public enum LoopCommandKind { Toggle, Clear, Undo }
+    public enum LoopCommandKind { Toggle, Clear, Undo, Replace }
 
     public enum LoopTarget { BassLoop, MicLoop, HighLoop }
 
@@ -26,6 +26,8 @@ namespace audiosynth
         public LoopTarget Target { get; init; }
         /// <summary>Mic loop length chosen before REC: 1, 2 or 4 bars.</summary>
         public int MicBars { get; init; } = 1;
+        /// <summary>D71: + On top from SIMPLE stops after one round; ADVANCED DUB runs on.</summary>
+        public bool MicOneRound { get; init; }
     }
 
     /// <summary>
@@ -51,7 +53,7 @@ namespace audiosynth
             State = State switch
             {
                 LoopState.Empty => LoopState.ArmedRec,
-                LoopState.ArmedRec => LoopState.Empty,
+                LoopState.ArmedRec => ArmedRecCancelled,
                 LoopState.Recording => LoopState.Playing,
                 LoopState.Playing => LoopState.ArmedDub,
                 LoopState.ArmedDub => LoopState.Playing,
@@ -99,6 +101,9 @@ namespace audiosynth
         protected abstract void ClearContent();
         protected abstract bool RestoreSnapshot();
         protected abstract bool HasContent { get; }
+        /// <summary>Cancelling an armed REC: the mic loop returns to Playing when a take
+        /// exists (D70, a cancelled New); the note loops keep going to Empty.</summary>
+        protected virtual LoopState ArmedRecCancelled => LoopState.Empty;
         protected virtual void BarStarted() { }
     }
 

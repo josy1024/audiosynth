@@ -224,17 +224,19 @@ namespace audiosynth
             knobMetal.BypassChanged += (_, _) => ApplyMetal();
             grpBackingFx.Controls.Add(knobMetal);
 
-            knobMicFeedback.Location = new Point(88, 48);
-            chkMicFollow.Location = new Point(8, 152);
-            chkMicMonitor.Location = new Point(8, 174);
+            // D69: the mic tile is full width (picture + big + small word), the rest moves down
+            // into the free room below; the window size does not change.
+            knobMicFeedback.Location = new Point(88, 68);
+            chkMicFollow.Location = new Point(8, 166);
+            chkMicMonitor.Location = new Point(8, 188);
             grpMic.Size = new Size(170, 316);
-            btnMicExport.Location = new Point(8, 200);
+            btnMicExport.Location = new Point(8, 214);
             grpMic.Height = 316; // 204 … 520: the room ACID gave up (#63), free for more mic loops (#55)
 
             // --- 6. Key hints ---
             keyTips.SetToolTip(btnLoop, "Note loop — key 1 (hold 1 s = clear)");
             keyTips.SetToolTip(btnLoopUndo, "Undo the last loop pass — Ctrl+Z");
-            keyTips.SetToolTip(btnMic, "Mic loop — key 5 (hold 1 s = clear)");
+            keyTips.SetToolTip(btnMic, "Mic loop — key 5, hold 1 s = clear. Red RECORDING = it records (also on top, until you press 5 again), amber Ready… = not recording yet, green Playing = not recording, grey Sing! = empty.");
             keyTips.SetToolTip(btnDrumRecord, "Drum record — key 3 (hold 1 s = clear the selected drum)");
             foreach (var b in new[] { btnModeKick, btnModeSnare, btnModeHat, btnModeClap })
                 keyTips.SetToolTip(b, "Select this drum — key 2 plays it");

@@ -77,6 +77,9 @@ namespace audiosynth
         private int position;
         private int barInLoop;
         private bool passJustStarted;
+        private bool oneRound;
+        private int dubBarsSincePass;
+        private bool dubPassJustStarted;
         private int bars = 1;
         private int requestedBars = 1;
         private Func<long> stepSamples;
@@ -107,6 +110,25 @@ namespace audiosynth
             set => requestedBars = Array.IndexOf(AllowedBars, value) >= 0 ? value : 1;
         }
 
+        /// <summary>D71: + On top from SIMPLE stops after one round (set from the UI like
+        /// <see cref="RequestedBars"/>); ADVANCED leaves it off and DUB runs until stopped.</summary>
+        public bool OneRound
+        {
+            get => oneRound;
+            set => oneRound = value;
+        }
+
+        /// <summary>D70 New: from Playing, arm a fresh take without clearing. The old loop
+        /// keeps playing until the bar, then BeginPass(record: true) snapshots it as undo,
+        /// so ↶ brings it back. Not Clear + Toggle: that would snapshot an empty buffer.</summary>
+        public void Replace()
+        {
+            if (State == LoopState.Playing) State = LoopState.ArmedRec;
+        }
+
+        protected override LoopState ArmedRecCancelled =>
+            hasContent ? LoopState.Playing : LoopState.Empty;
+
         /// <summary>Feedback per DUB pass (1 = older layers stay, 0.89 ≈ −1 dB).</summary>
         public float Feedback { get; set; } = 0.891f;
 
@@ -134,6 +156,12 @@ namespace audiosynth
                 barInLoop = 0;
                 passJustStarted = true;
                 hasContent = true;
+            }
+            else
+            {
+                // D71: count bars since this pass started; it may begin in bar 2.
+                dubBarsSincePass = 0;
+                dubPassJustStarted = true;
             }
         }
 
@@ -172,6 +200,13 @@ namespace audiosynth
                 // REC has a fixed length: after one full pass it plays back on its own
                 if (State == LoopState.Recording) State = LoopState.Playing;
             }
+            // D71: one round of + On top, counted from the pass start (not from position 0,
+            // the pass may start in bar 2); the bar it started on does not count.
+            if (State == LoopState.Dubbing && oneRound)
+            {
+                if (dubPassJustStarted) dubPassJustStarted = false;
+                else if (++dubBarsSincePass >= bars) State = LoopState.Playing;
+            }
         }
 
         /// <summary>Restart the loop from its beginning (sequencer started again).</summary>
@@ -180,6 +215,8 @@ namespace audiosynth
             position = 0;
             barInLoop = 0;
             passJustStarted = State == LoopState.Recording;
+            dubBarsSincePass = 0;
+            dubPassJustStarted = State == LoopState.Dubbing;
         }
 
         /// <summary>One sample while the sequencer runs: returns the loop playback, records <paramref name="micIn"/> when recording.</summary>
