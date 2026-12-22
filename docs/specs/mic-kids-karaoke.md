@@ -83,6 +83,11 @@ Facts from the code that matter here:
   (deep) → `Mouse` (high). Default `Normal`.
 - The effect sits **before** the loop recorder: what you hear is what is recorded. So every layer can have its own
   voice, for example a robot below and a mouse on top. Export WAV contains the effect.
+- Built (#128): SIMPLE picture button top row between Play and the style card, ADVANCED button in the MIC LOOP
+  box; click cycles the six voices. Runtime only, never saved, `Normal` at app start (like KARAOKE). Hall =
+  `Core.Reverb` at 60, Echo = `Core.Echo` at 55 and 3/16 tempo-synced, Robot = 55 Hz ring modulator, Monster /
+  Mouse = two-tap pitch shifter with a 10 ms window. Reported delay: Monster / Mouse 5 ms (half the window),
+  the rest 0 (their dry path carries the onset; the tail / repeats are the effect, not latency).
 
 ## Behavior & Design
 
@@ -122,7 +127,7 @@ Facts from the code that matter here:
 
 - [x] **Package 1: clear MIC states** (D68 – D71): states, countdown, On top / New, one round in SIMPLE (#126)
 - [x] **Package 2: KARAOKE** (D72 – D74): live path, guard, delay, switch in both views
-- [ ] **Package 3: voice effects** (D75): effect chain before the recorder, picker, latency per effect
+- [x] **Package 3: voice effects** (D75): effect chain before the recorder, picker, latency per effect (#128)
 - [ ] **Finish:** hand test by josy, README and guide, CHANGELOG, then the release
 
 One issue, one branch and one PR per package, in this order. Package 1 can go to main without the others.
@@ -149,7 +154,7 @@ One issue, one branch and one PR per package, in this order. Package 1 can go to
 - [x] KARAOKE on, sequencer stopped: the mic is in the output; MASTER muted: silence
 - [x] KARAOKE on: MONITOR gets nothing; after a restart KARAOKE is off
 - [x] Closed loop: output fed back into the mic with 60 ms delay and gain above 1 stays bounded and gets quieter
-- [ ] Every effect: no NaN, bounded output, a click in the recording lands on its step (± 5 ms) after compensation
+- [x] Every effect: no NaN, bounded output, a click in the recording lands on its step (± 5 ms) after compensation
 
 ### By hand (josy, before the release)
 

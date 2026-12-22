@@ -135,6 +135,7 @@ namespace audiosynth
                 RefreshSimpleStyleCard();
                 RefreshSimpleSwitches(); // D60: follows right-clicks in ADVANCED
                 RefreshSimpleKaraoke(); // D74: follows the ADVANCED checkbox
+                RefreshVoicePickers(); // D75: picture + name follow the picked voice
                 AnimateBackdrop();
             };
             refresh.Start();

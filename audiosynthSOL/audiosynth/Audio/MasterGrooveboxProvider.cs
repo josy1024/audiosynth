@@ -123,6 +123,22 @@ namespace audiosynth
         /// <summary>Guard gain right now: 1 = untouched, about 0.25 = ducked once.</summary>
         public float KaraokeGuardGain => karaokeGuard.Gain;
 
+        private readonly Core.VoiceEffects voiceEffects;
+        /// <summary>Voice effect (D75, #128): Normal (default, true bypass), Hall, Echo,
+        /// Robot, Monster or Mouse. It sits before the loop recorder, the headset
+        /// monitor and KARAOKE, so what you hear is what is recorded and every
+        /// layer can have its own voice. Runtime only, never saved, Normal at
+        /// app start (like KARAOKE, D73).</summary>
+        public Core.VoiceEffect VoiceEffect
+        {
+            get => voiceEffects.Effect;
+            set => voiceEffects.Effect = value;
+        }
+        /// <summary>Delay the picked voice adds, in samples (Monster / Mouse 5 ms,
+        /// the rest 0: their dry path carries the onset). The UI adds it to
+        /// MicLoop.LatencySamples, otherwise the loop drags behind the beat.</summary>
+        public int VoiceEffectDelaySamples => voiceEffects.DelaySamples;
+
         private volatile FloatRingBuffer? monitorRing;
         /// <summary>Mono mic samples for the headset monitor output; null = no monitor output.</summary>
         public FloatRingBuffer? MonitorRing { get => monitorRing; set => monitorRing = value; }
@@ -178,6 +194,7 @@ namespace audiosynth
             MicLoopB = new MicLoop(maxMicSamples, () => Sequencer.StepSampleLength);
             MicRing = new FloatRingBuffer(sampleRate); // 1 s
             karaokeGuard = new Core.FeedbackGuard(sampleRate);
+            voiceEffects = new Core.VoiceEffects(sampleRate, StepSequencer.MinBpm);
 
             // Connect sequencer step trigger to drum machine
             Sequencer.StepTriggered += stepIndex =>
@@ -200,6 +217,7 @@ namespace audiosynth
         /// <summary>Keep the recorded mic audio when the engine is rebuilt ("Reset Audio", new audio settings).</summary>
         public void AdoptMicLoops(MasterGrooveboxProvider previous)
         {
+            VoiceEffect = previous.VoiceEffect; // the picked voice survives an engine rebuild
             if (previous.sampleRate != sampleRate) return; // other rate: the loops would play at the wrong speed
             MicLoopA = previous.MicLoopA;
             MicLoopB = previous.MicLoopB;
@@ -362,13 +380,19 @@ namespace audiosynth
             drumRoomL.Amount = Drums.NaturalAmount * 0.45;
             drumRoomR.Amount = Drums.NaturalAmount * 0.45;
             Echo.Bpm = Sequencer.BPM;
+            voiceEffects.Bpm = Sequencer.BPM; // the Echo voice is tempo-synced too (D75)
             var monitor = MicMonitor ? monitorRing : null;
             if (monitor != null && monitorBlock.Length < frames) monitorBlock = new float[frames];
 
             for (int i = 0; i < frames; i++)
             {
                 sampleClock++;
-                float mic = micBlock[i];
+                // Voice effect (D75) before everything that hears the mic: the loop
+                // recorder below, the headset monitor and KARAOKE all get the same
+                // effected sample, so a recorded layer keeps its voice and Export
+                // WAV (the recorded loop) contains it. Normal returns the sample
+                // exactly, so KARAOKE off + Normal stays bit-identical.
+                float mic = voiceEffects.Process(micBlock[i]);
 
                 // 1. Advance the sequencer clock by 1 sample frame. D57 (josy 2026-12-20): Stop stops
                 // everything, so the drums no longer run free while the sequencer is stopped.
@@ -429,7 +453,7 @@ namespace audiosynth
 
                 // KARAOKE (D72): live mic into the main mix, outside if (running) so singing
                 // without music works, and never back into MicLoop.Process (the loop records
-                // the raw mic above; the live signal must not record itself). Off = exactly
+                // the effected mic above; the live signal must not record itself). Off = exactly
                 // nothing added, the output stays bit-identical. MASTER mute covers it below.
                 float karaokeTarget = karaoke ? 1f : 0f;
                 karaokeGain = karaokeGain < karaokeTarget ? Math.Min(karaokeTarget, karaokeGain + rampStep)

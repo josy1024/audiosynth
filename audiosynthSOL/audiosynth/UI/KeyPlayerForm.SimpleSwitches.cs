@@ -9,7 +9,7 @@ namespace audiosynth
     /// </summary>
     public partial class KeyPlayerForm
     {
-        private Button? btnSimpleMusic, btnSimpleDrums, btnSimpleKaraoke;
+        private Button? btnSimpleMusic, btnSimpleDrums, btnSimpleKaraoke, btnSimpleVoice;
 
         /// <summary>The Chords on/off before Music went off, so Music on brings back what was there.</summary>
         private bool? chordsOnBeforeMusicOff;
@@ -19,6 +19,7 @@ namespace audiosynth
             btnSimpleMusic = SimpleSwitch(true, SimplePanel.MusicSlot, SimplePictures.Note(UiScaler.Px(40)), ToggleSimpleMusic);
             btnSimpleDrums = SimpleSwitch(false, SimplePanel.DrumsSlot, SimplePictures.Kit("drum", UiScaler.Px(40)), ToggleSimpleDrums);
             BuildSimpleKaraoke();
+            BuildSimpleVoice();
             RefreshSimpleSwitches();
         }
 
@@ -117,6 +118,40 @@ namespace audiosynth
             if (btnSimpleKaraoke == null) return;
             var back = SimplePanel.SwitchBack(synthEngine.Groovebox.Karaoke);
             if (btnSimpleKaraoke.BackColor != back) btnSimpleKaraoke.BackColor = back;
+        }
+
+        // ---------------- D75: voice picker, top row between Play and the style card ----------------
+
+        private void BuildSimpleVoice()
+        {
+            var bounds = SimplePanel.VoiceBounds;
+            btnSimpleVoice = new Button
+            {
+                Text = "Voice\nNormal",
+                Image = VoiceImage(VoiceEffect.Normal, UiScaler.Px(52)),
+                TextImageRelation = TextImageRelation.ImageBeforeText,
+                Location = bounds.Location, Size = bounds.Size, FlatStyle = FlatStyle.Flat,
+                ForeColor = Color.White, BackColor = SimplePanel.SwitchBack(false), TabStop = false,
+                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+            };
+            btnSimpleVoice.FlatAppearance.BorderColor = Color.White;
+            btnSimpleVoice.Click += (_, _) => SetVoiceEffect(VoiceEffects.Next(synthEngine.Groovebox.VoiceEffect));
+            keyTips.SetToolTip(btnSimpleVoice, UiText.VoiceTip);
+            pnlSimple.Controls.Add(btnSimpleVoice);
+            RefreshSimpleVoice();
+        }
+
+        /// <summary>Picture + name of the picked voice; green while an effect is on,
+        /// grey for Normal. Follows the ADVANCED button through SetVoiceEffect.</summary>
+        private void RefreshSimpleVoice()
+        {
+            if (btnSimpleVoice == null) return;
+            var effect = synthEngine.Groovebox.VoiceEffect;
+            string text = $"Voice\n{VoiceEffects.Name(effect)}";
+            if (btnSimpleVoice.Text == text) return;
+            btnSimpleVoice.Text = text;
+            btnSimpleVoice.Image = VoiceImage(effect, UiScaler.Px(52));
+            btnSimpleVoice.BackColor = SimplePanel.SwitchBack(effect != VoiceEffect.Normal);
         }
 
         // ---------------- D58: a style turns its parts back on ----------------

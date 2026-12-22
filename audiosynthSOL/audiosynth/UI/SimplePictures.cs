@@ -96,6 +96,76 @@ namespace audiosynth
             g.DrawArc(waves, 80, 24, 22, 52, -50, 100);
         });
 
+        /// <summary>D75: the voice pictures — the picture says the name: a plain face
+        /// (Normal), a hall with columns, a speaker with repeats (Echo), the robot,
+        /// a horned monster and a mouse with big ears.</summary>
+        public static Bitmap Voice(VoiceEffect effect, int size) => Draw(size, g =>
+        {
+            switch (effect)
+            {
+                case VoiceEffect.Hall: Hall(g); break;
+                case VoiceEffect.Echo: Speaker(g, 3); break;
+                case VoiceEffect.Robot: Robot(g); break;
+                case VoiceEffect.Monster: Monster(g); break;
+                case VoiceEffect.Mouse: Mouse(g); break;
+                default: Face(g); break;
+            }
+        });
+
+        private static void Face(Graphics g)
+        {
+            var skin = Color.FromArgb(250, 200, 160);
+            Circle(g, skin, 50, 52, 34);
+            Ellipse(g, Color.FromArgb(120, 80, 50), 16, 14, 68, 26); // hair
+            Eye(g, 38, 52); Eye(g, 62, 52);
+            Ellipse(g, Color.FromArgb(255, 170, 180), 26, 64, 10, 7);
+            Ellipse(g, Color.FromArgb(255, 170, 180), 64, 64, 10, 7);
+            Smile(g, 50, 68, 18);
+        }
+
+        private static void Hall(Graphics g)
+        {
+            var stone = Color.FromArgb(220, 205, 180);
+            var shade = Color.FromArgb(180, 160, 130);
+            Poly(g, Color.FromArgb(190, 90, 70), new PointF(8, 30), new PointF(50, 8), new PointF(92, 30));
+            Rect(g, shade, 12, 30, 76, 8);
+            foreach (var x in new[] { 16, 34, 52, 70 })
+                Rect(g, stone, x, 42, 10, 34);
+            Rect(g, shade, 10, 78, 80, 8);
+            Circle(g, Color.Gold, 50, 22, 5);
+        }
+
+        private static void Monster(Graphics g)
+        {
+            var green = Color.FromArgb(90, 190, 90);
+            var dark = Color.FromArgb(50, 140, 60);
+            Poly(g, Color.FromArgb(240, 230, 200), new PointF(24, 26), new PointF(14, 6), new PointF(36, 18));
+            Poly(g, Color.FromArgb(240, 230, 200), new PointF(76, 26), new PointF(86, 6), new PointF(64, 18));
+            Circle(g, green, 50, 56, 36);
+            Eye(g, 36, 48, 5); Eye(g, 64, 48, 5);
+            Line(g, dark, 5, 26, 36, 44, 42);
+            Line(g, dark, 5, 74, 36, 56, 42);
+            Ellipse(g, Color.FromArgb(60, 40, 40), 30, 64, 40, 18); // open mouth
+            foreach (var x in new[] { 36, 48, 60 })
+                Poly(g, Color.White, new PointF(x, 65), new PointF(x + 6, 65), new PointF(x + 3, 74));
+        }
+
+        private static void Mouse(Graphics g)
+        {
+            var grey = Color.FromArgb(170, 175, 190);
+            var pink = Color.FromArgb(255, 170, 190);
+            Circle(g, grey, 24, 24, 18); Circle(g, grey, 76, 24, 18);
+            Circle(g, pink, 24, 24, 10); Circle(g, pink, 76, 24, 10);
+            Circle(g, grey, 50, 58, 32);
+            Ellipse(g, Color.FromArgb(225, 228, 238), 32, 62, 36, 22);
+            Eye(g, 38, 52); Eye(g, 62, 52);
+            Circle(g, pink, 50, 66, 5);
+            Line(g, Color.White, 2, 34, 68, 12, 62);
+            Line(g, Color.White, 2, 34, 72, 12, 76);
+            Line(g, Color.White, 2, 66, 68, 88, 62);
+            Line(g, Color.White, 2, 66, 72, 88, 76);
+        }
+
         private static void Microphone(Graphics g)
         {
             using var body = new SolidBrush(Color.FromArgb(200, 205, 215));

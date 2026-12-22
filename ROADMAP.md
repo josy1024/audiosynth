@@ -25,7 +25,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [ ] Clear MIC states + KARAOKE with voice effects: spec ready, three packages, Muse builds, Claude reviews ([spec](docs/specs/mic-kids-karaoke.md), D68 – D75)
   - [x] Package 1: clear MIC states (D68 – D71, #126) — red = recording only, amber countdown, `+ On top` / `New` split tile in SIMPLE, one round in SIMPLE, endless in ADVANCED
   - [x] Package 2: KARAOKE (D72 – D74, #127) — live mic to the speakers with feedback guard, always off at start, MONITOR headset-only and mutually exclusive, big SIMPLE button top row right (style card narrower), checkbox next to Monitor in ADVANCED
-  - [ ] Package 3: voice effects (D75), then josy's hand test and one release for all packages
+  - [x] Package 3: voice effects (D75, #128) — Normal / Hall / Echo / Robot / Monster / Mouse picture picker in SIMPLE (top row between Play and the style card) and button in ADVANCED, effect before the loop recorder so every layer keeps its voice, Monster / Mouse delay compensated in the loop latency; then josy's hand test and one release for all packages
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
 
