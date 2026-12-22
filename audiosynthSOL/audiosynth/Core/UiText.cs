@@ -20,8 +20,10 @@ namespace audiosynth.Core
             "HIGH: the steps, your keys and loop 1 work on the Vox voice; box 1 shows VOWEL, VIBRATO, BRIGHTNESS, ATTACK, RELEASE and HARMONY. " +
             "NOTE: click = on / off, right-click = next note, wheel = ±1 semitone (SLIDE does nothing on HIGH). " +
             "DRUMS: pick KICK / SNARE / HAT / CLAP; 2 = play it, 3 = ● REC on / off, hold 3 (or ● REC) 1 s = clear that drum. HAT steps: click = closed ● → open O → off.\r\n\r\n" +
-            "Loops: 1 = loop of the selected track, bass or HIGH (REC → PLAY → DUB, hold 1 s = clear), 5 = mic loop (same), Ctrl+Z / ↶ = undo (while a loop records: its last pass), Ctrl+Y / ↷ = redo, right-click ↶ = list of steps. " +
-            "Loops start on the next bar; the bass loop belongs to Pattern A / B, the HIGH loop is one line for both.\r\n\r\n" +
+            "Loops: 1 = loop of the selected track, bass or HIGH (REC → PLAY → DUB, hold 1 s = clear), 5 = mic loop (tap = next state, hold 1 s = clear), Ctrl+Z / ↶ = undo (while a loop records: its last pass), Ctrl+Y / ↷ = redo, right-click ↶ = list of steps. " +
+            "Loops start on the next bar; the bass loop belongs to Pattern A / B, the HIGH loop is one line for both. " +
+            "Mic loop: red RECORDING means it records (also on top), amber Ready… counts down and does not record yet, green Playing does not record, grey Sing! is empty. " +
+            "While it plays, SIMPLE shows + On top (sing over it, the old take stays, stops after one round) and New (record again, replaces the old take; ↶ brings it back); in ADVANCED, 5 sings on top until you press 5 again.\r\n\r\n" +
             "Mixer: BASS = sequencer bass line, KEYS/MIDI = notes you play live, then drums, chords, VOX VOL (HIGH), mic loop, BPM and master. " +
             "Right-click MASTER = mute everything (red OFF, volume stays), right-click again = sound back. " +
             "NOISE = rain/wind/air/metal bed (button under the knob picks the type); it plays with the transport and fades out on Stop. " +

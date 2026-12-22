@@ -120,7 +120,7 @@ Facts from the code that matter here:
 
 ## Implementation Plan
 
-- [ ] **Package 1: clear MIC states** (D68 – D71): states, countdown, On top / New, one round in SIMPLE
+- [x] **Package 1: clear MIC states** (D68 – D71): states, countdown, On top / New, one round in SIMPLE (#126)
 - [ ] **Package 2: KARAOKE** (D72 – D74): live path, guard, delay, switch in both views
 - [ ] **Package 3: voice effects** (D75): effect chain before the recorder, picker, latency per effect
 - [ ] **Finish:** hand test by josy, README and guide, CHANGELOG, then the release
@@ -140,11 +140,11 @@ One issue, one branch and one PR per package, in this order. Package 1 can go to
 
 ### Tests (red on the old code)
 
-- [ ] Every `LoopState` has its own text and picture; `Recording` and `Dubbing` are red, no other state is
-- [ ] Countdown: 4 → 1 before the bar, never 0 or 5
-- [ ] `Replace` from Playing: old loop plays until the bar, new take replaces it, undo restores the old samples exactly
-- [ ] `Replace` cancelled while armed: old loop unchanged, state Playing
-- [ ] One round: DUB in SIMPLE stops after `bars` bars, also when it starts in bar 2; ADVANCED keeps running
+- [x] Every `LoopState` has its own text and picture; `Recording` and `Dubbing` are red, no other state is
+- [x] Countdown: 4 → 1 before the bar, never 0 or 5
+- [x] `Replace` from Playing: old loop plays until the bar, new take replaces it, undo restores the old samples exactly
+- [x] `Replace` cancelled while armed: old loop unchanged, state Playing
+- [x] One round: DUB in SIMPLE stops after `bars` bars, also when it starts in bar 2; ADVANCED keeps running
 - [ ] KARAOKE off + `Normal`: output bit-identical to before
 - [ ] KARAOKE on, sequencer stopped: the mic is in the output; MASTER muted: silence
 - [ ] KARAOKE on: MONITOR gets nothing; after a restart KARAOKE is off

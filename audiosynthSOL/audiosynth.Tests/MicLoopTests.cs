@@ -41,8 +41,8 @@ public class MicLoopTests
             return sum;
         }
 
-        public void Cmd(LoopCommandKind kind, int bars = 1) =>
-            Box.Enqueue(new LoopCommand { Kind = kind, Target = LoopTarget.MicLoop, MicBars = bars });
+        public void Cmd(LoopCommandKind kind, int bars = 1, bool oneRound = false) =>
+            Box.Enqueue(new LoopCommand { Kind = kind, Target = LoopTarget.MicLoop, MicBars = bars, MicOneRound = oneRound });
     }
 
     [Fact]
@@ -121,6 +121,95 @@ public class MicLoopTests
         r.Cmd(LoopCommandKind.Undo);
         r.Run(1);
         Assert.Equal(0.2f, r.Box.MicLoopA.ExportSamples()[Bar / 2], 3);
+    }
+
+    // ── D70: New replaces, + On top keeps ──────────────────────────────────
+
+    private static Rig PlayingLoop(int bars, float value)
+    {
+        var r = new Rig();
+        r.Box.Sequencer.Start();
+        r.Cmd(LoopCommandKind.Toggle, bars: bars);
+        r.Run(Bar * bars, value);
+        r.Run(1); // next bar line: REC length reached, it plays
+        Assert.Equal(LoopState.Playing, r.Box.MicLoopA.State);
+        return r;
+    }
+
+    [Fact]
+    public void New_keeps_the_old_loop_playing_until_the_bar_then_replaces_it_and_undo_is_exact()
+    {
+        var r = PlayingLoop(bars: 1, value: 0.2f);
+        var loop = r.Box.MicLoopA;
+        var old = loop.ExportSamples();
+
+        r.Cmd(LoopCommandKind.Replace, bars: 1);
+        r.Run(256, 0.4f); // armed: not recording yet, the old take is still there
+        Assert.Equal(LoopState.ArmedRec, loop.State);
+        Assert.Equal(old, loop.ExportSamples());
+
+        r.Run(Bar - 256, 0.4f); // to the bar line; the mic is not recorded while waiting
+        r.Run(Bar, 0.4f);       // the new take
+        r.Run(256);
+        Assert.Equal(LoopState.Playing, loop.State);
+        Assert.Equal(0.4f, loop.ExportSamples()[Bar / 2], 3);
+
+        r.Cmd(LoopCommandKind.Undo);
+        r.Run(1);
+        Assert.Equal(old, loop.ExportSamples()); // exact, not Clear + Toggle
+    }
+
+    [Fact]
+    public void New_cancelled_while_armed_returns_to_playing_unchanged()
+    {
+        var r = PlayingLoop(bars: 1, value: 0.2f);
+        var loop = r.Box.MicLoopA;
+        var old = loop.ExportSamples();
+
+        r.Cmd(LoopCommandKind.Replace, bars: 1);
+        r.Run(256, 0.4f);
+        Assert.Equal(LoopState.ArmedRec, loop.State);
+
+        r.Cmd(LoopCommandKind.Toggle); // cancel while waiting
+        r.Run(256, 0.4f);
+        Assert.Equal(LoopState.Playing, loop.State);
+        Assert.Equal(old, loop.ExportSamples());
+    }
+
+    // ── D71: one round in SIMPLE, endless in ADVANCED ──────────────────────
+
+    [Fact]
+    public void On_top_in_simple_stops_after_one_round_even_starting_in_bar_2()
+    {
+        var r = PlayingLoop(bars: 2, value: 0.2f);
+        var loop = r.Box.MicLoopA;
+
+        r.Cmd(LoopCommandKind.Toggle, oneRound: true); // armed during bar 1 …
+        r.Run(Bar, 0f);                                // … so the pass starts in bar 2
+        Assert.Equal(LoopState.Dubbing, loop.State);
+
+        r.Run(Bar * 2 - 256, 0.1f); // almost the whole round: bar 2, then bar 1
+        Assert.Equal(LoopState.Dubbing, loop.State);
+        r.Run(512, 0.1f);           // the round is full: it plays by itself
+        Assert.Equal(LoopState.Playing, loop.State);
+    }
+
+    [Fact]
+    public void On_top_in_advanced_keeps_running_until_stopped()
+    {
+        var r = PlayingLoop(bars: 1, value: 0.2f);
+        var loop = r.Box.MicLoopA;
+
+        r.Cmd(LoopCommandKind.Toggle, oneRound: false);
+        r.Run(Bar, 0f);
+        Assert.Equal(LoopState.Dubbing, loop.State);
+
+        r.Run(Bar * 3, 0.1f); // three rounds, still recording on top
+        Assert.Equal(LoopState.Dubbing, loop.State);
+
+        r.Cmd(LoopCommandKind.Toggle);
+        r.Run(256);
+        Assert.Equal(LoopState.Playing, loop.State);
     }
 
     [Fact]

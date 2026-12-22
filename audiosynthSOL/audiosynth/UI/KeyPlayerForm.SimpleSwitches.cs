@@ -142,24 +142,55 @@ namespace audiosynth
             RefreshSimpleSwitches();
         }
 
-        // ---------------- D62: the mic loop in SIMPLE ----------------
+        // ---------------- D62: the mic loop in SIMPLE, D68 – D71: clear states ----------------
 
         private Button? btnSimpleMic;
+        private Button? btnSimpleMicOnTop;
+        private Button? btnSimpleMicNew;
 
         private void BuildSimpleMicLoop()
         {
             var bounds = SimplePanel.MicLoopBounds;
             btnSimpleMic = new Button
             {
-                Text = "MIC", Image = SimplePictures.Mic(UiScaler.Px(48)), TextImageRelation = TextImageRelation.ImageAboveText,
+                Text = "Sing!\nclick = record",
+                Image = SimplePictures.MicState(MicPicture.Microphone, UiScaler.Px(40)),
+                TextImageRelation = TextImageRelation.ImageAboveText,
                 Location = bounds.Location, Size = bounds.Size, FlatStyle = FlatStyle.Flat,
-                ForeColor = Color.White, BackColor = Color.FromArgb(60, 60, 70), TabStop = false,
-                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                ForeColor = Color.White, BackColor = Core.LoopPanel.MicEmptyColor, TabStop = false,
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
             };
             btnSimpleMic.FlatAppearance.BorderColor = Color.White;
-            WireHoldSwitch(btnSimpleMic, micSwitch, LoopTarget.MicLoop); // the same loop as MIC in ADVANCED
+            btnSimpleMic.Paint += MicTile_Paint; // D69: progress bar + level dot while recording
+            WireHoldSwitch(btnSimpleMic, micSwitch, LoopTarget.MicLoop); // the same loop as in ADVANCED
             keyTips.SetToolTip(btnSimpleMic, SimplePanel.MicLoopTip);
             pnlSimple.Controls.Add(btnSimpleMic);
+
+            // D70: while playing, the tile splits. Green like Playing, because it is playing
+            // and not recording; + On top keeps the take, New replaces it (↶ brings it back).
+            btnSimpleMicOnTop = SimpleMicSplitButton(SimplePanel.MicOnTopText, SimplePanel.MicOnTopBounds,
+                MicPicture.MicrophonePlus, SimplePanel.MicOnTopTip, LoopCommandKind.Toggle);
+            btnSimpleMicNew = SimpleMicSplitButton(SimplePanel.MicNewText, SimplePanel.MicNewBounds,
+                MicPicture.Microphone, SimplePanel.MicNewTip, LoopCommandKind.Replace);
+        }
+
+        private Button SimpleMicSplitButton(string text, Rectangle bounds, MicPicture picture,
+            string tip, LoopCommandKind tap)
+        {
+            var b = new Button
+            {
+                Text = text,
+                Image = SimplePictures.MicState(picture, UiScaler.Px(36)),
+                TextImageRelation = TextImageRelation.ImageAboveText,
+                Location = bounds.Location, Size = bounds.Size, FlatStyle = FlatStyle.Flat,
+                ForeColor = Color.White, BackColor = Core.LoopPanel.MicPlayingColor, TabStop = false,
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold), Visible = false,
+            };
+            b.FlatAppearance.BorderColor = Color.White;
+            WireHoldSwitch(b, micSwitch, LoopTarget.MicLoop, tap); // hold 1 s = clear, like the tile
+            keyTips.SetToolTip(b, tip);
+            pnlSimple.Controls.Add(b);
+            return b;
         }
 
         // ---------------- D59: ADVANCED steps play when switched on ----------------

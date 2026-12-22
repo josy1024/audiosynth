@@ -184,13 +184,23 @@ namespace audiosynth
                     LoopTarget.HighLoop => HighLoop,
                     _ => BassLoop,
                 };
-                if (loop is MicLoop mic && command.Kind == LoopCommandKind.Toggle && mic.State == LoopState.Empty)
-                    mic.RequestedBars = command.MicBars;
+                if (loop is MicLoop mic)
+                {
+                    // The chosen length applies to the next fresh take: REC from Empty, New from Playing.
+                    if ((command.Kind == LoopCommandKind.Toggle && mic.State == LoopState.Empty)
+                        || (command.Kind == LoopCommandKind.Replace && mic.State == LoopState.Playing))
+                        mic.RequestedBars = command.MicBars;
+                    if (command.Kind == LoopCommandKind.Toggle)
+                        mic.OneRound = command.MicOneRound; // D71: SIMPLE one round, ADVANCED endless
+                }
                 switch (command.Kind)
                 {
                     case LoopCommandKind.Toggle: loop.Toggle(); break;
                     case LoopCommandKind.Clear: loop.Clear(); break;
                     case LoopCommandKind.Undo: loop.Undo(); break;
+                    case LoopCommandKind.Replace:
+                        if (loop is MicLoop replace) replace.Replace();
+                        break;
                 }
             }
 

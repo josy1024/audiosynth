@@ -33,7 +33,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 * HIGH track ([guide](docs/guides/high-track.md)): switch BASS | HIGH | DRUMS to edit the high line step by step, play it live on the keys and record a HIGH loop over the bass; VOWEL, VIBRATO, BRIGHTNESS, ATTACK, RELEASE, HARMONY and VOX VOL
 * ECHO: tempo-synced ping-pong echo on bass, HIGH and chords, one knob; METAL: a ringing FM strike on the bass (Robot, Fireworks)
 * chords/pad layer with progressions
-* note loop and mic loop (REC / PLAY / DUB, undo a pass, mic loop WAV export)
+* note loop (REC / PLAY / DUB) and mic loop with clear states: grey Sing!, amber Ready… countdown (not recording yet), red RECORDING (also on top), green Playing; in SIMPLE the tile splits into + On top (keeps the take, stops after one round) and New (replaces it, undo brings it back); mic loop WAV export
 * one save system: Save · Open · Import · Export, your sound is an own recipe JSON, never overwritten; one undo/redo for every change
 * recipes are open JSON: import from file or clipboard, download new styles on click, externally generated recipes work without code changes
 * oscilloscope + spectrum with display auto-gain: quiet fills the height, loud stops short of the edge, silence stays flat

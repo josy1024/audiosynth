@@ -52,7 +52,36 @@ namespace audiosynth
         });
 
         /// <summary>D62: a microphone for the mic loop.</summary>
-        public static Bitmap Mic(int size) => Draw(size, g =>
+        public static Bitmap Mic(int size) => Draw(size, Microphone);
+
+        /// <summary>D69: the mic state pictures. Recording carries a red dot, on top a plus,
+        /// playing a speaker, so colour is never the only sign.</summary>
+        public static Bitmap MicState(MicPicture picture, int size) => Draw(size, g =>
+        {
+            switch (picture)
+            {
+                case MicPicture.Speaker:
+                    Speaker(g, 3);
+                    break;
+                case MicPicture.MicrophoneDot:
+                    Microphone(g);
+                    Circle(g, Color.White, 78, 20, 15);
+                    Circle(g, Color.FromArgb(220, 30, 40), 78, 20, 11);
+                    break;
+                case MicPicture.MicrophonePlus:
+                    Microphone(g);
+                    Circle(g, Color.White, 78, 20, 16);
+                    Circle(g, Color.FromArgb(38, 150, 70), 78, 20, 13);
+                    Line(g, Color.White, 6, 78, 12, 78, 28);
+                    Line(g, Color.White, 6, 70, 20, 86, 20);
+                    break;
+                default:
+                    Microphone(g);
+                    break;
+            }
+        });
+
+        private static void Microphone(Graphics g)
         {
             using var body = new SolidBrush(Color.FromArgb(200, 205, 215));
             using var grille = new Pen(Color.FromArgb(110, 115, 130), 3);
@@ -62,7 +91,7 @@ namespace audiosynth
             g.DrawArc(stand, 24, 26, 52, 46, 0, 180);
             g.DrawLine(stand, 50, 72, 50, 88);
             g.DrawLine(stand, 34, 90, 66, 90);
-        });
+        }
 
         /// <summary>D60: a music note for the Music switch, two eighth notes on a beam.</summary>
         public static Bitmap Note(int size) => Draw(size, g =>

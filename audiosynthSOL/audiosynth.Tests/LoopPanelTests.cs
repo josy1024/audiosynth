@@ -82,20 +82,118 @@ public sealed class LoopPanelTests
         Assert.Equal(expected, LoopPanel.MicBarNow(position, 4000, bars));
 
     [Fact]
-    public void Mic_button_shows_slot_and_recording_bar()
+    public void Armed_states_blink_and_recording_is_red()
     {
-        Assert.Equal("● MIC A", LoopPanel.MicButtonText(LoopState.Empty, "● MIC", "A", 1, 2));
-        Assert.Equal("● REC 2/4", LoopPanel.MicButtonText(LoopState.Recording, "● REC", "B", 2, 4));
-        Assert.Equal("▶ PLAY B", LoopPanel.MicButtonText(LoopState.Playing, "▶ PLAY", "B", 1, 2));
+        // LOOP 1 keeps its old look; only the mic got its own (D68 – D69).
+        Assert.NotEqual(LoopPanel.Look(LoopState.ArmedRec, "LOOP 1", true).color, LoopPanel.Look(LoopState.ArmedRec, "LOOP 1", false).color);
+        Assert.Equal(LoopPanel.Look(LoopState.Recording, "LOOP 1", true), LoopPanel.Look(LoopState.Recording, "LOOP 1", false));
+        Assert.Equal((Color.Crimson, "● REC"), LoopPanel.Look(LoopState.Recording, "LOOP 1", false));
+        Assert.Equal("● LOOP 1", LoopPanel.Look(LoopState.Empty, "LOOP 1", false).text);
+    }
+
+    // ── D68 – D69: clear MIC states ────────────────────────────────────────
+
+    [Fact]
+    public void Every_mic_state_has_its_word_picture_and_colour()
+    {
+        var empty = LoopPanel.MicLook(LoopState.Empty, 4, 1, 2);
+        Assert.Equal(("Sing!", "click = record", MicPicture.Microphone),
+            (empty.big, empty.small, empty.picture));
+        Assert.Equal(LoopPanel.MicEmptyColor, empty.color);
+
+        foreach (var armed in new[] { LoopState.ArmedRec, LoopState.ArmedDub })
+        {
+            var look = LoopPanel.MicLook(armed, 3, 1, 2);
+            Assert.Equal(("Ready… 3", "not recording yet", MicPicture.Microphone),
+                (look.big, look.small, look.picture));
+            Assert.Equal(LoopPanel.MicArmedColor, look.color);
+        }
+
+        var recording = LoopPanel.MicLook(LoopState.Recording, 4, 2, 4);
+        Assert.Equal(("RECORDING", "2 / 4", MicPicture.MicrophoneDot),
+            (recording.big, recording.small, recording.picture));
+
+        var playing = LoopPanel.MicLook(LoopState.Playing, 4, 1, 2);
+        Assert.Equal(("Playing", "not recording", MicPicture.Speaker),
+            (playing.big, playing.small, playing.picture));
+        Assert.Equal(LoopPanel.MicPlayingColor, playing.color);
+
+        var dubbing = LoopPanel.MicLook(LoopState.Dubbing, 4, 1, 2);
+        Assert.Equal(("RECORDING", "on top", MicPicture.MicrophonePlus),
+            (dubbing.big, dubbing.small, dubbing.picture));
     }
 
     [Fact]
-    public void Armed_states_blink_and_recording_is_red()
+    public void Red_means_recording_always_and_only_and_orange_is_gone()
     {
-        Assert.NotEqual(LoopPanel.Look(LoopState.ArmedRec, "MIC", true).color, LoopPanel.Look(LoopState.ArmedRec, "MIC", false).color);
-        Assert.Equal(LoopPanel.Look(LoopState.Recording, "MIC", true), LoopPanel.Look(LoopState.Recording, "MIC", false));
-        Assert.Equal((Color.Crimson, "● REC"), LoopPanel.Look(LoopState.Recording, "LOOP 1", false));
-        Assert.Equal("● LOOP 1", LoopPanel.Look(LoopState.Empty, "LOOP 1", false).text);
+        foreach (LoopState state in Enum.GetValues<LoopState>())
+        {
+            var color = LoopPanel.MicLook(state, 2, 1, 2).color;
+            bool recording = state is LoopState.Recording or LoopState.Dubbing;
+            Assert.Equal(recording, color == LoopPanel.MicRecordingColor);
+            Assert.NotEqual(Color.DarkOrange, color);
+            Assert.NotEqual(Color.Orange, color);
+        }
+        // REC and DUB are the same solid red.
+        Assert.Equal(LoopPanel.MicLook(LoopState.Recording, 2, 1, 2).color,
+            LoopPanel.MicLook(LoopState.Dubbing, 2, 1, 2).color);
+    }
+
+    [Theory]
+    [InlineData(0, 4)] [InlineData(3, 4)] [InlineData(4, 3)] [InlineData(7, 3)]
+    [InlineData(8, 2)] [InlineData(11, 2)] [InlineData(12, 1)] [InlineData(15, 1)]
+    [InlineData(-1, 4)] // stopped
+    public void Countdown_counts_the_beats_left_until_step_1(int step, int expected) =>
+        Assert.Equal(expected, LoopPanel.MicCountdown(step));
+
+    [Fact]
+    public void Countdown_is_never_0_or_5()
+    {
+        for (int step = -2; step <= 17; step++)
+            Assert.InRange(LoopPanel.MicCountdown(step), 1, 4);
+        Assert.Equal("Ready… 4", LoopPanel.MicLook(LoopState.ArmedRec, 5, 1, 2).big);
+        Assert.Equal("Ready… 1", LoopPanel.MicLook(LoopState.ArmedDub, 0, 1, 2).big);
+    }
+
+    [Fact]
+    public void Recording_progress_and_level_dot_stay_inside_the_tile()
+    {
+        Assert.Equal(0, LoopPanel.MicProgress(0, 4000));
+        Assert.Equal(0.5, LoopPanel.MicProgress(2000, 4000));
+        Assert.Equal(1, LoopPanel.MicProgress(9999, 4000));
+        Assert.Equal(0, LoopPanel.MicProgress(100, 0));
+        Assert.Equal(0f, LoopPanel.MicLevelFraction(0f)); // dead mic: dot at the left edge
+        Assert.True(LoopPanel.MicLevelFraction(0.5f) > LoopPanel.MicLevelFraction(0.05f));
+    }
+
+    [Fact]
+    public void The_slot_lives_in_the_group_title()
+    {
+        Assert.Equal("5. MIC LOOP · A", LoopPanel.MicGroupTitle("A"));
+        Assert.Equal("5. MIC LOOP · B", LoopPanel.MicGroupTitle("B"));
+    }
+
+    [Fact]
+    public void A_cancelled_press_neither_clears_nor_toggles()
+    {
+        var sw = new HoldSwitch();
+        sw.Down();
+        sw.Cancel(); // the tile hid under the finger (D70 split)
+        Assert.False(sw.IsDown);
+        Assert.False(sw.HoldElapsed());
+        Assert.False(sw.Up());
+        Assert.True(sw.Down()); // the next press counts again
+        Assert.True(sw.Up());
+    }
+
+    [Fact]
+    public void Holding_clears_once_even_when_buttons_share_the_switch()
+    {
+        var sw = new HoldSwitch();
+        sw.Down();
+        Assert.True(sw.HoldElapsed());
+        Assert.False(sw.HoldElapsed()); // a second clear would snapshot the empty loop
+        Assert.False(sw.Up());
     }
 
     [Fact]

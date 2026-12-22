@@ -5,6 +5,10 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Changed
+- **Clear MIC states (D68 – D71, #126):** red means recording, always and only — also when singing on top, which was orange before. Waiting for the bar is amber `Ready… 4` down to `Ready… 1` (not recording yet), playing is green `Playing`, empty is grey `Sing!`. Every state has its own word and picture (microphone, microphone with red dot, speaker, microphone with plus), and while recording a bar fills along the tile's lower edge with a level dot from the mic, so a dead microphone shows at once. The slot moved into the ADVANCED group title (`5. MIC LOOP · A`); key `5` still taps through the states and holding it 1 s still clears.
+- **`+ On top` and `New` in SIMPLE (D70, D71):** while the mic loop plays, the tile splits. `+ On top` sings over the loop and the old take stays; in SIMPLE it stops by itself after one round and plays, in ADVANCED it runs until you press `5` again. `New` records again and replaces the old take — the old loop plays until the bar, then recording starts, and ↶ brings the old take back. Nobody has to know the 1 s hold any more.
+
 ## [v0.6.2] — Fits 150 % screens
 
 ### Fixed

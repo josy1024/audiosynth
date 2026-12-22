@@ -25,4 +25,15 @@ public class KeysHelpTests
     [Fact]
     public void HelpNoLongerSaysTheOnlyTracksAreBassAndDrums() =>
         Assert.DoesNotContain("pick the track BASS or DRUMS", UiText.KeysHelp);
+
+    [Fact]
+    public void HelpExplainsTheClearMicStates()
+    {
+        // D68 – D71: red records, amber waits, + On top keeps, New replaces.
+        Assert.Contains("red RECORDING", UiText.KeysHelp);
+        Assert.Contains("amber Ready", UiText.KeysHelp);
+        Assert.Contains("+ On top", UiText.KeysHelp);
+        Assert.Contains("New (record again, replaces", UiText.KeysHelp);
+        Assert.Contains("one round", UiText.KeysHelp);
+    }
 }
