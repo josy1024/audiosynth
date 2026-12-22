@@ -1,6 +1,6 @@
 # Spec: Clear MIC states + KARAOKE
 
-- **Status:** `grilling` *(D68 – D75 are proposals until josy says yes; nobody starts coding before this line says `ready`)*
+- **Status:** `ready` *(josy said yes to D68 – D75 on 2026-12-22)*
 - **Builds on:** [loop-pedal.md](loop-pedal.md) phase 2 (D20 – D24), [ui-cleanup.md](ui-cleanup.md) D62, [app-settings.md](app-settings.md) decision 15
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** next minor version, one release for all packages (see "Workflow")
@@ -40,7 +40,7 @@ Facts from the code that matter here:
 - Echo cancellation. The feedback guard limits howling, it does not remove the speaker sound from the mic.
 - Changing the note loop (`LOOP 1`) or its REC / DUB rules.
 
-## Decisions (proposed, josy decides)
+## Decisions (josy, 2026-12-22)
 
 ### Package 1: clear MIC states
 
