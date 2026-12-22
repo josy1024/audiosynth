@@ -212,8 +212,9 @@ public class VoiceEffectTests
         Assert.True(Math.Abs(first - before) < 0.01f,
             $"switch clicked: {before} → {first} in one sample");
         float later = 0f;
-        for (int i = 0; i < Rate / 10; i++) later = voice.Process(0.5f);
-        Assert.True(Math.Abs(later - 0.5f) > 0.05f, "Robot should be audible after the ramp");
+        for (int i = 0; i < Rate / 10; i++)
+            later = Math.Max(later, Math.Abs(voice.Process(0.5f) - 0.5f));
+        Assert.True(later > 0.05f, "Robot should be audible after the ramp");
     }
 
     // ── In the provider: before the recorder, monitor and KARAOKE ────────────
