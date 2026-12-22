@@ -22,6 +22,7 @@
 
 ## Now (Needs Fix / In Progress)
 Bugs and active work for the next release (log completed changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)):
+- [ ] Clear MIC states + KARAOKE with voice effects: spec in grilling, waits for josy ([spec](docs/specs/mic-kids-karaoke.md), D68 – D75)
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
 
