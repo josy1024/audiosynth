@@ -188,8 +188,9 @@ public class KaraokeTests
     {
         var guard = new FeedbackGuard(Rate);
         foreach (var s in Sine(Rate, 0.8f, 880f)) guard.Process(s); // 1 s loud, no break
-        Assert.True(guard.DuckCount >= 1);
-        Assert.True(guard.Gain < 0.3f, $"12 dB down is about 0.25, got {guard.Gain}");
+        // 400 ms loud per duck, so 1 s ducks twice: -24 dB, gain about 0.063.
+        Assert.Equal(2, guard.DuckCount);
+        Assert.True(guard.Gain < 0.3f, $"two 12 dB ducks are about 0.063, got {guard.Gain}");
 
         for (int i = 0; i < Rate * 4; i++) guard.Process(0f); // quiet: slow recovery
         Assert.True(guard.Gain > 0.9f, $"guard should recover, got {guard.Gain}");

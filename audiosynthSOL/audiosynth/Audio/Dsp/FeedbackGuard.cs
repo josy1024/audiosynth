@@ -23,7 +23,10 @@ namespace audiosynth.Core
         /// <summary>Deepest the guard turns the live mic down (about -30 dB).</summary>
         public const float FloorGain = 0.03f;
         public const int QuietBeforeRecoverMs = 300;
-        public const double RecoverTauSeconds = 1.5;
+        /// <summary>Recovery time constant: still slow against the 50 ms duck, but
+        /// even after two ducks (-24 dB, gain about 0.063) the level is back
+        /// above 0.9 within about 3.5 s of quiet.</summary>
+        public const double RecoverTauSeconds = 1.2;
 
         private static readonly float DuckFactor = MathF.Pow(10f, DuckDb / 20f);
 
