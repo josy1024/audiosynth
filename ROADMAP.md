@@ -22,7 +22,7 @@
 
 ## Now (Needs Fix / In Progress)
 Bugs and active work for the next release (log completed changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)):
-- [ ] Hand-test v0.7.0 with a real microphone: MIC states, KARAOKE on laptop speakers, all six voices ([spec](docs/specs/mic-kids-karaoke.md), "By hand")
+- [ ] Hand-test v0.7.1 with a real microphone: MIC states, KARAOKE on laptop speakers, all six voices and their levels 1 to 5, the milder Monster ([spec](docs/specs/mic-kids-karaoke.md), "By hand")
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
 
@@ -171,6 +171,10 @@ Spec: [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md) D44–D60
 - [x] KARAOKE: live mic to the speakers with a feedback guard (D72 – D74, #127)
 - [x] Voice effects: Hall, Echo, Robot, Monster, Mouse, recorded per layer (D75, #128)
 
+### v0.7.1 — Voice levels (released 2026-12-23)
+- [x] Effect strength 1 to 5, milder Monster, SIMPLE sliders in two rows (D76 – D78, #133)
+- [x] Right-click menus for Voice and drum kit, `+ On top` / `New` in ADVANCED, knob titles above the ring (D79 – D81, #133)
+
 ### v0.8.0 — Drums+ & Export
 *Was planned as v0.6.0, then v0.7.0; those became the SIMPLE and the Sing along release.*
 - [ ] All drum lanes visible at once (4 × 16 grid: KICK / SNARE / HAT / CLAP)
@@ -205,6 +209,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
+- [x] Voice levels: effect strength 1 to 5, milder Monster, right-click menus, split mic tile in ADVANCED (v0.7.1, 2026-12-23)
 - [x] Sing along: clear MIC states, `+ On top` / `New`, KARAOKE, six voices (v0.7.0, 2026-12-23)
 - [x] Fits 150 % screens: the whole window scales to fit, long labels keep their size (v0.6.2, 2026-12-21)
 - [x] Kids always hear something: mic loop in SIMPLE, switches and SIMPLE bring the sound back, quieter rain, NATURAL 10 %, a newer app beats an older download (v0.6.1, 2026-12-20)

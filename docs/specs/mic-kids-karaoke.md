@@ -1,6 +1,6 @@
 # Spec: Clear MIC states + KARAOKE
 
-- **Status:** `shipped` *(v0.7.0; manual checks still open, see Verification)*
+- **Status:** `shipped` *(v0.7.0, package 4 in v0.7.1; manual checks still open, see Verification)*
 - **Builds on:** [loop-pedal.md](loop-pedal.md) phase 2 (D20 – D24), [ui-cleanup.md](ui-cleanup.md) D62, [app-settings.md](app-settings.md) decision 15
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** v0.7.0, one release for all packages (see "Workflow")

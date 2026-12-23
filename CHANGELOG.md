@@ -5,6 +5,8 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+## [v0.7.1] — Voice levels
+
 ### Added
 
 - **Effect strength 1 to 5 (D77, #133):** the new Effect slider in SIMPLE sets how strong the voice effect is, 5 = full is the start value. In ADVANCED it sits in the right-click menu of the Voice button.
