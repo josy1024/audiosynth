@@ -146,6 +146,7 @@ namespace audiosynth.Core
                     rootMidi = p.RootMidi ?? 36,
                     scale = p.Scale ?? "minor",
                     swingPercent = state.Get("transport.swing"),
+                    swingGrid = state.Get(DefaultParameters.SwingGrid) >= 0.5 ? "8th" : "16th",
                 },
                 ["lanes"] = WithoutNulls(new Dictionary<string, object?>
                 {

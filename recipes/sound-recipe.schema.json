@@ -451,6 +451,16 @@
                 "octaveUnison"
               ]
             },
+            "sound": {
+              "description": "Chord sound (D87): the held pad or the struck E-Piano.",
+              "enum": ["pad", "epiano"],
+              "type": "string"
+            },
+            "rhythm": {
+              "description": "When the chord plays in the bar (D88); held = once per bar.",
+              "enum": ["held", "charleston", "offbeats", "quarters"],
+              "type": "string"
+            },
             "volumeDb": {
               "maximum": 6,
               "minimum": -60,
@@ -589,6 +599,11 @@
             "phrygian",
             "chromatic"
           ]
+        },
+        "swingGrid": {
+          "description": "What swing moves (D89): every second 16th, or every second 8th (jazz).",
+          "enum": ["16th", "8th"],
+          "type": "string"
         },
         "swingPercent": {
           "maximum": 75,

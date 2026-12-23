@@ -83,6 +83,18 @@ namespace audiosynth.Core
         /// <summary>75 seconds = "1:15".</summary>
         public static string Clock(double seconds) => $"{(int)seconds / 60}:{(int)seconds % 60:00}";
 
+        // ── Chord sound, chord rhythm, jazz swing (D87 – D89, #139) ──
+        public const string ChordSoundTip = "Chord sound: click = Pad or E-Piano, right-click = pick the sound and the rhythm (Held, Charleston, Offbeats, Quarters).";
+        public const string SwingGridTip = "What SWING moves: 1/16 = every second 16th (shuffle), 1/8 = every second 8th (jazz, 67 % = ding, ding-ga-ding).";
+        public static string ChordSoundName(int sound) => sound == 1 ? "E-Piano" : "Pad";
+        public static string ChordRhythmName(int rhythm) => rhythm switch
+        {
+            1 => "Charleston (long, short)",
+            2 => "Offbeats",
+            3 => "Quarters",
+            _ => "Held (whole bar)",
+        };
+
         // ── Drum kit ──
         public const string PickKitHint = "Right-click = pick one.";
         public const string NextKitHint = "Click = next kit, right-click = pick one.";

@@ -68,7 +68,7 @@ namespace audiosynth
                 "Drive: saturation before the filter. Changes the colour more than the level. Right-click = off.",
                 new Point(4, 100), canBypass: true);
             knobSwing = MakeKnob(grpAcid, "SWING", 50f, 75f, 50f, "{0:F0}%", Color.MediumOrchid,
-                "Swing: delays every second 16th (50 = straight, 66 = shuffle). Bass, drums and chords follow. Right-click = straight.",
+                "Swing: delays every second 16th, or every second 8th with the button below (50 = straight, 66 = shuffle). Bass, drums and chords follow. Right-click = straight.",
                 new Point(88, 100), canBypass: true);
             knobBpm = MakeKnob(grpAcid, "BPM", (float)StepSequencer.MinBpm, (float)StepSequencer.MaxBpm, 125f, "{0:F0}", Color.LimeGreen,
                 "Tempo 60–200 BPM. Wheel or drag up/down, Shift/Ctrl = fine, double-click = 125.",

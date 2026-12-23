@@ -146,6 +146,10 @@ namespace audiosynth
         public float NoiseVolumeDb { get; set; } = -26f;
         public bool ChordsEnabled { get; set; } = false;
         public int ChordProgression { get; set; } = 0;
+        /// <summary>Pad or E-Piano (D87), chord rhythm (D88), swing on 16ths or 8ths (D89); 0 = the sound from before them.</summary>
+        public int ChordSound { get; set; } = 0;
+        public int ChordRhythm { get; set; } = 0;
+        public int SwingGrid { get; set; } = 0;
         public int ChordVolume { get; set; } = 45;
         public float MasterVol { get; set; } = 100f;
     }

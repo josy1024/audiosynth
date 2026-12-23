@@ -4,7 +4,7 @@ using Xunit;
 
 namespace audiosynth.Tests;
 
-/// <summary>D56: jazz step 1, Katzen-Jazzclub (kids) and Nachtcafe (beginner), from existing parts.</summary>
+/// <summary>Katzen-Jazzclub (kids) and Nachtcafe (beginner): D56, with E-Piano and jazz swing since D87 – D89.</summary>
 public sealed class JazzStylesTests
 {
     private static string StyleFile(string id)
@@ -35,11 +35,13 @@ public sealed class JazzStylesTests
     {
         var r = Load(id);
         Assert.StartsWith("x...x...x...x", Bass(r));                    // a note on every beat: walking bass
-        Assert.Equal("x...x..xx...x..x", Lane(r.Lanes!.Drums!.Hat));    // ride: ding, ding-ga-ding
+        Assert.Equal("x...x.x.x...x.x.", Lane(r.Lanes!.Drums!.Hat));    // ride: ding, ding-ga-ding, "ga" on the swung 8th
         Assert.Equal("deepSeventhPad", r.Lanes.Chords!.Mode);
         Assert.True(r.Lanes.Chords.Enabled);
         Assert.Equal(2, RecipeApplier.ChordProgression(r.Lanes.Chords.Mode));
-        Assert.InRange(r.Music!.SwingPercent!.Value, 60, 66);             // D56: light shuffle on the normal grid
+        Assert.InRange(r.Music!.SwingPercent!.Value, 64, 68);             // D89: near the triplet
+        Assert.Equal("8th", r.Music.SwingGrid);
+        Assert.Equal(("epiano", "charleston"), (r.Lanes.Chords.Sound, r.Lanes.Chords.Rhythm));
         Assert.False(RecipeResolver.Resolve(r).Blocked);
     }
 

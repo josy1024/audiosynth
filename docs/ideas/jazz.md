@@ -55,10 +55,11 @@ FM, which the engine already has since METAL, and it is the more typical jazz so
 ## Open Questions (to grill)
 - [x] Step 1 now, even though it sounds synthy (josy 2026-12-20: built as D56, normal 16th grid
       with a light shuffle).
-- [ ] Real 8th-note swing: SWING today delays every second 16th; jazz needs long-short 8ths
-      (triplet feel). An engine option, e.g. a swing mode "8ths".
+- [x] Real 8th-note swing: button 1/16 | 1/8 under SWING (D89, josy 2026-12-23).
+      1/8 gives the long-short 8ths (triplet feel) that jazz needs.
 - [ ] E-Piano only for Chords, or also as a HIGH sound later?
-- [ ] Comping: free steps in the recipe, or a few named patterns (simpler for SIMPLE)?
+- [x] Comping: named patterns first (D88, josy 2026-12-23); free chord steps later.
+- [ ] II-V-I with a bass that follows the chords (D90).
 - [ ] In SIMPLE: does the Chords track get its own picture tab (piano) so kids can switch
       chords on and off?
 - [x] Jazz kit: a new kit `jazz` with ride and brush (D83, josy 2026-12-23).

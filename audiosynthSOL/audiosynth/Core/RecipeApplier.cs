@@ -66,6 +66,14 @@ namespace audiosynth.Core
             "octaveUnison" => 3,
             _ => null,
         };
+        /// <summary>Recipe names to registry values (D87 – D89); null = unknown.</summary>
+        public static int? ChordSoundOf(string? name) => name switch { "pad" => 0, "epiano" => 1, _ => null };
+        public static int? ChordRhythmOf(string? name) => name switch
+        {
+            "held" => 0, "charleston" => 1, "offbeats" => 2, "quarters" => 3, _ => null,
+        };
+        public static int? SwingGrid(string? name) => name switch { "16th" => 0, "8th" => 1, _ => null };
+
         public RecipeApplyPlan? PreviewPlan => previewPlan;
 
         public RecipeApplyPlan Plan(ResolvedRecipe resolved)
@@ -84,6 +92,13 @@ namespace audiosynth.Core
 
             if (r.Music?.Bpm is { } bpm) Set("transport.bpm", bpm, 60, 200, "BPM");
             if (r.Music?.SwingPercent is { } swing) Set("transport.swing", swing, 50, 75, "Swing %");
+            // D87 – D89: a style that says nothing gets the defaults, so jazz does not stay on in the next style.
+            if (r.Music?.SwingPercent != null) changes[DefaultParameters.SwingGrid] = SwingGrid(r.Music.SwingGrid) ?? 0;
+            if (r.Lanes != null)
+            {
+                changes[DefaultParameters.ChordsSound] = ChordSoundOf(r.Lanes.Chords?.Sound) ?? 0;
+                changes[DefaultParameters.ChordsRhythm] = ChordRhythmOf(r.Lanes.Chords?.Rhythm) ?? 0;
+            }
 
             var bass = r.Voices?.Bass;
             if (bass?.CutoffHz is { } cutoff) Set("bass.filter.cutoff", cutoff, 40, 5000, "Cutoff Hz");
