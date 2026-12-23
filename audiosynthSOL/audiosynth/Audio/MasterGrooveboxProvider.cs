@@ -345,17 +345,18 @@ namespace audiosynth
             {
                 liveHighNotes.RemoveAll(n => n.id == id);
                 liveHighNotes.Add((id, command.Frequency));
-                High.LiveNoteOn(command.Frequency);
+                High.LiveKeyOn(id, command.Frequency);
                 HighLoop.NoteOn(id, command.Frequency, sampleClock);
                 return;
             }
+            High.LiveKeyOff(id);
             int index = liveHighNotes.FindIndex(n => n.id == id);
             if (index >= 0)
             {
                 bool wasSounding = index == liveHighNotes.Count - 1;
                 liveHighNotes.RemoveAt(index);
                 if (liveHighNotes.Count == 0) High.LiveNoteOff();
-                else if (wasSounding) High.LiveNoteOn(liveHighNotes[^1].freq); // back to the key still held
+                else if (wasSounding && !High.IsPolyphonic) High.LiveNoteOn(liveHighNotes[^1].freq); // back to the key still held
             }
             HighLoop.NoteOff(id, sampleClock, (long)(command.ReleaseDelayMs * 0.001 * sampleRate));
         }

@@ -85,6 +85,13 @@ The first release is deliberately small: the loop-pedal feel on the bass, nothin
   `Triad (1-3-5)`; major or minor third follows the style's key.
 - **D39 — HIGH loop like the bass loop** *(josy, 2026-12-20)*: with HIGH selected, the same record
   keys record one HIGH loop over the bass, saved with the sound. Slots A/B come later (v0.5.1 slot model).
+- **D91 — E-Piano on HIGH** *(josy, 2026-12-23, #141)*: the HIGH track gets a second sound, picked with
+  `Vox | E-Piano` under the knobs in box 1. The live keys, the HIGH steps and the HIGH loop play it.
+  Unlike Vox it is polyphonic: every held key sounds, so you can play chords; the HIGH line keeps
+  playing under your keys. `VIBRATO` = tremolo, `BRIGHTNESS` = bite, `RELEASE` = ringing after you let
+  go; `VOWEL` and `ATTACK` do nothing there and are hidden. Saved with the sound, also without a HIGH
+  line. Recipe: `voices.high.waveform` = `epiano`; a style that does not name it sets Vox. A HIGH step
+  holds one note (plus `HARMONY`), so the loop records one note per step.
 - **D27 — Chords pad stays** *(josy, 2026-12-19, answers Q4)*: CHORDS stays a separate layer next to the HIGH Vox; decide again after hearing both.
 
 ### Mic loop (phase 2)

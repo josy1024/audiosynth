@@ -10,7 +10,7 @@ namespace audiosynth.Core
         public int?[]? Notes { get; set; }
         public float[]? Gates { get; set; }
         public float[]? Velocities { get; set; }
-        /// <summary>"vox", "sine" or "triangle".</summary>
+        /// <summary>"vox", "sine", "triangle" or "epiano" (D91).</summary>
         public string Tone { get; set; } = "vox";
         public float Vowel { get; set; } = 0.2f;
         public float Vibrato { get; set; } = 0.25f;
@@ -35,11 +35,12 @@ namespace audiosynth.Core
             _ => VoxHarmony.Unison,
         };
 
-        /// <summary>vox / fm / saw / square → the choir; sine and triangle stay plain ("pling").</summary>
+        /// <summary>vox / fm / saw / square → the choir; sine and triangle stay plain ("pling"), "epiano" is the E-Piano.</summary>
         public static VoxTone ParseTone(string? waveform) => waveform?.ToLowerInvariant() switch
         {
             "sine" => VoxTone.Sine,
             "triangle" => VoxTone.Triangle,
+            "epiano" => VoxTone.EPiano,
             _ => VoxTone.Vox,
         };
 
@@ -82,10 +83,14 @@ namespace audiosynth.Core
                 ReleaseMs: (float)Math.Clamp(voice.Amp?.ReleaseMs ?? d.ReleaseMs, 5, 5000));
         }
 
-        /// <summary>For saving; null when there is no HIGH line.</summary>
+        /// <summary>For saving; null when there is no HIGH line. The E-Piano is kept without one too: you play it live (D91).</summary>
         public static HighVoxPreset? ToPreset(HighStep[]? line, VoxSettings settings)
         {
-            if (line == null || !line.Any(s => s.Active)) return null;
+            if (line == null || !line.Any(s => s.Active))
+            {
+                if (settings.Tone != VoxTone.EPiano) return null;
+                line = new HighStep[VoxVoice.StepCount];
+            }
             return new HighVoxPreset
             {
                 Notes = line.Select(s => s.Active ? s.NoteOffset : (int?)null).ToArray(),

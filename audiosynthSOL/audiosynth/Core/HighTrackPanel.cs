@@ -64,6 +64,12 @@ namespace audiosynth.Core
 
         public static string HarmonyName(VoxHarmony harmony) => HarmonyNames[(int)harmony];
 
+        /// <summary>D91: which knobs do something for this sound. An E-Piano note has no vowel and starts by itself.</summary>
+        public static bool UsesVowelAndAttack(VoxTone tone) => tone != VoxTone.EPiano;
+
+        /// <summary>Title of box 1 on the HIGH track.</summary>
+        public static string BoxTitle(VoxTone tone) => tone == VoxTone.EPiano ? "1. HIGH E-Piano" : "1. HIGH Vox";
+
         /// <summary>Vox settings from the knobs (VOWEL, VIBRATO, BRIGHTNESS in %, ATTACK, RELEASE in ms); harmony stays.</summary>
         public static VoxSettings FromKnobs(VoxSettings current, float vowelPercent, float vibratoPercent,
             float brightnessPercent, float attackMs, float releaseMs) => current with

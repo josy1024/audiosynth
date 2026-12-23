@@ -6,8 +6,8 @@ namespace audiosynth
     /// <summary>Extra voices a HIGH note sings (loop-pedal spec Q3 proposal, the recipe enum).</summary>
     public enum VoxHarmony { Unison, Third, Fifth, Triad }
 
-    /// <summary>The HIGH voice's tone: the formant "Vox" choir, or a plain sine / triangle ("pling").</summary>
-    public enum VoxTone { Vox, Sine, Triangle }
+    /// <summary>The HIGH voice's tone: the formant "Vox" choir, a plain sine / triangle ("pling"), or the E-Piano (D91).</summary>
+    public enum VoxTone { Vox, Sine, Triangle, EPiano }
 
     /// <summary>One step of the HIGH line: semitones from the root (like BASS, D12), gate 0-1 of the step, velocity 0-1.</summary>
     public readonly record struct HighStep(bool Active, int NoteOffset, float Gate, float Velocity);
@@ -70,6 +70,13 @@ namespace audiosynth
         private float vibratoRatio = 1f;
         private uint noiseSeed = 22222;
 
+        // E-Piano (D91): several keys at once; the line has its own notes, so it plays on under your keys.
+        private const long LineOwner = long.MinValue, PreviewOwner = long.MinValue + 1;
+        private const float PianoGain = 0.28f; // about as loud as Vox
+        private readonly EPianoKeys piano;
+        private long pianoGate;
+        private float tremolo = 1f, tremoloTarget = 1f;
+
         /// <summary>Output level 0-1 (VOX VOL in the mixer, D26).</summary>
         public float Volume { get; set; } = 0.5f;
 
@@ -83,6 +90,7 @@ namespace audiosynth
                 plain[i] = new PolyBlepOscillator(this.sampleRate) { Waveform = WaveType.Sine, UsePolyBlep = true };
                 envs[i] = new ADSR(this.sampleRate, 0.12f, 0.6f, 0.6f, 0.3f, startActive: false);
             }
+            piano = new EPianoKeys(this.sampleRate);
             ensemble = new StereoChorus(this.sampleRate) { IsEnabled = true, WetMix = 0.35f };
         }
 
@@ -140,6 +148,12 @@ namespace audiosynth
             if (!s.Active) return;
 
             var set = Settings;
+            if (set.Tone == VoxTone.EPiano)
+            {
+                PianoStrike(LineOwner, rootHz * Math.Pow(2.0, (s.NoteOffset + transposition) / 12.0), s.Velocity, set);
+                pianoGate = Math.Max(1, (long)(Math.Clamp(s.Gate, 0.05f, 1f) * stepSamples));
+                return;
+            }
             ApplyEnvelope(set);
             var intervals = Intervals(set.Harmony, set.MajorThird);
             float level = Math.Clamp(s.Velocity, 0f, 1f) / MathF.Sqrt(intervals.Length);
@@ -163,6 +177,7 @@ namespace audiosynth
         public void LiveNoteOn(double hz, float velocityLevel = 0.9f)
         {
             var set = Settings;
+            if (set.Tone == VoxTone.EPiano) { PianoStrike(PreviewOwner, hz, velocityLevel, set); return; }
             ApplyEnvelope(set);
             var intervals = Intervals(set.Harmony, set.MajorThird);
             float level = Math.Clamp(velocityLevel, 0f, 1f) / MathF.Sqrt(intervals.Length);
@@ -180,9 +195,37 @@ namespace audiosynth
             gateRemaining = 0; // no gate: the key decides
         }
 
+        /// <summary>True when each key has its own note (E-Piano); the sung voice has one for all keys.</summary>
+        public bool IsPolyphonic => Settings.Tone == VoxTone.EPiano;
+
+        /// <summary>Audio thread: key <paramref name="id"/> goes down.</summary>
+        public void LiveKeyOn(int id, double hz)
+        {
+            var set = Settings;
+            if (set.Tone == VoxTone.EPiano) PianoStrike(id, hz, 0.9f, set);
+            else LiveNoteOn(hz);
+        }
+
+        /// <summary>Audio thread: key <paramref name="id"/> goes up. Ends its E-Piano notes, also after a switch to Vox.</summary>
+        public void LiveKeyOff(int id) => piano.Release(id, DampSeconds(Settings));
+
+        private void PianoStrike(long owner, double hz, float velocityLevel, VoxSettings set)
+        {
+            piano.Release(owner, EPianoNote.DefaultDampSeconds); // the same key again: the old strike makes room
+            var intervals = Intervals(set.Harmony, set.MajorThird);
+            double level = Math.Clamp(velocityLevel, 0f, 1f) / Math.Sqrt(intervals.Length);
+            // 40 %, where the knob starts, is the sound of the chords.
+            double brightness = 0.2 + 2.0 * Math.Clamp(set.Brightness, 0f, 1f);
+            foreach (int i in intervals) piano.Strike(owner, hz * Math.Pow(2.0, i / 12.0), level, brightness);
+        }
+
+        /// <summary>RELEASE is the time until it is nearly silent, about four time constants.</summary>
+        private static double DampSeconds(VoxSettings set) => Math.Max(5f, set.ReleaseMs) / 4000.0;
+
         /// <summary>All live keys are up.</summary>
         public void LiveNoteOff()
         {
+            piano.Release(PreviewOwner, DampSeconds(Settings));
             foreach (var e in envs) e.Release();
         }
 
@@ -190,6 +233,8 @@ namespace audiosynth
         public void ReleaseAll()
         {
             gateRemaining = 0;
+            pianoGate = 0;
+            piano.ReleaseAll(DampSeconds(Settings));
             foreach (var e in envs) e.Release();
         }
 
@@ -209,12 +254,15 @@ namespace audiosynth
         /// <summary>One stereo sample (audio thread).</summary>
         public void Process(out float left, out float right)
         {
+            if (pianoGate > 0 && --pianoGate == 0) piano.Release(LineOwner, DampSeconds(Settings));
+            float struck = piano.IsActive ? NextPianoSample() : 0f;
+
             bool any = false;
             for (int i = 0; i < MaxNotes; i++)
                 if (envs[i].State != ADSR.EnvelopeState.Idle) { any = true; break; }
             if (!any)
             {
-                ensemble.Process(0f, out left, out right); // lets the chorus tail fade
+                ensemble.Process(struck * Volume, out left, out right); // lets the chorus tail fade
                 return;
             }
 
@@ -266,7 +314,21 @@ namespace audiosynth
             }
             else output = sum * 0.5f; // plain tones have all their energy in one partial
 
-            ensemble.Process(output * Volume, out left, out right);
+            ensemble.Process((output + struck) * Volume, out left, out right);
+        }
+
+        /// <summary>E-Piano with its tremolo: VIBRATO makes the loudness swing, like the knob on a real one.</summary>
+        private float NextPianoSample()
+        {
+            if (controlCounter-- <= 0)
+            {
+                controlCounter = 32;
+                vibratoPhase += 2 * Math.PI * 5.0 * 32 / sampleRate;
+                if (vibratoPhase > 2 * Math.PI) vibratoPhase -= 2 * Math.PI;
+                tremoloTarget = 1f - Math.Clamp(Settings.Vibrato, 0f, 1f) * 0.6f * (0.5f + 0.5f * (float)Math.Sin(vibratoPhase));
+            }
+            tremolo += (tremoloTarget - tremolo) * 0.01f; // smooth, no steps
+            return piano.GetNextSample() * PianoGain * tremolo;
         }
 
         private float Formant(int k, float input, float hz)
