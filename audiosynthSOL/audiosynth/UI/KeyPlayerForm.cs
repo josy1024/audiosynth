@@ -354,6 +354,7 @@ namespace audiosynth
 
         private void KeyPlayerForm_FormClosing(object sender, FormClosingEventArgs e)
         {
+            if (!MayCloseWithSong(e.CloseReason)) { e.Cancel = true; return; }
             StopAutosave();
             StopUndo();
             SaveSession(SessionState.DefaultPath, quiet: true);

@@ -149,6 +149,10 @@ namespace audiosynth
         /// <summary>Mono mic samples for the headset monitor output; null = no monitor output.</summary>
         public FloatRingBuffer? MonitorRing { get => monitorRing; set => monitorRing = value; }
         private float[] monitorBlock = new float[1024];
+
+        private volatile SongRecorder? songRecorder;
+        /// <summary>Records the finished mix (D85); null = not recording.</summary>
+        public SongRecorder? SongRecorder { get => songRecorder; set => songRecorder = value; }
         /// <summary>FOLLOW SLOT: a mic loop only plays while its pattern plays.</summary>
         public bool MicFollowSlot { get; set; } = true;
 
@@ -226,6 +230,7 @@ namespace audiosynth
             VoiceEffect = previous.VoiceEffect; // the picked voice survives an engine rebuild
             VoiceLevel = previous.VoiceLevel;
             if (previous.sampleRate != sampleRate) return; // other rate: the loops would play at the wrong speed
+            SongRecorder = previous.SongRecorder; // a running song recording goes on
             MicLoopA = previous.MicLoopA;
             MicLoopB = previous.MicLoopB;
             MicLoopA.BindTempo(() => Sequencer.StepSampleLength);
@@ -497,6 +502,7 @@ namespace audiosynth
             }
 
             monitor?.Write(monitorBlock.AsSpan(0, frames));
+            songRecorder?.Capture(buffer.AsSpan(offset, frames * 2)); // D85: exactly what is heard
             return count;
         }
     }

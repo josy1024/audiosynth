@@ -219,7 +219,7 @@ namespace audiosynth
 
             btnMicExport = new Button
             {
-                Text = "Export WAV…",
+                Text = Core.UiText.ExportVoice,
                 Location = new Point(8, 258),
                 Size = new Size(154, 26),
                 FlatStyle = FlatStyle.Flat,
