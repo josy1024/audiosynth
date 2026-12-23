@@ -28,6 +28,9 @@ namespace audiosynth
         public int MicBars { get; init; } = 1;
         /// <summary>D71: + On top from SIMPLE stops after one round; ADVANCED DUB runs on.</summary>
         public bool MicOneRound { get; init; }
+        /// <summary>Undo only: the tap, New or clear this ↶ step belongs to. The mic loop then takes back
+        /// exactly that one: still waiting = cancel, never started = nothing. null = the last pass.</summary>
+        public LoopCommand? UndoOf { get; init; }
     }
 
     /// <summary>
@@ -80,7 +83,7 @@ namespace audiosynth
         }
 
         /// <summary>Hold the switch 1 s: lane emptied, next tap = REC. Undo brings the content back.</summary>
-        public void Clear()
+        public virtual void Clear()
         {
             SaveUndo();
             ClearContent();
@@ -88,7 +91,7 @@ namespace audiosynth
         }
 
         /// <summary>Restore the lane to how it was before the last pass started (one level).</summary>
-        public void Undo()
+        public virtual void Undo()
         {
             if (!RestoreSnapshot()) return;
             State = HasContent ? LoopState.Playing : LoopState.Empty;

@@ -202,10 +202,13 @@ public sealed class LoopPanelTests
         foreach (LoopState state in Enum.GetValues<LoopState>())
         {
             Assert.False(string.IsNullOrEmpty(LoopPanel.BassLoopMessage(state)), state.ToString());
-            Assert.Contains(" A", LoopPanel.MicLoopMessage(state, "A", 2));
+            Assert.Contains(" A", LoopPanel.MicLoopMessage(state, "A", 2, simple: true));
         }
-        Assert.Contains("1 bar it", LoopPanel.MicLoopMessage(LoopState.Recording, "A", 1));
-        Assert.Contains("2 bars", LoopPanel.MicLoopMessage(LoopState.Recording, "A", 2));
+        Assert.Contains("1 bar it", LoopPanel.MicLoopMessage(LoopState.Recording, "A", 1, simple: true));
+        Assert.Contains("2 bars", LoopPanel.MicLoopMessage(LoopState.Recording, "A", 2, simple: true));
+        // The two buttons exist only in SIMPLE, so ADVANCED does not talk about them.
+        Assert.Contains("+ On top", LoopPanel.MicLoopMessage(LoopState.Playing, "A", 2, simple: true));
+        Assert.DoesNotContain("+ On top", LoopPanel.MicLoopMessage(LoopState.Playing, "A", 2, simple: false));
     }
 
     [Fact]

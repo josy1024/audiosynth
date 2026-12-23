@@ -176,6 +176,109 @@ public class MicLoopTests
         Assert.Equal(old, loop.ExportSamples());
     }
 
+    // ── ↶ belongs to one tap (review of #129) ───────────────────────────────
+
+    private static LoopCommand Send(Rig r, LoopCommandKind kind, int bars = 1, LoopCommand? undoOf = null)
+    {
+        var c = new LoopCommand { Kind = kind, Target = LoopTarget.MicLoop, MicBars = bars, UndoOf = undoOf };
+        r.Box.Enqueue(c);
+        return c;
+    }
+
+    [Theory]
+    [InlineData(LoopCommandKind.Replace)] // New
+    [InlineData(LoopCommandKind.Toggle)]  // + On top
+    public void Undo_while_waiting_for_the_bar_only_cancels(LoopCommandKind kind)
+    {
+        foreach (bool withStep in new[] { true, false })
+        {
+            var r = PlayingLoop(bars: 1, value: 0.2f);
+            var loop = r.Box.MicLoopA;
+            var old = loop.ExportSamples();
+            var tap = Send(r, kind);
+            r.Run(256, 0.4f);
+            Send(r, LoopCommandKind.Undo, undoOf: withStep ? tap : null);
+            r.Run(256, 0.4f);
+            Assert.Equal(LoopState.Playing, loop.State);
+            Assert.Equal(old, loop.ExportSamples());
+        }
+    }
+
+    [Fact]
+    public void Undo_after_a_cancelled_New_keeps_the_old_take()
+    {
+        var r = PlayingLoop(bars: 1, value: 0.2f);
+        var old = r.Box.MicLoopA.ExportSamples();
+        var tap = Send(r, LoopCommandKind.Replace);
+        r.Run(256, 0.4f);
+        Send(r, LoopCommandKind.Toggle); // cancel
+        r.Run(256, 0.4f);
+        Send(r, LoopCommandKind.Undo, undoOf: tap);
+        r.Run(256, 0.4f);
+        Assert.Equal(LoopState.Playing, r.Box.MicLoopA.State);
+        Assert.Equal(old, r.Box.MicLoopA.ExportSamples());
+    }
+
+    [Fact]
+    public void Undo_of_a_recorded_New_and_of_a_clear_brings_the_take_back()
+    {
+        var r = PlayingLoop(bars: 1, value: 0.2f);
+        var loop = r.Box.MicLoopA;
+        var old = loop.ExportSamples();
+        var tap = Send(r, LoopCommandKind.Replace);
+        r.Run(Bar * 2, 0.4f);
+        Send(r, LoopCommandKind.Undo, undoOf: tap);
+        r.Run(1);
+        Assert.Equal(old, loop.ExportSamples());
+
+        var clear = Send(r, LoopCommandKind.Clear);
+        r.Run(256);
+        Assert.Empty(loop.ExportSamples());
+        Send(r, LoopCommandKind.Undo, undoOf: clear);
+        r.Run(1);
+        Assert.Equal(old, loop.ExportSamples());
+    }
+
+    [Theory]
+    [InlineData(2, 1)]
+    [InlineData(1, 2)]
+    public void Undo_brings_back_the_length_in_bars_too(int before, int after)
+    {
+        var r = PlayingLoop(before, 0.2f);
+        var loop = r.Box.MicLoopA;
+        var tap = Send(r, LoopCommandKind.Replace, after);
+        r.Run(Bar * (before + after), 0.4f);
+        r.Run(256);
+        Assert.Equal(after, loop.Bars);
+        Send(r, LoopCommandKind.Undo, undoOf: tap);
+        r.Run(1);
+        Assert.Equal(before, loop.Bars);
+
+        int furthest = 0;
+        for (int i = 0; i < Bar * 4; i += 256)
+        {
+            r.Run(256);
+            furthest = Math.Max(furthest, loop.Position);
+        }
+        Assert.InRange(furthest, Bar * before - 512, Bar * before); // plays to its end, no silent bars
+    }
+
+    [Fact]
+    public void Another_latency_in_the_middle_of_a_take_leaves_no_gap()
+    {
+        var r = new Rig();
+        r.Box.Sequencer.Start();
+        r.Cmd(LoopCommandKind.Toggle);
+        r.Run(Bar / 2, 0.3f);
+        r.Box.MicLoopA.LatencySamples = 0; // Normal
+        r.Run(Bar / 4, 0.3f);
+        r.Box.MicLoopA.LatencySamples = 243; // Monster picked while recording: must wait for the next pass
+        r.Run(Bar / 4, 0.3f);
+        r.Run(1);
+        var take = r.Box.MicLoopA.ExportSamples();
+        Assert.All(take, s => Assert.Equal(0.3f, s, 3));
+    }
+
     // ── D71: one round in SIMPLE, endless in ADVANCED ──────────────────────
 
     [Fact]

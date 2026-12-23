@@ -37,7 +37,7 @@ namespace audiosynth
 
             btnSimpleKit = new Button
             {
-                Location = new Point(184, 12), Size = new Size(230, 84),
+                Location = SimplePanel.KitBounds.Location, Size = SimplePanel.KitBounds.Size,
                 TextImageRelation = TextImageRelation.ImageBeforeText,
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White,
                 BackColor = Color.FromArgb(52, 64, 96),

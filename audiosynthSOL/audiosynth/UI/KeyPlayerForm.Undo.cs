@@ -135,10 +135,10 @@ namespace audiosynth
         }
 
         /// <summary>A mic loop pass or clear: ↶ takes it back, ↷ cannot bring the audio back (D24).</summary>
-        private void RecordMicLoopStep(string label)
+        private void RecordMicLoopStep(string label, LoopCommand command)
         {
             undoHistory.RecordAction(label, () =>
-                synthEngine.Groovebox.Enqueue(new LoopCommand { Kind = LoopCommandKind.Undo, Target = LoopTarget.MicLoop }),
+                synthEngine.Groovebox.Enqueue(new LoopCommand { Kind = LoopCommandKind.Undo, Target = LoopTarget.MicLoop, UndoOf = command }),
                 DateTime.Now);
             UpdateUndoButtons();
         }

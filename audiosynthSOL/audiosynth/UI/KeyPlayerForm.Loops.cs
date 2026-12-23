@@ -436,20 +436,26 @@ namespace audiosynth
                 if (!synthEngine.Sequencer.IsRunning) btnSeqPlayStop_Click(this, EventArgs.Empty);
             }
 
-            // A mic pass or clear is a ↶ step (D24); the bass loop shows up as a pattern change.
-            if (target == LoopTarget.MicLoop && kind == LoopCommandKind.Clear) RecordMicLoopStep("Mic loop cleared");
-            else if (target == LoopTarget.MicLoop && kind == LoopCommandKind.Replace) RecordMicLoopStep("New mic take");
-            else if (target == LoopTarget.MicLoop && kind == LoopCommandKind.Toggle && !synthEngine.Groovebox.CurrentMicLoop.IsRecording)
-                RecordMicLoopStep("Mic loop pass");
-
-            synthEngine.Groovebox.Enqueue(new LoopCommand
+            var command = new LoopCommand
             {
                 Kind = kind,
                 Target = target,
                 MicBars = SelectedMicBars,
                 // D71: in SIMPLE, + On top (and key 5) stops after one round; ADVANCED runs on.
                 MicOneRound = target == LoopTarget.MicLoop && kind == LoopCommandKind.Toggle && simpleMode,
-            });
+            };
+
+            // A mic pass or clear is a ↶ step (D24); the bass loop shows up as a pattern change.
+            // Only a tap that arms a pass counts: stopping one or cancelling the wait is no step.
+            if (target == LoopTarget.MicLoop)
+            {
+                var micState = synthEngine.Groovebox.CurrentMicLoop.State;
+                if (kind == LoopCommandKind.Clear) RecordMicLoopStep("Mic loop cleared", command);
+                else if (kind == LoopCommandKind.Replace) RecordMicLoopStep("New mic take", command);
+                else if (micState is LoopState.Empty or LoopState.Playing) RecordMicLoopStep("Mic loop pass", command);
+            }
+
+            synthEngine.Groovebox.Enqueue(command);
 
             if (kind == LoopCommandKind.Clear)
             {
@@ -606,7 +612,7 @@ namespace audiosynth
             }
             if (micState != lastMicLoopState)
             {
-                if (lastMicLoopState >= 0) ShowLoopMessage(Core.LoopPanel.MicLoopMessage(micState, slot, micLoop.Bars));
+                if (lastMicLoopState >= 0) ShowLoopMessage(Core.LoopPanel.MicLoopMessage(micState, slot, micLoop.Bars, simpleMode));
                 lastMicLoopState = micState;
             }
 

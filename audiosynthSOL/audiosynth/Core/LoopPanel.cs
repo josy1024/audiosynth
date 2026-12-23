@@ -138,10 +138,11 @@ namespace audiosynth.Core
             _ => null
         };
 
-        public static string? MicLoopMessage(LoopState state, string slot, int bars) => state switch
+        public static string? MicLoopMessage(LoopState state, string slot, int bars, bool simple) => state switch
         {
             LoopState.ArmedRec => $"Mic loop {slot}: Ready — not recording yet, recording starts on step 1 of the next bar.",
             LoopState.Recording => $"Mic loop {slot} RECORDING — sing / play now. After {bars} bar{(bars == 1 ? "" : "s")} it plays back by itself.",
+            LoopState.Playing when !simple => $"Mic loop {slot} Playing — not recording. Press 5 to sing on top, hold 5 to clear.",
             LoopState.Playing => $"Mic loop {slot} Playing — not recording. + On top sings over it, New records again and replaces it, hold 5 to clear.",
             LoopState.ArmedDub => $"Mic loop {slot}: Ready — not recording yet, singing on top starts on the next bar…",
             LoopState.Dubbing => $"Mic loop {slot} RECORDING on top — the old take stays under the new one. Press 5 to stop.",
