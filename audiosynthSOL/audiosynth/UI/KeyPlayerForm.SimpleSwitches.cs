@@ -136,6 +136,7 @@ namespace audiosynth
             };
             btnSimpleVoice.FlatAppearance.BorderColor = Color.White;
             btnSimpleVoice.Click += (_, _) => SetVoiceEffect(VoiceEffects.Next(synthEngine.Groovebox.VoiceEffect));
+            btnSimpleVoice.MouseUp += (_, e) => { if (e.Button == MouseButtons.Right) ShowVoiceMenu(btnSimpleVoice); }; // D79
             keyTips.SetToolTip(btnSimpleVoice, UiText.VoiceTip);
             pnlSimple.Controls.Add(btnSimpleVoice);
             RefreshSimpleVoice();
@@ -232,28 +233,28 @@ namespace audiosynth
 
             // D70: while playing, the tile splits. Green like Playing, because it is playing
             // and not recording; + On top keeps the take, New replaces it (↶ brings it back).
-            btnSimpleMicOnTop = SimpleMicSplitButton(SimplePanel.MicOnTopText, SimplePanel.MicOnTopBounds,
-                MicPicture.MicrophonePlus, SimplePanel.MicOnTopTip, LoopCommandKind.Toggle);
-            btnSimpleMicNew = SimpleMicSplitButton(SimplePanel.MicNewText, SimplePanel.MicNewBounds,
-                MicPicture.Microphone, SimplePanel.MicNewTip, LoopCommandKind.Replace);
+            btnSimpleMicOnTop = MicSplitButton(pnlSimple, SimplePanel.MicOnTopText, SimplePanel.MicOnTopBounds,
+                MicPicture.MicrophonePlus, 36, 11F, SimplePanel.MicOnTopTip, LoopCommandKind.Toggle);
+            btnSimpleMicNew = MicSplitButton(pnlSimple, SimplePanel.MicNewText, SimplePanel.MicNewBounds,
+                MicPicture.Microphone, 36, 11F, SimplePanel.MicNewTip, LoopCommandKind.Replace);
         }
 
-        private Button SimpleMicSplitButton(string text, Rectangle bounds, MicPicture picture,
-            string tip, LoopCommandKind tap)
+        private Button MicSplitButton(Control parent, string text, Rectangle bounds, MicPicture picture,
+            int pictureSize, float fontSize, string tip, LoopCommandKind tap)
         {
             var b = new Button
             {
                 Text = text,
-                Image = SimplePictures.MicState(picture, UiScaler.Px(36)),
+                Image = SimplePictures.MicState(picture, UiScaler.Px(pictureSize)),
                 TextImageRelation = TextImageRelation.ImageAboveText,
                 Location = bounds.Location, Size = bounds.Size, FlatStyle = FlatStyle.Flat,
                 ForeColor = Color.White, BackColor = Core.LoopPanel.MicPlayingColor, TabStop = false,
-                Font = new Font("Segoe UI", 11F, FontStyle.Bold), Visible = false,
+                Font = new Font("Segoe UI", fontSize, FontStyle.Bold), Visible = false,
             };
             b.FlatAppearance.BorderColor = Color.White;
             WireHoldSwitch(b, micSwitch, LoopTarget.MicLoop, tap); // hold 1 s = clear, like the tile
             keyTips.SetToolTip(b, tip);
-            pnlSimple.Controls.Add(b);
+            parent.Controls.Add(b);
             return b;
         }
 

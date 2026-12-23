@@ -7,7 +7,7 @@ namespace audiosynth.Core
     public enum SimpleTrack { Bass, Kick, Snare, Hat, Clap }
 
     /// <summary>Pictures at the slider ends (D47).</summary>
-    public enum SimplePicture { Snail, Rabbit, Moon, Sun, SpeakerSmall, SpeakerBig }
+    public enum SimplePicture { Snail, Rabbit, Moon, Sun, SpeakerSmall, SpeakerBig, StarSmall, StarsBig }
 
     /// <summary>
     /// The SIMPLE view logic (#95, moved out of KeyPlayerForm.Simple.cs): the big step grid
@@ -248,8 +248,20 @@ namespace audiosynth.Core
         {
             "tempo" => (SimplePicture.Snail, SimplePicture.Rabbit),
             "sound" => (SimplePicture.Moon, SimplePicture.Sun),
+            "effect" => (SimplePicture.StarSmall, SimplePicture.StarsBig),
             _ => (SimplePicture.SpeakerSmall, SimplePicture.SpeakerBig),
         };
+
+        public const int SliderPictureSize = 44;
+
+        /// <summary>D78: two rows of two sliders: Tempo | Volume, Sound | Effect. Each half holds label,
+        /// picture, slider, picture, left to right.</summary>
+        public static (Point Label, Point LeftPicture, Rectangle Track, Point RightPicture) SliderLayout(string slider)
+        {
+            int x = slider is "volume" or "effect" ? 620 : GridLeft;
+            int top = slider is "sound" or "effect" ? 540 : 464;
+            return (new(x, top), new(x + 100, top - 6), new(x + 148, top, 354, 45), new(x + 506, top - 6));
+        }
 
         /// <summary>A slider position for a knob value: rounded and kept inside the slider.</summary>
         public static int SliderValue(double knobValue, int min, int max) => Math.Clamp((int)Math.Round(knobValue), min, max);
@@ -282,8 +294,8 @@ namespace audiosynth.Core
             high.Line = null;
         }
 
-        /// <summary>The Volume label: red "— MUTE" while MASTER is muted.</summary>
+        /// <summary>The Volume label: a red MUTE line below it while MASTER is muted.</summary>
         public static (string text, Color color) VolumeLabel(string volume, bool muted) =>
-            muted ? (volume + " — MUTE", MutedColor) : (volume, Color.White);
+            muted ? (volume + "\nMUTE", MutedColor) : (volume, Color.White);
     }
 }

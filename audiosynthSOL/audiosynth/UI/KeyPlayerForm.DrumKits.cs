@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using audiosynth.Core;
 
@@ -46,6 +47,8 @@ namespace audiosynth
             btnSimpleKit.FlatAppearance.BorderSize = 0;
             btnSimpleKit.Click += (_, _) => SetDrumKit(DrumKits.Step(synthEngine.Drums.Kit.Id, +1));
             pnlSimple.Controls.Add(btnSimpleKit);
+            foreach (var control in new Control[] { btnSimpleKit, prev, lblDrumKitName, next }) // D79
+                control.MouseUp += (_, e) => { if (e.Button == MouseButtons.Right) ShowKitMenu(control); };
 
             RefreshDrumKitUi();
         }
@@ -62,6 +65,17 @@ namespace audiosynth
             b.FlatAppearance.BorderSize = 0;
             b.Click += (_, _) => SetDrumKit(DrumKits.Step(synthEngine.Drums.Kit.Id, direction));
             return b;
+        }
+
+        /// <summary>D79: right-click on the kit (SIMPLE button, ADVANCED name or arrows) picks one directly.</summary>
+        private void ShowKitMenu(Control anchor)
+        {
+            var current = synthEngine.Drums.Kit.Id;
+            int size = UiScaler.Px(28);
+            var pictures = DrumKits.All.Select(kit => SimplePictures.Kit(SimplePanel.KitPicture(kit.Id), size)).ToList();
+            var entries = DrumKits.All.Select((kit, i) => (PickEntry?)new PickEntry(kit.Name, kit.Id == current, () => SetDrumKit(kit), pictures[i])).ToList();
+            var menu = PickMenu.Show(anchor, entries, size);
+            menu.Disposed += (_, _) => pictures.ForEach(p => p.Dispose());
         }
 
         /// <summary>Switches the kit while the loop keeps playing.</summary>
@@ -81,7 +95,7 @@ namespace audiosynth
             var oldPicture = btnSimpleKit.Image;
             btnSimpleKit.Image = SimplePictures.Kit(SimplePanel.KitPicture(kit.Id), UiScaler.Px(72));
             oldPicture?.Dispose();
-            keyTips.SetToolTip(lblDrumKitName, kit.Description);
+            keyTips.SetToolTip(lblDrumKitName, kit.Description + " " + UiText.PickKitHint);
             keyTips.SetToolTip(btnSimpleKit, kit.Description + " " + UiText.NextKitHint);
         }
     }

@@ -1,0 +1,42 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace audiosynth
+{
+    /// <summary>One line of a <see cref="PickMenu"/>: text, tick on the current one, what a click does, a picture.</summary>
+    public sealed record PickEntry(string Text, bool Current, Action Pick, Image? Picture = null);
+
+    /// <summary>
+    /// Right-click menu for direct selection (D79): the buttons that step to the next voice or drum kit
+    /// also open the whole list. One menu for all of them; an empty entry is a separator line.
+    /// </summary>
+    public static class PickMenu
+    {
+        public static ContextMenuStrip Build(IEnumerable<PickEntry?> entries, int pictureSize)
+        {
+            var menu = new ContextMenuStrip
+            {
+                ShowCheckMargin = true, ShowImageMargin = true, ImageScalingSize = new Size(pictureSize, pictureSize),
+            };
+            foreach (var entry in entries)
+            {
+                if (entry == null) { menu.Items.Add(new ToolStripSeparator()); continue; }
+                var item = new ToolStripMenuItem(entry.Text, entry.Picture) { Checked = entry.Current };
+                item.Click += (_, _) => entry.Pick();
+                menu.Items.Add(item);
+            }
+            return menu;
+        }
+
+        /// <summary>Opens below <paramref name="anchor"/>; the menu disposes itself after closing. Pictures stay the caller's.</summary>
+        public static ContextMenuStrip Show(Control anchor, IEnumerable<PickEntry?> entries, int pictureSize)
+        {
+            var menu = Build(entries, pictureSize);
+            menu.Closed += (_, _) => anchor.BeginInvoke(new Action(menu.Dispose)); // after the click ran
+            menu.Show(anchor, new Point(0, anchor.Height));
+            return menu;
+        }
+    }
+}

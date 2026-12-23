@@ -13,6 +13,8 @@ namespace audiosynth
 
         private GroupBox grpMic = null!;
         private Button btnMic = null!;
+        private Button btnMicOnTop = null!, btnMicNew = null!; // D80
+        private bool micSplitShown;
         private ComboBox cboMicBars = null!;
         private KnobControl knobMicGain = null!;
         private KnobControl knobMicVol = null!;
@@ -107,8 +109,8 @@ namespace audiosynth
             btnMic = new Button
             {
                 Text = "Sing!\nclick = record",
-                Location = new Point(8, 18),
-                Size = new Size(154, 46),
+                Location = Core.LoopPanel.MicTileBounds.Location,
+                Size = Core.LoopPanel.MicTileBounds.Size,
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 ForeColor = Color.White,
@@ -119,6 +121,11 @@ namespace audiosynth
             btnMic.Paint += MicTile_Paint; // D69: progress bar + level dot while recording
             WireHoldSwitch(btnMic, micSwitch, LoopTarget.MicLoop);
             grpMic.Controls.Add(btnMic);
+            // D80: the same split as in SIMPLE while the loop plays
+            btnMicOnTop = MicSplitButton(grpMic, Core.SimplePanel.MicOnTopText, Core.LoopPanel.MicOnTopBounds,
+                Core.MicPicture.MicrophonePlus, 24, 8.5F, Core.SimplePanel.MicOnTopTip, LoopCommandKind.Toggle);
+            btnMicNew = MicSplitButton(grpMic, Core.SimplePanel.MicNewText, Core.LoopPanel.MicNewBounds,
+                Core.MicPicture.Microphone, 24, 8.5F, Core.SimplePanel.MicNewTip, LoopCommandKind.Replace);
 
             // Length of the next fresh take, under Export: the tile above it is full width (D69).
             // D74: Monitor + Karaoke share a row and the monitor picker sits under them,
@@ -161,7 +168,7 @@ namespace audiosynth
                 Text = "Follow slot",
                 Checked = true,
                 Location = new Point(8, 166),
-                Size = new Size(80, 18),
+                Size = new Size(154, 18),
                 Font = new Font("Segoe UI", 8F),
                 TabStop = false
             };
@@ -169,7 +176,7 @@ namespace audiosynth
             {
                 Text = "Monitor",
                 Location = new Point(8, 188),
-                Size = new Size(64, 18),
+                Size = new Size(76, 18),
                 Font = new Font("Segoe UI", 8F),
                 TabStop = false
             };
@@ -177,7 +184,7 @@ namespace audiosynth
             chkKaraoke = new CheckBox
             {
                 Text = "Karaoke",
-                Location = new Point(76, 188),
+                Location = new Point(86, 188),
                 Size = new Size(80, 18),
                 Font = new Font("Segoe UI", 8F),
                 TabStop = false
@@ -206,6 +213,7 @@ namespace audiosynth
             };
             btnVoice.FlatAppearance.BorderSize = 0;
             btnVoice.Click += (_, _) => SetVoiceEffect(Core.VoiceEffects.Next(synthEngine.Groovebox.VoiceEffect));
+            btnVoice.MouseUp += (_, e) => { if (e.Button == MouseButtons.Right) ShowVoiceMenu(btnVoice); };
             grpMic.Controls.Add(btnVoice);
             keyTips.SetToolTip(btnVoice, Core.UiText.VoiceTip);
 
@@ -334,6 +342,29 @@ namespace audiosynth
             ApplyMicSettingsToEngine(); // latency compensation follows the voice delay
             RefreshVoicePickers();
             lblStatusBar.Text = Core.UiText.VoiceStatus(Core.VoiceEffects.Name(effect));
+        }
+
+        /// <summary>Effect strength 1 to 5 (D77): the SIMPLE slider and the right-click menu land here.</summary>
+        private void SetVoiceLevel(int level)
+        {
+            synthEngine.Groovebox.VoiceLevel = level;
+            lblStatusBar.Text = Core.UiText.EffectStatus(Core.VoiceEffects.Name(synthEngine.Groovebox.VoiceEffect), level);
+        }
+
+        /// <summary>D79: right-click on a Voice button picks the voice and its strength directly.</summary>
+        private void ShowVoiceMenu(Control anchor)
+        {
+            var box = synthEngine.Groovebox;
+            var entries = new System.Collections.Generic.List<PickEntry?>();
+            foreach (var effect in Enum.GetValues<Core.VoiceEffect>())
+                entries.Add(new(Core.VoiceEffects.Name(effect), effect == box.VoiceEffect, () => SetVoiceEffect(effect), VoiceImage(effect, UiScaler.Px(28))));
+            entries.Add(null);
+            for (int i = Core.VoiceEffects.MinLevel; i <= Core.VoiceEffects.MaxLevel; i++)
+            {
+                int level = i;
+                entries.Add(new(Core.UiText.EffectLevel(level), level == box.VoiceLevel, () => SetVoiceLevel(level)));
+            }
+            PickMenu.Show(anchor, entries, UiScaler.Px(28));
         }
 
         /// <summary>Picture + name on both pickers; only redraws when the voice changed.</summary>
@@ -592,7 +623,7 @@ namespace audiosynth
                 btnMic.Image = MicTileImage(micTileImages, micLook.picture, 28);
                 if (btnSimpleMic != null) btnSimpleMic.Image = MicTileImage(micSimpleImages, micLook.picture, 40);
             }
-            RefreshSimpleMicSplit(micState); // D70: + On top / New while playing
+            RefreshMicSplit(micState); // D70, D80: + On top / New while playing
 
             // D69: progress bar + level dot while recording, on both tiles.
             bool recording = micLoop.IsRecording;
@@ -650,13 +681,15 @@ namespace audiosynth
             return image;
         }
 
-        /// <summary>D70: while playing, the SIMPLE tile is + On top and New; else the one tile.
+        /// <summary>D70: while playing, the tile is + On top and New, in SIMPLE and ADVANCED (D80); else the one tile.
         /// A button that hides while held forgets the press, so no clear fires from nowhere.</summary>
-        private void RefreshSimpleMicSplit(LoopState micState)
+        private void RefreshMicSplit(LoopState micState)
         {
             if (btnSimpleMic == null || btnSimpleMicOnTop == null || btnSimpleMicNew == null) return;
             bool split = Core.SimplePanel.MicTileSplit(micState);
-            if (btnSimpleMic.Visible == !split) return;
+            // Own flag: Visible is always false while the other view is shown, and every tick would cancel the press.
+            if (micSplitShown == split) return;
+            micSplitShown = split;
             if (micSwitch.State.IsDown)
             {
                 micSwitch.HoldTimer.Stop();
@@ -664,6 +697,8 @@ namespace audiosynth
             }
             btnSimpleMic.Visible = !split;
             btnSimpleMicOnTop.Visible = btnSimpleMicNew.Visible = split;
+            btnMic.Visible = !split;
+            btnMicOnTop.Visible = btnMicNew.Visible = split;
         }
 
         /// <summary>D69: while recording, a bar fills along the tile's lower edge over the loop

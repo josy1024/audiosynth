@@ -134,6 +134,12 @@ namespace audiosynth
             get => voiceEffects.Effect;
             set => voiceEffects.Effect = value;
         }
+        /// <summary>Strength of the voice effect, 1 to 5 (D77, #133). Runtime only like the voice, 5 = full at app start.</summary>
+        public int VoiceLevel
+        {
+            get => voiceEffects.Level;
+            set => voiceEffects.Level = value;
+        }
         /// <summary>Delay the picked voice adds, in samples (Monster / Mouse 5 ms,
         /// the rest 0: their dry path carries the onset). The UI adds it to
         /// MicLoop.LatencySamples, otherwise the loop drags behind the beat.</summary>
@@ -218,6 +224,7 @@ namespace audiosynth
         public void AdoptMicLoops(MasterGrooveboxProvider previous)
         {
             VoiceEffect = previous.VoiceEffect; // the picked voice survives an engine rebuild
+            VoiceLevel = previous.VoiceLevel;
             if (previous.sampleRate != sampleRate) return; // other rate: the loops would play at the wrong speed
             MicLoopA = previous.MicLoopA;
             MicLoopB = previous.MicLoopB;

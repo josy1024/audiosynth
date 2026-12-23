@@ -1,5 +1,6 @@
 using audiosynth;
 using audiosynth.Core;
+using System.Windows.Forms;
 using Xunit;
 
 namespace audiosynth.Tests;
@@ -35,9 +36,9 @@ public class VoiceEffectTests
         return peak;
     }
 
-    private static float[] Through(VoiceEffect effect, float[] input, int preroll = 0)
+    private static float[] Through(VoiceEffect effect, float[] input, int preroll = 0, int level = 5)
     {
-        var voice = new VoiceEffects(Rate) { Effect = effect, Bpm = 120 };
+        var voice = new VoiceEffects(Rate) { Effect = effect, Bpm = 120, Level = level };
         for (int i = 0; i < preroll; i++) voice.Process(0f);
         var output = new float[input.Length];
         for (int i = 0; i < input.Length; i++) output[i] = voice.Process(input[i]);
@@ -151,13 +152,16 @@ public class VoiceEffectTests
             int at = Rate / 2;
             for (int i = 0; i < Rate * 3 / 1000; i++)
                 input[at + i] = 0.8f * MathF.Sin(2f * MathF.PI * 1000f * i / Rate);
-            var output = Through(effect, input, preroll);
-            float peak = Peak(output, at, at + Rate / 10);
-            int onset = at;
-            while (onset < at + Rate / 10 && Math.Abs(output[onset]) <= 0.25f * peak) onset++;
-            double offMs = (onset - at - delay) * 1000.0 / Rate;
-            Assert.True(Math.Abs(offMs) <= 5.0,
-                $"{effect} preroll {preroll}: click {offMs:0.0} ms off its step");
+            for (int level = 1; level <= 5; level++)
+            {
+                var output = Through(effect, input, preroll, level);
+                float peak = Peak(output, at, at + Rate / 10);
+                int onset = at;
+                while (onset < at + Rate / 10 && Math.Abs(output[onset]) <= 0.25f * peak) onset++;
+                double offMs = (onset - at - delay) * 1000.0 / Rate;
+                Assert.True(Math.Abs(offMs) <= 5.0,
+                    $"{effect} level {level} preroll {preroll}: click {offMs:0.0} ms off its step");
+            }
         }
     }
 
@@ -197,7 +201,7 @@ public class VoiceEffectTests
         int monster = ZeroCrossings(Through(VoiceEffect.Monster, input));
         int mouse = ZeroCrossings(Through(VoiceEffect.Mouse, input));
         Assert.InRange(dry, 210, 230);
-        Assert.True(monster < dry * 0.75, $"Monster should be deep: {monster} vs dry {dry}");
+        Assert.True(monster < dry * 0.75 && monster > dry * 0.6, $"Monster should be deep, but not an octave (D76): {monster} vs dry {dry}");
         Assert.True(mouse > dry * 1.5, $"Mouse should be high: {mouse} vs dry {dry}");
     }
 
@@ -211,7 +215,7 @@ public class VoiceEffectTests
     [InlineData(440f)]
     [InlineData(480f)]
     [InlineData(520f)]
-    public void Monster_and_mouse_stay_on_the_octave(float hz)
+    public void Monster_and_mouse_stay_on_their_note_at_every_level(float hz)
     {
         // Counting zero crossings hid it: two fixed taps turned 300 Hz into 100 + 200 Hz, no 150.
         double Level(float[] y, double f)
@@ -225,15 +229,84 @@ public class VoiceEffectTests
             return 2 * Math.Sqrt(re * re + im * im) / (y.Length - Rate);
         }
         var input = Sine(Rate * 2, 0.5f, hz);
-        foreach (var (effect, ratio) in new[] { (VoiceEffect.Monster, 0.5), (VoiceEffect.Mouse, 2.0) })
+        foreach (var effect in new[] { VoiceEffect.Monster, VoiceEffect.Mouse })
+        for (int level = 1; level <= 5; level++)
         {
-            var y = Through(effect, input);
+            double ratio = VoiceEffects.PitchRatio(effect, level);
+            var y = Through(effect, input, level: level);
             double rms = Math.Sqrt(y.Skip(Rate).Average(s => (double)s * s));
-            double octave = Level(y, hz * ratio);
-            Assert.True(octave > 0.4, $"{effect} {hz} Hz: only {octave:0.000} at {hz * ratio} Hz");
-            double rest = Math.Sqrt(Math.Max(0, rms * rms - octave * octave / 2)) / rms;
-            Assert.True(rest < 0.2, $"{effect} {hz} Hz: {rest:P0} is not the octave");
+            double note = Level(y, hz * ratio);
+            Assert.True(note > 0.4, $"{effect} level {level} {hz} Hz: only {note:0.000} at {hz * ratio} Hz");
+            double rest = Math.Sqrt(Math.Max(0, rms * rms - note * note / 2)) / rms;
+            Assert.True(rest < 0.2, $"{effect} level {level} {hz} Hz: {rest:P0} is not the note");
         }
+    }
+
+    [Theory]
+    [InlineData(VoiceEffect.Hall)]
+    [InlineData(VoiceEffect.Echo)]
+    [InlineData(VoiceEffect.Robot)]
+    public void A_higher_level_is_a_stronger_effect(VoiceEffect effect)
+    {
+        var input = Sine(Rate * 2, 0.4f);
+        double last = 0;
+        for (int level = 1; level <= 5; level++)
+        {
+            var y = Through(effect, input, level: level);
+            double diff = Math.Sqrt(y.Zip(input, (a, b) => (double)(a - b) * (a - b)).Skip(Rate).Average());
+            Assert.True(diff > last * 1.05 + 0.001, $"{effect} level {level}: {diff:0.000} is not more than {last:0.000}");
+            last = diff;
+        }
+    }
+
+    [Fact]
+    public void Pitch_grows_with_the_level_and_the_default_is_full()
+    {
+        for (int level = 2; level <= 5; level++)
+        {
+            Assert.True(VoiceEffects.PitchRatio(VoiceEffect.Monster, level) < VoiceEffects.PitchRatio(VoiceEffect.Monster, level - 1));
+            Assert.True(VoiceEffects.PitchRatio(VoiceEffect.Mouse, level) > VoiceEffects.PitchRatio(VoiceEffect.Mouse, level - 1));
+        }
+        Assert.True(VoiceEffects.PitchRatio(VoiceEffect.Monster, 5) > 0.6f); // D76: no octave down
+        var box = new MasterGrooveboxProvider(Rate);
+        Assert.Equal(5, box.VoiceLevel);
+        box.VoiceLevel = 9;
+        Assert.Equal(5, box.VoiceLevel);
+        box.VoiceLevel = 0;
+        Assert.Equal(1, box.VoiceLevel);
+    }
+
+    [Theory]
+    [InlineData(VoiceEffect.Robot)]
+    [InlineData(VoiceEffect.Monster)]
+    [InlineData(VoiceEffect.Mouse)]
+    public void Moving_the_level_while_singing_does_not_click(VoiceEffect effect)
+    {
+        var voice = new VoiceEffects(Rate) { Effect = effect };
+        var input = Sine(Rate * 2, 0.5f);
+        float last = 0f, steady = 0f, moving = 0f;
+        for (int i = 0; i < input.Length; i++)
+        {
+            if (i >= Rate && i % 3000 == 0) voice.Level = voice.Level == 1 ? 5 : 1;
+            float y = voice.Process(input[i]);
+            float jump = Math.Abs(y - last);
+            if (i >= Rate) moving = Math.Max(moving, jump); else if (i > Rate / 4) steady = Math.Max(steady, jump);
+            last = y;
+        }
+        Assert.True(moving < steady * 1.5f + 0.01f, $"{effect}: jump {moving:0.000} while moving, {steady:0.000} before");
+    }
+
+    [Fact]
+    public void Pick_menu_ticks_the_current_entry_and_a_click_picks()
+    {
+        string picked = "";
+        using var menu = PickMenu.Build(new PickEntry?[] { new("Normal", false, () => picked = "Normal"), new("Robot", true, () => picked = "Robot"), null, new("Effect 3", false, () => picked = "3") }, 28);
+        Assert.Equal(4, menu.Items.Count);
+        Assert.False(((ToolStripMenuItem)menu.Items[0]).Checked);
+        Assert.True(((ToolStripMenuItem)menu.Items[1]).Checked);
+        Assert.IsType<ToolStripSeparator>(menu.Items[2]);
+        menu.Items[3].PerformClick();
+        Assert.Equal("3", picked);
     }
 
     [Fact]

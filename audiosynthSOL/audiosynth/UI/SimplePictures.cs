@@ -47,6 +47,8 @@ namespace audiosynth
                 case SimplePicture.Moon: Moon(g); break;
                 case SimplePicture.Sun: Sun(g); break;
                 case SimplePicture.SpeakerSmall: Speaker(g, 1); break;
+                case SimplePicture.StarSmall: Star(g, 50, 52, 22); break;
+                case SimplePicture.StarsBig: Star(g, 40, 58, 38); Star(g, 78, 24, 20); Star(g, 82, 74, 14); break;
                 default: Speaker(g, 3); break;
             }
         });
@@ -431,6 +433,18 @@ namespace audiosynth
             Circle(g, Color.FromArgb(240, 230, 150), 48, 50, 36);
             Circle(g, Color.FromArgb(20, 25, 34), 66, 38, 32);       // bite in the SIMPLE background colour: the crescent
             Circle(g, Color.White, 80, 76, 3); Circle(g, Color.White, 88, 18, 2); Circle(g, Color.White, 20, 14, 2);
+        }
+
+        private static void Star(Graphics g, float cx, float cy, float r)
+        {
+            var points = new PointF[10];
+            for (int i = 0; i < 10; i++)
+            {
+                double a = -Math.PI / 2 + i * Math.PI / 5;
+                float reach = i % 2 == 0 ? r : r * 0.45f;
+                points[i] = new PointF(cx + reach * (float)Math.Cos(a), cy + reach * (float)Math.Sin(a));
+            }
+            Poly(g, Color.FromArgb(190, 130, 255), points);
         }
 
         private static void Sun(Graphics g)

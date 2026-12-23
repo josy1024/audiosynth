@@ -81,7 +81,7 @@ public sealed class SimplePanelTests
         // SIMPLE panel: 1210 × 634 (window client 1210 × 692 minus the 58 px style bar, #26 / 1280 × 752).
         var last = SimplePanel.StepLocation(15);
         Assert.True(last.X + SimplePanel.StepSize <= 1210 - 40);
-        Assert.True(last.Y + SimplePanel.StepSize < 448); // above the Tempo slider
+        Assert.True(last.Y + SimplePanel.StepSize < SimplePanel.SliderLayout("tempo").LeftPicture.Y); // above the sliders
     }
 
     [Fact]
@@ -137,11 +137,53 @@ public sealed class SimplePanelTests
     }
 
     [Fact]
+    public void Advanced_mic_tile_splits_into_two_halves_above_the_knobs()
+    {
+        var (tile, top, fresh) = (LoopPanel.MicTileBounds, LoopPanel.MicOnTopBounds, LoopPanel.MicNewBounds);
+        Assert.False(top.IntersectsWith(fresh));
+        Assert.Equal(tile, System.Drawing.Rectangle.Union(top, fresh));
+        Assert.True(tile.Bottom < 68); // MIC GAIN
+        using var bmp = new System.Drawing.Bitmap(1, 1); // 96 dpi, like the 100 % layout
+        using var g = System.Drawing.Graphics.FromImage(bmp);
+        using var font = new System.Drawing.Font("Segoe UI", 8.5f * 96 / 72, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+        foreach (var text in new[] { SimplePanel.MicOnTopText, SimplePanel.MicNewText })
+            Assert.True(g.MeasureString(text, font).Width < top.Width - 4, text);
+    }
+
+    [Fact]
+    public void Knob_title_ends_above_the_ring()
+    {
+        using var font = new System.Drawing.Font("Segoe UI", 7f, System.Drawing.FontStyle.Bold);
+        float em = 7f * 96 / 72;
+        float baseline = KnobControl.TitleTop + em * font.FontFamily.GetCellAscent(font.Style) / font.FontFamily.GetEmHeight(font.Style);
+        float ringTop = KnobControl.DialTop - KnobControl.RingGap - 1.6f; // half the pen
+        Assert.True(baseline + 1 < ringTop, $"title ends at {baseline:0.0}, ring starts at {ringTop:0.0}");
+    }
+
+    [Fact]
     public void Sliders_have_pictures_at_both_ends()
     {
         Assert.Equal((SimplePicture.Snail, SimplePicture.Rabbit), SimplePanel.SliderPictures("tempo"));
         Assert.Equal((SimplePicture.Moon, SimplePicture.Sun), SimplePanel.SliderPictures("sound"));
         Assert.Equal((SimplePicture.SpeakerSmall, SimplePicture.SpeakerBig), SimplePanel.SliderPictures("volume"));
+        Assert.Equal((SimplePicture.StarSmall, SimplePicture.StarsBig), SimplePanel.SliderPictures("effect"));
+    }
+
+    [Fact]
+    public void Sliders_sit_in_two_rows_tempo_volume_and_sound_effect()
+    {
+        var (tempo, volume, sound, effect) = (SimplePanel.SliderLayout("tempo"), SimplePanel.SliderLayout("volume"), SimplePanel.SliderLayout("sound"), SimplePanel.SliderLayout("effect"));
+        Assert.Equal(tempo.Track.Y, volume.Track.Y);
+        Assert.Equal(sound.Track.Y, effect.Track.Y);
+        Assert.True(sound.LeftPicture.Y >= tempo.Track.Bottom);
+        Assert.Equal(tempo.Track.X, sound.Track.X);
+        Assert.Equal(volume.Track.X, effect.Track.X);
+        Assert.True(tempo.RightPicture.X + SimplePanel.SliderPictureSize < volume.Label.X);
+        foreach (var s in new[] { tempo, volume, sound, effect })
+        {
+            Assert.True(s.LeftPicture.X + SimplePanel.SliderPictureSize <= s.Track.X && s.Track.Right <= s.RightPicture.X);
+            Assert.True(s.RightPicture.X + SimplePanel.SliderPictureSize <= SimplePanel.KaraokeBounds.Right);
+        }
     }
 
     [Fact]
@@ -199,7 +241,7 @@ public sealed class SimplePanelTests
     [Fact]
     public void Volume_label_says_mute_in_red()
     {
-        Assert.Equal(("Volume — MUTE", SimplePanel.MutedColor), SimplePanel.VolumeLabel("Volume", true));
+        Assert.Equal(("Volume\nMUTE", SimplePanel.MutedColor), SimplePanel.VolumeLabel("Volume", true));
         Assert.Equal(("Volume", Color.White), SimplePanel.VolumeLabel("Volume", false));
     }
 }

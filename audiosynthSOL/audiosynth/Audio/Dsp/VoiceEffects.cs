@@ -43,10 +43,14 @@ namespace audiosynth.Core
         public const double EchoAmount = 55;       // on the ECHO 0-100 scale
         public const double EchoSixteenths = 3;    // 3/16, tempo-synced like ECHO (D35)
         public const float RobotCarrierHz = 55f;   // ring modulator carrier
-        public const float MonsterRatio = 0.5f;    // deep
-        public const float MouseRatio = 2.0f;      // high
+        public const int MinLevel = 1, MaxLevel = 5; // D77: effect strength, 5 = full = default
+        /// <summary>Semitones per level 1 to 5 (D76, D77). Monster stops at a fifth down: the
+        /// octave it had before was much too deep (josy 2026-12-23). Mouse still reaches the octave.</summary>
+        private static readonly int[] MonsterSemitones = { -2, -3, -4, -5, -7 };
+        private static readonly int[] MouseSemitones = { 3, 5, 7, 9, 12 };
         public const double RampMs = 5;            // crossfade on switching, no click
 
+        private const float RobotFullDepth = 0.85f;
         private const float SoftLimit = 1.15f;     // Hall / Echo ceiling, see class summary
 
         private readonly Reverb hall;
@@ -60,7 +64,11 @@ namespace audiosynth.Core
 
         private float monsterLow;
         private float robotPhase;
+        private float robotDepth = RobotFullDepth;
+        private readonly float depthStep;
 
+        private volatile int level = MaxLevel;     // 1 to 5, set from the UI thread
+        private int appliedLevel = MaxLevel;       // audio thread
         private volatile int requested;            // VoiceEffect, set from the UI thread
         private VoiceEffect current = VoiceEffect.Normal;
         private VoiceEffect previous = VoiceEffect.Normal;
@@ -79,11 +87,12 @@ namespace audiosynth.Core
                 Amount = EchoAmount,
                 Sixteenths = EchoSixteenths,
             };
-            monster = new PitchShifter(sampleRate, MonsterRatio);
-            mouse = new PitchShifter(sampleRate, MouseRatio);
+            monster = new PitchShifter(sampleRate, PitchRatio(VoiceEffect.Monster, MaxLevel));
+            mouse = new PitchShifter(sampleRate, PitchRatio(VoiceEffect.Mouse, MaxLevel));
             pitchDelay = (int)Math.Round(PitchShifter.DelayMs / 1000.0 * sampleRate);
             rampLength = Math.Max(1, (int)Math.Round(RampMs / 1000.0 * sampleRate));
             robotStep = 2f * MathF.PI * RobotCarrierHz / sampleRate;
+            depthStep = (float)(1.0 - Math.Exp(-1.0 / (0.02 * sampleRate))); // ~20 ms, like Reverb and Echo
             // Monster gets a little darker (one pole, about 1.8 kHz); its delay
             // is a couple of samples and inside the ±5 ms the click test allows.
             monsterLowpass = 1f - MathF.Exp(-2f * MathF.PI * 1800f / sampleRate);
@@ -95,6 +104,36 @@ namespace audiosynth.Core
         {
             get => (VoiceEffect)requested;
             set => requested = (int)value;
+        }
+
+        /// <summary>Effect strength 1 to 5 (D77), 5 = full. Set from the UI thread; the audio thread
+        /// picks it up, Hall / Echo / Robot glide over about 20 ms, the pitch voices change their speed.</summary>
+        public int Level
+        {
+            get => level;
+            set => level = Math.Clamp(value, MinLevel, MaxLevel);
+        }
+
+        /// <summary>Pitch factor of Monster / Mouse at a level; 1 for the other voices.</summary>
+        public static float PitchRatio(VoiceEffect effect, int level)
+        {
+            int i = Math.Clamp(level, MinLevel, MaxLevel) - 1;
+            int semitones = effect switch
+            {
+                VoiceEffect.Monster => MonsterSemitones[i],
+                VoiceEffect.Mouse => MouseSemitones[i],
+                _ => 0,
+            };
+            return MathF.Pow(2f, semitones / 12f);
+        }
+
+        private void ApplyLevel(int value)
+        {
+            appliedLevel = value;
+            hall.Amount = HallAmount * value / MaxLevel;
+            echo.Amount = EchoAmount * value / MaxLevel;
+            monster.Ratio = PitchRatio(VoiceEffect.Monster, value);
+            mouse.Ratio = PitchRatio(VoiceEffect.Mouse, value);
         }
 
         /// <summary>Tempo the Echo voice follows (set on the audio thread).</summary>
@@ -126,6 +165,10 @@ namespace audiosynth.Core
         /// <summary>One microphone sample through the picked voice.</summary>
         public float Process(float input)
         {
+            int wantLevel = level;
+            if (wantLevel != appliedLevel) ApplyLevel(wantLevel);
+            robotDepth += (RobotFullDepth * appliedLevel / MaxLevel - robotDepth) * depthStep;
+
             var want = (VoiceEffect)requested;
             if (want != current)
             {
@@ -140,7 +183,7 @@ namespace audiosynth.Core
             float echoL = input, echoR = input;
             echo.Process(ref echoL, ref echoR);
             float echoOut = Soft(echoL + echoR - input); // mono sum of the ping-pong
-            float robotOut = input * (0.15f + 0.85f * MathF.Cos(robotPhase));
+            float robotOut = input * (1f - robotDepth + robotDepth * MathF.Cos(robotPhase));
             robotPhase += robotStep;
             if (robotPhase >= 2f * MathF.PI) robotPhase -= 2f * MathF.PI;
             float monsterOut = Shift(monster, VoiceEffect.Monster, input);
@@ -182,7 +225,7 @@ namespace audiosynth.Core
     /// Pitch shifter for Monster / Mouse: one tap reads the delay line faster or slower than it is
     /// written, which is what shifts the pitch. When the tap gets too close or too far it jumps by whole
     /// periods of the voice (the lag where the signal looks most like itself) with a 1.5 ms crossfade, so
-    /// the waves line up: the tone stays exactly on the octave. Two fixed taps cancelled some notes
+    /// the waves line up: the tone stays exactly on the shifted note. Two fixed taps cancelled some notes
     /// (300 Hz in, no 150 or 600 Hz out). The delay stays between 0 and about 11 ms, so a click still
     /// lands on its step. No allocation, no locks: audio thread.
     /// </summary>
@@ -194,10 +237,11 @@ namespace audiosynth.Core
         public const double CompareMs = 9;
         public const double DelayMs = 5.5;   // middle of the range, reported for the latency compensation
 
-        private readonly float ratio;
+        private float ratio;
         private readonly float[] line;
         private readonly int minLag, maxLag, fade, compare;
-        private readonly float near, far;
+        private readonly float far;
+        private float near;
         private int write;
         private float delay;
         private float oldDelay;
@@ -205,17 +249,29 @@ namespace audiosynth.Core
 
         public PitchShifter(int sampleRate, float ratio)
         {
-            this.ratio = ratio;
             int Samples(double ms) => Math.Max(4, (int)Math.Round(ms / 1000.0 * sampleRate));
             minLag = Samples(MinLagMs);
             maxLag = Samples(MaxLagMs);
             fade = Samples(FadeMs);
             compare = Samples(CompareMs);
-            // Mouse eats |1 - ratio| samples of delay per sample, also during the fade.
-            near = fade * Math.Max(0f, ratio - 1f) + 1f;
+            Ratio = ratio;
             far = maxLag + 1f;
             delay = ratio > 1f ? far : near;
             line = new float[maxLag * 2 + compare + fade + 16];
+        }
+
+        /// <summary>Pitch factor, changed on the audio thread (D77). It must stay on its side of 1:
+        /// a deep voice stays deep, a high one high. The tap keeps its place, so nothing clicks.</summary>
+        public float Ratio
+        {
+            get => ratio;
+            set
+            {
+                ratio = value;
+                // Mouse eats up to one sample of delay per sample, also during the fade. The same distance
+                // at every level keeps the delay range, and so the reported delay, the same.
+                near = value > 1f ? fade + 1f : 1f;
+            }
         }
 
         /// <summary>Keeps the line filled while another voice is picked, without the search.</summary>
