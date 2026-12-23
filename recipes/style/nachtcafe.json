@@ -9,13 +9,13 @@
     "source": "style"
   },
   "explanation": {
-    "summary": "Swing-Jazz zum Mitwippen: Walking Bass, Becken-Muster, leise Snare auf 2 und 4 und 7er-Akkorde.",
+    "summary": "Swing-Jazz zum Mitwippen: Walking Bass, Becken-Muster, leise Snare auf 2 und 4 und 7er-Akkorde am E-Piano.",
     "changes": [
-      "118 BPM mit Shuffle: jeder zweite Sechzehntel kommt etwas später",
+      "118 BPM mit echtem Jazz-Swing: jedes zweite Achtel kommt später",
       "Walking Bass in Dorisch, am Ende ein Leitton, der zurück zum Grundton zieht",
       "Die Hats spielen das Ride-Muster ding, ding-ga-ding",
       "Leise Snare auf 2 und 4, Kick nur ganz sparsam",
-      "7er-Akkorde wechseln jeden Takt: das klingt nach Jazz-Harmonie"
+      "Das E-Piano spielt 7er-Akkorde lang-kurz (Charleston), jeden Takt andere"
     ],
     "tryNext": [
       "Swing ganz rauf und hören, wie das Becken schaukelt",
@@ -41,7 +41,8 @@
   },
   "music": {
     "bpm": 118,
-    "swingPercent": 64,
+    "swingPercent": 66,
+    "swingGrid": "8th",
     "rootMidi": 41,
     "scale": "dorian"
   },
@@ -204,16 +205,16 @@
         0,
         0.6,
         0,
-        0,
         0.6,
-        0.6,
-        0,
-        0,
         0,
         0.6,
         0,
         0,
-        0.6
+        0,
+        0.6,
+        0,
+        0.6,
+        0
       ],
       "clap": [
         0,
@@ -237,6 +238,8 @@
     "chords": {
       "enabled": true,
       "mode": "deepSeventhPad",
+      "sound": "epiano",
+      "rhythm": "charleston",
       "volumeDb": -20
     }
   },

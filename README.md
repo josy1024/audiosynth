@@ -24,7 +24,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 * 16 style recipes incl. DnB Downhill and Fahrrad-Flitzer (D49) and the jazz styles Katzen-Jazzclub and Nachtcafé (D56) with picture cards (kids first, then beginner), preview with A/B, Apply / Back, plain-language explanation and try-next tips; a kids recipe caps the master level
 * Simple / Advanced views over the same loop and state (one button or F2): Simple is big steps plus Tempo, Sound, Volume; Advanced is the full groovebox
 * SIMPLE for kids: track pictures (whale = Bass, drums, bell, hands) that play their sound on click, beats numbered 1 · 2 · 3 · 4, a style card with ◀ ▶, kit and slider pictures, Music and Drums switches, 🎲 Surprise, Reset Drums / Clear All, steps that light up as they play and a moving background for every style
-* acid bass sequencer: 16 steps, accent, slide, gate, octave, swing, drive, resonant filter, pattern A/B, arrangement chains
+* acid bass sequencer: 16 steps, accent, slide, gate, octave, swing (16ths or jazz 8ths), drive, resonant filter, pattern A/B, arrangement chains
 * drums: kick, snare, hat (closed/open per step), clap; eight synthesized kits (Standard, Boom, Acid, Soft, Metal, Jazz, 8-Bit, Trap) with TUNE and DECAY for the whole kit, built-in grooves, save your own groove
 * NATURAL knob: 0 = the classic drum sound, exactly; more = human Feel timing, accents and quiet ghost notes, a little pitch/decay variation per hit, click-free re-triggers, real drum filters, 808-style hat, richer snare/kick/clap, stereo placement with room send, kick ducks the bass (sidechain)
 * ROOM reverb knob and stereo chorus; styles with reverb get real reverb; rest the mouse on ROOM for SIZE, DECAY, MIX, PRE-DLY
@@ -32,7 +32,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 * HIGH Vox: styles with a high line sing it with a synthetic choir voice (Wald am Morgen, Kirschblätter im Wind, Weltraum Schweben, Regen auf Blechdach)
 * HIGH track ([guide](docs/guides/high-track.md)): switch BASS | HIGH | DRUMS to edit the high line step by step, play it live on the keys and record a HIGH loop over the bass; VOWEL, VIBRATO, BRIGHTNESS, ATTACK, RELEASE, HARMONY and VOX VOL
 * ECHO: tempo-synced ping-pong echo on bass, HIGH and chords, one knob; METAL: a ringing FM strike on the bass (Robot, Fireworks)
-* chords/pad layer with progressions
+* chords with progressions, as soft pad or E-Piano, held or in a rhythm (Charleston, Offbeats, Quarters)
 * note loop (REC / PLAY / DUB) and mic loop with clear states: grey Sing!, amber Ready… countdown (not recording yet), red RECORDING (also on top), green Playing; in SIMPLE the tile splits into + On top (keeps the take, stops after one round) and New (replaces it, undo brings it back); mic loop WAV export; the whole song recorded live as WAV (Export → Song)
 * one save system: Save · Open · Import · Export, your sound is an own recipe JSON, never overwritten; one undo/redo for every change
 * recipes are open JSON: import from file or clipboard, download new styles on click, externally generated recipes work without code changes

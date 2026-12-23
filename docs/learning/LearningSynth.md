@@ -101,7 +101,8 @@ notes. Every note fits: the scale has no wrong notes.
    Click it again: gone.
 3. Right-click a note step: the next note of the scale. Mouse wheel on it: one semitone up/down.
 4. Pick the lane **OCT** and click a step: it jumps one octave up (▲). Right-click: down (▼).
-5. Turn **SWING** (box 4, ACID) up: hopping becomes rocking.
+5. Turn **SWING** (box 4, ACID) up: hopping becomes rocking. The button below it switches from
+   shuffle (1/16) to jazz swing (1/8).
 6. Turn **BPM** (mixer) up: a race.
 
 **Why it works:** 16 steps = one bar of four beats, four steps per beat. The beat steps (1, 5, 9, 13)

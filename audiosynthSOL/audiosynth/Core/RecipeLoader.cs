@@ -166,7 +166,7 @@ namespace audiosynth.Core
             if (el.TryGetProperty("rootMidi", out var rm) && rm.ValueKind == JsonValueKind.Number)
                 rootMidi = (int)Math.Clamp(rm.GetDouble(), 24, 84);
             return new RecipeMusic(Clamped(el, "bpm", 40, 240, warnings), rootMidi, scale,
-                Clamped(el, "swingPercent", 50, 75, warnings));
+                Clamped(el, "swingPercent", 50, 75, warnings), Known(el, "swingGrid", RecipeApplier.SwingGrid, warnings));
         }
 
         private static RecipeLanes? ParseLanes(JsonElement root, List<string> warnings, List<string> errors)
@@ -262,7 +262,17 @@ namespace audiosynth.Core
         {
             if (!lanes.TryGetProperty("chords", out var el) || el.ValueKind != JsonValueKind.Object) return null;
             return new RecipeChords(OptionalBool(el, "enabled"), OptionalString(el, "mode"),
-                Clamped(el, "volumeDb", -60, 6, warnings));
+                Clamped(el, "volumeDb", -60, 6, warnings),
+                Known(el, "sound", RecipeApplier.ChordSoundOf, warnings), Known(el, "rhythm", RecipeApplier.ChordRhythmOf, warnings));
+        }
+
+        /// <summary>A name this app knows; an unknown one (from a newer app) is a warning and the default plays.</summary>
+        private static string? Known(JsonElement el, string name, Func<string?, int?> parse, List<string> warnings)
+        {
+            var text = OptionalString(el, name);
+            if (text == null || parse(text) != null) return text;
+            warnings.Add($"{name}: unknown \"{text}\", using the default");
+            return null;
         }
 
         private static RecipeNoise? ParseNoise(JsonElement lanes, List<string> warnings)

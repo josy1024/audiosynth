@@ -5,6 +5,16 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Added
+
+- **E-Piano for the chords (D87, #139):** a small button next to the Chords list in ADVANCED switches between the soft pad and an E-Piano.
+- **Chord rhythms (D88, #139):** right-click that button to let the chords play Charleston (long, short), Offbeats or Quarters instead of one long chord per bar.
+- **Real jazz swing (D89, #139):** the new 1/16 | 1/8 button under SWING picks what swings. 1/8 at about 67 % is the jazz feel: ding, ding-ga-ding.
+
+### Changed
+
+- **Katzen-Jazzclub and Nachtcafé (#139)** now play E-Piano chords in Charleston rhythm with real jazz swing. All other styles and your own sounds stay as they are.
+
 ## [v0.8.0] — Drums & Export
 
 ### Added

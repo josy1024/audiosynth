@@ -34,7 +34,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] Reset Drums + Clear All in SIMPLE (#113): drums only, or bass + HIGH + drums; knobs/style/mic loops stay, one ↶ step back
 - [ ] V3: "What happens if …?" experiments (without bass, without drums, twice as fast, only the 1)
 - [x] V4: glowing steps, 🎲 Surprise, a background for every style (D50–D55, plan: [docs/ideas/simple-playfulness.md](docs/ideas/simple-playfulness.md))
-- [x] Jazz step 1: Katzen-Jazzclub and Nachtcafé (D56); jazz kit done (D83), E-Piano and real swing open ([docs/ideas/jazz.md](docs/ideas/jazz.md))
+- [x] Jazz step 1: Katzen-Jazzclub and Nachtcafé (D56); jazz kit (D83), E-Piano, chord rhythms and real swing (D87 – D89) done; II-V-I with a following bass and free chord steps open ([docs/ideas/jazz.md](docs/ideas/jazz.md))
 - [x] Hand-test feedback D57–D60: Stop stops everything, clicks make a sound, a style turns its parts back on, Music and Drums switches
 - [ ] V5: missions from LearningSynth inside the app
 
@@ -207,7 +207,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 - Focus vs. Field of View
 - Track / loop function (loop templates)? *(maybe out of scope — use LMMS?)*
 - "Surprise me" randomizer with musical limits
-- Jazz scene: walking bass, swing, E-Piano chords with comping, jazz kit; kids and beginner style (josy 2026-12-20, draft: [docs/ideas/jazz.md](docs/ideas/jazz.md))
+- Jazz scene, what is left: II-V-I with a following bass, free chord steps, Lo-Fi / Bossa Nova / Boogie (josy 2026-12-20, draft: [docs/ideas/jazz.md](docs/ideas/jazz.md))
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:

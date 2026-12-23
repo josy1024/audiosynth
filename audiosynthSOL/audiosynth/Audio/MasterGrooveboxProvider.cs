@@ -210,6 +210,7 @@ namespace audiosynth
             Sequencer.StepTriggered += stepIndex =>
             {
                 Drums.TriggerStep(stepIndex);
+                Chords.TriggerStep(stepIndex, Sequencer.BaseRootFrequency, Sequencer.TranspositionSemitones, Sequencer.StepSampleLength);
                 High.TriggerStep(stepIndex, Sequencer.BaseRootFrequency, Sequencer.TranspositionSemitones, Sequencer.StepSampleLength);
             };
 

@@ -105,6 +105,8 @@ namespace audiosynth.Core
     {
         public const string Bpm = "transport.bpm";
         public const string Swing = "transport.swing";
+        /// <summary>0 = SWING moves the 16ths, 1 = the 8ths (jazz, D89).</summary>
+        public const string SwingGrid = "transport.swingGrid";
         public const string BassCutoff = "bass.filter.cutoff";
         public const string BassResonance = "bass.filter.resonance";
         public const string BassDrive = "bass.drive";
@@ -147,10 +149,13 @@ namespace audiosynth.Core
         public const string BassFilterSustain = "bass.filterEnv.sustain";
         public const string BassEnvDepth = "bass.filterEnv.amount";
         public const string ChordsProgression = "chords.progression";  // (int)ChordProgressionType
+        public const string ChordsSound = "chords.sound";    // (int)ChordSound, D87
+        public const string ChordsRhythm = "chords.rhythm";  // (int)ChordRhythm, D88
 
         public static ParameterRegistry CreateRegistry() => new ParameterRegistry()
             .Register(new(Bpm, 60, 200, 125, "BPM", "Tempo", "Tempo (BPM)", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Bpm)))
             .Register(new(Swing, 50, 75, 50, "%", "Wippen", "Swing", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Swing)))
+            .Register(new(SwingGrid, 0, 1, 0, "type", "Wippen in Achteln", "Swing grid (16ths / 8ths)", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.SwingGrid)))
             .Register(new(BassCutoff, 40, 5000, 1200, "Hz", "Hell oder dunkel", "Filter cutoff", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Cutoff)))
             .Register(new(BassResonance, 0.5, 14, 1.0, "Q", "Pfeifen", "Filter resonance", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Resonance)))
             .Register(new(BassDrive, 0, 100, 0, "%", "Kratzen", "Drive", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Drive)))
@@ -186,6 +191,8 @@ namespace audiosynth.Core
             .Register(new(BassFilterDecay, 0.02, 1.2, 0.22, "s", "Wah abklingen", "Filter decay", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.FilterDecay)))
             .Register(new(BassFilterSustain, 0, 100, 15, "%", "Wah halten", "Filter sustain", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.FilterSustain)))
             .Register(new(BassEnvDepth, -6.5, 6.5, 0, "oct", "Wah stark", "Filter envelope depth", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.EnvDepth)))
-            .Register(new(ChordsProgression, 0, 3, 0, "type", "Akkordfolge", "Chord progression", Capability.Chords, PresetField: nameof(GrooveboxPreset.ChordProgression)));
+            .Register(new(ChordsProgression, 0, 3, 0, "type", "Akkordfolge", "Chord progression", Capability.Chords, PresetField: nameof(GrooveboxPreset.ChordProgression)))
+            .Register(new(ChordsSound, 0, 1, 0, "type", "Akkord-Klang", "Chord sound (pad / E-Piano)", Capability.Chords, PresetField: nameof(GrooveboxPreset.ChordSound)))
+            .Register(new(ChordsRhythm, 0, 3, 0, "type", "Akkord-Rhythmus", "Chord rhythm", Capability.Chords, PresetField: nameof(GrooveboxPreset.ChordRhythm)));
     }
 }

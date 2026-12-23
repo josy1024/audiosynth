@@ -54,6 +54,9 @@ namespace audiosynth
         {
             DefaultParameters.BassWaveform,
             DefaultParameters.ChordsProgression,
+            DefaultParameters.ChordsSound,
+            DefaultParameters.ChordsRhythm,
+            DefaultParameters.SwingGrid,
             DefaultParameters.BassMetalRatio,
             DefaultParameters.DelayTime,
             DefaultParameters.NoiseType,

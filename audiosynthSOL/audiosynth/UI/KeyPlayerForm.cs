@@ -613,6 +613,9 @@ namespace audiosynth
 
             synthEngine.Chords.IsEnabled = s.ChordsEnabled;
             synthEngine.Chords.Progression = (ChordProgressionType)s.ChordProgression;
+            SetChordSound((ChordSound)s.ChordSound);
+            SetChordRhythm((ChordRhythm)s.ChordRhythm);
+            SetSwingEighths(s.SwingGrid == 1);
             synthEngine.Chords.Volume = chordVolume;
 
             knobMasterVol_ValueChanged(null, EventArgs.Empty);
@@ -733,6 +736,9 @@ namespace audiosynth
                 case "mixer.chordsVolume": knobChordVol.Value = (float)value; break;
                 // The bass sound and chord progression a style describes (josy 2026-12-20)
                 case DefaultParameters.BassWaveform: if (comboBoxWaveType.Items.Contains((WaveType)(int)Math.Round(value))) comboBoxWaveType.SelectedItem = (WaveType)(int)Math.Round(value); break;
+                case DefaultParameters.ChordsSound:
+                case DefaultParameters.ChordsRhythm:
+                case DefaultParameters.SwingGrid: WriteSpecialParameter(address, value); break;
                 case DefaultParameters.BassSubMix: knobSub1Mix.Value = (float)value; break;
                 case DefaultParameters.BassAmpAttack: knobAmpAttack.Value = (float)value; break;
                 case DefaultParameters.BassAmpDecay: knobAmpDecay.Value = (float)value; break;

@@ -84,6 +84,14 @@ namespace audiosynth
         public ArrangementMode Arrangement { get; set; } = ArrangementMode.Manual;
 
         /// <summary>
+        /// Jazz swing (D89): SWING delays every second 8th instead of every second 16th, 67 % = triplet feel.
+        /// A change takes effect on the next beat, so the beats never move.
+        /// </summary>
+        public bool SwingEighths { get; set; }
+        private bool beatEighths;        // what the running beat uses
+        private double beatSwing = MinSwing;
+
+        /// <summary>
         /// 0.50 = straight, 0.75 = hard shuffle. Every second 16th starts at 2 × swing of a step;
         /// a pair of steps always lasts two steps, so bars stay the same length.
         /// </summary>
@@ -166,6 +174,16 @@ namespace audiosynth
             long pair = nominalLength * 2;
             long first = (long)Math.Round(pair * Math.Clamp(swing, MinSwing, MaxSwing));
             return (stepIndex % 2 == 0) ? first : pair - first;
+        }
+
+        /// <summary>D89: length of a step when the 8ths swing. The first 8th of a beat gets
+        /// <paramref name="swing"/> of the beat, the second the rest; the two 16ths inside share it evenly.</summary>
+        public static long SwungEighthStepLength(int stepIndex, long nominalLength, double swing)
+        {
+            long beat = nominalLength * 4;
+            long first = (long)Math.Round(beat * Math.Clamp(swing, MinSwing, MaxSwing));
+            long eighth = (stepIndex % 4 < 2) ? first : beat - first;
+            return (stepIndex % 2 == 0) ? eighth / 2 : eighth - eighth / 2;
         }
 
         private SequencerStep[] Pattern(SequencerPatternChoice choice) =>
@@ -397,7 +415,10 @@ namespace audiosynth
                 bool wrappedToBarStart = (currentStep == 15);
                 bool firstBarStart = (currentStep < 0);
                 int nextStep = (currentStep + 1) % 16;
-                currentStepDuration = SwungStepLength(nextStep, stepSampleLength, swing);
+                if (nextStep % 4 == 0) { beatEighths = SwingEighths; beatSwing = swing; }
+                currentStepDuration = beatEighths
+                    ? SwungEighthStepLength(nextStep, stepSampleLength, beatSwing)
+                    : SwungStepLength(nextStep, stepSampleLength, swing);
                 currentStep = nextStep;
 
                 if (wrappedToBarStart || firstBarStart)

@@ -93,8 +93,11 @@ namespace audiosynth
             spectrumViewer.Height -= up;
             foreach (var c in new Control[] { lblStatusBar, grpSynth, grpSequencer, grpBackingFx })
                 c.Top -= up;
-            grpAcid.Location = new Point(1026, 10);   // 10 … 200: BPM moved to the mixer (#63)
-            grpAcid.Height = 190;
+            grpAcid.Location = new Point(1026, 10);   // 10 … 202: BPM moved to the mixer (#63)
+            grpAcid.Height = 192;
+            // Closer rows leave room for the 1/16 | 1/8 button under the SWING value (D89).
+            knobAccent.Top = knobSlide.Top = 16;
+            knobDrive.Top = knobSwing.Top = 95;
             grpMic.Location = new Point(1026, 204);   // 204 … 520 (height set below)
 
             grpMixer = new GroupBox
@@ -208,7 +211,7 @@ namespace audiosynth
             // D35: "Chords:" and the list share one line (left of the NOISE type button),
             // so the ECHO / METAL row fits below them under CHORUS WET and ROOM.
             cboChordProg.Location = new Point(64, 293);
-            cboChordProg.Size = new Size(172, 21);
+            BuildJazzControls(); // narrows the list for the Pad / E-Piano button (D87)
             knobEcho = new KnobControl { Location = new Point(8, 316), Size = new Size(76, 80),
                 Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "ECHO",
                 ValueFormat = "{0:F0}%", ArcColor = UiColors.Fx, CanBypass = true,

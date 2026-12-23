@@ -358,3 +358,16 @@ not sound fully like their name yet. That count is the phase-2 build order.
   "Sound (JSON)…" and "Song (WAV): start recording". While it records the button is red and
   shows the time (D68). The old "Export WAV…" in the MIC LOOP box saves only the voice and is
   now called "Export voice…".
+- **D87. E-Piano for the chords** (josy 2026-12-23, #139). A second chord sound next to the pad,
+  FM like a Rhodes: bright strike, round tail, dies away. In ADVANCED a small button next to the
+  Chords list: click = Pad / E-Piano, right-click = menu. SIMPLE has no control for it, the style
+  brings it. Recipe: `lanes.chords.sound` = `pad` (default) or `epiano`.
+- **D88. Chord rhythms, patterns first** (josy 2026-12-23: "Beides, Muster zuerst"). Held (as
+  before), Charleston (long, short), Offbeats, Quarters, in the same right-click menu and for both
+  sounds. Free chord steps come later. Recipe: `lanes.chords.rhythm`.
+- **D89. Jazz swing** (josy 2026-12-23). A small button 1/16 | 1/8 under SWING. 1/16 is as before;
+  1/8 delays every second 8th, 67 % is the triplet. Beats never move, also when switched while
+  playing. Recipe: `music.swingGrid` = `16th` (default) or `8th`. A style that names none of the
+  three goes back to the defaults. Katzen-Jazzclub and Nachtcafé use E-Piano, Charleston and 8ths
+  at 66 %; their "ga" and the scat moved onto the swung 8th.
+- **D90. II-V-I later** (josy 2026-12-23), as its own step together with a bass that follows.

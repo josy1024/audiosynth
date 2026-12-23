@@ -39,6 +39,9 @@ namespace audiosynth
         {
             Core.DefaultParameters.BassWaveform => (int)(WaveType)(comboBoxWaveType.SelectedItem ?? WaveType.Saw),
             Core.DefaultParameters.ChordsProgression => (int)synthEngine.Chords.Progression,
+            Core.DefaultParameters.ChordsSound => (int)synthEngine.Chords.Sound,
+            Core.DefaultParameters.ChordsRhythm => (int)synthEngine.Chords.Rhythm,
+            Core.DefaultParameters.SwingGrid => synthEngine.Sequencer.SwingEighths ? 1 : 0,
             Core.DefaultParameters.BassMetalRatio => synthEngine.BassVoice.MetalRatio,
             Core.DefaultParameters.DelayTime => synthEngine.EchoSixteenths,
             Core.DefaultParameters.NoiseType => (int)noiseType,
@@ -54,6 +57,9 @@ namespace audiosynth
             {
                 case Core.DefaultParameters.BassWaveform: comboBoxWaveType.SelectedItem = (WaveType)(int)Math.Round(value); break;
                 case Core.DefaultParameters.ChordsProgression: cboChordProg.SelectedIndex = Math.Clamp((int)Math.Round(value), 0, 3); break;
+                case Core.DefaultParameters.ChordsSound: SetChordSound((ChordSound)(int)Math.Round(value)); break;
+                case Core.DefaultParameters.ChordsRhythm: SetChordRhythm((ChordRhythm)(int)Math.Round(value)); break;
+                case Core.DefaultParameters.SwingGrid: SetSwingEighths(value >= 0.5); break;
                 case Core.DefaultParameters.BassMetalRatio: synthEngine.BassVoice.MetalRatio = value; break;
                 case Core.DefaultParameters.DelayTime: synthEngine.EchoSixteenths = value; break;
                 case Core.DefaultParameters.NoiseType: noiseType = (Core.NoiseType)Math.Clamp((int)Math.Round(value), 0, 3); break;
