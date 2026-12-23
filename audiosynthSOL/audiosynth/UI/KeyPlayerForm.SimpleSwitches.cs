@@ -120,7 +120,7 @@ namespace audiosynth
             if (btnSimpleKaraoke.BackColor != back) btnSimpleKaraoke.BackColor = back;
         }
 
-        // ---------------- D75: voice picker, top row between Play and the style card ----------------
+        // ---------------- D75: voice picker, top row between the style card and KARAOKE ----------------
 
         private void BuildSimpleVoice()
         {

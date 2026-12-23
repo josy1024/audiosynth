@@ -83,10 +83,12 @@ Facts from the code that matter here:
   (deep) → `Mouse` (high). Default `Normal`.
 - The effect sits **before** the loop recorder: what you hear is what is recorded. So every layer can have its own
   voice, for example a robot below and a mouse on top. Export WAV contains the effect.
-- Built (#128): SIMPLE picture button top row between Play and the style card, ADVANCED button in the MIC LOOP
+- Built (#128): SIMPLE picture button top row left of KARAOKE (josy 2026-12-23; it first covered the
+  drum kit button, the style card got narrower for it), ADVANCED button in the MIC LOOP
   box; click cycles the six voices. Runtime only, never saved, `Normal` at app start (like KARAOKE). Hall =
   `Core.Reverb` at 60, Echo = `Core.Echo` at 55 and 3/16 tempo-synced, Robot = 55 Hz ring modulator, Monster /
-  Mouse = two-tap pitch shifter with a 10 ms window. Reported delay: Monster / Mouse 5 ms (half the window),
+  Mouse = pitch shifter that jumps by whole periods of the voice, so every note stays on the octave (two fixed taps
+  cancelled some, review of #131). Reported delay: Monster / Mouse 5.5 ms (middle of its range),
   the rest 0 (their dry path carries the onset; the tail / repeats are the effect, not latency).
 
 ## Behavior & Design
@@ -148,6 +150,7 @@ One issue, one branch and one PR per package, in this order. Package 1 can go to
 - [x] Every `LoopState` has its own text and picture; `Recording` and `Dubbing` are red, no other state is
 - [x] Countdown: 4 → 1 before the bar, never 0 or 5
 - [x] `Replace` from Playing: old loop plays until the bar, new take replaces it, undo restores the old samples exactly
+- [x] `↶` while waiting for the bar only cancels; after a cancelled `New` it changes nothing; the bars come back too
 - [x] `Replace` cancelled while armed: old loop unchanged, state Playing
 - [x] One round: DUB in SIMPLE stops after `bars` bars, also when it starts in bar 2; ADVANCED keeps running
 - [x] KARAOKE off + `Normal`: output bit-identical to before

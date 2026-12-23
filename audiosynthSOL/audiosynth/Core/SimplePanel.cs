@@ -200,11 +200,14 @@ namespace audiosynth.Core
         /// <summary>D74: KARAOKE top row right, same right edge as the mic tile;
         /// the style card gets narrower for it (it was 742 wide, ending at 1170).</summary>
         public static readonly Rectangle KaraokeBounds = new(1004, 12, 166, 84);
-        public static readonly Rectangle StyleCardBounds = new(428, 12, 560, 84);
+        public static readonly Rectangle StyleCardBounds = new(428, 12, 400, 84);
 
-        /// <summary>D75: the voice picker, top row between Play (ends 170) and the
-        /// style card (starts 428); same height as KARAOKE, the window does not grow.</summary>
-        public static readonly Rectangle VoiceBounds = new(182, 12, 234, 84);
+        /// <summary>The drum kit button, right of Play (ends 170).</summary>
+        public static readonly Rectangle KitBounds = new(184, 12, 230, 84);
+
+        /// <summary>D75: the voice picker, left of KARAOKE (josy 2026-12-23: it covered the
+        /// drum kit button before); the style card gets narrower, the window does not grow.</summary>
+        public static readonly Rectangle VoiceBounds = new(842, 12, 150, 84);
 
         public const string MicLoopTip = "Sing! Click: record your voice, it plays along in time. Red = RECORDING, amber = Ready (not recording yet), green = Playing. Hold 1 s: clear.";
         public const string MicOnTopTip = "+ On top: sing over your loop, the old take stays. In SIMPLE it stops by itself after one round. Hold 1 s: clear.";

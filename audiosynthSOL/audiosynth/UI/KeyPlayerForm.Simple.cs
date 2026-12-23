@@ -618,12 +618,12 @@ namespace audiosynth
             };
             lblSimpleStyleTitle = new Label
             {
-                Location = new Point(168, 6), Size = new Size(384, 32), ForeColor = Color.White,
+                Location = new Point(168, 6), Size = new Size(224, 32), ForeColor = Color.White,
                 Font = new Font("Segoe UI", 16F, FontStyle.Bold), AutoEllipsis = true,
             };
             lblSimpleStyleLine = new Label
             {
-                Location = new Point(168, 40), Size = new Size(384, 42), ForeColor = Color.FromArgb(200, 215, 230),
+                Location = new Point(168, 40), Size = new Size(224, 42), ForeColor = Color.FromArgb(200, 215, 230),
                 Font = new Font("Segoe UI", 10.5F), AutoEllipsis = true,
             };
             pnlSimpleStyle.Controls.AddRange(new Control[] { picSimpleStyle, lblSimpleStyleTitle, lblSimpleStyleLine });

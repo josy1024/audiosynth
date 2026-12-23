@@ -71,6 +71,10 @@ namespace audiosynth
         private float[] undo;
         private int length;
         private int undoLength;
+        private int undoBars = 1;
+        private LoopCommand? armedBy;   // the tap or New that waits for the bar
+        private LoopCommand? undoOwner; // what the undo snapshot belongs to
+        private int passLatency;        // fixed when a pass starts, see LatencySamples
         private bool hasContent;
         private bool undoHadContent;
         private bool hasUndo;
@@ -126,19 +130,64 @@ namespace audiosynth
             if (State == LoopState.Playing) State = LoopState.ArmedRec;
         }
 
+        private bool IsArmed => State is LoopState.ArmedRec or LoopState.ArmedDub;
+
+        /// <summary>Remember which command armed the pass, so its ↶ step finds it again.</summary>
+        public void ArmedBy(LoopCommand command) => armedBy = IsArmed ? command : null;
+
+        /// <summary>Clear, and let the snapshot belong to <paramref name="command"/>.</summary>
+        public void Clear(LoopCommand command)
+        {
+            Clear();
+            undoOwner = command;
+        }
+
+        public override void Clear()
+        {
+            base.Clear();
+            armedBy = null;
+            undoOwner = null;
+        }
+
+        /// <summary>↶ while waiting for the bar only cancels: nothing was recorded yet, and the snapshot
+        /// is still the one from before the take that plays now.</summary>
+        public override void Undo()
+        {
+            if (IsArmed)
+            {
+                State = hasContent ? LoopState.Playing : LoopState.Empty;
+                armedBy = null;
+                return;
+            }
+            base.Undo();
+        }
+
+        /// <summary>Take back exactly what <paramref name="command"/> did. A New that was cancelled before
+        /// the bar changed nothing, so its ↶ changes nothing either. False = not this loop's command.</summary>
+        public bool UndoCommand(LoopCommand command)
+        {
+            bool waiting = IsArmed && ReferenceEquals(armedBy, command);
+            if (!waiting && !ReferenceEquals(undoOwner, command)) return false;
+            if (!waiting && IsArmed) Undo(); // another pass waits: cancel it first
+            Undo();
+            return true;
+        }
+
         protected override LoopState ArmedRecCancelled =>
             hasContent ? LoopState.Playing : LoopState.Empty;
 
         /// <summary>Feedback per DUB pass (1 = older layers stay, 0.89 ≈ −1 dB).</summary>
         public float Feedback { get; set; } = 0.891f;
 
-        /// <summary>Recorded samples are written this many samples earlier: output + input latency.</summary>
+        /// <summary>Recorded samples are written this many samples earlier: output + input latency.
+        /// Read once when a pass starts: another voice in the middle of a take must not make the write position jump.</summary>
         public int LatencySamples { get; set; }
 
         protected override void SaveUndo()
         {
             Array.Copy(buffer, undo, length);
             undoLength = length;
+            undoBars = bars;
             undoHadContent = hasContent;
             hasUndo = true;
         }
@@ -146,6 +195,9 @@ namespace audiosynth
         protected override void BeginPass(bool record)
         {
             SaveUndo();
+            undoOwner = armedBy;
+            armedBy = null;
+            passLatency = LatencySamples;
 
             if (record)
             {
@@ -177,8 +229,15 @@ namespace audiosynth
             if (!hasUndo) return false;
             (buffer, undo) = (undo, buffer);
             length = undoLength;
+            bars = undoBars; // the restart counts bars, so the length alone is not enough
             hasContent = undoHadContent;
             hasUndo = false;
+            undoOwner = null;
+            if (barInLoop >= bars) // back to a shorter loop: stay on the bar line, no silent rest
+            {
+                barInLoop %= bars;
+                if (length > 0) position %= length;
+            }
             return true;
         }
 
@@ -229,10 +288,10 @@ namespace audiosynth
             var state = State;
             if (state is LoopState.Recording or LoopState.Dubbing)
             {
-                int w = position - LatencySamples;
+                int w = position - passLatency;
                 w %= length;
                 if (w < 0) w += length;
-                if (position < length + LatencySamples)
+                if (position < length + passLatency)
                 {
                     buffer[w] = state == LoopState.Recording ? micIn : buffer[w] * Feedback + micIn;
                 }

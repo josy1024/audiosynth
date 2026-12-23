@@ -81,16 +81,16 @@ public class VoiceEffectTests
     {
         var voice = new VoiceEffects(Rate);
         // Dry onset (Hall tail / Echo repeats are the effect, not latency) = 0;
-        // Monster / Mouse add half the 10 ms pitch window.
+        // Monster / Mouse add the middle of their delay range (5.5 ms).
         Assert.Equal(0, voice.DelaySamplesFor(VoiceEffect.Normal));
         Assert.Equal(0, voice.DelaySamplesFor(VoiceEffect.Hall));
         Assert.Equal(0, voice.DelaySamplesFor(VoiceEffect.Echo));
         Assert.Equal(0, voice.DelaySamplesFor(VoiceEffect.Robot));
-        Assert.Equal(220, voice.DelaySamplesFor(VoiceEffect.Monster));
-        Assert.Equal(220, voice.DelaySamplesFor(VoiceEffect.Mouse));
+        Assert.Equal(243, voice.DelaySamplesFor(VoiceEffect.Monster));
+        Assert.Equal(243, voice.DelaySamplesFor(VoiceEffect.Mouse));
 
         var box = new MasterGrooveboxProvider(Rate) { VoiceEffect = VoiceEffect.Mouse };
-        Assert.Equal(220, box.VoiceEffectDelaySamples); // the UI adds this to LatencySamples
+        Assert.Equal(243, box.VoiceEffectDelaySamples); // the UI adds this to LatencySamples
     }
 
     [Fact]
@@ -199,6 +199,41 @@ public class VoiceEffectTests
         Assert.InRange(dry, 210, 230);
         Assert.True(monster < dry * 0.75, $"Monster should be deep: {monster} vs dry {dry}");
         Assert.True(mouse > dry * 1.5, $"Mouse should be high: {mouse} vs dry {dry}");
+    }
+
+    [Theory]
+    [InlineData(150f)]
+    [InlineData(200f)]
+    [InlineData(250f)]
+    [InlineData(300f)]
+    [InlineData(330f)]
+    [InlineData(400f)]
+    [InlineData(440f)]
+    [InlineData(480f)]
+    [InlineData(520f)]
+    public void Monster_and_mouse_stay_on_the_octave(float hz)
+    {
+        // Counting zero crossings hid it: two fixed taps turned 300 Hz into 100 + 200 Hz, no 150.
+        double Level(float[] y, double f)
+        {
+            double re = 0, im = 0;
+            for (int i = Rate; i < y.Length; i++)
+            {
+                re += y[i] * Math.Cos(2 * Math.PI * f * i / Rate);
+                im += y[i] * Math.Sin(2 * Math.PI * f * i / Rate);
+            }
+            return 2 * Math.Sqrt(re * re + im * im) / (y.Length - Rate);
+        }
+        var input = Sine(Rate * 2, 0.5f, hz);
+        foreach (var (effect, ratio) in new[] { (VoiceEffect.Monster, 0.5), (VoiceEffect.Mouse, 2.0) })
+        {
+            var y = Through(effect, input);
+            double rms = Math.Sqrt(y.Skip(Rate).Average(s => (double)s * s));
+            double octave = Level(y, hz * ratio);
+            Assert.True(octave > 0.4, $"{effect} {hz} Hz: only {octave:0.000} at {hz * ratio} Hz");
+            double rest = Math.Sqrt(Math.Max(0, rms * rms - octave * octave / 2)) / rms;
+            Assert.True(rest < 0.2, $"{effect} {hz} Hz: {rest:P0} is not the octave");
+        }
     }
 
     [Fact]
@@ -314,13 +349,19 @@ public class VoiceEffectTests
     }
 
     [Fact]
-    public void Voice_picker_sits_between_play_and_the_style_card_and_pictures_draw()
+    public void Simple_top_row_has_no_overlaps_and_voice_pictures_draw()
     {
-        var voice = SimplePanel.VoiceBounds;
-        Assert.Equal(12, voice.Top); // top row, like Play, the style card and KARAOKE
-        Assert.True(voice.Left >= 182, "voice picker overlaps Play");
-        Assert.False(voice.IntersectsWith(SimplePanel.StyleCardBounds), "voice picker overlaps the style card");
-        Assert.False(voice.IntersectsWith(SimplePanel.KaraokeBounds), "voice picker overlaps KARAOKE");
+        // The whole row left to right; the voice picker once covered the drum kit button.
+        var row = new[]
+        {
+            new System.Drawing.Rectangle(40, 12, 130, 84), // Play
+            SimplePanel.KitBounds, SimplePanel.StyleCardBounds, SimplePanel.VoiceBounds, SimplePanel.KaraokeBounds,
+        };
+        for (int i = 0; i < row.Length; i++)
+        {
+            Assert.Equal(12, row[i].Top);
+            if (i > 0) Assert.True(row[i].Left >= row[i - 1].Right + 8, $"{row[i]} overlaps or touches {row[i - 1]}");
+        }
         Assert.Contains("Monster (deep)", UiText.VoiceTip);
         Assert.Contains("recorded too", UiText.VoiceTip);
 

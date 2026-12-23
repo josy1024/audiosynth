@@ -253,15 +253,24 @@ namespace audiosynth
                     if (command.Kind == LoopCommandKind.Toggle)
                         mic.OneRound = command.MicOneRound; // D71: SIMPLE one round, ADVANCED endless
                 }
+                if (command.UndoOf != null)
+                {
+                    // A mic ↶ step goes to the loop it came from, also when the other pattern plays now.
+                    if (!MicLoopA.UndoCommand(command.UndoOf)) MicLoopB.UndoCommand(command.UndoOf);
+                    continue;
+                }
                 switch (command.Kind)
                 {
                     case LoopCommandKind.Toggle: loop.Toggle(); break;
+                    case LoopCommandKind.Clear when loop is MicLoop cleared: cleared.Clear(command); break;
                     case LoopCommandKind.Clear: loop.Clear(); break;
                     case LoopCommandKind.Undo: loop.Undo(); break;
                     case LoopCommandKind.Replace:
                         if (loop is MicLoop replace) replace.Replace();
                         break;
                 }
+                if (loop is MicLoop tapped && command.Kind is (LoopCommandKind.Toggle or LoopCommandKind.Replace))
+                    tapped.ArmedBy(command);
             }
 
             while (noteCommands.TryDequeue(out var command))
