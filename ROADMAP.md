@@ -22,10 +22,7 @@
 
 ## Now (Needs Fix / In Progress)
 Bugs and active work for the next release (log completed changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)):
-- [ ] Clear MIC states + KARAOKE with voice effects: spec ready, three packages, Muse builds, Claude reviews ([spec](docs/specs/mic-kids-karaoke.md), D68 – D75)
-  - [x] Package 1: clear MIC states (D68 – D71, #126) — red = recording only, amber countdown, `+ On top` / `New` split tile in SIMPLE, one round in SIMPLE, endless in ADVANCED
-  - [x] Package 2: KARAOKE (D72 – D74, #127) — live mic to the speakers with feedback guard, always off at start, MONITOR headset-only and mutually exclusive, big SIMPLE button top row right (style card narrower), checkbox next to Monitor in ADVANCED
-  - [x] Package 3: voice effects (D75, #128) — Normal / Hall / Echo / Robot / Monster / Mouse picture picker in SIMPLE (top row between Play and the style card) and button in ADVANCED, effect before the loop recorder so every layer keeps its voice, Monster / Mouse delay compensated in the loop latency; then josy's hand test and one release for all packages
+- [ ] Hand-test v0.7.0 with a real microphone: MIC states, KARAOKE on laptop speakers, all six voices ([spec](docs/specs/mic-kids-karaoke.md), "By hand")
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
 
@@ -169,8 +166,13 @@ Spec: [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md) D44–D60
 ### v0.6.2 — Fits 150 % screens (released 2026-12-21)
 - [x] The whole window scales to fit the screen, e.g. 150 % laptops (D67)
 
-### v0.7.0 — Drums+ & Export
-*Was planned as v0.6.0; v0.6.0 became the SIMPLE release.*
+### v0.7.0 — Sing along (released 2026-12-23)
+- [x] Clear MIC states: red = recording only, amber countdown, `+ On top` / `New` (D68 – D71, #126)
+- [x] KARAOKE: live mic to the speakers with a feedback guard (D72 – D74, #127)
+- [x] Voice effects: Hall, Echo, Robot, Monster, Mouse, recorded per layer (D75, #128)
+
+### v0.8.0 — Drums+ & Export
+*Was planned as v0.6.0, then v0.7.0; those became the SIMPLE and the Sing along release.*
 - [ ] All drum lanes visible at once (4 × 16 grid: KICK / SNARE / HAT / CLAP)
 - [ ] Per-step probability and ratchets *(velocity, accent and ghosts: Natural drums, D28)*
 - [x] Five drum kits (Standard, Boom, Acid, Soft, Metal), suggested by recipes (D21)
@@ -179,7 +181,7 @@ Spec: [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md) D44–D60
 - [ ] Tune and decay per drum voice
 - [ ] **Export the whole loop (mix) as WAV**, reusing the WAV writer from v0.3.2
 
-### v0.8.0 — Modulation & FX
+### v0.9.0 — Modulation & FX
 Goal: modular feel without patch cables.
 - [ ] Second LFO, small mod matrix (source → target → amount)
 - [x] Tempo-synced delay: ECHO *(v0.5.1, D35; reverb: ROOM, #65)*
@@ -203,6 +205,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
+- [x] Sing along: clear MIC states, `+ On top` / `New`, KARAOKE, six voices (v0.7.0, 2026-12-23)
 - [x] Fits 150 % screens: the whole window scales to fit, long labels keep their size (v0.6.2, 2026-12-21)
 - [x] Kids always hear something: mic loop in SIMPLE, switches and SIMPLE bring the sound back, quieter rain, NATURAL 10 %, a newer app beats an older download (v0.6.1, 2026-12-20)
 - [x] SIMPLE for kids: track pictures with sound, style card, kit and slider pictures, Surprise, backgrounds for every style, Reset Drums / Clear All, Music and Drums switches, Stop stops everything; DnB and jazz styles, 16 in all (v0.6.0, 2026-12-20)

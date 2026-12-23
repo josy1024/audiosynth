@@ -1,9 +1,9 @@
 # Spec: Clear MIC states + KARAOKE
 
-- **Status:** `ready` *(josy said yes to D68 – D75 on 2026-12-22)*
+- **Status:** `shipped` *(v0.7.0; manual checks still open, see Verification)*
 - **Builds on:** [loop-pedal.md](loop-pedal.md) phase 2 (D20 – D24), [ui-cleanup.md](ui-cleanup.md) D62, [app-settings.md](app-settings.md) decision 15
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
-- **Target Release:** next minor version, one release for all packages (see "Workflow")
+- **Target Release:** v0.7.0, one release for all packages (see "Workflow")
 
 ## Goal
 
