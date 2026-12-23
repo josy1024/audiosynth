@@ -159,7 +159,7 @@
       ]
     },
     "drums": {
-      "kit": "sanft",
+      "kit": "jazz",
       "enabled": true,
       "kick": [
         0.5,

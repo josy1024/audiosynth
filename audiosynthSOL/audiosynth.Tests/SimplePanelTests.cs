@@ -116,6 +116,9 @@ public sealed class SimplePanelTests
     [InlineData("acid", "lemon")]
     [InlineData("sanft", "teddy")]
     [InlineData("metall", "robot")]
+    [InlineData("jazz", "cat")]
+    [InlineData("eightbit", "gamepad")]
+    [InlineData("trap", "snake")]
     [InlineData("unknown", "drum")]
     public void Kits_have_pictures_kids_know(string kit, string picture) => Assert.Equal(picture, SimplePanel.KitPicture(kit));
 

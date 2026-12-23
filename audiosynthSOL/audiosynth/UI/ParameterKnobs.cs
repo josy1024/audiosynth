@@ -25,6 +25,8 @@ namespace audiosynth
             [DefaultParameters.BassSlideMs] = "knobSlide",
             [DefaultParameters.BassVolume] = "knobSeqVol",
             [DefaultParameters.DrumsVolume] = "knobDrumMasterVol",
+            [DefaultParameters.DrumTune] = "knobDrumTune",
+            [DefaultParameters.DrumDecay] = "knobDrumDecay",
             [DefaultParameters.ChordsVolume] = "knobChordVol",
             [DefaultParameters.ChorusMix] = "knobChorusDepth",
             [DefaultParameters.ReverbAmount] = "knobRoom",

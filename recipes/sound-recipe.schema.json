@@ -464,7 +464,7 @@
           "properties": {
             "kit": {
               "description": "Suggested drum kit (D21), applied with the preview; the player can change it any time.",
-              "enum": ["standard", "boom", "acid", "sanft", "metall"],
+              "enum": ["standard", "boom", "acid", "sanft", "metall", "jazz", "eightbit", "trap"],
               "type": "string"
             },
             "clap": {

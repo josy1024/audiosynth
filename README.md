@@ -25,7 +25,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 * Simple / Advanced views over the same loop and state (one button or F2): Simple is big steps plus Tempo, Sound, Volume; Advanced is the full groovebox
 * SIMPLE for kids: track pictures (whale = Bass, drums, bell, hands) that play their sound on click, beats numbered 1 · 2 · 3 · 4, a style card with ◀ ▶, kit and slider pictures, Music and Drums switches, 🎲 Surprise, Reset Drums / Clear All, steps that light up as they play and a moving background for every style
 * acid bass sequencer: 16 steps, accent, slide, gate, octave, swing, drive, resonant filter, pattern A/B, arrangement chains
-* drums: kick, snare, hat (closed/open per step), clap; five synthesized kits (Standard, Boom, Acid, Soft, Metal), built-in grooves, save your own groove
+* drums: kick, snare, hat (closed/open per step), clap; eight synthesized kits (Standard, Boom, Acid, Soft, Metal, Jazz, 8-Bit, Trap) with TUNE and DECAY for the whole kit, built-in grooves, save your own groove
 * NATURAL knob: 0 = the classic drum sound, exactly; more = human Feel timing, accents and quiet ghost notes, a little pitch/decay variation per hit, click-free re-triggers, real drum filters, 808-style hat, richer snare/kick/clap, stereo placement with room send, kick ducks the bass (sidechain)
 * ROOM reverb knob and stereo chorus; styles with reverb get real reverb; rest the mouse on ROOM for SIZE, DECAY, MIX, PRE-DLY
 * NOISE knob with Rain/Wind/Air/Metal type button: styles that ask for weather get their real noise bed

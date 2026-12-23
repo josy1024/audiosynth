@@ -100,6 +100,12 @@ namespace audiosynth.Core
                 }
                 else changes["bass.fm.amount"] = 0;
             }
+            // D84: a style brings its kit, so the kit plays as it was made.
+            if (r.Lanes?.Drums != null)
+            {
+                changes[DefaultParameters.DrumTune] = 0;
+                changes[DefaultParameters.DrumDecay] = 100;
+            }
             if (bass?.SlideMs is { } slide) Set("bass.slideMs", slide, 10, 200, "Slide ms");
 
             // The bass sound the style describes (josy 2026-12-20). Clamped silently to the box 1
