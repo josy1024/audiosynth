@@ -6,7 +6,7 @@ using Xunit;
 
 namespace audiosynth.Tests;
 
-/// <summary>D21: five synthesized drum kits, suggested by recipes.</summary>
+/// <summary>D21: the synthesized drum kits, suggested by recipes.</summary>
 public class DrumKitTests : IDisposable
 {
     private const int Rate = 44100;
@@ -14,9 +14,9 @@ public class DrumKitTests : IDisposable
     public void Dispose() { if (Directory.Exists(own)) Directory.Delete(own, true); }
 
     [Fact]
-    public void FiveKitsWithUniqueIds()
+    public void KitsHaveUniqueIds()
     {
-        Assert.Equal(new[] { "standard", "boom", "acid", "sanft", "metall" }, DrumKits.Ids);
+        Assert.Equal(new[] { "standard", "boom", "acid", "sanft", "metall", "jazz", "eightbit", "trap" }, DrumKits.Ids);
     }
 
     [Theory]
@@ -50,8 +50,8 @@ public class DrumKitTests : IDisposable
     public void StepWrapsAndFindIgnoresCase()
     {
         Assert.Equal("boom", DrumKits.Step("standard", +1).Id);
-        Assert.Equal("metall", DrumKits.Step("standard", -1).Id);
-        Assert.Equal("standard", DrumKits.Step("metall", +1).Id);
+        Assert.Equal("trap", DrumKits.Step("standard", -1).Id);
+        Assert.Equal("standard", DrumKits.Step("trap", +1).Id);
         Assert.Equal("acid", DrumKits.Find(" ACID ")!.Id);
         Assert.Null(DrumKits.Find("909"));
         Assert.Equal("standard", DrumKits.OrDefault(null).Id);
@@ -66,7 +66,7 @@ public class DrumKitTests : IDisposable
         return buffer;
     }
 
-    public static TheoryData<string> KitIds => new() { "standard", "boom", "acid", "sanft", "metall" };
+    public static TheoryData<string> KitIds => new() { "standard", "boom", "acid", "sanft", "metall", "jazz", "eightbit", "trap" };
 
     [Theory]
     [MemberData(nameof(KitIds))]
@@ -130,6 +130,8 @@ public class DrumKitTests : IDisposable
         Assert.Equal("metall", KitOf(files, "robot-iron"));
         Assert.Equal("sanft", KitOf(files, "cherry-blossom-wind"));
         Assert.Equal("acid", KitOf(files, "classic-acid"));
+        Assert.Equal("jazz", KitOf(files, "katzen-jazzclub"));
+        Assert.Equal("jazz", KitOf(files, "nachtcafe"));
     }
 
     private static string? KitOf(string[] files, string id) =>

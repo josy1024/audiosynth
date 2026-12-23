@@ -61,5 +61,5 @@ FM, which the engine already has since METAL, and it is the more typical jazz so
 - [ ] Comping: free steps in the recipe, or a few named patterns (simpler for SIMPLE)?
 - [ ] In SIMPLE: does the Chords track get its own picture tab (piano) so kids can switch
       chords on and off?
-- [ ] Jazz kit: new kit, or ride / brush as options inside existing kits?
+- [x] Jazz kit: a new kit `jazz` with ride and brush (D83, josy 2026-12-23).
 - [ ] Names and pictures for the two styles (Katzen-Jazzclub, Nachtcafé are proposals).

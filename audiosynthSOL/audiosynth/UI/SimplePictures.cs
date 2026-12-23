@@ -34,6 +34,9 @@ namespace audiosynth
                 case "lemon": Lemon(g); break;
                 case "teddy": Teddy(g); break;
                 case "robot": Robot(g); break;
+                case "cat": Cat(g); break;
+                case "gamepad": Gamepad(g); break;
+                case "snake": Snake(g); break;
                 default: BigDrum(g, Color.FromArgb(220, 60, 60)); break;
             }
         });
@@ -367,6 +370,56 @@ namespace audiosynth
             Line(g, Color.Black, 3, 66, 44, 56, 48); Line(g, Color.Black, 3, 66, 52, 56, 48);
             using var p = new Pen(Color.Black, 3) { StartCap = LineCap.Round, EndCap = LineCap.Round };
             g.DrawBezier(p, 40, 64, 46, 58, 54, 70, 60, 64);
+        }
+
+        private static void Cat(Graphics g)
+        {
+            var fur = Color.FromArgb(240, 150, 60);
+            var pink = Color.FromArgb(255, 170, 180);
+            Poly(g, fur, new PointF(14, 44), new PointF(18, 8), new PointF(46, 26));
+            Poly(g, fur, new PointF(86, 44), new PointF(82, 8), new PointF(54, 26));
+            Poly(g, pink, new PointF(22, 32), new PointF(23, 17), new PointF(36, 26));
+            Poly(g, pink, new PointF(78, 32), new PointF(77, 17), new PointF(64, 26));
+            Ellipse(g, fur, 12, 22, 76, 66);
+            // sunglasses: a cool jazz cat
+            var glass = Color.FromArgb(25, 28, 38);
+            Ellipse(g, glass, 20, 40, 27, 20); Ellipse(g, glass, 53, 40, 27, 20);
+            Line(g, glass, 5, 44, 47, 56, 47);
+            Line(g, Color.White, 3, 27, 46, 34, 46); Line(g, Color.White, 3, 60, 46, 67, 46);
+            Circle(g, pink, 50, 65, 4);
+            Smile(g, 50, 68, 12);
+            foreach (var y in new[] { 66, 73 })
+            {
+                Line(g, Color.White, 2, 30, y, 6, y + (y - 69));
+                Line(g, Color.White, 2, 70, y, 94, y + (y - 69));
+            }
+        }
+
+        private static void Gamepad(Graphics g)
+        {
+            var body = Color.FromArgb(120, 100, 220);
+            var dark = Color.FromArgb(40, 34, 80);
+            Circle(g, body, 24, 62, 20); Circle(g, body, 76, 62, 20);
+            Ellipse(g, body, 8, 28, 40, 40); Ellipse(g, body, 52, 28, 40, 40);
+            Rect(g, body, 26, 28, 48, 38);
+            Rect(g, dark, 18, 44, 22, 8); Rect(g, dark, 25, 37, 8, 22);
+            Circle(g, Color.FromArgb(240, 80, 80), 64, 53, 6); Circle(g, Color.FromArgb(90, 210, 110), 77, 43, 6);
+            Rect(g, dark, 43, 36, 14, 5);
+        }
+
+        private static void Snake(Graphics g)
+        {
+            var green = Color.FromArgb(80, 190, 90);
+            using (var p = new Pen(green, 15) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                g.DrawBezier(p, 84, 84, 10, 98, 4, 58, 50, 62);
+            using (var p = new Pen(green, 15) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                g.DrawBezier(p, 50, 62, 92, 66, 84, 36, 48, 34);
+            // rattle
+            Circle(g, Color.Gold, 84, 84, 8); Circle(g, Color.Gold, 91, 74, 6); Circle(g, Color.Gold, 94, 65, 4);
+            Ellipse(g, green, 18, 12, 44, 34);
+            Eye(g, 32, 24); Eye(g, 48, 24);
+            Line(g, Color.FromArgb(230, 60, 70), 3, 22, 36, 8, 40);
+            Line(g, Color.FromArgb(230, 60, 70), 3, 8, 40, 2, 36); Line(g, Color.FromArgb(230, 60, 70), 3, 8, 40, 3, 46);
         }
 
         private static void Teddy(Graphics g)

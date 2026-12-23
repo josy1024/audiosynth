@@ -354,6 +354,7 @@ namespace audiosynth
 
         private void KeyPlayerForm_FormClosing(object sender, FormClosingEventArgs e)
         {
+            if (!MayCloseWithSong(e.CloseReason)) { e.Cancel = true; return; }
             StopAutosave();
             StopUndo();
             SaveSession(SessionState.DefaultPath, quiet: true);
@@ -594,6 +595,7 @@ namespace audiosynth
             synthEngine.Drums.ImportOpenHats(s.DrumOpenHat);
             synthEngine.Drums.Kit = Core.DrumKits.OrDefault(s.DrumKit);
             RefreshDrumKitUi();
+            ApplyDrumVariation();
             ApplyNatural();
             ApplyRoom();
             ApplyRoomDetails();
@@ -726,6 +728,8 @@ namespace audiosynth
                 case "fx.chorus.mix": synthEngine.Chorus.IsEnabled = value > 0; synthEngine.Chorus.WetMix = (float)(value / 100.0); break;
                 case "mixer.bassVolume": knobSeqVol.Value = (float)value; break;
                 case "mixer.drumsVolume": knobDrumMasterVol.Value = (float)value; break;
+                case DefaultParameters.DrumTune: knobDrumTune.Value = (float)value; break;
+                case DefaultParameters.DrumDecay: knobDrumDecay.Value = (float)value; break;
                 case "mixer.chordsVolume": knobChordVol.Value = (float)value; break;
                 // The bass sound and chord progression a style describes (josy 2026-12-20)
                 case DefaultParameters.BassWaveform: if (comboBoxWaveType.Items.Contains((WaveType)(int)Math.Round(value))) comboBoxWaveType.SelectedItem = (WaveType)(int)Math.Round(value); break;

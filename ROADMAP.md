@@ -33,7 +33,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] Reset Drums + Clear All in SIMPLE (#113): drums only, or bass + HIGH + drums; knobs/style/mic loops stay, one ↶ step back
 - [ ] V3: "What happens if …?" experiments (without bass, without drums, twice as fast, only the 1)
 - [x] V4: glowing steps, 🎲 Surprise, a background for every style (D50–D55, plan: [docs/ideas/simple-playfulness.md](docs/ideas/simple-playfulness.md))
-- [x] Jazz step 1: Katzen-Jazzclub and Nachtcafé (D56); E-Piano, jazz kit and real swing open ([docs/ideas/jazz.md](docs/ideas/jazz.md))
+- [x] Jazz step 1: Katzen-Jazzclub and Nachtcafé (D56); jazz kit done (D83), E-Piano and real swing open ([docs/ideas/jazz.md](docs/ideas/jazz.md))
 - [x] Hand-test feedback D57–D60: Stop stops everything, clicks make a sound, a style turns its parts back on, Music and Drums switches
 - [ ] V5: missions from LearningSynth inside the app
 
@@ -182,8 +182,9 @@ Spec: [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md) D44–D60
 - [x] Five drum kits (Standard, Boom, Acid, Soft, Metal), suggested by recipes (D21)
 - [x] Six more grooves (Disco, Hip-Hop, Reggaeton, Techno, Rock, Shuffle), open hat per step, save own grooves *(D25, #47)*
 - [x] Natural drums: see Sound enablers (D28, done in v0.5.1)
-- [ ] Tune and decay per drum voice
-- [ ] **Export the whole loop (mix) as WAV**, reusing the WAV writer from v0.3.2
+- [x] TUNE and DECAY for the whole kit, own filters and equal loudness per kit, kits Jazz, 8-Bit and Trap (D82 – D84, #135)
+- [ ] Tune and decay per single drum voice
+- [x] **Export the song (mix) as WAV**, recorded live, in both views (D85, D86, #56)
 
 ### v0.9.0 — Modulation & FX
 Goal: modular feel without patch cables.

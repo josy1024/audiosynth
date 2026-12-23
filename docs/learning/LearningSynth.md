@@ -397,7 +397,7 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
    over the bass. Notes snap to the nearest step; how long you hold is the note length.
 3. **Mic loop:** press **5** (needs a microphone). Sing, clap or knock for the chosen bars
    (**2 bars** dropdown). **MIC GAIN** for the level, **FEEDBACK** for how much quieter older layers get on every DUB (0 dB = no fade).
-   **Export WAV…** saves it.
+   **Export voice…** saves it. The whole song: `⬆ Export` in the top bar → Song (WAV).
 4. While a loop records, **↶** takes back the last pass.
 
 **Deeper:** [loop-pedal spec](../specs/loop-pedal.md), [HIGH guide §5](../guides/high-track.md#5-the-high-loop).
@@ -408,7 +408,7 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 ## Drum lab — grooves, kits, live REC
 
 1. **Drum Groove** dropdown: 6+ grooves. **💾 Save** next to it keeps your own (★ in the list).
-2. **KIT ◀ Name ▶**: Standard, Boom, Acid, Soft, Metal. Same pattern, five drum sets.
+2. **KIT ◀ Name ▶**: Standard, Boom, Acid, Soft, Metal, Jazz, 8-Bit, Trap. Same pattern, eight drum sets.
 3. Drums track, pick **KICK**: key **2** plays it, key **3** = REC on/off: your hits land on the
    steps. Hold **3** for a second: that drum is cleared.
 4. **KICK**, **SNARE**, **HI-HAT**, **CLAP** knobs (box 3) for the balance; **DRUMS** in the mixer
