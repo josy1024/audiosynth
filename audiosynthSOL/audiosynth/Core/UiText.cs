@@ -25,11 +25,12 @@ namespace audiosynth.Core
             "Mic loop: red RECORDING means it records (also on top), amber Ready… counts down and does not record yet, green Playing does not record, grey Sing! is empty. " +
             "While it plays, SIMPLE shows + On top (sing over it, the old take stays, stops after one round) and New (record again, replaces the old take; ↶ brings it back); in ADVANCED, 5 sings on top until you press 5 again. " +
             "KARAOKE (big button in SIMPLE, checkbox next to Monitor in ADVANCED) sends your live voice to the speakers, also while stopped; it is always off at app start and never saved, MIC VOL sets its level, MASTER mute silences it, and a feedback guard turns it down when it starts to howl. Monitor stays headset-only and switches off when KARAOKE goes on. " +
-            "Voice (picture button in SIMPLE, button in the MIC LOOP box in ADVANCED) picks one voice effect per click: Normal, Hall, Echo, Robot, Monster (deep), Mouse (high). Right-click picks a voice directly and sets its strength 1 to 5 (the Effect slider in SIMPLE, 5 = full). The effect is recorded too, so every layer can have its own voice and Export WAV contains it; Normal is your plain voice and the start value.\r\n\r\n" +
+            "Voice (picture button in SIMPLE, button in the MIC LOOP box in ADVANCED) picks one voice effect per click: Normal, Hall, Echo, Robot, Monster (deep), Mouse (high). Right-click picks a voice directly and sets its strength 1 to 5 (the Effect slider in SIMPLE, 5 = full). The effect is recorded too, so every layer can have its own voice and Export voice contains it; Normal is your plain voice and the start value.\r\n\r\n" +
             "Mixer: BASS = sequencer bass line, KEYS/MIDI = notes you play live, then drums, chords, VOX VOL (HIGH), mic loop, BPM and master. " +
             "Right-click MASTER = mute everything (red OFF, volume stays), right-click again = sound back. " +
             "NOISE = rain/wind/air/metal bed (button under the knob picks the type); it plays with the transport and fades out on Stop. " +
             "Rest the mouse on ROOM for half a second: SIZE, DECAY, MIX, PRE-DLY.\r\n\r\n" +
+            "⬆ Export: Sound (JSON) shares the settings; Song (WAV) records everything you hear, KARAOKE and knob turns too, until you click the red button again. Export voice… in the MIC LOOP box saves only the mic loop.\r\n\r\n" +
             "F2 = SIMPLE ↔ ADVANCED. SIMPLE: the pictures pick what the big steps play (whale = bass, drums, bell = hat, hands = clap); a step you switch on plays once. " +
             "Reset Drums empties only the drums, Clear All empties bass, HIGH and drums (knobs, style and mic loops stay); ↶ brings them back.";
 
@@ -65,6 +66,23 @@ namespace audiosynth.Core
         public const string Volume = "Volume";
         public const string Effect = "Effect";
 
+        // ── Export (D85, D86, #56) ──
+        public const string ExportTip = "Share the sound as a JSON file, or record the song as a WAV file: everything you hear, until you click again.";
+        public const string ExportSoundEntry = "Sound (JSON)…";
+        public const string ExportSongEntry = "Song (WAV): start recording";
+        public const string ExportVoice = "Export voice…";
+        public const string SongDialogTitle = "Save the song";
+        public const string SongRecording = "Recording the song: everything you hear. Click the red button to stop and save.";
+        public const string SongNotSavedYet = "Song not saved yet: Export still has it.";
+        public static string SaveLastSongEntry(double seconds) => $"Save last song ({Clock(seconds)})…";
+        public static string SongStop(double seconds) => $"■ {Clock(seconds)}";
+        public static string SongCloseQuestion(double seconds) => $"Your recorded song ({Clock(seconds)}) is not saved yet. Save it?";
+        public static string SongFailed(string error) => $"Song export failed: {error}";
+        public static string SongSaved(string path, double seconds, bool gaps, string? error) =>
+            $"Song saved: {path} ({Clock(seconds)})" + (error != null ? $". It ended early: {error}" : gaps ? ". The disk was slow, it has gaps." : "");
+        /// <summary>75 seconds = "1:15".</summary>
+        public static string Clock(double seconds) => $"{(int)seconds / 60}:{(int)seconds % 60:00}";
+
         // ── Drum kit ──
         public const string PickKitHint = "Right-click = pick one.";
         public const string NextKitHint = "Click = next kit, right-click = pick one.";
@@ -93,7 +111,7 @@ namespace audiosynth.Core
         public const string VoiceTip =
             "Voice: click for the next voice — Normal, Hall, Echo, Robot, Monster (deep), Mouse (high). Right-click: pick one directly, with its strength 1 to 5. " +
             "You hear it with KARAOKE or Monitor, and it is recorded too: every layer can have its own voice, " +
-            "and Export WAV contains it. Normal is your plain voice.";
+            "and Export voice contains it. Normal is your plain voice.";
         public const string EffectTip = "Effect: how strong the voice effect is, 1 (a little) to 5 (full). Normal has no effect.";
         public static string EffectLevel(int level) => $"Effect {level}";
         public static string EffectStatus(string voice, int level) => $"Voice: {voice}, effect {level} of 5";

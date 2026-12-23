@@ -13,7 +13,7 @@ namespace audiosynth.Core
     /// The effect sits before the loop recorder, the headset monitor and the
     /// KARAOKE live path (see MasterGrooveboxProvider.Read): what you hear is
     /// what is recorded, so every layer can have its own voice (a robot below, a
-    /// mouse on top) and Export WAV contains the effect, because it exports the
+    /// mouse on top) and Export voice contains the effect, because it exports the
     /// recorded loop.
     ///
     /// Hall reuses <see cref="Reverb"/> (the ROOM room), Echo reuses

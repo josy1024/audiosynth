@@ -184,7 +184,7 @@ Spec: [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md) D44–D60
 - [x] Natural drums: see Sound enablers (D28, done in v0.5.1)
 - [x] TUNE and DECAY for the whole kit, own filters and equal loudness per kit, kits Jazz, 8-Bit and Trap (D82 – D84, #135)
 - [ ] Tune and decay per single drum voice
-- [ ] **Export the whole loop (mix) as WAV**, reusing the WAV writer from v0.3.2
+- [x] **Export the song (mix) as WAV**, recorded live, in both views (D85, D86, #56)
 
 ### v0.9.0 — Modulation & FX
 Goal: modular feel without patch cables.

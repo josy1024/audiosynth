@@ -350,3 +350,11 @@ not sound fully like their name yet. That count is the phase-2 build order.
   −12 to +12 semitones, noise filters move half as far. DECAY: 25 to 175 %. In the middle
   (0 / 100 %) the kit plays exactly as made. Both are saved and undone like the other knobs; a
   style brings its kit, so it sets both back to the middle.
+- **D85. Song as WAV, recorded live** (josy 2026-12-23: "Live mitschneiden", #56). Start and stop
+  by click; everything you hear lands in the file, KARAOKE and knob turns too. Stereo, 16 bit, at
+  most 30 minutes. The headset Monitor is not in it. Stop opens the save dialog; after Cancel the
+  Export menu still offers the last song, and closing the app asks first.
+- **D86. One Export button in both views** (josy 2026-12-23): `⬆ Export` in the top bar opens
+  "Sound (JSON)…" and "Song (WAV): start recording". While it records the button is red and
+  shows the time (D68). The old "Export WAV…" in the MIC LOOP box saves only the voice and is
+  now called "Export voice…".

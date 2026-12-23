@@ -62,7 +62,7 @@ namespace audiosynth
             TopBarButton("💾 Save", 126, 92, SaveOwnUi, "Save the complete sound as an own recipe (📂 Open → Own).");
             TopBarButton("📂 Open", 224, 92, ShowOpenPopup, "Open a built-in or own sound, or start empty.");
             TopBarButton("⬇ Import", 322, 92, ImportRecipeUi, "Import a recipe or preset JSON from a file or the clipboard into Own.");
-            TopBarButton("⬆ Export", 420, 92, ExportSoundUi, "Write the current sound as a recipe JSON file to share.");
+            BuildExportButton(TopBarButton("⬆ Export", 420, 92, ExportClicked, UiText.ExportTip));
 
             BuildUndoButtons(518);
 
