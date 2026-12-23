@@ -5,6 +5,15 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Added
+
+- **Three new drum kits (D83, #135):** Jazz (a ride cymbal that goes ding, a brushed snare), 8-Bit (beeps like an old video game) and Trap (very deep, long kick, tiny fast hats). Katzen-Jazzclub and Nachtcafé now play the Jazz kit.
+- **TUNE and DECAY for the whole kit (D84, #135):** two knobs in ADVANCED next to METAL make the drums deeper or higher, shorter or longer. In the middle the kit sounds as made.
+
+### Changed
+
+- **Every drum kit has its own character (D82, #135):** hi-hat, clap, snare and kick click had the same filters in every kit as soon as NATURAL was on. Each kit now has its own, and all kits are about equally loud. Your drums may sound a bit different; NATURAL at 0 is exactly the old sound.
+
 ## [v0.7.1] — Voice levels
 
 ### Added

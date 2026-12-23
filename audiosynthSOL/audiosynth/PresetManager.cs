@@ -103,6 +103,9 @@ namespace audiosynth
         public bool[]? DrumOpenHat { get; set; }
         /// <summary>Drum kit id (D21); null or unknown = "standard" (presets before the kits).</summary>
         public string? DrumKit { get; set; }
+        /// <summary>TUNE (semitones) and DECAY (%) of the whole kit (D84); defaults = the kit itself.</summary>
+        public float DrumTune { get; set; } = 0f;
+        public float DrumDecay { get; set; } = 100f;
         /// <summary>Natural drums amount 0-100 (D28); 0 = today's sound (older presets).</summary>
         public float NaturalAmount { get; set; } = 0f;
         public bool NaturalBypassed { get; set; } = false;

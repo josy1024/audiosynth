@@ -76,9 +76,13 @@ namespace audiosynth
         /// object, so the audio thread always reads a complete kit (D21).</summary>
         private sealed class KitCoefficients
         {
-            public KitCoefficients(DrumKit kit, int sampleRate)
+            public KitCoefficients(DrumKit source, double tune, double decay, int sampleRate)
             {
+                Source = source;
+                var kit = source.Varied(tune, decay); // D84
                 Kit = kit;
+                TuneFactor = Math.Pow(2, tune / 12);
+                SnareAttackStep = kit.SnareAttackMs > 0 ? 1000.0 / (kit.SnareAttackMs * sampleRate) : 0;
                 KickSweep = DrumKits.SweepPerSample(kit.KickStartHz, kit.KickEndHz, kit.KickSweepMs, sampleRate);
                 KickDecay = DrumKits.DecayPerSample(kit.KickDecayMs, sampleRate);
                 KickClickDecay = DrumKits.DecayPerSample(10.36, sampleRate);
@@ -89,7 +93,12 @@ namespace audiosynth
                 ClapBurstDecay = DrumKits.DecayPerSample(783, sampleRate);
                 ClapTailDecay = DrumKits.DecayPerSample(kit.ClapTailMs, sampleRate);
             }
+            /// <summary>The kit as picked; <see cref="Kit"/> has TUNE and DECAY applied.</summary>
+            public DrumKit Source { get; }
             public DrumKit Kit { get; }
+            public double SnareAttackStep { get; }
+            /// <summary>TUNE as a frequency factor, for the NATURAL 0 hat, which keeps its own pitch (D28).</summary>
+            public double TuneFactor { get; }
             public double KickSweep { get; }
             public double KickDecay { get; }
             public double KickClickDecay { get; }
@@ -135,9 +144,45 @@ namespace audiosynth
         private int pendingCount;
         public DrumKit Kit
         {
-            get => kit.Kit;
-            set => kit = new KitCoefficients(value ?? DrumKits.Standard, sampleRate);
+            get => kit.Source;
+            set => kit = new KitCoefficients(value ?? DrumKits.Standard, tune, decay, sampleRate);
         }
+
+        private double tune, decay = 100;
+
+        /// <summary>TUNE (D84): the whole kit up or down, −12 to +12 semitones, 0 = the kit itself.</summary>
+        public double Tune
+        {
+            get => tune;
+            set
+            {
+                tune = double.IsFinite(value) ? Math.Clamp(value, -12, 12) : 0;
+                kit = new KitCoefficients(kit.Source, tune, decay, sampleRate);
+            }
+        }
+
+        /// <summary>DECAY (D84): how long the whole kit rings, 25 to 175 %, 100 = the kit itself.</summary>
+        public double Decay
+        {
+            get => decay;
+            set
+            {
+                decay = double.IsFinite(value) ? Math.Clamp(value, 25, 175) : 100;
+                kit = new KitCoefficients(kit.Source, tune, decay, sampleRate);
+            }
+        }
+
+        /// <summary>D82: the kit's own filters are fully in from here on, so the start value 10 % already has them.</summary>
+        private const double FullVoicingAt = 0.10;
+        private double Voicing01 => Math.Min(1.0, Natural01 / FullVoicingAt);
+
+        // D83: ride cymbal partials (Hz, inharmonic) and their share; brush swell; 8-bit hold.
+        private static readonly double[] PingPartials = { 2650, 3420, 4310, 5870 };
+        private static readonly double[] PingShare = { 0.4, 0.28, 0.2, 0.12 };
+        private readonly double[] pingPhase = new double[4];
+        private double snareSwell = 1.0;
+        private double crushPhase = 1.0, crushL, crushR;
+        private const double CrushSteps = 32;
 
         // Metallic hat partials (inharmonic square waves), Hz.
         private static readonly double[] HatPartials = { 540, 800, 1157, 1505 };
@@ -165,7 +210,6 @@ namespace audiosynth
         private readonly double snarePitchDecay;
         private int kickHold;
         private double kickBlipPhase;
-        private const double KickBlipHz = 1800.0;
         private readonly int[] clapEdges = new int[9];
         private readonly double[] lastVoice = new double[4];
         private readonly double[] declickOffset = new double[4];
@@ -220,7 +264,7 @@ namespace audiosynth
             ducker = new SidechainDucker(sampleRate);
             declickStep = 1.0 / (0.0025 * sampleRate);
             snarePitchDecay = Math.Exp(-1.0 / (0.015 * sampleRate));
-            kit = new KitCoefficients(DrumKits.Standard, sampleRate);
+            kit = new KitCoefficients(DrumKits.Standard, 0, 100, sampleRate);
             WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 1);
             LoadPatternPreset(DrumPatternType.House);
         }
@@ -500,6 +544,7 @@ namespace audiosynth
             snareRingPhase = 0.0;
             snareAmp = Variation() * velocity;
             snareNoiseFilter = 0.0;
+            snareSwell = kit.SnareAttackStep > 0 ? 0.0 : 1.0; // D83 brush
             if (a > 0.0)
             {
                 // D28: two tones with their own (shorter) decays, a noise envelope apart from them,
@@ -523,6 +568,7 @@ namespace audiosynth
             hatAmp = (isOpen ? 1.0 : 0.85) * Variation() * velocity;
             hatNoiseFilter = 0.0;
             hatOpen = isOpen;
+            Array.Clear(pingPhase); // D83: every ding starts the same
             // 808 squares start from fixed phase offsets: same hit, same attack.
             for (int i = 0; i < hat808Phase.Length; i++) hat808Phase[i] = i * 0.137 % 1.0;
             if (a > 0.0) { varCount++; hatDecayVar = Vary(5, 0.05); }
@@ -565,10 +611,12 @@ namespace audiosynth
             bool anyActive = kickAmp > 0.001 || snareAmp > 0.001 || hatAmp > 0.001 || clapAmp > 0.001;
             if (!IsEnabled && !anyActive) { left = 0f; right = 0f; return; }
 
-            double a = Natural01;
+            double a = Natural01, q = Voicing01; // q: how much of the kit's own filters (D82)
             double mixedL = 0.0, mixedR = 0.0;
             var c = kit;      // one complete kit for this sample
             var k = c.Kit;
+
+            double Level(double level, double trim) => level * (1.0 + (trim - 1.0) * q); // D82: equal loudness
 
             // 1. Kick (pitch-dropping sine + soft saturation + attack click)
             if (kickAmp > 0.001)
@@ -579,14 +627,14 @@ namespace audiosynth
                 double click = kickClickAmp > 0.001 ? (random.NextDouble() * 2.0 - 1.0) * k.KickClick * kickClickAmp : 0.0;
                 if (a > 0.0 && kickClickAmp > 0.001)
                 {
-                    // Pitched click (D28): a short 1.8 kHz blip instead of the noise tick.
+                    // Pitched click (D28, kit's own pitch D82): a short blip instead of the noise tick.
                     double blip = Math.Sin(2.0 * Math.PI * kickBlipPhase) * k.KickClick * kickClickAmp;
-                    click = click * (1.0 - a) + blip * a;
-                    kickBlipPhase += KickBlipHz / sampleRate;
+                    click = click * (1.0 - q) + blip * q;
+                    kickBlipPhase += k.ClickHz / sampleRate;
                     if (kickBlipPhase >= 1.0) kickBlipPhase -= 1.0;
                 }
 
-                double kick = (body + click) * 1.35 * k.KickLevel * KickVolume;
+                double kick = (body + click) * 1.35 * Level(k.KickLevel, k.KickTrim) * KickVolume;
                 if (a > 0.0) kick = Declick(0, kick);
                 mixedL += kick; mixedR += kick; // centred
 
@@ -608,10 +656,15 @@ namespace audiosynth
                 double noise = snareNoiseFilter;
                 if (a > 0.0)
                 {
-                    // Real filter (D28): snare noise through a 1.5 kHz high-pass,
+                    // Real filter (D28): snare noise through the kit's high-pass (D82),
                     // gain-matched to the legacy one-pole (simulated RMS/peak).
-                    snareFilter.ProcessMulti(whiteNoise, 1500.0, 0.7, out _, out _, out double high);
-                    noise = noise * (1.0 - a) + high * 1.1 * a;
+                    snareFilter.ProcessMulti(whiteNoise, k.SnareNoiseHz, 0.7, out _, out _, out double high);
+                    noise = noise * (1.0 - q) + high * 1.1 * q;
+                }
+                if (snareSwell < 1.0)
+                {
+                    noise *= snareSwell;
+                    snareSwell = Math.Min(1.0, snareSwell + c.SnareAttackStep);
                 }
                 double tone = Math.Sin(2.0 * Math.PI * snareTonePhase);
                 if (k.SnareRing > 0)
@@ -625,7 +678,7 @@ namespace audiosynth
                     // Tone on its own shorter envelope plus a second, higher tone; noise keeps the main one.
                     double toneEnv = snareAmp * (1.0 - a) + snareToneAmp * a;
                     double tone2 = Math.Sin(2.0 * Math.PI * snareTone2Phase) * snareTone2Amp * 0.3 * a;
-                    snare = ((tone * toneEnv + tone2) * k.SnareToneMix + noise * snareAmp * (1 - k.SnareToneMix)) * k.SnareLevel * SnareVolume;
+                    snare = ((tone * toneEnv + tone2) * k.SnareToneMix + noise * snareAmp * (1 - k.SnareToneMix)) * Level(k.SnareLevel, k.SnareTrim) * SnareVolume;
                     snare = Declick(1, snare);
                 }
                 mixedL += snare; mixedR += snare; // centred
@@ -658,7 +711,7 @@ namespace audiosynth
                     double squares = 0;
                     for (int i = 0; i < HatPartials.Length; i++)
                     {
-                        hatPartialPhase[i] += HatPartials[i] / sampleRate;
+                        hatPartialPhase[i] += HatPartials[i] * c.TuneFactor / sampleRate;
                         if (hatPartialPhase[i] >= 1.0) hatPartialPhase[i] -= 1.0;
                         squares += hatPartialPhase[i] < 0.5 ? 1.0 : -1.0;
                     }
@@ -670,21 +723,32 @@ namespace audiosynth
                 if (a > 0.0)
                 {
                     // 808 hat (D28): six squares + a little noise for air, through
-                    // an 8 kHz band-pass. Gain x4 matches the legacy hat peak
+                    // the kit's band-pass (8 kHz in Standard, D82). Gain x4 matches the legacy hat peak
                     // (simulated), so Natural up is not just louder.
                     double squares = 0;
                     for (int i = 0; i < NaturalDrums.Hat808Partials.Length; i++)
                     {
-                        hat808Phase[i] += NaturalDrums.Hat808Partials[i] / sampleRate;
+                        hat808Phase[i] += NaturalDrums.Hat808Partials[i] * k.HatPitch / sampleRate;
                         if (hat808Phase[i] >= 1.0) hat808Phase[i] -= 1.0;
                         squares += hat808Phase[i] < 0.5 ? 1.0 : -1.0;
                     }
-                    double raw808 = squares / NaturalDrums.Hat808Partials.Length + whiteNoise * 0.35;
-                    hatFilter.ProcessMulti(raw808, 8000.0, 1.0, out _, out double band, out _);
-                    hat = hat * (1.0 - a) + band * 4.0 * a;
+                    double raw808 = squares / NaturalDrums.Hat808Partials.Length + whiteNoise * k.HatNoise;
+                    hatFilter.ProcessMulti(raw808, k.HatHz, 1.0, out _, out double band, out _);
+                    hat = hat * (1.0 - q) + band * 4.0 * q;
+                }
+                if (k.HatPing > 0)
+                {
+                    double ping = 0;
+                    for (int i = 0; i < PingPartials.Length; i++)
+                    {
+                        ping += Math.Sin(2.0 * Math.PI * pingPhase[i]) * PingShare[i];
+                        pingPhase[i] += PingPartials[i] * k.HatPitch / sampleRate;
+                        if (pingPhase[i] >= 1.0) pingPhase[i] -= 1.0;
+                    }
+                    hat = hat * (1.0 - k.HatPing) + ping * k.HatPing;
                 }
 
-                double hatVoice = hat * hatAmp * k.HatLevel * HatVolume;
+                double hatVoice = hat * hatAmp * Level(k.HatLevel, k.HatTrim) * HatVolume;
                 if (a > 0.0)
                 {
                     hatVoice = Declick(2, hatVoice);
@@ -738,13 +802,13 @@ namespace audiosynth
                 double clap = clapFilter;
                 if (a > 0.0)
                 {
-                    // Real filter (D28): clap through a 1.2 kHz band-pass,
+                    // Real filter (D28): clap through the kit's band-pass (D82),
                     // gain-matched to the legacy one-pole (simulated RMS/peak).
-                    clapFilterSvf.ProcessMulti(whiteNoise, 1200.0, 1.0, out _, out double band, out _);
-                    clap = clap * (1.0 - a) + band * 2.6 * a;
+                    clapFilterSvf.ProcessMulti(whiteNoise, k.ClapHz, 1.0, out _, out double band, out _);
+                    clap = clap * (1.0 - q) + band * 2.6 * q;
                 }
 
-                double clapVoice = clap * clapAmp * burstEnv * k.ClapLevel * ClapVolume * 1.1;
+                double clapVoice = clap * clapAmp * burstEnv * Level(k.ClapLevel, k.ClapTrim) * ClapVolume * 1.1;
                 if (a > 0.0)
                 {
                     clapVoice = Declick(3, clapVoice);
@@ -754,6 +818,19 @@ namespace audiosynth
                 else { mixedL += clapVoice; mixedR += clapVoice; }
                 clapSampleCounter++;
                 clapAmp *= inBursts ? c.ClapBurstDecay : (a <= 0.0 ? c.ClapTailDecay : clapTailCoef); // tiny room tail (D28)
+            }
+
+            if (k.CrushHz > 0)
+            {
+                // D83: hold the mix at a low rate in coarse steps, like an old game console.
+                crushPhase += k.CrushHz / sampleRate;
+                if (crushPhase >= 1.0)
+                {
+                    crushPhase -= 1.0;
+                    crushL = Math.Round(mixedL * CrushSteps) / CrushSteps;
+                    crushR = Math.Round(mixedR * CrushSteps) / CrushSteps;
+                }
+                mixedL = crushL; mixedR = crushR;
             }
 
             // Drum bus (D28): gentle saturation glue, identity at Natural 0.

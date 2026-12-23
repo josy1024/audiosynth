@@ -223,6 +223,20 @@ namespace audiosynth
             knobMetal.ValueChanged += (_, _) => ApplyMetal();
             knobMetal.BypassChanged += (_, _) => ApplyMetal();
             grpBackingFx.Controls.Add(knobMetal);
+            // D84: vary the picked kit as a whole, in the two free slots of the row
+            knobDrumTune = new KnobControl { Location = new Point(164, 316), Size = new Size(76, 80),
+                Minimum = -12f, Maximum = 12f, Value = 0f, DefaultValue = 0f, Title = "TUNE", SnapToInteger = true,
+                ValueFormat = "{0:+0;-0;0} st", ArcColor = UiColors.Drums,
+                Description = "Tune: the whole drum kit deeper or higher, in semitones. 0 = the kit itself." };
+            knobDrumDecay = new KnobControl { Location = new Point(242, 316), Size = new Size(76, 80),
+                Minimum = 25f, Maximum = 175f, Value = 100f, DefaultValue = 100f, Title = "DECAY",
+                ValueFormat = "{0:F0}%", ArcColor = UiColors.Drums,
+                Description = "Decay: the whole drum kit short and dry, or long and ringing. 100 % = the kit itself." };
+            foreach (var knob in new[] { knobDrumTune, knobDrumDecay })
+            {
+                knob.ValueChanged += (_, _) => ApplyDrumVariation();
+                grpBackingFx.Controls.Add(knob);
+            }
 
             // D69: the mic tile is full width (picture + big + small word), the rest moves down
             // into the free room below; the window size does not change.
@@ -270,6 +284,13 @@ namespace audiosynth
         /// <summary>ROOM knob to the engine; bypassed = no reverb.</summary>
         private KnobControl knobEcho = null!;
         private KnobControl knobMetal = null!;
+        private KnobControl knobDrumTune = null!, knobDrumDecay = null!;
+        /// <summary>TUNE and DECAY to the drums (D84).</summary>
+        private void ApplyDrumVariation()
+        {
+            if (synthEngine.Drums.Tune != knobDrumTune.Value) synthEngine.Drums.Tune = knobDrumTune.Value;
+            if (synthEngine.Drums.Decay != knobDrumDecay.Value) synthEngine.Drums.Decay = knobDrumDecay.Value;
+        }
         /// <summary>METAL knob to the bass voice (D36); bypassed = 0 = today's bass.</summary>
         private void ApplyMetal() => synthEngine.BassVoice.MetalAmount = knobMetal.IsBypassed ? 0f : knobMetal.Value / 100f;
         /// <summary>ECHO knob to the engine (D35); bypassed = 0 = no echo.</summary>

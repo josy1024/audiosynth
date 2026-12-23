@@ -337,3 +337,16 @@ not sound fully like their name yet. That count is the phase-2 build order.
 - **D66. NATURAL starts at 10 %** (josy 2026-12-20: "klingt meist besser"). A fresh start and
   every style set NATURAL to 10 %; own sounds keep their saved value, and presets from before
   D28 still load with 0 (the sound they were made with).
+- **D82. Every kit has its own filters** (josy 2026-12-23: "Klang + 2 Regler"). With NATURAL on,
+  all kits used the same hi-hat, clap, snare and kick-click filters and sounded alike. Now each
+  kit has its own, fully heard from NATURAL 10 % (the start value, D66), and all kits are about
+  equally loud there. NATURAL 0 stays exactly the sound from before (D28).
+- **D83. Three more kits: Jazz, 8-Bit, Trap** (josy 2026-12-23). Jazz (`jazz`): ride cymbal that
+  goes ding, brushed snare, soft kick; Katzen-Jazzclub and Nachtcafé use it. 8-Bit (`eightbit`):
+  beeps and crunchy noise like an old video game. Trap (`trap`): very deep, long kick, cracking
+  snare, tiny fast hats. Pictures: cat with sunglasses, gamepad, snake (the snake is the
+  agent's pick, josy may change it). Older apps warn about an unknown kit and keep theirs (D21).
+- **D84. TUNE and DECAY for the whole kit** (josy 2026-12-23), in ADVANCED next to METAL. TUNE:
+  −12 to +12 semitones, noise filters move half as far. DECAY: 25 to 175 %. In the middle
+  (0 / 100 %) the kit plays exactly as made. Both are saved and undone like the other knobs; a
+  style brings its kit, so it sets both back to the middle.

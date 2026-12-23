@@ -231,6 +231,9 @@ namespace audiosynth.Core
             "acid" => "lemon",
             "sanft" => "teddy",
             "metall" => "robot",
+            "jazz" => "cat",
+            "eightbit" => "gamepad",
+            "trap" => "snake",
             _ => "drum",
         };
 
