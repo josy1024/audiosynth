@@ -95,7 +95,7 @@ public class NoiseLaneTests
         var before = state.ToJson();
 
         applier.Apply(RecipeResolver.Resolve(Load("regen-auf-blechdach")));
-        Assert.Equal(15, state.Get(DefaultParameters.NoiseAmount), 6);    // amount 0.15 (D65: quieter rain)
+        Assert.Equal(10, state.Get(DefaultParameters.NoiseAmount), 6);    // amount 0.1 (D65, D94: quieter rain)
         Assert.Equal((double)NoiseType.Rain, state.Get(DefaultParameters.NoiseType));
         Assert.Equal(3800, state.Get(DefaultParameters.NoiseFilterHz));
         Assert.Equal(35, state.Get(DefaultParameters.NoiseMovement), 3);  // movement 0.35

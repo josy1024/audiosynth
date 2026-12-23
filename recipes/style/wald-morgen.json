@@ -249,7 +249,7 @@
     "noise": {
       "enabled": true,
       "type": "wind",
-      "amount": 0.25,
+      "amount": 0.16,
       "filterHz": 900,
       "movement": 0.65,
       "volumeDb": -30

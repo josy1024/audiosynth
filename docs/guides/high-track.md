@@ -83,6 +83,8 @@ Details:
 * **GATE** is how long the note sings inside its step: 10 % = a short chirp, 95 % = almost legato.
   At the ends it wraps (95 % → 10 %).
 * **ACCENT** is velocity: normal 80 %, accent 100 %.
+* **Hold a lane button for 1 s** to reset that lane on all 16 steps (NOTE = remove all notes);
+  hold **HIGH** to empty the whole line. **↶** brings it back.
 * The **OCT** lane shows the octave relative to the root (`+2` = two octaves up).
 * Range: two octaves below up to four octaves above the bass root.
 

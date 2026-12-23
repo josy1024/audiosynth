@@ -58,13 +58,8 @@ namespace audiosynth
                 TabStop = false
             };
             btnTrackDrums.FlatAppearance.BorderSize = 0;
-            btnTrackDrums.Click += (_, _) =>
-            {
-                isDrumStepMode = true;
-                UpdateStepModeButtonColors();
-                UpdateLaneButtonColors();
-                UpdateAllStepButtons();
-            };
+            HoldToReset(btnTrackDrums, ShowDrumTrack, ResetDrumTrack); // D93
+            keyTips.SetToolTip(btnTrackDrums, Core.StepReset.DrumsTip);
             grpSequencer.Controls.Add(btnTrackDrums);
             var trackHint = new Label
             {
@@ -257,7 +252,7 @@ namespace audiosynth
             keyTips.SetToolTip(btnMic, "Mic loop — key 5, hold 1 s = clear. Red RECORDING = it records (also on top, until you press 5 again), amber Ready… = not recording yet, green Playing = not recording, grey Sing! = empty.");
             keyTips.SetToolTip(btnDrumRecord, "Drum record — key 3 (hold 1 s = clear the selected drum)");
             foreach (var b in new[] { btnModeKick, btnModeSnare, btnModeHat, btnModeClap })
-                keyTips.SetToolTip(b, "Select this drum — key 2 plays it");
+                keyTips.SetToolTip(b, "Select this drum — key 2 plays it. Hold 1 s = empty it.");
 
             // --- 7. One color per sound source ---
             foreach (var k in new[]

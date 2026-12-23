@@ -181,6 +181,12 @@ buttons and knobs did not, so labels overlapped and the window was cut off.
   screen's work area (1920×1080 at 150 % gives about 140 %). Never below 100 %; a screen too small
   even at 100 % keeps scrolling as before. Pop-ups (style picker, Save / Open, small dialogs) use
   the same factor. The layout stays designed at 100 % (1280×752).
+- **D93. Long press resets a lane or a track** (josy 2026-12-23, #143). ADVANCED, left button held
+  1 s like every other "hold = clear". NOTE = all 16 steps off; GATE / ACCENT / SLIDE / OCT = that
+  lane back to its start value, notes stay; both on the track that is shown (bass pattern A or B,
+  or HIGH). BASS = this bass pattern empty, HIGH = HIGH line empty, DRUMS = all drums empty,
+  KICK / SNARE / HAT / CLAP = that drum empty. One ↶ step each. A short click works as before.
+  SIMPLE keeps Reset Drums and Clear All instead: small hands hold buttons by accident.
 
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug

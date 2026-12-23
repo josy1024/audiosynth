@@ -371,3 +371,6 @@ not sound fully like their name yet. That count is the phase-2 build order.
   three goes back to the defaults. Katzen-Jazzclub and Nachtcafé use E-Piano, Charleston and 8ths
   at 66 %; their "ga" and the scat moved onto the swung 8th.
 - **D90. II-V-I later** (josy 2026-12-23), as its own step together with a bass that follows.
+- **D94. Noise 35 % quieter in every style** (josy 2026-12-23: "15 => 10", #143): Kirschblüten 27 %
+  (was 42), Nachtzug 20 (30), Wald 16 (25), Feuerwerk 14 (22), Roboter 12 (18), Regen 10 (15, D65).
+  Own sounds keep their value.

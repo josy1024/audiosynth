@@ -123,18 +123,24 @@ public sealed class SettingsAndStateTests : IDisposable
     }
 
     [Fact]
-    public void Piano_row_layout_is_one_octave_like_a_piano()
+    public void Piano_row_layout_runs_from_C3_to_F4_like_a_piano()
     {
         var s = new AppSettings();
         s.Sanitize(new());
         var warnings = new List<string>();
         var map = s.BuildKeyMap(KeyboardLayout.PianoRow, warnings);
         Assert.Empty(warnings);
-        Assert.Equal(13, map.Count);
+        Assert.Equal(19, map.Count);
         Assert.Equal(48, map[Keys.A]);   // C3
         Assert.Equal(49, map[Keys.W]);   // C#3
         Assert.Equal(56, map[Keys.Z]);   // G#3 (QWERTZ)
         Assert.Equal(60, map[Keys.K]);   // C4
+        Assert.Equal(61, map[Keys.O]);
+        Assert.Equal(62, map[Keys.L]);
+        Assert.Equal(63, map[Keys.P]);
+        Assert.Equal(64, map[Keys.Oemtilde]);     // the Ö key on a German keyboard
+        Assert.Equal(65, map[Keys.OemQuotes]);    // Ä
+        Assert.Equal(66, map[Keys.OemSemicolon]); // Ü = F#4
         Assert.False(map.ContainsKey(Keys.C));
         Assert.False(map.ContainsKey(Keys.X));
     }
@@ -177,7 +183,7 @@ public sealed class SettingsAndStateTests : IDisposable
         Assert.NotNull(r.Settings.DefaultPreset);
         Assert.Equal("Clean Raw Saw", r.Settings.DefaultPreset!.Name);
         Assert.Equal(12, r.Settings.BuildKeyMap(new()).Count);
-        Assert.Equal(13, r.Settings.BuildKeyMap(KeyboardLayout.PianoRow, new()).Count);
+        Assert.Equal(19, r.Settings.BuildKeyMap(KeyboardLayout.PianoRow, new()).Count);
     }
 
     private static string FindRepoFile(string relative, [System.Runtime.CompilerServices.CallerFilePath] string sourceFile = "")
