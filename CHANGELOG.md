@@ -11,6 +11,8 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 - **Chord rhythms (D88, #139):** right-click that button to let the chords play Charleston (long, short), Offbeats or Quarters instead of one long chord per bar.
 - **Real jazz swing (D89, #139):** the new 1/16 | 1/8 button under SWING picks what swings. 1/8 at about 67 % is the jazz feel: ding, ding-ga-ding.
 
+- **E-Piano to play yourself (D91, #141):** select HIGH and pick E-Piano under the knobs in box 1. Hold several keys for a chord; the HIGH steps and the HIGH loop play it too.
+
 ### Changed
 
 - **Katzen-Jazzclub and Nachtcafé (#139)** now play E-Piano chords in Charleston rhythm with real jazz swing. All other styles and your own sounds stay as they are.

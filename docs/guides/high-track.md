@@ -3,7 +3,7 @@
 The HIGH track is a second melody line above the bass. A synthetic choir voice ("Vox") sings it:
 two slightly detuned saws per note, three vowel formants (A → E → I → O → U), vibrato, a little
 breath and an ensemble chorus. It runs on the same clock, key and transposition as the bass, so
-it always fits.
+it always fits. Instead of Vox, HIGH can also play an **E-Piano** (section 6).
 
 > **Learn it step by step:** [docs/learning/LearningSynth.md](../learning/LearningSynth.md), lessons
 > [3 Regen auf Blechdach](../learning/LearningSynth.md#lesson-03), [4 Wald am Morgen](../learning/LearningSynth.md#lesson-04),
@@ -94,6 +94,8 @@ of the bass:
 * **Harmony included:** if HARMONY is +3rd, +5th or Triad, each key sings that chord.
 * **Last key wins:** press a second key while holding the first and the voice moves to it;
   let go and it goes back to the key you still hold.
+* **E-Piano plays chords:** with SOUND on E-Piano every key you hold sounds, and the HIGH steps keep
+  playing under your keys.
 * **Octave** `-` / `+` work as for the bass.
 * A key you started on HIGH also ends on HIGH, even if you switch to BASS while holding it.
   No hanging notes.
@@ -143,6 +145,16 @@ RELEASE 300 ms).
 
 On **Regen auf Blechdach** the drops use a plain sine tone: VOWEL and BRIGHTNESS do not change it,
 VIBRATO, ATTACK and RELEASE do.
+
+### SOUND: Vox or E-Piano
+
+The two buttons under the knobs pick who plays HIGH. On the **E-Piano**:
+
+* VIBRATO is the tremolo (the loudness swings), BRIGHTNESS the bite of the strike, RELEASE how long a
+  key rings after you let go. VOWEL and ATTACK are hidden, a struck note does not need them.
+* A step still holds one note; HARMONY adds the others. The HIGH loop keeps one note per step, so a
+  chord you play into it is not recorded as a whole.
+* It is saved with the sound. Picking a style brings that style's own HIGH sound back.
 
 ## 7. HARMONY
 

@@ -17,7 +17,7 @@ namespace audiosynth.Core
             "Knobs and steps: mouse wheel, or drag up / down with the left or right button. Shift / Ctrl = fine. " +
             "Right-click a knob = off / bypass (e.g. DRUMS, CHORDS, CHORUS). Double-click = default.\r\n\r\n" +
             "Steps: pick the track BASS / HIGH / DRUMS above the steps. Lanes NOTE / GATE / ACCENT / SLIDE / OCT choose what the 16 buttons edit. " +
-            "HIGH: the steps, your keys and loop 1 work on the Vox voice; box 1 shows VOWEL, VIBRATO, BRIGHTNESS, ATTACK, RELEASE and HARMONY. " +
+            "HIGH: the steps, your keys and loop 1 work on the Vox voice or the E-Piano (SOUND in box 1, hold several keys for a chord); box 1 shows VOWEL, VIBRATO, BRIGHTNESS, ATTACK, RELEASE and HARMONY. " +
             "NOTE: click = on / off, right-click = next note, wheel = ±1 semitone (SLIDE does nothing on HIGH). " +
             "DRUMS: pick KICK / SNARE / HAT / CLAP; 2 = play it, 3 = ● REC on / off, hold 3 (or ● REC) 1 s = clear that drum. HAT steps: click = closed ● → open O → off.\r\n\r\n" +
             "Loops: 1 = loop of the selected track, bass or HIGH (REC → PLAY → DUB, hold 1 s = clear), 5 = mic loop (tap = next state, hold 1 s = clear), Ctrl+Z / ↶ = undo (while a loop records: its last pass), Ctrl+Y / ↷ = redo, right-click ↶ = list of steps. " +
@@ -86,6 +86,8 @@ namespace audiosynth.Core
         // ── Chord sound, chord rhythm, jazz swing (D87 – D89, #139) ──
         public const string ChordSoundTip = "Chord sound: click = Pad or E-Piano, right-click = pick the sound and the rhythm (Held, Charleston, Offbeats, Quarters).";
         public const string SwingGridTip = "What SWING moves: 1/16 = every second 16th (shuffle), 1/8 = every second 8th (jazz, 67 % = ding, ding-ga-ding).";
+        public const string HighVoxTip = "HIGH sings: the Vox voice, one note at a time.";
+        public const string HighPianoTip = "HIGH plays the E-Piano: hold several keys for a chord. VIBRATO = tremolo, BRIGHTNESS = bite, RELEASE = how long a key rings after you let go.";
         public static string ChordSoundName(int sound) => sound == 1 ? "E-Piano" : "Pad";
         public static string ChordRhythmName(int rhythm) => rhythm switch
         {

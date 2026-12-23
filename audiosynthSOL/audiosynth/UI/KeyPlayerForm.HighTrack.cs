@@ -23,6 +23,8 @@ namespace audiosynth
         private KnobControl knobVoxVowel = null!, knobVoxVibrato = null!, knobVoxBright = null!, knobVoxAttack = null!, knobVoxRelease = null!;
         private Button btnVoxHarmony = null!;
         private KnobControl knobVoxVol = null!;
+        private Button btnHighVox = null!, btnHighPiano = null!;
+        private VoxTone sungTone = VoxTone.Vox; // what Vox goes back to: a style may bring a sine "pling"
         private bool syncingVox;
         private string bassBoxTitle = "1. Bass Sound";
 
@@ -38,7 +40,7 @@ namespace audiosynth
             btnTrackHigh.FlatAppearance.BorderSize = 0;
             btnTrackHigh.Click += (_, _) => SelectTrack(high: true);
             grpSequencer.Controls.Add(btnTrackHigh);
-            keyTips.SetToolTip(btnTrackHigh, "HIGH track: the steps, live keys and loop 1 go to the HIGH Vox voice.");
+            keyTips.SetToolTip(btnTrackHigh, "HIGH track: the steps, live keys and loop 1 go to the HIGH voice (Vox or E-Piano).");
             btnTrackDrums.Location = new Point(166, 174);
             foreach (Control c in grpSequencer.Controls)
                 if (c is Label l && l.Text == "track") l.Location = new Point(246, 178);
@@ -63,7 +65,7 @@ namespace audiosynth
             }
             var d = VoxSettings.Default;
             knobVoxVowel = Vox("VOWEL", 0, 0, 0f, 100f, d.Vowel * 100, "{0:F0}%", "Vowel: A … E … I … O … U.");
-            knobVoxVibrato = Vox("VIBRATO", 1, 0, 0f, 100f, d.Vibrato * 100, "{0:F0}%", "Vibrato: how much the voice wobbles.");
+            knobVoxVibrato = Vox("VIBRATO", 1, 0, 0f, 100f, d.Vibrato * 100, "{0:F0}%", "Vibrato: how much the voice wobbles; on the E-Piano the loudness (tremolo).");
             knobVoxBright = Vox("BRIGHTNESS", 2, 0, 0f, 100f, d.Brightness * 100, "{0:F0}%", "Brightness: soft … bright, a little breath on top.");
             knobVoxAttack = Vox("ATTACK", 0, 1, 1f, 1000f, d.AttackMs, "{0:F0} ms", "Attack: how slowly each note swells in.");
             knobVoxRelease = Vox("RELEASE", 1, 1, 5f, 2000f, d.ReleaseMs, "{0:F0} ms", "Release: how long a note fades after it ends.");
@@ -88,12 +90,30 @@ namespace audiosynth
                 ForeColor = grpSynth.ForeColor,
             });
             keyTips.SetToolTip(btnVoxHarmony, "Harmony: Unison / +3rd / +5th / Triad (1-3-5); the third follows the key.");
+
+            // --- Sound of the HIGH track: Vox | E-Piano (D91) ---
+            pnlVox.Controls.Add(new Label
+            {
+                Text = "SOUND", Location = new Point(8, 196), Size = new Size(76, 28),
+                TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
+                ForeColor = grpSynth.ForeColor,
+            });
+            btnHighVox = SmallButton(new Point(88, 196), new Size(76, 28));
+            btnHighVox.Text = "Vox";
+            btnHighVox.Click += (_, _) => SetHighTone(sungTone);
+            btnHighPiano = SmallButton(new Point(168, 196), new Size(76, 28));
+            btnHighPiano.Text = "E-Piano";
+            btnHighPiano.Click += (_, _) => SetHighTone(VoxTone.EPiano);
+            pnlVox.Controls.Add(btnHighVox);
+            pnlVox.Controls.Add(btnHighPiano);
+            keyTips.SetToolTip(btnHighVox, UiText.HighVoxTip);
+            keyTips.SetToolTip(btnHighPiano, UiText.HighPianoTip);
             grpSynth.Controls.Add(pnlVox);
             pnlVox.BringToFront();
 
             // --- VOX VOL in the mixer (D26): after CHORDS, the strip 4 px tighter so eight fit ---
             knobVoxVol = MakeKnob(grpMixer, "VOX VOL", 0f, 100f, 50f, "{0:F0}%", UiColors.High,
-                "HIGH Vox volume. Right-click = mute.", Point.Empty, canBypass: true);
+                "HIGH volume (Vox or E-Piano). Right-click = mute.", Point.Empty, canBypass: true);
             knobVoxVol.ValueChanged += (_, _) => ApplyVoxVol();
             knobVoxVol.BypassChanged += (_, _) => ApplyVoxVol();
             var strip = new[] { knobSeqVol, knobKeysVol, knobDrumMasterVol, knobChordVol, knobVoxVol, knobMicVol, knobBpm, knobMasterVol };
@@ -129,9 +149,10 @@ namespace audiosynth
             if (high) btnModeBass.BackColor = UiColors.ButtonOff;
             if (pnlVox.Visible != high)
             {
-                if (high) { bassBoxTitle = grpSynth.Text; grpSynth.Text = "1. HIGH Vox"; SyncVoxKnobs(); }
+                if (high) { bassBoxTitle = grpSynth.Text; SyncVoxKnobs(); }
                 else grpSynth.Text = bassBoxTitle;
                 pnlVox.Visible = high;
+                if (high) grpSynth.Text = HighTrackPanel.BoxTitle(synthEngine.Groovebox.High.Settings.Tone);
             }
         }
 
@@ -205,6 +226,21 @@ namespace audiosynth
             knobVoxRelease.Value = k.releaseMs;
             syncingVox = false;
             btnVoxHarmony.Text = HighTrackPanel.HarmonyName(s.Harmony);
+
+            bool piano = s.Tone == VoxTone.EPiano;
+            if (!piano) sungTone = s.Tone;
+            btnHighVox.BackColor = piano ? UiColors.ButtonOff : UiColors.High;
+            btnHighPiano.BackColor = piano ? UiColors.High : UiColors.ButtonOff;
+            knobVoxVowel.Visible = knobVoxAttack.Visible = HighTrackPanel.UsesVowelAndAttack(s.Tone);
+            if (HighTrackPanel.IsHighShown(isHighTrack, isDrumStepMode)) grpSynth.Text = HighTrackPanel.BoxTitle(s.Tone);
+        }
+
+        /// <summary>Vox or E-Piano (D91). The knobs keep their values, so switching back sounds as before.</summary>
+        private void SetHighTone(VoxTone tone)
+        {
+            var high = synthEngine.Groovebox.High;
+            high.Settings = high.Settings with { Tone = tone };
+            SyncVoxKnobs();
         }
 
         private void ApplyVoxVol() =>

@@ -45,7 +45,7 @@ namespace audiosynth.Core
 
         public bool PreviewActive => previewSnapshot != null;
 
-        /// <summary>Recipe waveform name to the bass oscillator; "vox" is a HIGH tone, the bass uses a saw.</summary>
+        /// <summary>Recipe waveform name to the bass oscillator; "vox" and "epiano" are HIGH tones, the bass uses a saw.</summary>
         public static WaveType? BassWaveform(string? name) => name?.ToLowerInvariant() switch
         {
             "saw" => WaveType.Saw,
@@ -53,7 +53,7 @@ namespace audiosynth.Core
             "sine" => WaveType.Sine,
             "triangle" => WaveType.Triangle,
             "fm" => WaveType.FM,
-            "vox" => WaveType.Saw,
+            "vox" or "epiano" => WaveType.Saw,
             _ => null,
         };
 
