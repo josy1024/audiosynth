@@ -5,22 +5,24 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+## [v0.9.0] — Jazz & E-Piano
+
 ### Added
 
 - **E-Piano for the chords (D87, #139):** a small button next to the Chords list in ADVANCED switches between the soft pad and an E-Piano.
 - **Chord rhythms (D88, #139):** right-click that button to let the chords play Charleston (long, short), Offbeats or Quarters instead of one long chord per bar.
 - **Real jazz swing (D89, #139):** the new 1/16 | 1/8 button under SWING picks what swings. 1/8 at about 67 % is the jazz feel: ding, ding-ga-ding.
-
 - **E-Piano to play yourself (D91, #141):** select HIGH and pick E-Piano under the knobs in box 1. Hold several keys for a chord; the HIGH steps and the HIGH loop play it too.
 - **More piano keys (D92, #143):** in the piano-row layout L Ö Ä go on with D E F, and O P Ü are C# D# F#. That makes 19 keys from C3 to F#4.
 - **Hold to reset (D93, #143):** in ADVANCED hold NOTE, GATE, ACCENT, SLIDE or OCT for a second to reset that lane on all 16 steps; hold BASS, HIGH, DRUMS or a single drum to empty the whole track. ↶ brings it back.
 
 ### Changed
 
-- **Katzen-Jazzclub and Nachtcafé (#139)** now play E-Piano chords in Charleston rhythm with real jazz swing. All other styles and your own sounds stay as they are.
+- **Katzen-Jazzclub and Nachtcafé (#139)** now play E-Piano chords in Charleston rhythm with real jazz swing. Your own sounds stay as they are.
 - **Quieter noise (D94, #143):** rain, wind, air and metal are about 35 % quieter in all six styles that use them.
 - **Picking a style in SIMPLE stays in SIMPLE (D95, #144):** it plays at once and nothing covers the big buttons any more; ↶ brings the old sound back. ADVANCED keeps the preview card.
 - **E-Piano in four more styles (D96, #144):** Nachtzug (now with the Jazz kit), Disco Funk, Wald am Morgen and Weltraum Schweben.
+- **A lesson for every style:** four new ones in [LearningSynth](https://github.com/josy1024/audiosynth/blob/main/docs/learning/LearningSynth.md) for Fahrrad-Flitzer, Katzen-Jazzclub, Downhill and Nachtcafé.
 
 ## [v0.8.0] — Drums & Export
 

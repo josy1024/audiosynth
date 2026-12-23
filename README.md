@@ -59,7 +59,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 * Phase 2 sound enablers: done - ROOM, NOISE, ECHO, METAL, HIGH Vox with its own track and loop, Natural drums; every style recipe plays natively, no fallback left
 * Phase "Understand" (SIMPLE): pictures, style card, Surprise, backgrounds, Music/Drums switches done; "What happens if …?" experiments and missions next
 * next: more mic loops, see [ROADMAP](ROADMAP.md)
-* v0.8.0 is released (Drums & Export), see [CHANGELOG](CHANGELOG.md) and [Releases](https://github.com/josy1024/audiosynth/releases)
+* v0.9.0 is released (Jazz & E-Piano), see [CHANGELOG](CHANGELOG.md) and [Releases](https://github.com/josy1024/audiosynth/releases)
 
 ## Documentation
 

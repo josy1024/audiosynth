@@ -24,7 +24,7 @@
 Bugs and active work for the next release (log completed changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)):
 - [x] Hand-test v0.7.1 done by josy 2026-12-23, functionally ok, polish later — with a real microphone: MIC states, KARAOKE on laptop speakers, all six voices and their levels 1 to 5, the milder Monster ([spec](docs/specs/mic-kids-karaoke.md), "By hand")
 - [ ] Hand-test v0.8.0: listen to all eight kits (Jazz and Trap first), TUNE / DECAY, record and save a song with sound, close the app with an unsaved song
-- [ ] Hand-test after v0.8.0: E-Piano on HIGH and as chords, piano keys L Ö Ä O P Ü, hold to reset, quieter noise (D87 – D94)
+- [ ] Hand-test v0.9.0: E-Piano on HIGH and as chords, the four styles that got it (Nachtzug first), piano keys L Ö Ä O P Ü, hold to reset, quieter noise, styles picked in SIMPLE (D87 – D96)
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
 
@@ -185,7 +185,13 @@ Spec: [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md) D44–D60
 - [x] TUNE and DECAY for the whole kit, own filters and equal loudness per kit, kits Jazz, 8-Bit and Trap (D82 – D84, #135)
 - [x] **Export the song (mix) as WAV**, recorded live, in both views (D85, D86, #56)
 
-### v0.9.0 — Modulation & FX
+### v0.9.0 — Jazz & E-Piano (released 2026-12-23)
+- [x] E-Piano as chord sound and on HIGH, chord rhythms, jazz swing 1/16 | 1/8 (D87 – D89, D91, #139, #141)
+- [x] Piano keys L Ö Ä O P Ü, hold to reset lanes and tracks, noise 35 % quieter (D92 – D94, #143)
+- [x] Styles picked in SIMPLE stay in SIMPLE, E-Piano in four more styles (D95, D96, #144)
+
+### v0.10.0 — Modulation & FX
+*Was planned as v0.9.0; that became the jazz release.*
 Goal: modular feel without patch cables.
 - [ ] Second LFO, small mod matrix (source → target → amount)
 - [x] Tempo-synced delay: ECHO *(v0.5.1, D35; reverb: ROOM, #65)*
@@ -212,6 +218,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
+- [x] Jazz & E-Piano: E-Piano chords and HIGH, chord rhythms, jazz swing, 19 piano keys, hold to reset, quieter noise (v0.9.0, 2026-12-23)
 - [x] Drums & Export: eight kits with their own character, TUNE and DECAY, song recorded live as WAV (v0.8.0, 2026-12-23)
 - [x] Voice levels: effect strength 1 to 5, milder Monster, right-click menus, split mic tile in ADVANCED (v0.7.1, 2026-12-23)
 - [x] Sing along: clear MIC states, `+ On top` / `New`, KARAOKE, six voices (v0.7.0, 2026-12-23)
