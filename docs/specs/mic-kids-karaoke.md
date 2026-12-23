@@ -91,6 +91,21 @@ Facts from the code that matter here:
   cancelled some, review of #131). Reported delay: Monster / Mouse 5.5 ms (middle of its range),
   the rest 0 (their dry path carries the onset; the tail / repeats are the effect, not latency).
 
+### Package 4: effect levels and direct picking (josy, 2026-12-23, after v0.7.0, #133)
+
+- **D76: Monster is milder.** josy: "much too deep, the effect is too strong". Full strength is now a fifth down
+  (7 semitones) instead of an octave. *Depth proposed by Claude, josy confirms by ear.*
+- **D77: Effect strength 1 to 5, default 5 (full).** It controls the picked voice, in KARAOKE, Monitor and the
+  recording. Hall, Echo and Robot scale their amount; Monster = 2 / 3 / 4 / 5 / 7 semitones down, Mouse =
+  3 / 5 / 7 / 9 / 12 up. Normal has no effect. Runtime only, like the voice. *Reading of "Effekt steuert die Stärke
+  vom karaoke modus?!" by Claude (not the KARAOKE loudness, that is MIC VOL), josy confirms.*
+- **D78: SIMPLE sliders in two rows:** Tempo | Volume, then Sound | Effect.
+- **D79: Right-click opens a menu for direct selection** on the Voice button (voices, plus strength 1 to 5) and on
+  the drum kit, both in SIMPLE and ADVANCED, with one shared menu (`PickMenu`). Left click still steps to the next one.
+- **D80: The ADVANCED mic tile splits too:** `+ On top` | `New` while the loop plays, like SIMPLE (D70). On top
+  still runs until the next click there (D71). Key `5` stays `+ On top`.
+- **D81: Knob titles sit above the ring,** they used to run into it. `Monitor` and `Follow slot` are no longer cut off.
+
 ## Behavior & Design
 
 ### Audio / Engine

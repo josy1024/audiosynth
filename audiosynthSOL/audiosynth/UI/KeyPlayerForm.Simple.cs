@@ -19,6 +19,7 @@ namespace audiosynth
         private TrackBar trkSimpleTempo = null!;
         private TrackBar trkSimpleKlang = null!;
         private TrackBar trkSimpleVolume = null!;
+        private TrackBar trkSimpleEffect = null!;
         private Label lblSimpleVolume = null!;
         private bool syncingSimple;          // true while the sliders follow the knobs (no echo back)
         private int simpleDrawnStep = int.MinValue;
@@ -105,13 +106,19 @@ namespace audiosynth
                 pnlSimple.Controls.Add(simpleSteps[i]);
             }
 
-            trkSimpleTempo = SimpleSlider(UiText.Tempo, 448, 60, 200, (int)knobBpm.Value,
+            trkSimpleTempo = SimpleSlider(UiText.Tempo, 60, 200, (int)knobBpm.Value,
                 v => { knobBpm.Value = v; }, "tempo").Track;
-            trkSimpleKlang = SimpleSlider(UiText.Sound, 510, 0, Core.SimpleScale.Steps,
+            trkSimpleKlang = SimpleSlider(UiText.Sound, 0, Core.SimpleScale.Steps,
                 Core.SimpleScale.ToPosition(knobCutoff.Value),
                 v => { knobCutoff.Value = (float)Core.SimpleScale.ToHz(v); }, "sound").Track;
-            (trkSimpleVolume, lblSimpleVolume) = SimpleSlider(UiText.Volume, 572, 0, 100, (int)knobMasterVol.Value,
+            (trkSimpleVolume, lblSimpleVolume) = SimpleSlider(UiText.Volume, 0, 100, (int)knobMasterVol.Value,
                 v => { knobMasterVol.Value = v; }, "volume");
+            // D77: strength of the picked voice, 1 to 5
+            trkSimpleEffect = SimpleSlider(UiText.Effect, Core.VoiceEffects.MinLevel, Core.VoiceEffects.MaxLevel,
+                synthEngine.Groovebox.VoiceLevel, SetVoiceLevel, "effect").Track;
+            trkSimpleEffect.TickStyle = TickStyle.BottomRight;
+            trkSimpleEffect.LargeChange = 1;
+            keyTips.SetToolTip(trkSimpleEffect, UiText.EffectTip);
             // Right-click Volume (slider or label) = mute everything, same flag as MASTER (josy 2026-12-19)
             void ToggleMasterMute(object? s, MouseEventArgs e)
             {
@@ -186,25 +193,27 @@ namespace audiosynth
             return b;
         }
 
-        private (TrackBar Track, Label Label) SimpleSlider(string label, int top, int min, int max, int value, Action<int> apply, string pictures)
+        private (TrackBar Track, Label Label) SimpleSlider(string label, int min, int max, int value, Action<int> apply, string pictures)
         {
             // D47: a picture at each end (snail ↔ rabbit, moon ↔ sun, small ↔ big speaker).
             var (left, right) = SimplePanel.SliderPictures(pictures);
-            foreach (var (picture, x) in new[] { (left, 196), (right, 1112) })
+            var layout = SimplePanel.SliderLayout(pictures); // D78
+            const int size = SimplePanel.SliderPictureSize;
+            foreach (var (picture, at) in new[] { (left, layout.LeftPicture), (right, layout.RightPicture) })
                 pnlSimple.Controls.Add(new PictureBox
                 {
-                    Image = SimplePictures.Slider(picture, UiScaler.Px(44)), Location = new Point(x, top - 6),
-                    Size = new Size(44, 44), BackColor = pnlSimple.BackColor,
+                    Image = SimplePictures.Slider(picture, UiScaler.Px(size)), Location = at,
+                    Size = new Size(size, size), BackColor = pnlSimple.BackColor,
                 });
             var lbl = new Label
             {
-                Text = label, Location = new Point(40, top), AutoSize = true,
+                Text = label, Location = layout.Label, AutoSize = true,
                 ForeColor = Color.White, Font = new Font("Segoe UI", 16F, FontStyle.Bold),
             };
             pnlSimple.Controls.Add(lbl);
             var trk = new TrackBar
             {
-                Location = new Point(248, top), Size = new Size(856, 45),
+                Location = layout.Track.Location, Size = layout.Track.Size,
                 Minimum = min, Maximum = max, Value = Math.Clamp(value, min, max),
                 TickStyle = TickStyle.None,
             };
@@ -223,6 +232,7 @@ namespace audiosynth
                 SetIfDifferent(trkSimpleTempo, knobBpm.Value);
                 SetIfDifferent(trkSimpleKlang, Core.SimpleScale.ToPosition(knobCutoff.Value));
                 SetIfDifferent(trkSimpleVolume, knobMasterVol.Value);
+                SetIfDifferent(trkSimpleEffect, synthEngine.Groovebox.VoiceLevel);
             }
             finally { syncingSimple = false; }
         }

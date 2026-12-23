@@ -312,6 +312,9 @@ namespace audiosynth
 
         private void DisposeFlash() { flashTimer?.Dispose(); flashTimer = null; }
 
+        /// <summary>D81: the title ends above the ring (it used to run about 4 px into it).</summary>
+        internal const float TitleTop = -1f, DialTop = 18f, RingGap = 4f;
+
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
@@ -330,13 +333,13 @@ namespace audiosynth
             using (var titleFont = UiScaler.PaintFont("Segoe UI", 7.0f, FontStyle.Bold))
             {
                 var sf = new StringFormat { Alignment = StringAlignment.Center };
-                g.DrawString(title, titleFont, titleBrush, w * 0.5f, 2, sf);
+                g.DrawString(title, titleFont, titleBrush, w * 0.5f, TitleTop, sf);
             }
 
             // Knob Geometry
             float knobDiameter = Math.Min(w - 18, 42);
             float knobX = (w - knobDiameter) * 0.5f;
-            float knobY = 16f;
+            float knobY = DialTop;
 
             const float startAngle = 135f;
             const float totalSweep = 270f;
@@ -344,7 +347,7 @@ namespace audiosynth
             fraction = Math.Clamp(fraction, 0f, 1f);
             float currentSweep = totalSweep * fraction;
 
-            var arcRect = new RectangleF(knobX - 4, knobY - 4, knobDiameter + 8, knobDiameter + 8);
+            var arcRect = new RectangleF(knobX - RingGap, knobY - RingGap, knobDiameter + 2 * RingGap, knobDiameter + 2 * RingGap);
 
             // 2. Background Track Arc
             using (var trackPen = new Pen(Color.FromArgb(42, 48, 56), 3.0f))

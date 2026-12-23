@@ -5,6 +5,22 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Added
+
+- **Effect strength 1 to 5 (D77, #133):** the new Effect slider in SIMPLE sets how strong the voice effect is, 5 = full is the start value. In ADVANCED it sits in the right-click menu of the Voice button.
+- **Right-click to pick directly (D79, #133):** the Voice button and the drum kit open a menu with all choices, in SIMPLE and ADVANCED. A left click still steps to the next one.
+- **`+ On top` and `New` in ADVANCED (D80, #133):** the mic tile splits into the two buttons while the loop plays, like in SIMPLE.
+
+### Changed
+
+- **Milder Monster (D76, #133):** a fifth down instead of a whole octave.
+- **SIMPLE sliders in two rows (D78, #133):** Tempo and Volume, below them Sound and Effect.
+
+### Fixed
+
+- **Knob titles no longer run into the ring (D81, #133),** and `Monitor` and `Follow slot` in the MIC LOOP box are no longer cut off.
+- **Pressing the mic tile in ADVANCED (#133):** a refresh could cancel the press before you let go, so the click or the 1 s hold was lost.
+
 ## [v0.7.0] — Sing along
 
 ### Added

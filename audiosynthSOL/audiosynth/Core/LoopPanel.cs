@@ -102,6 +102,12 @@ namespace audiosynth.Core
                 (MicEmptyColor, "Sing!", "click = record", MicPicture.Microphone)
         };
 
+        /// <summary>D80: the ADVANCED mic tile and its two halves while playing (+ On top | New),
+        /// inside the MIC LOOP box, at 100 %.</summary>
+        public static readonly System.Drawing.Rectangle MicTileBounds = new(8, 18, 154, 46);
+        public static readonly System.Drawing.Rectangle MicOnTopBounds = new(8, 18, 75, 46);
+        public static readonly System.Drawing.Rectangle MicNewBounds = new(87, 18, 75, 46);
+
         /// <summary>Beats left until step 1 of the next bar, for the armed countdown:
         /// 4 on beat 1 down to 1 on beat 4, never 0 or 5. Stopped (step −1) shows 4.</summary>
         public static int MicCountdown(int activeStep)
