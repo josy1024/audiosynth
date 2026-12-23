@@ -45,7 +45,7 @@ namespace audiosynth
 
         private static string KeyLayoutHint(KeyboardLayout layout) =>
             layout == KeyboardLayout.PianoRow
-                ? "A S D F G H J K = C D E F G A B C, sharps W E T Z U"
+                ? "A S D F G H J K L Ö Ä = C D E F G A B C D E F, sharps W E T Z U O P Ü"
                 : "C D E F G A B, sharps Q W V T U";
 
         private void UpdateKeyLayoutButton()

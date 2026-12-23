@@ -188,7 +188,7 @@
     "noise": {
       "enabled": true,
       "type": "air",
-      "amount": 0.3,
+      "amount": 0.2,
       "filterHz": 700,
       "movement": 0.5,
       "volumeDb": -28

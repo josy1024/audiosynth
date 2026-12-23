@@ -38,9 +38,10 @@ namespace audiosynth
                 BackColor = UiColors.ButtonOff, TabStop = false,
             };
             btnTrackHigh.FlatAppearance.BorderSize = 0;
-            btnTrackHigh.Click += (_, _) => SelectTrack(high: true);
+            HoldToReset(btnTrackHigh, () => SelectTrack(high: true), ResetHighTrack); // D93
             grpSequencer.Controls.Add(btnTrackHigh);
-            keyTips.SetToolTip(btnTrackHigh, "HIGH track: the steps, live keys and loop 1 go to the HIGH voice (Vox or E-Piano).");
+            keyTips.SetToolTip(btnTrackHigh, "HIGH track: the steps, live keys and loop 1 go to the HIGH voice (Vox or E-Piano). Hold 1 s = empty the HIGH line.");
+            BuildTrackResets();
             btnTrackDrums.Location = new Point(166, 174);
             foreach (Control c in grpSequencer.Controls)
                 if (c is Label l && l.Text == "track") l.Location = new Point(246, 178);

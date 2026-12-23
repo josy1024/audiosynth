@@ -108,12 +108,26 @@ namespace audiosynth
             ["V"] = 54, ["G"] = 55, ["T"] = 56, ["A"] = 57, ["U"] = 58, ["B"] = 59
         };
 
-        /// <summary>The piano-row layout on a German QWERTZ keyboard: one octave C3..C4.</summary>
+        /// <summary>The piano-row layout on a German QWERTZ keyboard: C3..F4, up to Ö Ä with O P Ü above (D92).</summary>
         public static Dictionary<string, int> DefaultPianoBindings() => new()
         {
             ["A"] = 48, ["W"] = 49, ["S"] = 50, ["E"] = 51, ["D"] = 52, ["F"] = 53, ["T"] = 54,
-            ["G"] = 55, ["Z"] = 56, ["H"] = 57, ["U"] = 58, ["J"] = 59, ["K"] = 60
+            ["G"] = 55, ["Z"] = 56, ["H"] = 57, ["U"] = 58, ["J"] = 59, ["K"] = 60,
+            ["O"] = 61, ["L"] = 62, ["P"] = 63, ["Ö"] = 64, ["Ä"] = 65, ["Ü"] = 66
         };
+
+        /// <summary>Key name in the settings → key. The umlaut keys go by the letter printed on them (German keyboard),
+        /// not by their Windows names Oemtilde / OemQuotes / OemSemicolon, which work too.</summary>
+        private static bool TryParseKey(string name, out Keys key)
+        {
+            switch (name.ToUpperInvariant())
+            {
+                case "Ö": key = Keys.Oemtilde; return true;
+                case "Ä": key = Keys.OemQuotes; return true;
+                case "Ü": key = Keys.OemSemicolon; return true;
+                default: return Enum.TryParse(name, ignoreCase: true, out key) && !int.TryParse(name, out _);
+            }
+        }
 
         /// <summary>Clamp values into their valid ranges; every correction is added to <paramref name="warnings"/>.</summary>
         public void Sanitize(List<string> warnings)
@@ -184,7 +198,7 @@ namespace audiosynth
             var map = new Dictionary<Keys, int>();
             foreach (var (name, note) in bindings ?? new())
             {
-                if (!Enum.TryParse(name, ignoreCase: true, out Keys key) || int.TryParse(name, out _))
+                if (!TryParseKey(name, out Keys key))
                 {
                     warnings.Add($"ComputerKeyboard:{list}: unknown key \"{name}\"");
                     continue;

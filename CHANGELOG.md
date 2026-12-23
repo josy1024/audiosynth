@@ -12,10 +12,13 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 - **Real jazz swing (D89, #139):** the new 1/16 | 1/8 button under SWING picks what swings. 1/8 at about 67 % is the jazz feel: ding, ding-ga-ding.
 
 - **E-Piano to play yourself (D91, #141):** select HIGH and pick E-Piano under the knobs in box 1. Hold several keys for a chord; the HIGH steps and the HIGH loop play it too.
+- **More piano keys (D92, #143):** in the piano-row layout L Ö Ä go on with D E F, and O P Ü are C# D# F#. That makes 19 keys from C3 to F#4.
+- **Hold to reset (D93, #143):** in ADVANCED hold NOTE, GATE, ACCENT, SLIDE or OCT for a second to reset that lane on all 16 steps; hold BASS, HIGH, DRUMS or a single drum to empty the whole track. ↶ brings it back.
 
 ### Changed
 
 - **Katzen-Jazzclub and Nachtcafé (#139)** now play E-Piano chords in Charleston rhythm with real jazz swing. All other styles and your own sounds stay as they are.
+- **Quieter noise (D94, #143):** rain, wind, air and metal are about 35 % quieter in all six styles that use them.
 
 ## [v0.8.0] — Drums & Export
 

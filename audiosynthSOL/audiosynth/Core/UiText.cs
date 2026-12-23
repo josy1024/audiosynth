@@ -19,7 +19,8 @@ namespace audiosynth.Core
             "Steps: pick the track BASS / HIGH / DRUMS above the steps. Lanes NOTE / GATE / ACCENT / SLIDE / OCT choose what the 16 buttons edit. " +
             "HIGH: the steps, your keys and loop 1 work on the Vox voice or the E-Piano (SOUND in box 1, hold several keys for a chord); box 1 shows VOWEL, VIBRATO, BRIGHTNESS, ATTACK, RELEASE and HARMONY. " +
             "NOTE: click = on / off, right-click = next note, wheel = ±1 semitone (SLIDE does nothing on HIGH). " +
-            "DRUMS: pick KICK / SNARE / HAT / CLAP; 2 = play it, 3 = ● REC on / off, hold 3 (or ● REC) 1 s = clear that drum. HAT steps: click = closed ● → open O → off.\r\n\r\n" +
+            "DRUMS: pick KICK / SNARE / HAT / CLAP; 2 = play it, 3 = ● REC on / off, hold 3 (or ● REC) 1 s = clear that drum. HAT steps: click = closed ● → open O → off. " +
+            "Hold 1 s to reset: NOTE / GATE / ACCENT / SLIDE / OCT = that lane on all 16 steps, BASS / HIGH / DRUMS or one drum = the whole track. ↶ brings it back.\r\n\r\n" +
             "Loops: 1 = loop of the selected track, bass or HIGH (REC → PLAY → DUB, hold 1 s = clear), 5 = mic loop (tap = next state, hold 1 s = clear), Ctrl+Z / ↶ = undo (while a loop records: its last pass), Ctrl+Y / ↷ = redo, right-click ↶ = list of steps. " +
             "Loops start on the next bar; the bass loop belongs to Pattern A / B, the HIGH loop is one line for both. " +
             "Mic loop: red RECORDING means it records (also on top), amber Ready… counts down and does not record yet, green Playing does not record, grey Sing! is empty. " +

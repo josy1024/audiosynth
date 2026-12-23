@@ -140,7 +140,8 @@ namespace audiosynth
                     TabStop = false
                 };
                 b.FlatAppearance.BorderSize = 0;
-                b.Click += (_, _) => SelectLane(lane);
+                HoldToReset(b, () => SelectLane(lane), () => ResetLane(lane)); // D93
+                keyTips.SetToolTip(b, Core.StepReset.LaneTip(lane));
                 laneButtons[i] = b;
                 grpSequencer.Controls.Add(b);
                 x += widths[i];
