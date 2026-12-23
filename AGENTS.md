@@ -43,6 +43,10 @@ Done means every box holds:
 - **No transparent WinForms controls.** `BackColor = Color.Transparent` on a plain
   `Control` throws. Overlays like the click flash use a small owned, click-through
   window (`ClickFlash.cs`).
+- **Long press on a button:** use `HoldToReset` (`KeyPlayerForm.Resets.cs`). `Click` fires before
+  `MouseUp`, so a hold must swallow the click that follows it (`HoldClick`).
+- **Small buttons cut their text.** A `Button` about 16 px high shows half letters; use a `Label`
+  with a click handler, and look at the window at 100 % and 150 %.
 - **Own recipes never overwrite.** Saving or importing a used id gives `<id>-2`
   ("Mein Loop 2"), see `RecipeImport.ImportJson`.
 - **New sound setting = registry first.** Register it in `DefaultParameters.CreateRegistry()`

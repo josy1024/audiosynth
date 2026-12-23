@@ -2,16 +2,18 @@
 
 *Draufklicken. Spielen. Verstehen, warum es groovt.*
 
-This is a step-by-step course through AudioSynth. Every lesson starts from one of the 12 styles,
+This is a step-by-step course through AudioSynth. Every lesson starts from one of the 16 styles,
 lets you **listen** first, then gives you small things to **try**, explains **why** it sounds that
 way, and ends with a way to **make it yours**. The order follows the style popup: kids styles first
-(lessons 1–8), then the beginner styles (9–12), then three labs.
+(lessons 1–8), then the beginner styles (9–12), then the newer fast and jazz styles (13–16, two for
+kids and two for beginners), then three labs.
 
 * **Kids:** play with a grown-up nearby for the first lessons. Kids styles cap the volume at
   −12 dB and lock the scale, so no note sounds wrong and nothing gets too loud.
 * **Beginners:** you can start at lesson 9, but lessons 1–8 are quick and teach one idea each.
 * **Nothing breaks:** ↶ (Ctrl+Z) undoes every change, **Back** leaves a style preview, and a
-  double-click puts a knob back to its default.
+  double-click puts a knob back to its default. Messed up a lane or a track? Hold its button above
+  the steps for a second to empty it and start again.
 
 > Feature guides: [HIGH track](../guides/high-track.md) · Style list: [recipes/style/INDEX.md](../../recipes/style/INDEX.md) ·
 > Overview: [README](../../README.md) · What changed: [CHANGELOG](../../CHANGELOG.md)
@@ -35,6 +37,11 @@ graph TD
     L9 --> L10["10 Nachtzug: drum patterns, NATURAL"]
     L10 --> L11["11 Disco Funk: swing, offbeat, chords"]
     L11 --> L12["12 Classic Acid: accent, slide, cutoff"]
+    L1 --> L13["13 Fahrrad-Flitzer: fast but easy to count"]
+    L4 --> L14["14 Katzen-Jazzclub: swing, walking bass, E-Piano"]
+    L10 --> L15["15 Downhill: drum and bass, half-time"]
+    L11 --> L16["16 Nachtcafé: seventh chords, leading note"]
+    L14 --> L16
     L4 --> LL["Loop lab: note loop, HIGH loop, mic loop"]
     L12 --> LL
     L10 --> LD["Drum lab: grooves, kits, REC"]
@@ -46,7 +53,7 @@ graph TD
 | Concept | Where you learn it | Read more |
 |---|---|---|
 | Steps, notes, octaves | [1](#lesson-01), [2](#lesson-02) | [acid-core spec](../specs/acid-core.md) |
-| Tempo and swing | [1](#lesson-01), [11](#lesson-11) | [acid-core spec](../specs/acid-core.md) |
+| Tempo and swing | [1](#lesson-01), [11](#lesson-11), [13](#lesson-13), [14](#lesson-14) | [acid-core spec](../specs/acid-core.md), [sound-recipe spec](../specs/sound-recipe.md) D89 |
 | Rests and accents | [2](#lesson-02), [8](#lesson-08), [12](#lesson-12) | [acid-core spec](../specs/acid-core.md) |
 | Noise as nature | [3](#lesson-03), [10](#lesson-10) | [sound-recipe spec](../specs/sound-recipe.md) D29 |
 | Second voice HIGH | [3](#lesson-03), [4](#lesson-04), [7](#lesson-07), [Loop lab](#lesson-loops) | [HIGH track guide](../guides/high-track.md), [loop-pedal spec](../specs/loop-pedal.md) |
@@ -54,8 +61,8 @@ graph TD
 | Filter (cutoff, resonance) | [6](#lesson-06), [9](#lesson-09), [12](#lesson-12) | [acid-core spec](../specs/acid-core.md) |
 | Space (ROOM, ECHO, chorus) | [5](#lesson-05), [6](#lesson-06), [7](#lesson-07) | [sound-recipe spec](../specs/sound-recipe.md) D35, D37 |
 | Timbre (waveform, METAL, drive) | [8](#lesson-08), [9](#lesson-09) | [sound-recipe spec](../specs/sound-recipe.md) D36 |
-| Drums and feel | [10](#lesson-10), [Drum lab](#lesson-drums) | [ui-cleanup spec](../specs/ui-cleanup.md) D25, D40 |
-| Chords and harmony | [4](#lesson-04), [11](#lesson-11) | [HIGH guide §7](../guides/high-track.md#7-harmony) |
+| Drums and feel | [10](#lesson-10), [15](#lesson-15), [Drum lab](#lesson-drums) | [ui-cleanup spec](../specs/ui-cleanup.md) D25, D40 |
+| Chords and harmony | [4](#lesson-04), [11](#lesson-11), [14](#lesson-14), [16](#lesson-16) | [HIGH guide §7](../guides/high-track.md#7-harmony), [sound-recipe spec](../specs/sound-recipe.md) D87, D88 |
 | Loops | [Loop lab](#lesson-loops) | [loop-pedal spec](../specs/loop-pedal.md) |
 | Recipes, saving, sharing | [Save and share lab](#lesson-share) | [sound-recipe spec](../specs/sound-recipe.md), [schema](../../recipes/sound-recipe.schema.json) |
 
@@ -66,7 +73,8 @@ graph TD
 
 **You learn:** how to pick a sound, start and stop it, and undo anything. **Time:** 5 minutes.
 
-1. Click **Styles** (top left). The popup "Was willst du spielen?" shows 12 picture cards.
+1. Click **Styles** (top left). The popup "Was willst du spielen?" shows 16 picture cards on two
+   pages.
 2. **Listen in:** right-click a card, or hold it for half a second. It plays right away and the
    popup stays open. Try three cards.
 3. **Click** a card: it plays as a preview. **A/B** compares it with what you had, **Apply** keeps
@@ -382,7 +390,96 @@ makes it dirty, four kicks carry everything.
 **Why it works:** acid = one resonant filter moving all the time: by your hand (cutoff), by each
 note (envelope) and by accents. Slides tie notes so the filter keeps singing between them.
 
-**Next:** [Loop lab](#lesson-loops), [Save and share lab](#lesson-share).
+**Next:** [Lesson 15](#lesson-15) and [16](#lesson-16), [Loop lab](#lesson-loops), [Save and share lab](#lesson-share).
+
+---
+
+<a id="lesson-13"></a>
+## Lesson 13 — Fahrrad-Flitzer: fast, but easy to count
+
+**Style:** Fahrrad-Flitzer · kids · 160 BPM · [recipe](../../recipes/style/fahrrad-flitzer.json)
+**You learn:** a fast beat can feel calm when the snare counts for you.
+
+**Listen:** boom on the 1, tak on 2 and 4, hats like spinning spokes, a short bicycle bell on top.
+
+**Try:**
+1. Clap along with the snare only: 2 and 4. You are not in a hurry, although the song is.
+2. **BPM** (Tempo in SIMPLE) down to about 90: the race becomes a slow ride.
+3. **DRUMS**, then **KICK**: add a kick on step 9, the 3. Now it goes uphill.
+4. **HIGH**: hold the **HIGH** button for a second, the bell is gone. Set your own on the empty steps. **↶** brings the old one back.
+
+**Why it works:** your body follows the snare, not the fastest sound. Hats every half beat give speed, the snare gives calm.
+
+**Make it yours:** a new bell melody on HIGH; try the E-Piano sound under the knobs in box 1.
+
+**Next:** [Lesson 14](#lesson-14), or [Lesson 15](#lesson-15) for the fast grown-up version.
+
+---
+
+<a id="lesson-14"></a>
+## Lesson 14 — Katzen-Jazzclub: swing and a walking bass
+
+**Style:** Katzen-Jazzclub · kids · 92 BPM · [recipe](../../recipes/style/katzen-jazzclub.json)
+**You learn:** swing is long-short; a bass can go for a walk; E-Piano chords.
+
+**Listen:** the bass takes one step per beat, the cymbal goes ding, ding-ga-ding, a cat sings doo-bee on top.
+
+**Try:**
+1. **SWING** (box 4) to 50: everything marches. Back to about 66: it sways.
+2. The small **1/16 | 1/8** button under SWING: with 1/8 every second *eighth* comes late. That is jazz swing.
+3. The button next to the **Chords** list: **E-Piano** or **Pad**. Right-click it for the rhythm: Held, Charleston, Offbeats, Quarters.
+4. **KIT** ◀ ▶: the same pattern with Jazz, then with Trap.
+
+**Why it works:** three equal parts fit into each beat; the first note takes two of them, the second only one: long-short. The bass walks through the scale and shows your ear where the chord goes.
+
+**Make it yours:** **HIGH**, **E-Piano** in box 1, and play keys along: hold three keys at once for a chord.
+
+**Next:** [Lesson 16](#lesson-16) (the grown-up jazz club) or [Lesson 9](#lesson-09).
+
+---
+
+<a id="lesson-15"></a>
+## Lesson 15 — Downhill: Drum and Bass
+
+**Style:** Downhill · beginner · 174 BPM · [recipe](../../recipes/style/downhill.json)
+**You learn:** the two-step beat; half-time feeling; a rolling bass.
+
+**Listen:** very fast hats, the kick on the 1 and just after the 3, the snare calm on 2 and 4, a deep bass that slides.
+
+**Try:**
+1. Nod your head: most people nod at half the tempo. Both are right.
+2. **BPM** down to 140: suddenly it feels half as fast.
+3. **DRUMS**, **KICK**: move the second kick (step 11) one step left or right. The beat stumbles.
+4. **BASS**, then hold the lane button **SLIDE** for a second: all slides are gone, the bass hops. **↶**: it rolls again.
+5. **CUTOFF** down: only a dark hum is left.
+
+**Why it works:** the kick after the 3 leaves a hole where you expect a beat; the hole pulls you forward. Slides tie the bass notes together, so the bass flows under the fast drums.
+
+**Make it yours:** choose the grooves **DnB Two-Step** and **DnB Rolling** in the Drum Groove list and compare.
+
+**Next:** [Lesson 16](#lesson-16) or the [Drum lab](#lesson-drums).
+
+---
+
+<a id="lesson-16"></a>
+## Lesson 16 — Nachtcafé: jazz chords and the leading note
+
+**Style:** Nachtcafé · beginner · 118 BPM · [recipe](../../recipes/style/nachtcafe.json)
+**You learn:** seventh chords; chord rhythm; one note that wants to go home.
+
+**Listen:** walking bass, ride cymbal, a soft snare on 2 and 4, an E-Piano that plays long-short.
+
+**Try:**
+1. **BASS**, lane **NOTE**: look at the last note, step 15. It sits one semitone below the first one. Turn it off: the loop closes less nicely.
+2. Right-click the button next to **Chords**: Charleston → Quarters → Held. Same chords, another band.
+3. Another progression in the **Chords** list.
+4. **HIGH**, sound **E-Piano**, keys in the piano row (⌨ button): F Z K P together is F minor seventh, the home chord of this café. Play it between the chords of the band.
+
+**Why it works:** a chord of four notes (root, third, fifth, seventh) sounds open, as if the story goes on. A note one semitone below the root pulls to the root: musicians call it the leading note.
+
+**Make it yours:** record a HIGH loop with the E-Piano (key **1**) and save it as your own café.
+
+**Deeper:** [HIGH guide §4 and §6](../guides/high-track.md#4-playing-high-live-on-the-keys), [jazz idea](../ideas/jazz.md). **Next:** [Loop lab](#lesson-loops).
 
 ---
 
@@ -395,7 +492,8 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
    stopped). Play keys. Press **1**: it plays. Press **1**: DUB, add more. Hold **1** for a
    second: cleared.
 2. **HIGH loop:** select **HIGH**, then the same with **1**: your melody goes into the HIGH line
-   over the bass. Notes snap to the nearest step; how long you hold is the note length.
+   over the bass. With the **piano row** (⌨ button) you have 19 keys from C to F#: A S D F G H J K L Ö Ä and
+   W E T Z U O P Ü. Notes snap to the nearest step; how long you hold is the note length.
 3. **Mic loop:** press **5** (needs a microphone). Sing, clap or knock for the chosen bars
    (**2 bars** dropdown). **MIC GAIN** for the level, **FEEDBACK** for how much quieter older layers get on every DUB (0 dB = no fade).
    **Export voice…** saves it. The whole song: `⬆ Export` in the top bar → Song (WAV).
@@ -411,7 +509,8 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 1. **Drum Groove** dropdown: 6+ grooves. **💾 Save** next to it keeps your own (★ in the list).
 2. **KIT ◀ Name ▶**: Standard, Boom, Acid, Soft, Metal, Jazz, 8-Bit, Trap. Same pattern, eight drum sets.
 3. Drums track, pick **KICK**: key **2** plays it, key **3** = REC on/off: your hits land on the
-   steps. Hold **3** for a second: that drum is cleared.
+   steps. Hold **3** (or the drum's button) for a second: that drum is
+   cleared; hold **DRUMS** and all four are.
 4. **KICK**, **SNARE**, **HI-HAT**, **CLAP** knobs (box 3) for the balance; **DRUMS** in the mixer
    for all of them; right-click = drums off.
 5. **NATURAL** at 0, 50 and 100 with the same groove: from machine to drummer.
@@ -451,4 +550,8 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 - [ ] edit drums and make them natural (10)
 - [ ] find the groove with swing and chords (11)
 - [ ] play acid: cutoff, accent, slide (12)
+- [ ] count a fast beat by its snare (13)
+- [ ] hear and set jazz swing, play E-Piano chords (14)
+- [ ] move a kick in a drum and bass beat (15)
+- [ ] hear a leading note and change the chord rhythm (16)
 - [ ] loop bass, HIGH and my voice; save and share my own recipe (labs)

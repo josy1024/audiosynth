@@ -37,7 +37,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 * one save system: Save · Open · Import · Export, your sound is an own recipe JSON, never overwritten; one undo/redo for every change
 * recipes are open JSON: import from file or clipboard, download new styles on click, externally generated recipes work without code changes
 * oscilloscope + spectrum with display auto-gain: quiet fills the height, loud stops short of the edge, silence stays flat
-* computer keyboard playing, two note layouts (note names or piano row), waveform with Tab / Shift+Tab
+* computer keyboard playing, two note layouts (note names or piano row with 19 keys, L Ö Ä and O P Ü included), waveform with Tab / Shift+Tab
 * audio follows the Windows default output, or pick a fixed device; mic monitor always on a headset, so speakers cannot feed back
 * crash-safe autosave of the session, settings in `appsettings.json` with a ⚙ editor
 
@@ -45,6 +45,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 
 * Stop stops everything: bass, chords, HIGH, drums and the noise bed; drum keys and pads still play their hit
 * picking a style switches bass, drums, chords and HIGH back on (MASTER stays as it is)
+* hold NOTE / GATE / ACCENT / SLIDE / OCT for a second = reset that lane; hold BASS / HIGH / DRUMS or one drum = empty it; ↶ brings it back
 * right-click a knob = off / mute (red OFF dot, value stays, turning still works); right-click MASTER = mute everything, right-click again = exact level back
 * NOISE knob + type button (Rain/Wind/Air/Metal): weather bed under the loop, plays with the transport, fades out on Stop
 * HIGH next to BASS above the steps: the steps, the keys and loop 1 now work on the HIGH voice; BASS switches back
@@ -62,7 +63,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 
 ## Documentation
 
-* [docs/learning/LearningSynth.md](docs/learning/LearningSynth.md) - step-by-step lessons, one per style, plus loop, drum and recipe labs
+* [docs/learning/LearningSynth.md](docs/learning/LearningSynth.md) - 16 step-by-step lessons, one per style, plus loop, drum and recipe labs
 * [docs/guides/high-track.md](docs/guides/high-track.md) - how to use the HIGH track, feature by feature
 * [CHANGELOG.md](CHANGELOG.md)
 * [ROADMAP.md](ROADMAP.md)

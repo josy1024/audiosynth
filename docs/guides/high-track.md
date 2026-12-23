@@ -33,7 +33,7 @@ Everything on this page works in the **Advanced** view.
 
 ## 1. Where the HIGH line comes from
 
-Four styles bring a HIGH line:
+Six styles bring a HIGH line:
 
 | Style | What HIGH does there | Tone |
 |---|---|---|
@@ -41,6 +41,8 @@ Four styles bring a HIGH line:
 | Kirschblätter im Wind | slow soft blossoms | Vox |
 | Weltraum Schweben | stars: short high plings with echo | Vox |
 | Regen auf Blechdach | drops in a puddle | plain sine (no vowel) |
+| Fahrrad-Flitzer | a bicycle bell | plain sine |
+| Katzen-Jazzclub | the cat sings scat | Vox |
 
 Every other style starts with an **empty** HIGH line. You can still fill it yourself (steps,
 live playing or the HIGH loop). A style without a HIGH line ends the one that was playing, so
