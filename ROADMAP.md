@@ -22,7 +22,7 @@
 
 ## Now (Needs Fix / In Progress)
 Bugs and active work for the next release (log completed changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)):
-- [ ] Hand-test v0.7.1 with a real microphone: MIC states, KARAOKE on laptop speakers, all six voices and their levels 1 to 5, the milder Monster ([spec](docs/specs/mic-kids-karaoke.md), "By hand")
+- [x] Hand-test v0.7.1 done by josy 2026-12-23, functionally ok, polish later — with a real microphone: MIC states, KARAOKE on laptop speakers, all six voices and their levels 1 to 5, the milder Monster ([spec](docs/specs/mic-kids-karaoke.md), "By hand")
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
 

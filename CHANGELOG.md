@@ -5,6 +5,9 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Changed
+- Hand-test v0.7.1 done by josy 2026-12-23: functionally ok, release ok, polish comes with time.
+
 ## [v0.7.1] — Voice levels
 
 ### Added
