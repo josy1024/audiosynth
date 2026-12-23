@@ -374,3 +374,8 @@ not sound fully like their name yet. That count is the phase-2 build order.
 - **D94. Noise 35 % quieter in every style** (josy 2026-12-23: "15 => 10", #143): Kirschblüten 27 %
   (was 42), Nachtzug 20 (30), Wald 16 (25), Feuerwerk 14 (22), Roboter 12 (18), Regen 10 (15, D65).
   Own sounds keep their value.
+- **D96. Jazz kit and E-Piano in more styles** (josy 2026-12-23, #144; which styles: proposal, open
+  until josy says yes). Nachtzug: Jazz kit, E-Piano seventh chords on the offbeats. Disco Funk:
+  E-Piano on the offbeats, kit stays Acid. Wald am Morgen: E-Piano instead of the pad, held.
+  Weltraum Schweben: new quiet E-Piano seventh chords, held. Unchanged: Kirschblüten keeps its soft
+  pad; loud, fast or acid styles have no use for an E-Piano.

@@ -184,7 +184,11 @@ public sealed class JazzEngineTests
     [Theory]
     [InlineData("nachtcafe", 1, 1, 1)]
     [InlineData("katzen-jazzclub", 1, 1, 1)]
-    [InlineData("disco-funk", 0, 0, 0)]
+    [InlineData("disco-funk", 1, 2, 0)] // D96: E-Piano, straight 16ths
+    [InlineData("nachtzug", 1, 2, 0)]
+    [InlineData("wald-morgen", 1, 0, 0)]
+    [InlineData("weltraum-schweben", 1, 0, 0)]
+    [InlineData("cherry-blossom-wind", 0, 0, 0)]
     [InlineData("classic-acid", 0, 0, 0)] // jazz settings must not stay on in the next style
     public void Styles_set_or_reset_the_jazz_settings(string id, double sound, double rhythm, double grid)
     {

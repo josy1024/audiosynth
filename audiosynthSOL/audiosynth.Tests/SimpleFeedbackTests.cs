@@ -129,6 +129,7 @@ public sealed class SimpleFeedbackTests
     [Theory]
     [InlineData("katzen-jazzclub", true)]
     [InlineData("disco-funk", true)]
+    [InlineData("nachtzug", true)] // D96
     [InlineData("fahrrad-flitzer", false)] // its chords lane is off: Chords stay off
     public void A_style_turns_chords_on_unless_its_chords_lane_is_off(string id, bool chords)
     {

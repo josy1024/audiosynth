@@ -47,6 +47,10 @@ namespace audiosynth.Core
         public const string NotSafeForKids = "This recipe is not safe enough for kids and will not play.";
 
         // ── Style preview card and recipe download ──
+        /// <summary>Hint in the top bar: ADVANCED previews a style first, SIMPLE takes it at once (D95).</summary>
+        public static string StyleHint(bool simple) => simple
+            ? "Click a style = it plays. ↶ = back to before."
+            : "Click a style = preview. A/B, Apply or Back.";
         public const string Apply = "Apply";
         public const string Back = "Back";
         public const string Cancel = "Cancel";

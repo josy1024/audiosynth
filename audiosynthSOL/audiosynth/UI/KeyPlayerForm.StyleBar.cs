@@ -68,7 +68,7 @@ namespace audiosynth
 
             var hint = new Label
             {
-                Text = "Click a style = preview. A/B, Apply or Back.",
+                Name = "lblStyleHint", Text = UiText.StyleHint(simple: false),
                 ForeColor = Color.FromArgb(159, 179, 200), Location = new Point(612, 18), AutoSize = true,
                 Font = new Font("Segoe UI", 9.5F),
             };
@@ -284,7 +284,7 @@ namespace audiosynth
                         if (hold.SwallowClick()) return; // it was a hold: keep listening, popup stays
                         form.DialogResult = DialogResult.OK;
                         form.Close();
-                        StartPreview(entry);
+                        PickStyle(entry);
                     };
                     keyTips.SetToolTip(card, "Click = choose · right-click or hold = listen in");
                     cards.Add(card);
@@ -316,6 +316,16 @@ namespace audiosynth
             // Every registered setting (#95): what you hear, bypassed amount knobs as 0.
             var values = StyleBarPanel.SnapshotValues(parameterRegistry, ReadParameterFromUi, IsParameterBypassed);
             commandHistory.ApplyWithoutUndo(values);
+        }
+
+        /// <summary>A sound chosen from Styles or Open. ADVANCED shows the preview card (Apply / Back); SIMPLE
+        /// applies it at once like ◀ ▶ (D95): the card would cover Play, the kit and the style card.</summary>
+        private void PickStyle(RecipeLibraryEntry entry)
+        {
+            StartPreview(entry);
+            if (!simpleMode || !recipeApplier.PreviewActive) return;
+            CommitPreviewUi();
+            lblStatusBar.Text = $"{entry.Recipe.Title} — ↶ brings back what you had.";
         }
 
         private void StartPreview(RecipeLibraryEntry entry)

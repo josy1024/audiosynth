@@ -132,6 +132,7 @@ public class DrumKitTests : IDisposable
         Assert.Equal("acid", KitOf(files, "classic-acid"));
         Assert.Equal("jazz", KitOf(files, "katzen-jazzclub"));
         Assert.Equal("jazz", KitOf(files, "nachtcafe"));
+        Assert.Equal("jazz", KitOf(files, "nachtzug")); // D96
     }
 
     private static string? KitOf(string[] files, string id) =>

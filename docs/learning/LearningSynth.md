@@ -77,7 +77,8 @@ graph TD
    pages.
 2. **Listen in:** right-click a card, or hold it for half a second. It plays right away and the
    popup stays open. Try three cards.
-3. **Click** a card: it plays as a preview. **A/B** compares it with what you had, **Apply** keeps
+3. **Click** a card: in **Simple** it plays at once, ↶ takes it back. In **Advanced** it is a
+   preview first: **A/B** compares it with what you had, **Apply** keeps
    it, **Back** returns exactly to before.
 4. **Play / Stop** is the big green button (START SEQUENCER). It starts bass, drums, HIGH and
    chords together.
@@ -183,7 +184,7 @@ it sounds. The drops here use a plain sine tone, the purest sound there is.
 **Style:** Wald am Morgen · kids · 92 BPM · [recipe](../../recipes/style/wald-morgen.json)
 **You learn:** two melodies at once; a voice has a vowel; harmony.
 
-**Listen:** short bird chirps over a calm, warm bass; quiet wind; chords like sunlight.
+**Listen:** short bird chirps over a calm, warm bass; quiet wind; E-Piano chords like sunlight.
 
 **Try:**
 1. Click **HIGH**. Box 1 now reads **1. HIGH Vox**.
@@ -255,7 +256,7 @@ chorus plays the sound twice, slightly detuned, which makes it wide and wobbly.
 **Style:** Weltraum Schweben · kids · 84 BPM · [recipe](../../recipes/style/weltraum-schweben.json)
 **You learn:** echo in time with the music; long notes; recording a HIGH loop.
 
-**Listen:** slow notes, lots of echo, stars as short high plings, a single heartbeat drum.
+**Listen:** slow notes, lots of echo, stars as short high plings, quiet E-Piano chords, a single heartbeat drum.
 
 **Try:**
 1. **ECHO** (FX box) up: more and louder repeats. Right-click: echo off. Right-click again: back.
@@ -327,8 +328,8 @@ square = hollow, saw = bright and buzzy.
 **Style:** Nachtzug · beginner · 108 BPM · [recipe](../../recipes/style/nachtzug.json)
 **You learn:** rhythm from patterns; editing drums; making drums human.
 
-**Listen:** hats rattle like wheels on rails, a dark steady bass, wind from the ride, a snare on
-every sleeper.
+**Listen:** a jazz cymbal rattles like wheels on rails, a dark steady bass, an E-Piano between the
+beats, wind from the ride, a snare on every sleeper.
 
 **Try:**
 1. Click **DRUMS** above the steps, then **HAT**. Click steps: closed ● → open O → off.
@@ -353,12 +354,13 @@ every time.
 **Style:** Disco Funk · beginner · 116 BPM · [recipe](../../recipes/style/disco-funk.json)
 **You learn:** groove from swing and offbeats; chords under a bass.
 
-**Listen:** octave bass, offbeat hats, claps, chords and chorus for the disco shine.
+**Listen:** octave bass, offbeat hats, claps, an E-Piano on the offbeats and chorus for the disco shine.
 
 **Try:**
 1. **SWING** from 0 to high: marching → grooving → limping. Find your sweet spot.
 2. Lane **OCT**: set your own octave hops on the bass.
 3. **Chords:** pick another progression in the dropdown (FX box); **CHORDS** (mixer) louder.
+   Right-click the button next to the list: Offbeats → Held. Hear how the groove goes away.
 4. **CHORUS WET** up: more shine.
 5. **Drum Groove** dropdown: try Disco, Hip-Hop, Techno with the same bass.
 

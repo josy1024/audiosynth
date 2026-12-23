@@ -9,12 +9,13 @@
     "source": "style"
   },
   "explanation": {
-    "summary": "Ratternde Hats, dunkler Bass, Fahrtwind.",
+    "summary": "Ratterndes Becken, dunkler Bass, E-Piano und Fahrtwind.",
     "changes": [
-      "108 BPM, Hats rattern wie Räder auf Schienen",
+      "108 BPM, das Jazz-Becken rattert wie Räder auf Schienen",
       "Bass bleibt dunkel und gleichmäßig",
       "Luft-Rauschen als Fahrtwind",
-      "Snare markiert die Schwellen"
+      "Snare markiert die Schwellen",
+      "Das E-Piano spielt zwischen den Schlägen, wie Lichter, die vorbeiziehen"
     ],
     "tryNext": [
       "Schnellerer Zug: BPM rauf",
@@ -107,7 +108,7 @@
       ]
     },
     "drums": {
-      "kit": "boom",
+      "kit": "jazz",
       "enabled": true,
       "kick": [
         1.0,
@@ -183,7 +184,11 @@
       ]
     },
     "chords": {
-      "enabled": false
+      "enabled": true,
+      "mode": "deepSeventhPad",
+      "sound": "epiano",
+      "rhythm": "offbeats",
+      "volumeDb": -22
     },
     "noise": {
       "enabled": true,
@@ -252,6 +257,7 @@
   "requires": [
     "acidCore",
     "drums",
+    "chords",
     "noise",
     "delay",
     "reverb"
