@@ -5,6 +5,8 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+## [v0.8.0] — Drums & Export
+
 ### Added
 
 - **Record your song as WAV (D85, D86, #56):** Export in the top bar now offers "Sound (JSON)" and "Song (WAV)". Song records everything you hear, KARAOKE and knob turns too, until you click the red button again. Works in SIMPLE and ADVANCED.
@@ -15,7 +17,6 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 - **"Export WAV…" in the MIC LOOP box is now "Export voice…" (D86, #56):** it saves only the mic loop.
 - **Every drum kit has its own character (D82, #135):** hi-hat, clap, snare and kick click had the same filters in every kit as soon as NATURAL was on. Each kit now has its own, and all kits are about equally loud. Your drums may sound a bit different; NATURAL at 0 is exactly the old sound.
-- Hand-test v0.7.1 done by josy 2026-12-23: functionally ok, release ok, polish comes with time.
 
 ## [v0.7.1] — Voice levels
 
@@ -29,6 +30,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 - **Milder Monster (D76, #133):** a fifth down instead of a whole octave.
 - **SIMPLE sliders in two rows (D78, #133):** Tempo and Volume, below them Sound and Effect.
+- Hand-test v0.7.1 done by josy 2026-12-23: functionally ok, release ok, polish comes with time.
 
 ### Fixed
 

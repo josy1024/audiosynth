@@ -23,6 +23,7 @@
 ## Now (Needs Fix / In Progress)
 Bugs and active work for the next release (log completed changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)):
 - [x] Hand-test v0.7.1 done by josy 2026-12-23, functionally ok, polish later — with a real microphone: MIC states, KARAOKE on laptop speakers, all six voices and their levels 1 to 5, the milder Monster ([spec](docs/specs/mic-kids-karaoke.md), "By hand")
+- [ ] Hand-test v0.8.0: listen to all eight kits (Jazz and Trap first), TUNE / DECAY, record and save a song with sound, close the app with an unsaved song
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
 
@@ -175,15 +176,12 @@ Spec: [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md) D44–D60
 - [x] Effect strength 1 to 5, milder Monster, SIMPLE sliders in two rows (D76 – D78, #133)
 - [x] Right-click menus for Voice and drum kit, `+ On top` / `New` in ADVANCED, knob titles above the ring (D79 – D81, #133)
 
-### v0.8.0 — Drums+ & Export
+### v0.8.0 — Drums & Export (released 2026-12-23)
 *Was planned as v0.6.0, then v0.7.0; those became the SIMPLE and the Sing along release.*
-- [ ] All drum lanes visible at once (4 × 16 grid: KICK / SNARE / HAT / CLAP)
-- [ ] Per-step probability and ratchets *(velocity, accent and ghosts: Natural drums, D28)*
 - [x] Five drum kits (Standard, Boom, Acid, Soft, Metal), suggested by recipes (D21)
 - [x] Six more grooves (Disco, Hip-Hop, Reggaeton, Techno, Rock, Shuffle), open hat per step, save own grooves *(D25, #47)*
 - [x] Natural drums: see Sound enablers (D28, done in v0.5.1)
 - [x] TUNE and DECAY for the whole kit, own filters and equal loudness per kit, kits Jazz, 8-Bit and Trap (D82 – D84, #135)
-- [ ] Tune and decay per single drum voice
 - [x] **Export the song (mix) as WAV**, recorded live, in both views (D85, D86, #56)
 
 ### v0.9.0 — Modulation & FX
@@ -192,6 +190,9 @@ Goal: modular feel without patch cables.
 - [x] Tempo-synced delay: ECHO *(v0.5.1, D35; reverb: ROOM, #65)*
 
 ### Later
+- [ ] All drum lanes visible at once (4 × 16 grid: KICK / SNARE / HAT / CLAP) *(open from v0.8.0)*
+- [ ] Per-step probability and ratchets *(open from v0.8.0; velocity, accent and ghosts: Natural drums, D28)*
+- [ ] Tune and decay per single drum voice *(open from v0.8.0)*
 - [ ] **USB MIDI keyboard input** *(moved from v0.2.1; spec ready: [docs/specs/midi-keyboard-input.md](docs/specs/midi-keyboard-input.md))*: MIDI input service, velocity (→ accent), sustain (CC 64), pitch bend, mono note stack, device in the settings; MIDI foot switch for the loop
 - [ ] 8 pattern banks with copy/paste
 - [ ] MIDI clock (sync in/out), MIDI learn for knobs
@@ -210,6 +211,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
+- [x] Drums & Export: eight kits with their own character, TUNE and DECAY, song recorded live as WAV (v0.8.0, 2026-12-23)
 - [x] Voice levels: effect strength 1 to 5, milder Monster, right-click menus, split mic tile in ADVANCED (v0.7.1, 2026-12-23)
 - [x] Sing along: clear MIC states, `+ On top` / `New`, KARAOKE, six voices (v0.7.0, 2026-12-23)
 - [x] Fits 150 % screens: the whole window scales to fit, long labels keep their size (v0.6.2, 2026-12-21)

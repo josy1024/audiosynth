@@ -33,7 +33,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 * HIGH track ([guide](docs/guides/high-track.md)): switch BASS | HIGH | DRUMS to edit the high line step by step, play it live on the keys and record a HIGH loop over the bass; VOWEL, VIBRATO, BRIGHTNESS, ATTACK, RELEASE, HARMONY and VOX VOL
 * ECHO: tempo-synced ping-pong echo on bass, HIGH and chords, one knob; METAL: a ringing FM strike on the bass (Robot, Fireworks)
 * chords/pad layer with progressions
-* note loop (REC / PLAY / DUB) and mic loop with clear states: grey Sing!, amber Ready… countdown (not recording yet), red RECORDING (also on top), green Playing; in SIMPLE the tile splits into + On top (keeps the take, stops after one round) and New (replaces it, undo brings it back); mic loop WAV export
+* note loop (REC / PLAY / DUB) and mic loop with clear states: grey Sing!, amber Ready… countdown (not recording yet), red RECORDING (also on top), green Playing; in SIMPLE the tile splits into + On top (keeps the take, stops after one round) and New (replaces it, undo brings it back); mic loop WAV export; the whole song recorded live as WAV (Export → Song)
 * one save system: Save · Open · Import · Export, your sound is an own recipe JSON, never overwritten; one undo/redo for every change
 * recipes are open JSON: import from file or clipboard, download new styles on click, externally generated recipes work without code changes
 * oscilloscope + spectrum with display auto-gain: quiet fills the height, loud stops short of the edge, silence stays flat
@@ -57,8 +57,8 @@ Style popup: click a picture, hear the style, Apply or Back:
 * Phase 1 Sound Recipes: done in code, kids test with a real child still open
 * Phase 2 sound enablers: done - ROOM, NOISE, ECHO, METAL, HIGH Vox with its own track and loop, Natural drums; every style recipe plays natively, no fallback left
 * Phase "Understand" (SIMPLE): pictures, style card, Surprise, backgrounds, Music/Drums switches done; "What happens if …?" experiments and missions next
-* next: more mic loops and whole-loop WAV export, see [ROADMAP](ROADMAP.md)
-* v0.7.1 is released (Voice levels), see [CHANGELOG](CHANGELOG.md) and [Releases](https://github.com/josy1024/audiosynth/releases)
+* next: more mic loops, see [ROADMAP](ROADMAP.md)
+* v0.8.0 is released (Drums & Export), see [CHANGELOG](CHANGELOG.md) and [Releases](https://github.com/josy1024/audiosynth/releases)
 
 ## Documentation
 
