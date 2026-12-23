@@ -94,11 +94,11 @@ Facts from the code that matter here:
 ### Package 4: effect levels and direct picking (josy, 2026-12-23, after v0.7.0, #133)
 
 - **D76: Monster is milder.** josy: "much too deep, the effect is too strong". Full strength is now a fifth down
-  (7 semitones) instead of an octave. *Depth proposed by Claude, josy confirms by ear.*
+  (7 semitones) instead of an octave. *Depth proposed by Claude, josy agreed 2026-12-23; not yet heard with a real microphone.*
 - **D77: Effect strength 1 to 5, default 5 (full).** It controls the picked voice, in KARAOKE, Monitor and the
   recording. Hall, Echo and Robot scale their amount; Monster = 2 / 3 / 4 / 5 / 7 semitones down, Mouse =
   3 / 5 / 7 / 9 / 12 up. Normal has no effect. Runtime only, like the voice. *Reading of "Effekt steuert die Stärke
-  vom karaoke modus?!" by Claude (not the KARAOKE loudness, that is MIC VOL), josy confirms.*
+  vom karaoke modus?!" by Claude (not the KARAOKE loudness, that is MIC VOL), josy agreed 2026-12-23.*
 - **D78: SIMPLE sliders in two rows:** Tempo | Volume, then Sound | Effect.
 - **D79: Right-click opens a menu for direct selection** on the Voice button (voices, plus strength 1 to 5) and on
   the drum kit, both in SIMPLE and ADVANCED, with one shared menu (`PickMenu`). Left click still steps to the next one.
