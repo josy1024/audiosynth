@@ -14,7 +14,7 @@
       "116 BPM mit Swing, damit es groovt statt marschiert",
       "Bass hüpft in Oktaven",
       "Hats auf den Zwischenschlägen",
-      "Clap und Akkorde geben den Disco-Glanz"
+      "Clap und ein E-Piano auf den Zwischenschlägen geben den Disco-Glanz"
     ],
     "tryNext": [
       "Swing verändern und Groove spüren",
@@ -186,6 +186,8 @@
     "chords": {
       "enabled": true,
       "mode": "acidFifths",
+      "sound": "epiano",
+      "rhythm": "offbeats",
       "volumeDb": -20
     }
   },

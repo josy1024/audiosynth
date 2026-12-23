@@ -14,7 +14,7 @@
       "92 BPM, warme Dur-Töne",
       "HIGH-Stimme zwitschert kurz und hell",
       "Leiser Wind in den Blättern",
-      "Akkorde wie Sonnenlicht"
+      "E-Piano-Akkorde wie Sonnenlicht, das durch die Blätter fällt"
     ],
     "tryNext": [
       "Mehr Vögel: HIGH lauter",
@@ -244,6 +244,7 @@
     "chords": {
       "enabled": true,
       "mode": "minorPad",
+      "sound": "epiano",
       "volumeDb": -24
     },
     "noise": {

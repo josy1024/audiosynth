@@ -14,7 +14,8 @@
       "84 BPM, Töne dürfen lange ausklingen",
       "Echo wiederholt jeden Ton wie im All",
       "Hohe kurze Töne sind die Sterne",
-      "Fast keine Drums, nur ein Herzschlag"
+      "Fast keine Drums, nur ein Herzschlag",
+      "Leise E-Piano-Akkorde schweben mit dem Echo davon"
     ],
     "tryNext": [
       "Mehr Echo: Delay-Mix rauf",
@@ -237,7 +238,10 @@
       ]
     },
     "chords": {
-      "enabled": false
+      "enabled": true,
+      "mode": "deepSeventhPad",
+      "sound": "epiano",
+      "volumeDb": -24
     }
   },
   "voices": {
@@ -327,6 +331,7 @@
     "acidCore",
     "drums",
     "highVox",
+    "chords",
     "delay",
     "reverb"
   ]

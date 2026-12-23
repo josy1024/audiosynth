@@ -331,6 +331,7 @@ namespace audiosynth
         {
             simpleMode = simple;
             btnStylePrev.Visible = btnStyleNext.Visible = simple;
+            if (pnlStyleBar.Controls["lblStyleHint"] is { } hint) hint.Text = UiText.StyleHint(simple);
             if (simple)
             {
                 MakeSureKidsHearIt(); // D64

@@ -146,7 +146,7 @@ namespace audiosynth
             foreach (var entry in own)
             {
                 var b = Item(entry.Recipe.Title, Color.FromArgb(30, 77, 51));
-                b.Click += (_, _) => { form.Close(); StartPreview(entry); };
+                b.Click += (_, _) => { form.Close(); PickStyle(entry); };
                 ownList.Controls.Add(b);
             }
 

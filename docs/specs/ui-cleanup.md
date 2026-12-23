@@ -187,6 +187,10 @@ buttons and knobs did not, so labels overlapped and the window was cut off.
   or HIGH). BASS = this bass pattern empty, HIGH = HIGH line empty, DRUMS = all drums empty,
   KICK / SNARE / HAT / CLAP = that drum empty. One ↶ step each. A short click works as before.
   SIMPLE keeps Reset Drums and Clear All instead: small hands hold buttons by accident.
+- **D95. A style picked in SIMPLE stays in SIMPLE** (josy 2026-12-23, #144; how: proposal, open until
+  josy says yes). The preview card covered Play, the kit and the style card. In SIMPLE a style or own
+  sound now applies at once, like ◀ ▶ (D34); one ↶ step brings the old sound back. ADVANCED keeps the
+  card with A/B, Apply and Back. Listening in (right-click, hold) is unchanged.
 
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug

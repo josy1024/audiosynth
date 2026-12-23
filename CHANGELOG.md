@@ -19,6 +19,8 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 - **Katzen-Jazzclub and Nachtcafé (#139)** now play E-Piano chords in Charleston rhythm with real jazz swing. All other styles and your own sounds stay as they are.
 - **Quieter noise (D94, #143):** rain, wind, air and metal are about 35 % quieter in all six styles that use them.
+- **Picking a style in SIMPLE stays in SIMPLE (D95, #144):** it plays at once and nothing covers the big buttons any more; ↶ brings the old sound back. ADVANCED keeps the preview card.
+- **E-Piano in four more styles (D96, #144):** Nachtzug (now with the Jazz kit), Disco Funk, Wald am Morgen and Weltraum Schweben.
 
 ## [v0.8.0] — Drums & Export
 
