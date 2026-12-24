@@ -73,7 +73,7 @@ namespace audiosynth.Tests
             while (dir != null && !System.IO.Directory.Exists(System.IO.Path.Combine(dir.FullName, "recipes", "style"))) dir = dir.Parent;
             var recipe = RecipeLoader.LoadFile(System.IO.Path.Combine(dir!.FullName, "recipes", "style", "robot-iron.json")).Recipe!;  // reverb size 0.35
             var state = new GrooveboxState(DefaultParameters.CreateRegistry());
-            var plan = new RecipeApplier(state, new CommandHistory(state, (_, _) => { })).Plan(RecipeResolver.Resolve(recipe));
+            var plan = new RecipeApplier(state, new ParameterWriter(state, (_, _) => { })).Plan(RecipeResolver.Resolve(recipe));
             Assert.Equal(35, plan.ParameterChanges["fx.reverb.size"], 3);
         }
 

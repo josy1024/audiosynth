@@ -148,7 +148,7 @@ namespace audiosynth.Tests
         {
             var registry = DefaultParameters.CreateRegistry();
             var state = new GrooveboxState(registry);
-            var applier = new RecipeApplier(state, new CommandHistory(state, (_, _) => { }));
+            var applier = new RecipeApplier(state, new ParameterWriter(state, (_, _) => { }));
             var plan = applier.Plan(RecipeResolver.Resolve(Recipe("weltraum-schweben")));
             Assert.Equal("vox", plan.Patterns.HighVoice!.Waveform);
             Assert.Equal("fifth", plan.Patterns.HighVoice.Vox!.Harmony);

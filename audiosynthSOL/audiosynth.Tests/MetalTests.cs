@@ -73,7 +73,7 @@ namespace audiosynth.Tests
             var resolved = RecipeResolver.Resolve(RecipeLoader.LoadFile(System.IO.Path.Combine(RepoRecipes(), "robot-iron.json")).Recipe!);
             Assert.DoesNotContain(resolved.Substitutions, s => s.Capability == "fmMetal");
             var state = new GrooveboxState(DefaultParameters.CreateRegistry());
-            var plan = new RecipeApplier(state, new CommandHistory(state, (_, _) => { })).Plan(resolved);
+            var plan = new RecipeApplier(state, new ParameterWriter(state, (_, _) => { })).Plan(resolved);
             Assert.Equal(72, plan.ParameterChanges["bass.fm.amount"], 3);
             Assert.Equal(3.51, plan.ParameterChanges["bass.fm.ratio"], 3);
         }
@@ -83,7 +83,7 @@ namespace audiosynth.Tests
         {
             var resolved = RecipeResolver.Resolve(RecipeLoader.LoadFile(System.IO.Path.Combine(RepoRecipes(), "classic-acid.json")).Recipe!);
             var state = new GrooveboxState(DefaultParameters.CreateRegistry());
-            var plan = new RecipeApplier(state, new CommandHistory(state, (_, _) => { })).Plan(resolved);
+            var plan = new RecipeApplier(state, new ParameterWriter(state, (_, _) => { })).Plan(resolved);
             Assert.Equal(0, plan.ParameterChanges["bass.fm.amount"]);
         }
 

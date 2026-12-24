@@ -109,7 +109,7 @@ public class RecipeResolverTests
         Assert.DoesNotContain(resolved.Substitutions, s => s.Capability == "delay");
         Assert.True(resolved.Effective.Fx!.Delay!.Enabled);
         var state = new GrooveboxState(DefaultParameters.CreateRegistry());
-        var plan = new RecipeApplier(state, new CommandHistory(state, (_, _) => { })).Plan(resolved);
+        var plan = new RecipeApplier(state, new ParameterWriter(state, (_, _) => { })).Plan(resolved);
         Assert.Equal(0.14 / Echo.MaxMix * 100, plan.ParameterChanges["fx.delay.amount"], 3);
         Assert.Equal(3.0, plan.ParameterChanges["fx.delay.time"]);
     }

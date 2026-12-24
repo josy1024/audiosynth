@@ -184,7 +184,7 @@ public class DrumVoicingTests
         var dir = new System.IO.DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !System.IO.Directory.Exists(System.IO.Path.Combine(dir.FullName, "recipes", "style"))) dir = dir.Parent;
         var resolved = RecipeResolver.Resolve(RecipeLoader.LoadFile(System.IO.Path.Combine(dir!.FullName, "recipes", "style", "nachtcafe.json")).Recipe!);
-        var plan = new RecipeApplier(state, new CommandHistory(state, (_, _) => { })).Plan(resolved);
+        var plan = new RecipeApplier(state, new ParameterWriter(state, (_, _) => { })).Plan(resolved);
         Assert.Equal(0, plan.ParameterChanges[DefaultParameters.DrumTune]);
         Assert.Equal(100, plan.ParameterChanges[DefaultParameters.DrumDecay]);
     }

@@ -46,6 +46,37 @@ public sealed class ParameterKnobsTests
         }
     }
 
+    /// <summary>#153: a new save-file field must belong to somebody. In the registry, an off switch, or
+    /// saved by hand on purpose; otherwise it would be written but never loaded (or the other way round).</summary>
+    [Fact]
+    public void Every_save_file_field_belongs_to_exactly_one_list()
+    {
+        var fields = typeof(GrooveboxPreset).GetProperties(BindingFlags.Instance | BindingFlags.Public)
+            .Where(p => p.CanWrite).Select(p => p.Name).OrderBy(n => n, StringComparer.Ordinal);
+        var listed = Registry.All.Select(d => PresetParameters.Field(d).Name)
+            .Concat(ParameterKnobs.OffSwitches.Keys).Concat(ParameterKnobs.SavedByHand)
+            .OrderBy(n => n, StringComparer.Ordinal);
+        Assert.Equal(fields, listed);
+    }
+
+    [Fact]
+    public void Every_off_switch_names_its_own_knob_and_comes_back()
+    {
+        Assert.Equal(ParameterKnobs.OffSwitches.Count, ParameterKnobs.OffSwitches.Values.Distinct().Count());
+        foreach (var name in ParameterKnobs.OffSwitches.Values)
+            Assert.Equal(typeof(KnobControl), typeof(KeyPlayerForm).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)?.FieldType);
+
+        foreach (var (field, knob) in ParameterKnobs.OffSwitches) // one at a time, so a mix-up shows
+        {
+            var preset = new GrooveboxPreset();
+            ParameterKnobs.CaptureOffSwitches(preset, name => name == knob);
+            Assert.True((bool)typeof(GrooveboxPreset).GetProperty(field)!.GetValue(preset)!, field);
+            var off = new List<string>();
+            ParameterKnobs.ApplyOffSwitches(preset, (name, isOff) => { if (isOff) off.Add(name); });
+            Assert.Equal(knob, Assert.Single(off));
+        }
+    }
+
     [Fact]
     public void Every_setting_the_window_reads_comes_back_after_save_and_load()
     {

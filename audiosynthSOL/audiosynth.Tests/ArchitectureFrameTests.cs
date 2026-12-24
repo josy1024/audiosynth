@@ -3,16 +3,16 @@ using Xunit;
 
 namespace audiosynth.Tests;
 
-/// <summary>P1.0b / issue #7: GrooveboxState, parameter registry, commands with snapshot/undo.</summary>
+/// <summary>P1.0b / issue #7: GrooveboxState, parameter registry, writer.</summary>
 public class ArchitectureFrameTests
 {
-    private static (ParameterRegistry Registry, GrooveboxState State, CommandHistory History, List<(string, double)> Applied) Rig()
+    private static (ParameterRegistry Registry, GrooveboxState State, ParameterWriter Writer, List<(string, double)> Applied) Rig()
     {
         var registry = DefaultParameters.CreateRegistry();
         var state = new GrooveboxState(registry);
         var applied = new List<(string, double)>();
-        var history = new CommandHistory(state, (address, value) => applied.Add((address, value)));
-        return (registry, state, history, applied);
+        var writer = new ParameterWriter(state, (address, value) => applied.Add((address, value)));
+        return (registry, state, writer, applied);
     }
 
     [Fact]
@@ -44,57 +44,30 @@ public class ArchitectureFrameTests
     }
 
     [Fact]
-    public void CommandChangesStateAndUndoRestoresExactly()
+    public void AWrittenValueReachesTheStateAndTheEngine()
     {
-        var (_, state, history, applied) = Rig();
-        var before = state.Get(DefaultParameters.BassCutoff);
-
-        history.Execute(GrooveboxCommand.Set(DefaultParameters.BassCutoff, 2500));
+        var (_, state, writer, applied) = Rig();
+        writer.SetFromControl(DefaultParameters.BassCutoff, 2500);
         Assert.Equal(2500, state.Get(DefaultParameters.BassCutoff));
-        Assert.Equal((DefaultParameters.BassCutoff, 2500.0), applied[^1]);
-
-        Assert.True(history.Undo());
-        Assert.Equal(before, state.Get(DefaultParameters.BassCutoff));
-        Assert.Equal((DefaultParameters.BassCutoff, before), applied[^1]);
-
-        Assert.True(history.Redo());
-        Assert.Equal(2500, state.Get(DefaultParameters.BassCutoff));
+        Assert.Equal((DefaultParameters.BassCutoff, 2500.0), Assert.Single(applied));
     }
 
     [Fact]
     public void ValuesAreClampedToTheRegistryRange()
     {
-        var (_, state, history, _) = Rig();
-        history.Execute(GrooveboxCommand.Set(DefaultParameters.BassCutoff, 99999));
+        var (_, state, writer, applied) = Rig();
+        writer.SetFromControl(DefaultParameters.BassCutoff, 99999);
         Assert.Equal(5000, state.Get(DefaultParameters.BassCutoff));
-        history.Execute(GrooveboxCommand.Set(DefaultParameters.Bpm, 1, CommandSource.Recipe));
+        writer.Apply(new Dictionary<string, double> { [DefaultParameters.Bpm] = 1 });
         Assert.Equal(60, state.Get(DefaultParameters.Bpm));
-    }
-
-    [Fact]
-    public void MultiChangeCommandIsOneUndoStep()
-    {
-        var (_, state, history, _) = Rig();
-        history.Execute(new GrooveboxCommand("Recipe: Roboter aus Eisen", CommandSource.Recipe,
-            new Dictionary<string, double>
-            {
-                [DefaultParameters.Bpm] = 112,
-                [DefaultParameters.BassCutoff] = 2600,
-                [DefaultParameters.Swing] = 51,
-            }));
-        Assert.Equal(112, state.Get(DefaultParameters.Bpm));
-        Assert.True(history.Undo());
-        Assert.Equal(125, state.Get(DefaultParameters.Bpm));
-        Assert.Equal(1200, state.Get(DefaultParameters.BassCutoff));
-        Assert.Equal(50, state.Get(DefaultParameters.Swing));
-        Assert.False(history.CanUndo);
+        Assert.Equal(new[] { 5000.0, 60.0 }, applied.Select(a => a.Item2));
     }
 
     [Fact]
     public void StateRoundTripsThroughJsonWithVersion()
     {
-        var (registry, state, history, _) = Rig();
-        history.Execute(GrooveboxCommand.Set(DefaultParameters.BassCutoff, 777));
+        var (registry, state, writer, _) = Rig();
+        writer.SetFromControl(DefaultParameters.BassCutoff, 777);
         var json = state.ToJson();
         Assert.Contains("\"Version\": 1", json);
 

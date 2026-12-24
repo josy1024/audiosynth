@@ -21,26 +21,24 @@ namespace audiosynth.Core
         IReadOnlyList<string> Warnings);
 
     /// <summary>
-    /// P1.4 apply path. Turns a resolved recipe into one command on the GrooveboxState
-    /// (snapshot + exact undo via <see cref="CommandHistory"/>), never writes engine or UI
-    /// directly. Recipe units map to registry units here, in one table, clamped to what the
-    /// app knobs can actually do (BPM 60-200, resonance Q up to 14).
-    /// Safety is a hard gate, not a UI promise: master volume is always preserved (D17),
-    /// a kids recipe yields a master ceiling the engine binding must enforce, and scale
-    /// lock was already folded by the loader. Preserve list wins over everything.
-    /// Preview is A/B: snapshot, apply, revert exactly or commit as one undo step.
+    /// P1.4 apply path. Turns a resolved recipe into values on the GrooveboxState through
+    /// <see cref="ParameterWriter"/>, never writes engine or UI directly.
+    /// Recipe units map to registry units here, in one table, clamped to what the app knobs can do (BPM 60-200, resonance Q up to 14).
+    /// Safety is a hard gate, not a UI promise: master volume is always preserved (D17)
+    /// and scale lock was already folded by the loader. Preserve list wins over everything.
+    /// Preview is A/B: snapshot, apply, revert exactly or commit. Undo is <see cref="UndoHistory"/>.
     /// </summary>
     public sealed class RecipeApplier
     {
         private readonly GrooveboxState state;
-        private readonly CommandHistory history;
+        private readonly ParameterWriter writer;
         private GrooveboxState? previewSnapshot;
         private RecipeApplyPlan? previewPlan;
 
-        public RecipeApplier(GrooveboxState state, CommandHistory history)
+        public RecipeApplier(GrooveboxState state, ParameterWriter writer)
         {
             this.state = state;
-            this.history = history;
+            this.writer = writer;
         }
 
         public bool PreviewActive => previewSnapshot != null;
@@ -209,16 +207,15 @@ namespace audiosynth.Core
                 warnings);
         }
 
-        /// <summary>Apply for real: one command, one snapshot, exact undo.</summary>
+        /// <summary>Apply for real, without a preview.</summary>
         public RecipeApplyPlan Apply(ResolvedRecipe resolved)
         {
             if (resolved.Blocked)
                 throw new InvalidOperationException($"Recipe {resolved.Effective.Id} is blocked for safety and must not apply.");
             if (PreviewActive) RevertPreview();
             var plan = Plan(resolved);
-            history.Execute(new GrooveboxCommand(
-                $"Recipe {plan.RecipeId}", CommandSource.Recipe, plan.ParameterChanges),
-                () => state.Patterns = MergePatterns(state.Patterns, plan));
+            writer.Apply(plan.ParameterChanges);
+            state.Patterns = MergePatterns(state.Patterns, plan);
             return plan;
         }
 
@@ -241,40 +238,32 @@ namespace audiosynth.Core
                 throw new InvalidOperationException($"Recipe {resolved.Effective.Id} is blocked for safety and must not preview.");
             previewSnapshot = state.Snapshot();
             previewPlan = Plan(resolved);
-            history.ApplyWithoutUndo(previewPlan.ParameterChanges); // D7: preview stays out of undo
+            writer.Apply(previewPlan.ParameterChanges);
             state.Patterns = MergePatterns(state.Patterns, previewPlan);
             return previewPlan;
         }
 
-        /// <summary>Back to A: restore the exact pre-preview state as one undoable step.</summary>
+        /// <summary>Back to A: restore the exact pre-preview state.</summary>
         public void RevertPreview()
         {
             if (previewSnapshot == null) return;
             // Only the addresses the preview changed; hand turns during preview survive.
             var restore = previewPlan!.ParameterChanges.Keys.ToDictionary(
                 a => a, a => previewSnapshot.Get(a), StringComparer.Ordinal);
-            history.ApplyWithoutUndo(restore);
+            writer.Apply(restore);
             state.Patterns = previewSnapshot.Patterns;
             previewSnapshot = null;
             previewPlan = null;
         }
 
-        /// <summary>Keep B as one undo step: snapshot is the pre-preview state.</summary>
+        /// <summary>Keep B: the style's values once more, then the way back is gone.</summary>
         public void CommitPreview()
         {
             if (previewSnapshot == null || previewPlan == null) return;
-            var snapshot = previewSnapshot;
-            var plan = previewPlan;
-            // Rewind to A without undo, then apply for real as a single command.
-            var restore = plan.ParameterChanges.Keys.ToDictionary(
-                a => a, a => snapshot.Get(a), StringComparer.Ordinal);
-            history.ApplyWithoutUndo(restore);
-            state.Patterns = snapshot.Patterns;
+            writer.Apply(previewPlan.ParameterChanges);
+            state.Patterns = MergePatterns(previewSnapshot.Patterns, previewPlan);
             previewSnapshot = null;
             previewPlan = null;
-            history.Execute(new GrooveboxCommand(
-                $"Recipe {plan.RecipeId}", CommandSource.Recipe, plan.ParameterChanges),
-                () => state.Patterns = MergePatterns(state.Patterns, plan));
         }
     }
 }

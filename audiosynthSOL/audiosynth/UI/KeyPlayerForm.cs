@@ -15,11 +15,10 @@ namespace audiosynth
     {
         private readonly SynthEngine synthEngine;
 
-        // P1.0b architecture frame: registry + state + commands. The cutoff knob is the
-        // proof slice; further knobs migrate address by address (P1.4/P1.5 build on this).
+        // P1.0b architecture frame: registry + state + writer (docs/architecture-frame.md).
         private readonly ParameterRegistry parameterRegistry = DefaultParameters.CreateRegistry();
         private readonly GrooveboxState grooveboxState;
-        private readonly CommandHistory commandHistory;
+        private readonly ParameterWriter parameterWriter;
 
         private int _currentOctave = 0;
 
@@ -69,7 +68,7 @@ namespace audiosynth
             synthEngine = new SynthEngine(this.waveformViewer, this.spectrumViewer, AudioOptions.From(settings.Audio));
             synthEngine.AudioStatusChanged += ShowAudioStatus;
             grooveboxState = new GrooveboxState(parameterRegistry);
-            commandHistory = new CommandHistory(grooveboxState, ApplyParameterToEngine);
+            parameterWriter = new ParameterWriter(grooveboxState, ApplyParameterToEngine);
             EnableKnobBypass();
 
             BuildInteractiveStepButtons();
@@ -696,14 +695,11 @@ namespace audiosynth
 
         private void knobCutoff_ValueChanged(object? sender, EventArgs e)
         {
-            // Proof slice (P1.0b): this knob changes the engine only via registry + command.
-            // Preset/session loads count as Preset source, hand turns coalesce into one undo step.
-            var source = isApplyingPreset ? CommandSource.Preset : CommandSource.Hand;
-            commandHistory.Execute(GrooveboxCommand.Set(DefaultParameters.BassCutoff, knobCutoff.Value, source));
+            parameterWriter.SetFromControl(DefaultParameters.BassCutoff, knobCutoff.Value);
         }
 
         /// <summary>Hands one clamped parameter value to the engine. The audio thread only ever
-        /// receives plain values like this — never commands, JSON or file access.</summary>
+        /// receives plain values like this — never JSON or file access.</summary>
         private void ApplyParameterToEngine(string address, double value)
         {
             switch (address)
@@ -1047,55 +1043,26 @@ namespace audiosynth
                 SoundShapingEnabled = synthEngine.BassVoice.SoundShapingEnabled,
                 Octave = CurrentOctave,
                 UseAntiAliasing = chkAntiAliasing.Checked,
-                Sub1Bypassed = knobSub1Mix.IsBypassed,
-                Sub1Pitch = knobSub1Pitch.Value,
                 Sub1Wave = cboSub1Wave.SelectedIndex,
-                Sub2Mix = knobSub2Mix.Value,
-                Sub2Bypassed = knobSub2Mix.IsBypassed,
-                Sub2Pitch = knobSub2Pitch.Value,
                 Sub2Wave = cboSub2Wave.SelectedIndex,
-                CutoffBypassed = knobCutoff.IsBypassed,
-                ResonanceBypassed = knobResonance.IsBypassed,
-                EnvModBypassed = knobEnvMod.IsBypassed,
                 Filter24dB = chkFilter24dB.Checked,
-                SwingBypassed = knobSwing.IsBypassed,
-                DriveBypassed = knobDrive.IsBypassed,
-                AccentBypassed = knobAccent.IsBypassed,
-                SeqVolBypassed = knobSeqVol.IsBypassed,
-                KeysVol = knobKeysVol.Value,
-                KeysVolBypassed = knobKeysVol.IsBypassed,
                 PatternChoice = (int)synthEngine.Sequencer.CurrentPatternChoice,
                 TranspositionSemitones = synthEngine.Sequencer.TranspositionSemitones,
                 Arrangement = (int)synthEngine.Sequencer.Arrangement,
                 DrumsEnabled = !knobDrumMasterVol.IsBypassed,
                 DrumPattern = (int)synthEngine.Drums.Pattern,
                 DrumMasterBypassed = knobDrumMasterVol.IsBypassed,
-                KickVol = knobKickVol.Value,
-                KickBypassed = knobKickVol.IsBypassed,
-                SnareVol = knobSnareVol.Value,
-                SnareBypassed = knobSnareVol.IsBypassed,
-                HatVol = knobHatVol.Value,
-                HatBypassed = knobHatVol.IsBypassed,
-                ClapVol = knobClapVol.Value,
-                ClapBypassed = knobClapVol.IsBypassed,
                 DrumGridFlat = synthEngine.Drums.ExportGridFlat(),
                 DrumOpenHat = synthEngine.Drums.ExportOpenHats(),
                 DrumKit = synthEngine.Drums.Kit.Id,
-                NaturalAmount = knobNatural.Value,
-                NaturalBypassed = knobNatural.IsBypassed,
                 HighVox = Core.HighVoxMapping.ToPreset(synthEngine.Groovebox.High.Line, synthEngine.Groovebox.High.Settings),
-                VoxVolume = knobVoxVol.Value,
-                VoxBypassed = knobVoxVol.IsBypassed,
                 ChorusEnabled = !knobChorusDepth.IsBypassed,
                 ChorusWetBypassed = knobChorusDepth.IsBypassed,
-                ReverbBypassed = knobRoom.IsBypassed,
-                EchoBypassed = knobEcho.IsBypassed,
-                MetalBypassed = knobMetal.IsBypassed,
-                NoiseBypassed = knobNoise.IsBypassed,
                 ChordsEnabled = !knobChordVol.IsBypassed,
             };
             // Every registered setting (#94): read from its knob or control via the registry.
             ParameterKnobs.Capture(preset, parameterRegistry, ReadParameterFromUi);
+            ParameterKnobs.CaptureOffSwitches(preset, knob => KnobNamed(knob).IsBypassed);
             PresetManager.StoreSteps(preset, SequencerPatternChoice.PatternA, patA);
             PresetManager.StoreSteps(preset, SequencerPatternChoice.PatternB, patB);
             return preset;
@@ -1108,8 +1075,9 @@ namespace audiosynth
             try
             {
                 // Every registered setting first (#94): knob values, dropdowns, noise and style values.
-                // Bypass flags and the Apply… calls below then hand them to the engine, as before.
+                // Then the off switches, then the Apply… calls below hand them to the engine.
                 ParameterKnobs.Apply(p, parameterRegistry, WriteParameterToUi);
+                ParameterKnobs.ApplyOffSwitches(p, (knob, off) => KnobNamed(knob).IsBypassed = off);
                 synthEngine.BassVoice.SoundShapingEnabled = p.SoundShapingEnabled;
                 if (p.Octave.HasValue)
                 {
@@ -1117,28 +1085,10 @@ namespace audiosynth
                     UpdateOctaveLabel();
                 }
                 chkAntiAliasing.Checked = p.UseAntiAliasing;
-
-                knobCutoff.IsBypassed = p.CutoffBypassed;
-                knobResonance.IsBypassed = p.ResonanceBypassed;
-                knobEnvMod.IsBypassed = p.EnvModBypassed;
                 chkFilter24dB.Checked = p.Filter24dB;
-
-
-                knobSub1Mix.IsBypassed = p.Sub1Bypassed;
-                knobSub1Pitch.Value = p.Sub1Pitch;
                 cboSub1Wave.SelectedIndex = Math.Clamp(p.Sub1Wave, 0, 2);
-
-                knobSub2Mix.Value = p.Sub2Mix;
-                knobSub2Mix.IsBypassed = p.Sub2Bypassed;
-                knobSub2Pitch.Value = p.Sub2Pitch;
                 cboSub2Wave.SelectedIndex = Math.Clamp(p.Sub2Wave, 0, 2);
 
-                knobSwing.IsBypassed = p.SwingBypassed;
-                knobDrive.IsBypassed = p.DriveBypassed;
-                knobAccent.IsBypassed = p.AccentBypassed;
-                knobSeqVol.IsBypassed = p.SeqVolBypassed;
-                knobKeysVol.Value = p.KeysVol;
-                knobKeysVol.IsBypassed = p.KeysVolBypassed;
                 ApplyAcidKnobsToEngine();
                 cboArrangement.SelectedIndex = Math.Clamp(p.Arrangement, 0, 3);
                 synthEngine.Sequencer.Arrangement = (ArrangementMode)cboArrangement.SelectedIndex;
@@ -1158,43 +1108,22 @@ namespace audiosynth
                 synthEngine.Drums.ImportOpenHats(p.DrumOpenHat);
                 SetDrumKit(Core.DrumKits.OrDefault(p.DrumKit));
                 SetHighVox(Core.HighVoxMapping.FromPreset(p.HighVox));
-                if (knobVoxVol != null)
-                {
-                    knobVoxVol.Value = Math.Clamp(p.VoxVolume, 0f, 100f);
-                    knobVoxVol.IsBypassed = p.VoxBypassed;
-                    ApplyVoxVol();
-                }
                 // The knob's bypass is the drums on/off switch now (old presets: either flag means off)
                 knobDrumMasterVol.IsBypassed = !p.DrumsEnabled || p.DrumMasterBypassed;
-                knobKickVol.Value = p.KickVol;
-                knobKickVol.IsBypassed = p.KickBypassed;
-                knobSnareVol.Value = p.SnareVol;
-                knobSnareVol.IsBypassed = p.SnareBypassed;
-                knobHatVol.Value = p.HatVol;
-                knobHatVol.IsBypassed = p.HatBypassed;
-                knobClapVol.Value = p.ClapVol;
-                knobClapVol.IsBypassed = p.ClapBypassed;
 
                 synthEngine.Chorus.IsEnabled = p.ChorusEnabled;
                 knobChorusDepth.IsBypassed = !p.ChorusEnabled || p.ChorusWetBypassed;
-                knobRoom.IsBypassed = p.ReverbBypassed;
                 ApplyRoomDetails();
                 ApplyRoom();
-                knobEcho.IsBypassed = p.EchoBypassed;
                 ApplyEcho();
-                knobMetal.IsBypassed = p.MetalBypassed;
                 ApplyMetal();
-                knobNatural.Value = p.NaturalAmount;
-                knobNatural.IsBypassed = p.NaturalBypassed;
                 ApplyNatural();
-                knobNoise.IsBypassed = p.NoiseBypassed;
                 ApplyNoise();
 
                 synthEngine.Chords.IsEnabled = p.ChordsEnabled;
                 if (!p.ChordsEnabled) synthEngine.Chords.ReleaseAll();
                 synthEngine.Chords.Progression = (ChordProgressionType)cboChordProg.SelectedIndex;
                 knobChordVol.IsBypassed = !p.ChordsEnabled;
-
 
                 knobDrumMasterVol_ValueChanged(null, EventArgs.Empty);
                 knobChorusDepth_ValueChanged(null, EventArgs.Empty);
