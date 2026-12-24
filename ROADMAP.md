@@ -33,7 +33,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] DnB pack D49: Downhill, Fahrrad-Flitzer, DnB Two-Step/Rolling grooves
 - [x] V2: style card in SIMPLE, kit and slider pictures kids know (D46 – D48)
 - [x] Reset Drums + Clear All in SIMPLE (#113): drums only, or bass + HIGH + drums; knobs/style/mic loops stay, one ↶ step back
-- [ ] V3: "What happens if …?" experiments (without bass, without drums, twice as fast, only the 1)
+- [ ] V3: "What happens if …?" learning path with Help, SIMPLE and ADVANCED: loud and fast, who is playing, dark and bright (spec, waiting for josy's OK: [docs/specs/learn-path.md](docs/specs/learn-path.md), D97 – D102)
 - [x] V4: glowing steps, 🎲 Surprise, a background for every style (D50–D55, plan: [docs/ideas/simple-playfulness.md](docs/ideas/simple-playfulness.md))
 - [x] Jazz step 1: Katzen-Jazzclub and Nachtcafé (D56); jazz kit (D83), E-Piano, chord rhythms and real swing (D87 – D89) done; II-V-I with a following bass and free chord steps open ([docs/ideas/jazz.md](docs/ideas/jazz.md))
 - [x] Hand-test feedback D57–D60: Stop stops everything, clicks make a sound, a style turns its parts back on, Music and Drums switches
