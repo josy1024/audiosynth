@@ -26,7 +26,7 @@ move CUTOFF.
 
 ## Next
 
-[Lesson 0: styles, play, undo](LearningSynth.md#lesson-00) · Deeper: [Lesson 6, the filter](LearningSynth.md#lesson-06),
+[Build a drop](first-build-a-drop.md) · Deeper: [Lesson 6, the filter](LearningSynth.md#lesson-06),
 [Lesson 9, resonance](LearningSynth.md#lesson-09)
 
 ← [LearningSynth](LearningSynth.md)

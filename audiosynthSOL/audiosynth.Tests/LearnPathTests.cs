@@ -155,11 +155,28 @@ public class LearnPathTests
         Assert.False(bass.IntersectsWith(Rectangle.Inflate(SimplePanel.LearnControlBounds(DefaultParameters.DrumsVolume), 4, 0)));
     }
 
-    /// <summary>D97: three learnings, one to three steps each.</summary>
-    [Fact]
-    public void ThePathHasItsThreeLearnings()
+    /// <summary>The drop needs both: the drums off and the filter moved.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheDropWantsTheDrumsAndTheFilter(bool simple)
     {
-        Assert.Equal(new[] { "Loud and fast", "Who is playing?", "Dark and bright" }, LearnPath.Learnings.Select(l => l.Title));
+        var run = Run();
+        run.GoTo(LearnPath.Learnings.Single(l => l.Title == "Build a drop"));
+        run.Next();
+        run.Next();
+        Assert.True(run.IsLast);
+        run.SwitchedOff(DefaultParameters.DrumsVolume);
+        Assert.False(run.Tried(simple));
+        run.Moved(DefaultParameters.BassCutoff, 300);
+        Assert.True(run.Tried(simple));
+    }
+
+    /// <summary>D97 and D108: four learnings, one to three steps each.</summary>
+    [Fact]
+    public void ThePathHasItsFourLearnings()
+    {
+        Assert.Equal(new[] { "Loud and fast", "Who is playing?", "Dark and bright", "Build a drop" }, LearnPath.Learnings.Select(l => l.Title));
         Assert.All(LearnPath.Learnings, l => Assert.InRange(l.Steps.Length, 1, 3));
     }
 

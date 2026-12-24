@@ -5,6 +5,10 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Added
+
+- **Build a drop (D108, #165):** a fourth learning in ? Help, in SIMPLE and ADVANCED: let the drums wait, let the sound slowly turn bright, then bring everything back at once.
+
 ## [v0.10.0] — What happens if …?
 
 ### Added

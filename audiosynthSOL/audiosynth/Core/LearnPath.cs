@@ -99,6 +99,22 @@ namespace audiosynth.Core
                         "Turn RESONANCE up, then move CUTOFF.",
                         "Resonance lifts the tones right at the cutoff, so the filter starts to sing.",
                         Cutoff, Resonance))),
+            new Learning("Build a drop", "first-build-a-drop.md",
+                Step("What happens if the drums wait?",
+                    "Switch Drums off, count to 8, then switch them on again.",
+                    "Right-click DRUMS: off. Count to 8. Right-click again: on.",
+                    "Something is missing, so you wait for it. When the drums return, they feel bigger.",
+                    Drums),
+                Step("What happens if dark slowly turns bright?",
+                    "Drag Sound to the moon, then very slowly to the sun.",
+                    "Turn CUTOFF down, then very slowly up.",
+                    "It sounds like something is coming closer. Musicians call this a build-up.",
+                    Cutoff),
+                Step("Can you build a drop?",
+                    "Drums off, Sound to the moon. Slowly to the sun, then Drums on!",
+                    "DRUMS off, CUTOFF down. Turn CUTOFF slowly up, then DRUMS on!",
+                    "First less, then brighter, then everything at once: that is a drop.",
+                    Drums, Cutoff)),
         };
 
         /// <summary>Every control any step uses, in both views.</summary>

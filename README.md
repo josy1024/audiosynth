@@ -64,7 +64,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 
 ## Documentation
 
-* [docs/learning/LearningSynth.md](docs/learning/LearningSynth.md) - three first experiments, then 16 step-by-step lessons, one per style, plus loop, drum and recipe labs
+* [docs/learning/LearningSynth.md](docs/learning/LearningSynth.md) - four first experiments, then 16 step-by-step lessons, one per style, plus loop, drum and recipe labs
 * [docs/guides/high-track.md](docs/guides/high-track.md) - how to use the HIGH track, feature by feature
 * [CHANGELOG.md](CHANGELOG.md)
 * [ROADMAP.md](ROADMAP.md)

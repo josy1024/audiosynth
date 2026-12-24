@@ -72,11 +72,12 @@ graph TD
 <a id="first-steps"></a>
 ## First steps — what happens if …?
 
-Three short experiments, about 3 minutes each, for Simple and Advanced:
+Four short experiments, about 3 minutes each, for Simple and Advanced:
 
 1. [Loud and fast](first-loud-and-fast.md): tempo and volume
 2. [Who is playing?](first-who-is-playing.md): music and drums on and off
 3. [Dark and bright](first-dark-and-bright.md): the filter
+4. [Build a drop](first-build-a-drop.md): tension, then everything at once
 
 ---
 

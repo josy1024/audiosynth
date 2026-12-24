@@ -49,6 +49,10 @@ All from the interview with josy, 2026-12-24.
   bass may already be off; asking "keep it?" at the end.)*
 - **D102. Cards in English, links through a translation service.** The app reads the Windows display
   language and passes it on. *(josy chose English, in line with D26, over German cards.)*
+- **D108. A fourth learning, "Build a drop", in both views** (#165, after v0.10.0). Drums away, dark to bright, then both
+  together, only with controls the path already has. *(josy picked it first out of four proposals. The others need more and
+  are not decided: "Thick and rough" (SUB 1, DRIVE), "Near and far" (ROOM, ECHO, CHORUS), "Funny drums" (TUNE, DECAY, NATURAL).
+  All three are only possible in ADVANCED; the last two also need another place for the card.)*
 
 ## The path
 Names are the ones on the screen. Texts are drafts.
@@ -64,6 +68,9 @@ Names are the ones on the screen. Texts are drafts.
 | 3.1 | What happens if the sound goes dark? | Sound | CUTOFF | A filter takes the high tones away, like music through a wall. |
 | 3.2 | What happens if it opens up? | Sound | CUTOFF | The high tones come back. It sounds closer and sharper. |
 | 3.3 | SIMPLE: What fits together? ADVANCED: What happens with more RESONANCE? | Sound + Tempo | CUTOFF + RESONANCE | SIMPLE: dark and slow is night, bright and fast is day. ADVANCED: resonance lifts the tones right at the cutoff, so the filter starts to sing. |
+| 4.1 | What happens if the drums wait? | Drums | DRUMS | Something is missing, so you wait for it. When the drums return, they feel bigger. |
+| 4.2 | What happens if dark slowly turns bright? | Sound | CUTOFF | It sounds like something is coming closer. Musicians call this a build-up. |
+| 4.3 | Can you build a drop? | Drums + Sound | DRUMS + CUTOFF | First less, then brighter, then everything at once: that is a drop. |
 
 Step 2.1 differs a little: **Music** in SIMPLE is bass, chords and HIGH together (D60), **BASS** in
 ADVANCED is only the bass. Question and explanation are therefore written per view (ADVANCED asks "What happens without
