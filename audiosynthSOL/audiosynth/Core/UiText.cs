@@ -48,6 +48,8 @@ namespace audiosynth.Core
         public const string PaletteOff = "off";
         public const string PaletteAutomatic = "automatic";
         public static string PalettePlaceSettings(string section) => $"⚙ {section}";
+        public static string PaletteSettingShown(string label) => $"Settings opened at {label}.";
+        /// <summary>For an editor before 0.5.0, which only finds the section.</summary>
         public static string PaletteSettingOpened(string label, string section, bool advanced) =>
             $"Settings opened: look for {label} under {section}." + (advanced ? " It is an advanced field: tick \"Erweitert anzeigen\" there." : "");
         public static string PaletteJumped(string label, string where) =>

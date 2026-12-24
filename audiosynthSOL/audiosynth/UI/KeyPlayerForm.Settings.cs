@@ -250,9 +250,11 @@ namespace audiosynth
             {
                 try
                 {
-                    Process.Start(ConfigEditorTool.StartInfo(exe, settingsPaths.DescriptorFile, Environment.ProcessId, target?.Section));
+                    string? search = ConfigEditorTool.SupportsSearch(exe) ? target?.SearchText : null;
+                    Process.Start(ConfigEditorTool.StartInfo(exe, settingsPaths.DescriptorFile, Environment.ProcessId, target?.Section, search));
                     lblStatusBar.Text = failed.Count > 0
                         ? $"Settings editor started from {Path.GetDirectoryName(exe)} ({failed.Count} other place blocked) — changes apply when it saves."
+                        : search != null ? UiText.PaletteSettingShown(target!.Label)
                         : target != null ? UiText.PaletteSettingOpened(target.Label, target.SectionLabel, target.Advanced)
                         : "Settings editor opened — changes apply when it saves.";
                     return;

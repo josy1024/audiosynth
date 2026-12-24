@@ -315,7 +315,8 @@ namespace audiosynth
 
         /// <summary>Call: descriptor as the only path; the editor closes together with audiosynth.</summary>
         /// <param name="section">Open at this section, also in an editor that is already open.</param>
-        public static ProcessStartInfo StartInfo(string exe, string descriptor, int ownerPid, string? section = null)
+        /// <param name="search">Show and frame this field; only for an editor with <see cref="SupportsSearch(string)"/>.</param>
+        public static ProcessStartInfo StartInfo(string exe, string descriptor, int ownerPid, string? section = null, string? search = null)
         {
             var psi = new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe)! };
             psi.ArgumentList.Add(descriptor);
@@ -326,8 +327,23 @@ namespace audiosynth
                 psi.ArgumentList.Add("--section");
                 psi.ArgumentList.Add(section);
             }
+            if (search != null) psi.ArgumentList.Add("--search=" + search);
             return psi;
         }
+
+        /// <summary>Older editors stop with "unknown option" at --search. The bundled or explicit one can be any version,
+        /// so the exe itself is asked.</summary>
+        public static bool SupportsSearch(string exe)
+        {
+            try
+            {
+                var v = FileVersionInfo.GetVersionInfo(exe);
+                return SupportsSearch(new Version(v.FileMajorPart, v.FileMinorPart, v.FileBuildPart));
+            }
+            catch (FileNotFoundException) { return false; }
+        }
+
+        internal static bool SupportsSearch(Version editor) => editor >= new Version(0, 5, 0);
 
         private static void TryDeleteDir(string path)
         {

@@ -15,6 +15,9 @@ namespace audiosynth.Core
     {
         /// <summary>Id in the palette; no control field name has a colon like this.</summary>
         public string Id => SettingsSearch.IdPrefix + Key;
+
+        /// <summary>What the settings editor finds this field by: its label, or the key without one. Null for a whole section.</summary>
+        public string? SearchText => Key == Section ? null : Field.ContainsKey("label") ? Label : Key;
     }
 
     /// <summary>

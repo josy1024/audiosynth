@@ -237,7 +237,18 @@ public sealed class ConfigEditorToolTests : IDisposable
         Assert.Matches(@"^\d+\.\d+\.\d+$", o.ConfigEditorVersion);
         Assert.Matches("^[0-9a-f]{64}$", o.ConfigEditorSha256);
         Assert.True(o.AllowDownload);
+        Assert.True(ConfigEditorTool.SupportsSearch(new Version(o.ConfigEditorVersion))); // the >_ palette jumps to a field
         Assert.Equal(EditorPlanKind.OfferDownload, Tool(o).Plan().Kind);
+    }
+
+    [Fact]
+    public void The_shipped_settings_pin_the_same_editor_as_the_code()
+    {
+        var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "appsettings.json")),
+            documentOptions: new() { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true })!["Tools"]!;
+        var o = new ToolsSettings();
+        Assert.Equal(o.ConfigEditorVersion, (string?)json["ConfigEditorVersion"]);
+        Assert.Equal(o.ConfigEditorSha256, (string?)json["ConfigEditorSha256"]);
     }
 
     [Fact]

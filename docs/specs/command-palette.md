@@ -1,6 +1,6 @@
 # Spec: `>_` command palette, jump to a control and search the lessons
 
-- **Status:** `in-progress` (D103 – D107 and the [details](#details) accepted by josy 2026-12-24; stage 1 built in #159, settings in #161, stage 2 open)
+- **Status:** `in-progress` (D103 – D107 and the [details](#details) accepted by josy 2026-12-24; stage 1 built in #159, settings in #161 and #163, stage 2 open)
 - **Idea:** [docs/ideas/command-palette.md](../ideas/command-palette.md)
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** open, josy decides
@@ -69,11 +69,12 @@ would go to the palette and the note would hang. Sequencer, loops and recordings
 josy, 2026-12-24: the search finds the app settings too.
 - **Source:** the fields and labels of `appsettings.editor.json`, plus German words in `Core/SettingsSearch.cs`. Hidden fields are left out.
   Of the start sound only the section is listed: its values are knobs on the window.
-- A line shows the section and the value in use. Enter opens the settings editor with `--section`; the status bar names the field and says
-  when it is an advanced one. The editor is its own program, so there is no frame.
+- A line shows the section and the value in use. Enter opens the settings editor with `--section` and, from editor 0.5.0 on, `--search` with the
+  label of the field (#163). The editor then shows only that field with a frame, advanced ones too. The typed word is not handed over: the editor
+  does not know the German words.
+- An older editor (bundled or `Tools:ConfigEditorPath`) stops at `--search`, so its file version is read first. It gets only the section, and the
+  status bar names the field.
 - **⚙ Settings**, the audio output and the mic monitor output are on the main window and get a normal jump.
-- **Next step, not decided:** hand over the field as a search text, so the editor shows just that field. It needs a new option in
-  json-config-editor; the proposal lies there.
 
 ### Finding lessons
 - **Files:** `docs/learning/*.md` and `docs/guides/*.md` ship next to the exe, as the recipes do. The search works
