@@ -1,8 +1,8 @@
 # Idea: `>_` command palette — jump to a control, search the docs
 
-- **Status:** `ready-for-grilling`
+- **Status:** `promoted`
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md) → Ideas
-- **Promoted Spec:** *(link to `../specs/<slug>.md` once promoted)*
+- **Promoted Spec:** [command-palette.md, D103 – D106](../specs/command-palette.md) (josy accepted the suggestions, 2026-12-24)
 - **From josy (2026-12-24):** a `>_` button like the one on GitHub: type, jump to a control
   ("Regler"), and search the Markdown docs. For ADVANCED. Planning only, nothing is built.
 
@@ -41,7 +41,6 @@ Type `reso`:
 - **Docs are not shipped with the app** today, only the recipes are. Offline search needs the
   `docs/learning` and `docs/guides` files next to the exe.
 - The docs are English, so a German word finds controls but often no lesson.
-- The top bar has little room at 1280×752.
 
 ## Open Questions (to grill)
 - [ ] **Key:** Ctrl+K (as on GitHub, free today) · F4 · only the button. *Suggestion: Ctrl+K plus the `>_` button.*
