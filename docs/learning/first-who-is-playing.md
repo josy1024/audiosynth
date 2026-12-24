@@ -2,7 +2,7 @@
 
 **What happens without the music? Without the drums?** About 3 minutes.
 
-Click **Styles**, pick **Disco Funk** and press Play. In Advanced also click **Apply**.
+In the app: **? Help** → **Who is playing?** leads you through it. Or on your own: click **Styles**, pick **Disco Funk** and press Play. In Advanced also click **Apply**.
 
 ## In Simple
 
