@@ -70,6 +70,7 @@ namespace audiosynth
             BuildUndoButtons(518);
 
             BuildHelpButton(618); // D98
+            BuildPalette(716); // D103
 
             pnlPreviewCard = new Panel
             {

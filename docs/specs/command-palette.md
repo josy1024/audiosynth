@@ -1,6 +1,6 @@
 # Spec: `>_` command palette, jump to a control and search the lessons
 
-- **Status:** `ready` (D103 – D106 accepted by josy 2026-12-24; the details under [Proposals](#proposals-not-yet-confirmed) are Claude's)
+- **Status:** `in-progress` (D103 – D106 and the [details](#details) accepted by josy 2026-12-24; stage 1 built in #159, stage 2 open)
 - **Idea:** [docs/ideas/command-palette.md](../ideas/command-palette.md)
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** open, josy decides
@@ -90,34 +90,38 @@ would go to the palette and the note would hang. Sequencer, loops and recordings
 | `UI/CommandPalette.cs` | the window |
 | `UI/KeyPlayerForm.Palette.cs` | button, Ctrl+K, open the place, show the frame |
 
-## Proposals (not yet confirmed)
-Claude's details, changed easily before the build starts:
+## Details
+Claude's suggestions, accepted by josy on 2026-12-24 with "Build stage 1":
 1. The `>_` button sits in the top bar to the right of **? Help**. There is free room up to the SIMPLE / ADVANCED button.
 2. The palette opens at the top centre, about 600 px wide, with up to 8 results.
 3. The frame stays 2 seconds.
 4. Shift+Enter opens the English original at the exact section.
 5. The empty field shows the last 5 jumps, forgotten when the app closes.
 6. Texts are English (D26): `Search controls and lessons…`, tooltip `Find a control or a lesson (Ctrl+K).`
+   Until stage 2 they name only controls.
 
 ## Implementation Plan
 One issue and one PR per stage; each is usable on its own.
 
-- [ ] **Stage 1, controls:** button, Ctrl+K, palette, search, jump with frame.
+- [x] **Stage 1, controls** (#159)**:** button, Ctrl+K, palette, search, jump with frame.
       *Done when:* every knob in `ParameterKnobs` can be found and jumped to, also the hidden ones, and no value changes.
 - [ ] **Stage 2, lessons:** ship the files, index, links, Shift+Enter.
       *Done when:* `resonance` lists lesson 9, Enter opens the page in the Windows language, and searching works offline.
 
 ## Verification / Acceptance Criteria
-- [ ] Tests: every `ParameterKnobs` entry has a result; label, English and German name all find it; order; `u` = `ü`;
+- [x] Tests: every `ParameterKnobs` entry has a result; label, English and German name all find it; order; `u` = `ü`;
       no result for settings without a control
 - [ ] Tests: every section address belongs to a real heading; every shipped page exists in the repo
-- [ ] Sound before = sound after a jump; no new ↶ step
-- [ ] Typing `12345 cdefg` in the palette plays and records nothing; a note held while opening ends
-- [ ] App starts, fits 1280×752; palette and frame looked at in 100 % and 150 %
+- [x] Sound before = sound after a jump; no new ↶ step
+- [x] Typing `12345 cdefg` in the palette plays and records nothing; a note held while opening ends
+- [x] App starts, fits 1280×752; palette and frame looked at in 100 % and 150 %
 - [ ] The release zip contains the lesson and guide files
 - [ ] By hand: josy finds five controls and two lessons
 
 ## Checked and not checked
 - **Checked in the code (2026-12-24):** Ctrl+K is not used; the registry has German and English names; the top bar is free
   right of **? Help**; only the recipes are shipped with the app today.
+- **Checked in the running window (stage 1, 100 % and 150 %):** every entry was jumped to; its control was visible, uncovered
+  and framed, and the sound and ↶ were the same as before.
+- **E-Piano:** VOWEL and ATTACK rest while HIGH plays the E-Piano. The jump then frames the Vox button and the status bar says why.
 - **Not checked:** how the palette feels while playing, and how much of the German wording people really type.

@@ -18,7 +18,7 @@ namespace audiosynth
         private const int WM_MOUSEACTIVATE = 0x21;
         private const int MA_NOACTIVATE = 3;
         private const double Fade = 0.78;
-        private static readonly Color FrameColor = Color.FromArgb(255, 150, 20);
+        internal static readonly Color FrameColor = Color.FromArgb(255, 150, 20);
 
         private readonly Form main;
         private Rectangle[] frames = Array.Empty<Rectangle>();

@@ -1,0 +1,110 @@
+using System.Reflection;
+using System.Windows.Forms;
+using audiosynth;
+using audiosynth.Core;
+using Xunit;
+
+namespace audiosynth.Tests;
+
+/// <summary>docs/specs/command-palette.md, stage 1: every control is found by its names and exists in the window.</summary>
+public sealed class CommandPaletteTests
+{
+    private static readonly ParameterRegistry Registry = DefaultParameters.CreateRegistry();
+
+    // The field name stands in for the title on the screen: no window is opened here.
+    private static readonly IReadOnlyList<PaletteEntry> Entries = PaletteControls.Build(Registry, name => name);
+
+    private static IEnumerable<string> Find(string text) => PaletteSearch.Find(Entries, text).Select(e => e.Id);
+
+    [Fact]
+    public void Every_knob_setting_is_found_by_its_technical_and_its_german_name()
+    {
+        foreach (var (address, knob) in ParameterKnobs.KnobFields)
+        {
+            var d = Registry.All.Single(x => x.Address == address);
+            Assert.Contains(knob, Find(d.TechnicalName));
+            Assert.Contains(knob, Find(d.PlainName));
+            Assert.Contains(knob, Find(knob));
+        }
+    }
+
+    [Fact]
+    public void Every_registered_setting_has_a_place_or_is_left_out_on_purpose()
+    {
+        foreach (var d in Registry.All)
+        {
+            int places = (ParameterKnobs.KnobFields.ContainsKey(d.Address) ? 1 : 0)
+                + (PaletteControls.OtherSettings.ContainsKey(d.Address) ? 1 : 0)
+                + (PaletteControls.NoControl.Contains(d.Address) ? 1 : 0);
+            Assert.True(places == 1, $"{d.Address}: add it to PaletteControls.OtherSettings or NoControl");
+        }
+    }
+
+    [Fact]
+    public void Every_entry_names_a_control_of_the_window()
+    {
+        foreach (var id in Entries.Select(e => e.Id))
+        {
+            if (id.StartsWith("lane:")) { Assert.InRange(int.Parse(id[5..]), 0, 4); continue; }
+            var field = typeof(KeyPlayerForm).GetField(id, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.True(field != null && typeof(Control).IsAssignableFrom(field.FieldType), id);
+        }
+        Assert.Equal(Entries.Count, Entries.Select(e => (e.Id, e.Label)).Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData("reso", "knobResonance")]
+    [InlineData("HELL", "knobCutoff")]
+    [InlineData("Größe", "knobRoomSize")]
+    [InlineData("raumgrosse", "knobRoomSize")]
+    [InlineData("vowel", "knobVoxVowel")]
+    [InlineData("chord rhythm", "btnChordSound")]
+    [InlineData("volume snare", "knobSnareVol")] // word order does not matter
+    public void Everyday_words_find_the_control(string text, string id) =>
+        Assert.Contains(id, Find(text));
+
+    [Theory]
+    [InlineData("noise filter")]
+    [InlineData("noise movement")]
+    [InlineData("zzz")]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Settings_without_a_control_and_nonsense_find_nothing(string text) => Assert.Empty(Find(text));
+
+    [Fact]
+    public void The_name_on_the_screen_comes_first_then_other_names_then_words_inside()
+    {
+        var entries = new PaletteEntry[]
+        {
+            new("inside", "ZECHO", Array.Empty<string>()),
+            new("word", "ROOM", new[] { "Big echo" }),
+            new("other", "DELAY", new[] { "Echo amount" }),
+            new("label", "ECHO TIME", Array.Empty<string>()),
+            new("exact", "ECHO", Array.Empty<string>()),
+        };
+        Assert.Equal(new[] { "exact", "label", "other", "word", "inside" }, PaletteSearch.Find(entries, "echo").Select(e => e.Id));
+    }
+
+    [Fact]
+    public void At_most_eight_results() => Assert.Equal(PaletteSearch.MaxResults, Find("a").Count());
+
+    [Fact]
+    public void The_last_five_jumps_are_kept_newest_first_without_repeats()
+    {
+        var recent = new RecentJumps();
+        foreach (var id in new[] { "a", "b", "c", "a", "d", "e", "f" }) recent.Add(id);
+        Assert.Equal(new[] { "f", "e", "d", "a", "c" }, recent.Ids);
+    }
+
+    /// <summary>The frame was open but never drawn: a layered window needs an opacity below 1 (see RingWindow.Shown).</summary>
+    [Fact]
+    public void The_jump_frame_is_drawn_by_windows()
+    {
+        using var ring = new ClickFlash.RingWindow(LearnOverlay.FrameColor, 4);
+        Assert.True(ring.AllowTransparency);
+        Assert.InRange(ring.Opacity, 0.9, 0.999);
+    }
+
+    [Fact]
+    public void The_help_names_the_key() => Assert.Contains("Ctrl+K", UiText.KeysHelp);
+}

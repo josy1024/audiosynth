@@ -332,6 +332,8 @@ namespace audiosynth
         {
             simpleMode = simple;
             btnStylePrev.Visible = btnStyleNext.Visible = simple;
+            btnPalette.Visible = !simple; // D103
+            HideJumpFrame();
             keyTips.SetToolTip(btnStyles, UiText.StyleHint(simple));
             if (simple)
             {

@@ -85,6 +85,7 @@ namespace audiosynth
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (HandleLearnKey(keyData)) return true; // learn-path: most keys are off while a card is open
+            if (keyData == (Keys.Control | Keys.K)) { TogglePalette(); return true; } // D103
             if (keyData == Keys.Tab) { CycleWaveType(+1); return true; }
             if (keyData == (Keys.Shift | Keys.Tab)) { CycleWaveType(-1); return true; }
             return base.ProcessCmdKey(ref msg, keyData);

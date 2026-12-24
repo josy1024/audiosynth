@@ -34,6 +34,22 @@ namespace audiosynth.Core
         public const string LearnNoSound = "The practice sound (Disco Funk) is missing.";
         public const string LearnUndoTip = "Back to the start of this step (Ctrl+Z).";
 
+        // ── ">_" command palette (command-palette D103 – D106) ──
+        public const string PaletteButton = ">_";
+        public const string PaletteTip = "Find a control (Ctrl+K).";
+        public const string PalettePlaceholder = "Search controls…";
+        public const string PaletteStart = "Type a word, for example echo, reso or drum.";
+        public const string PaletteNothing = "Nothing found. Try another word.";
+        public const string PaletteOnlyAdvanced = "Search is in Advanced (F2).";
+        public const string PalettePlaceBass = "1. Bass Sound";
+        public const string PalettePlaceHigh = "1. HIGH";
+        public const string PalettePlaceRoom = "ROOM details";
+        public const string PaletteOn = "on";
+        public const string PaletteOff = "off";
+        public static string PaletteJumped(string label, string where) =>
+            where.Length > 0 ? $"{label} is here, in {where}." : $"{label} is here.";
+        public static string PaletteNeedsVox(string label) => $"{label} works with Vox only. The E-Piano is on now.";
+
         // ── "Keys and help" box (after the play line, which depends on the key layout) ──
         public const string KeysHelp =
             "Knobs and steps: mouse wheel, or drag up / down with the left or right button. Shift / Ctrl = fine. " +
@@ -54,7 +70,7 @@ namespace audiosynth.Core
             "NOISE = rain/wind/air/metal bed (button under the knob picks the type); it plays with the transport and fades out on Stop. " +
             "Rest the mouse on ROOM for half a second: SIZE, DECAY, MIX, PRE-DLY.\r\n\r\n" +
             "⬆ Export: Sound (JSON) shares the settings; Song (WAV) records everything you hear, KARAOKE and knob turns too, until you click the red button again. Export voice… in the MIC LOOP box saves only the mic loop.\r\n\r\n" +
-            "F1 = Help menu. F2 = SIMPLE ↔ ADVANCED. F3 = last messages. SIMPLE: the pictures pick what the big steps play (whale = bass, drums, bell = hat, hands = clap); a step you switch on plays once. " +
+            "F1 = Help menu. F2 = SIMPLE ↔ ADVANCED. F3 = last messages. Ctrl+K or >_ (ADVANCED) = find a control. SIMPLE: the pictures pick what the big steps play (whale = bass, drums, bell = hat, hands = clap); a step you switch on plays once. " +
             "Reset Drums empties only the drums, Clear All empties bass, HIGH and drums (knobs, style and mic loops stay); ↶ brings them back.";
 
         // ── Recipes ──
