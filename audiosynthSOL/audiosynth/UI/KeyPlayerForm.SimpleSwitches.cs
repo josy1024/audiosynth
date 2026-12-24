@@ -57,9 +57,9 @@ namespace audiosynth
                 knobChordVol.IsBypassed = !(chordsOnBeforeMusicOff
                     ?? (simpleStyleEntry == null || StyleBarPanel.StyleWantsChords(simpleStyleEntry.Recipe)));
                 chordsOnBeforeMusicOff = null;
-                // D63: on means full volume
-                knobSeqVol.Value = knobVoxVol.Value = SimplePanel.SwitchOnVolume;
-                if (!knobChordVol.IsBypassed) knobChordVol.Value = SimplePanel.SwitchOnVolume;
+                // D63: on means full volume; inside a learning step the volume stays, a jump would spoil the comparison
+                if (learnRun == null) knobSeqVol.Value = knobVoxVol.Value = SimplePanel.SwitchOnVolume;
+                if (learnRun == null && !knobChordVol.IsBypassed) knobChordVol.Value = SimplePanel.SwitchOnVolume;
             }
             lblStatusBar.Text = MusicOn ? "Music on" : "Music off (bass, chords, HIGH)";
         }
@@ -69,8 +69,8 @@ namespace audiosynth
         {
             if (!DrumsOn)
             {
-                // D63: on means full volume, and every drum plays
-                knobDrumMasterVol.Value = SimplePanel.SwitchOnVolume;
+                // D63: on means full volume (not inside a learning step), and every drum plays
+                if (learnRun == null) knobDrumMasterVol.Value = SimplePanel.SwitchOnVolume;
                 knobKickVol.IsBypassed = knobSnareVol.IsBypassed = knobHatVol.IsBypassed = knobClapVol.IsBypassed = false;
             }
             knobDrumMasterVol.IsBypassed = DrumsOn;

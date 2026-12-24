@@ -2,7 +2,7 @@
 
 **What happens if the sound goes dark? If it opens up?** About 3 minutes.
 
-Click **Styles**, pick **Disco Funk** and press Play. In Advanced also click **Apply**.
+In the app: **? Help** → **Dark and bright** leads you through it. Or on your own: click **Styles**, pick **Disco Funk** and press Play. In Advanced also click **Apply**.
 
 ## In Simple
 

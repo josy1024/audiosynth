@@ -31,7 +31,8 @@ namespace audiosynth
             foreach (var address in LearnPath.Controls)
             {
                 var knob = KnobFor(address);
-                knob.ValueChanged += (_, _) => LearnControlMoved(address, knob.Value);
+                knob.ValueChanged += (_, _) => LearnControlChanged(run => run.Moved(address, knob.Value));
+                knob.BypassChanged += (_, _) => { if (knob.IsBypassed) LearnControlChanged(run => run.SwitchedOff(address)); };
             }
             LocationChanged += (_, _) => PlaceLearning();
             SizeChanged += (_, _) => PlaceLearning();
@@ -127,9 +128,27 @@ namespace audiosynth
         /// <summary>Also ↶ inside a step.</summary>
         private void ResetLearnControls()
         {
+            if (learnRun != null) ResetLearnControls(learnRun.Start.Keys);
+        }
+
+        private void ResetLearnControls(IEnumerable<string> addresses)
+        {
+            foreach (var address in addresses)
+            {
+                var knob = KnobFor(address);
+                knob.Value = (float)learnRun!.Start[address];
+                knob.IsBypassed = false; // every step starts with everything on
+            }
+            knobMasterVol.IsBypassed = knobVoxVol.IsBypassed = false; // Music in SIMPLE switches HIGH too
+            chordsOnBeforeMusicOff = null;
+        }
+
+        /// <summary>SIMPLE / ADVANCED was switched: the same step, card and holes for the other view.</summary>
+        private void LearnViewChanged()
+        {
             if (learnRun == null) return;
-            foreach (var (address, value) in learnRun.Start) KnobFor(address).Value = (float)value;
-            knobMasterVol.IsBypassed = false;
+            ResetLearnControls(learnRun.ResetOnViewChange().ToArray());
+            ShowLearnStep();
         }
 
         private void ShowLearnStep()
@@ -143,10 +162,10 @@ namespace audiosynth
             UpdateUndoButtons();
         }
 
-        private void LearnControlMoved(string address, double value)
+        private void LearnControlChanged(Action<LearnRun> tell)
         {
             if (learnRun == null || learnRun.Tried(simpleMode)) return;
-            learnRun.Moved(address, value);
+            tell(learnRun);
             if (learnRun.Tried(simpleMode)) learnCard.ShowStep(learnRun, simpleMode);
         }
 
@@ -164,7 +183,7 @@ namespace audiosynth
             var open = new Control[] { simpleMode ? btnSimplePlay : btnSeqPlayStop, btnUndo, btnHelp, btnSimpleToggle }
                 .Select(c => Around(c, 2)).Append(Around(learnCard, 1));
             var framed = learnRun.Step.For(simpleMode).Controls.Select(a => simpleMode
-                ? OnSimple(SimplePanel.SliderRow(SimpleSliderFor(a).Name))
+                ? OnSimple(SimplePanel.LearnControlBounds(a))
                 : Around(KnobFor(a), 2));
             learnOverlay ??= new LearnOverlay(this);
             learnOverlay.Cover(simpleMode ? pnlSimple.BackColor : BackColor, open, framed);
@@ -174,11 +193,13 @@ namespace audiosynth
         private Rectangle OnSimple(Rectangle at100) => pnlSimple.RectangleToScreen(new Rectangle(
             UiScaler.Px(at100.X), UiScaler.Px(at100.Y), UiScaler.Px(at100.Width), UiScaler.Px(at100.Height)));
 
-        private (string Name, TrackBar Track) SimpleSliderFor(string address) => address switch
+        /// <summary>The SIMPLE slider of a control; null for Music and Drums, they are buttons.</summary>
+        private TrackBar? SimpleSliderFor(string address) => address switch
         {
-            DefaultParameters.Bpm => ("tempo", trkSimpleTempo),
-            DefaultParameters.MasterVolume => ("volume", trkSimpleVolume),
-            _ => throw new InvalidOperationException($"{address}: no slider in SIMPLE"),
+            DefaultParameters.Bpm => trkSimpleTempo,
+            DefaultParameters.MasterVolume => trkSimpleVolume,
+            DefaultParameters.BassCutoff => trkSimpleKlang,
+            _ => null,
         };
 
         // ---------------- keyboard ----------------
@@ -204,7 +225,7 @@ namespace audiosynth
         private bool HandleLearnKey(Keys keyData)
         {
             if (learnRun == null) return false;
-            bool onSlider = simpleMode && learnRun.Step.Simple.Controls.Any(a => SimpleSliderFor(a).Track == ActiveControl);
+            bool onSlider = simpleMode && learnRun.Step.Simple.Controls.Any(a => SimpleSliderFor(a) is { } track && track == ActiveControl);
             switch (LearnKeyFor(keyData, keyMap.ContainsKey(keyData & Keys.KeyCode), onSlider))
             {
                 case LearnKey.Pass: return false;

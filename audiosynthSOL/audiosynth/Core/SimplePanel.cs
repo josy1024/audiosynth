@@ -274,6 +274,17 @@ namespace audiosynth.Core
             return Rectangle.FromLTRB(label.X - 8, left.Y - 4, right.X + SliderPictureSize + 8, label.Y + 62);
         }
 
+        /// <summary>Where a control of a learning step sits in SIMPLE: a slider row, or the Music / Drums button.</summary>
+        public static Rectangle LearnControlBounds(string address) => address switch
+        {
+            DefaultParameters.Bpm => SliderRow("tempo"),
+            DefaultParameters.MasterVolume => SliderRow("volume"),
+            DefaultParameters.BassCutoff => SliderRow("sound"),
+            DefaultParameters.BassVolume => Rectangle.Inflate(TrackRowSlot(MusicSlot), 2, 2),
+            DefaultParameters.DrumsVolume => Rectangle.Inflate(TrackRowSlot(DrumsSlot), 2, 2),
+            _ => throw new ArgumentException($"{address}: no control in SIMPLE", nameof(address)),
+        };
+
         /// <summary>The learning card: over the 16 big steps, which the first learnings do not need (learn-path D99).</summary>
         public static readonly Rectangle LearnCardBounds = new(152, 192, 720, 248);
 

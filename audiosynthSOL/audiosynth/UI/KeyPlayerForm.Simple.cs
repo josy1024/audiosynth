@@ -347,7 +347,7 @@ namespace audiosynth
             btnSimpleToggle.BackColor = simple
                 ? Color.FromArgb(52, 64, 96) : Color.FromArgb(38, 92, 64);
             if (simple) RefreshSimpleStyleCard();
-            ShowLearnStep(); // same step, card and holes for the other view
+            LearnViewChanged(); // same step, card and holes for the other view
         }
 
         // ---------------- D44: track pictures, steps per track, click = listen ----------------
