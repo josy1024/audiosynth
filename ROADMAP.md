@@ -25,7 +25,8 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] Hand-test v0.7.1 done by josy 2026-12-23, functionally ok, polish later — with a real microphone: MIC states, KARAOKE on laptop speakers, all six voices and their levels 1 to 5, the milder Monster ([spec](docs/specs/mic-kids-karaoke.md), "By hand")
 - [ ] Hand-test v0.8.0: listen to all eight kits (Jazz and Trap first), TUNE / DECAY, record and save a song with sound, close the app with an unsaved song
 - [ ] Hand-test v0.9.0: E-Piano on HIGH and as chords, the four styles that got it (Nachtzug first), piano keys L Ö Ä O P Ü, hold to reset, quieter noise, styles picked in SIMPLE (D87 – D96)
-- [ ] Hand-test v0.10.0: the learning path with sound in SIMPLE and ADVANCED, Ctrl+K and the jump into settings editor 0.5.0 (D97 – D107)
+- [x] Hand-test v0.10.0, learning path and translated help links: tried by josy 2026-12-24, works (D97 – D102)
+- [ ] Hand-test v0.10.0, search: Ctrl+K and the jump into settings editor 0.5.0 (D103 – D107)
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
 

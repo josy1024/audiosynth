@@ -168,7 +168,8 @@ One issue and one PR per stage; each is usable on its own.
       `zh-TW`
 - [ ] App starts, fits 1280×752; overlay and card looked at in 100 % and 150 %
 - [ ] No control of a step and no Play button is covered by the card, in both views
-- [ ] By hand: walk the path with sound; then with a real child, if possible
+- [x] By hand: josy tried the path and the translated links, 2026-12-24
+- [ ] By hand: with a real child, if possible
 
 ## Accepted with the spec
 josy, 2026-12-24 ("Passt, bau Etappe 1"):
