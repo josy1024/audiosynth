@@ -284,7 +284,7 @@ namespace audiosynth
         {
             var box = synthEngine.Groovebox;
             box.MicGain = Core.LoopPanel.DbToGain(knobMicGain.Value);
-            box.MicLoopVolume = knobMicVol.IsBypassed ? 0f : knobMicVol.Value / 100f;
+            box.MicLoopVolume = knobMicVol.IsBypassed || learnRun != null ? 0f : knobMicVol.Value / 100f;
             box.MicFollowSlot = chkMicFollow.Checked;
             box.MicMonitor = chkMicMonitor.Checked;
             box.Karaoke = chkKaraoke.Checked; // D72: after Monitor, KARAOKE wins if both were set

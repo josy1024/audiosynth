@@ -193,7 +193,7 @@ Spec: [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md) D44–D60
 ### v0.10.0 — What happens if …?
 Spec: [docs/specs/learn-path.md](docs/specs/learn-path.md)
 - [x] Stage 1: `? Help` in both views, F1, online help in the Windows language, three short pages (D98, D102, #147)
-- [ ] Stage 2: card, fading, safe sound, learning "Loud and fast" (D97, D99 – D101)
+- [x] Stage 2: card, fading, safe sound, learning "Loud and fast" (D97, D99 – D101)
 - [ ] Stage 3: learnings "Who is playing?" and "Dark and bright"
 
 ### v0.11.0 — Modulation & FX

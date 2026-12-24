@@ -266,6 +266,17 @@ namespace audiosynth.Core
             return (new(x, top), new(x + 100, top - 6), new(x + 148, top, 354, 45), new(x + 506, top - 6));
         }
 
+        /// <summary>The whole row of a slider, label to right picture (with room for the MUTE line): what a
+        /// learning step leaves open (learn-path D99).</summary>
+        public static Rectangle SliderRow(string slider)
+        {
+            var (label, left, _, right) = SliderLayout(slider);
+            return Rectangle.FromLTRB(label.X - 8, left.Y - 4, right.X + SliderPictureSize + 8, label.Y + 62);
+        }
+
+        /// <summary>The learning card: over the 16 big steps, which the first learnings do not need (learn-path D99).</summary>
+        public static readonly Rectangle LearnCardBounds = new(152, 192, 720, 248);
+
         /// <summary>A slider position for a knob value: rounded and kept inside the slider.</summary>
         public static int SliderValue(double knobValue, int min, int max) => Math.Clamp((int)Math.Round(knobValue), min, max);
 

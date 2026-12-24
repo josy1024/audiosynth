@@ -1,0 +1,217 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
+using System.Linq;
+using System.Windows.Forms;
+using audiosynth.Core;
+
+namespace audiosynth
+{
+    /// <summary>
+    /// The learning path in the window (docs/specs/learn-path.md, stage 2): start, end and the way from a step
+    /// to its knobs and sliders. The steps are in <see cref="LearnPath"/>, the position in <see cref="LearnRun"/>.
+    /// </summary>
+    public partial class KeyPlayerForm
+    {
+        private LearnRun? learnRun; // null = no path open
+        private LearnCard learnCard = null!;
+        private LearnOverlay? learnOverlay;
+        private Action? restoreAfterLearning;
+
+        private void BuildLearning()
+        {
+            learnCard = new LearnCard();
+            learnCard.BackClicked += () => { if (learnRun?.Back() == true) StartLearnStep(); };
+            learnCard.NextClicked += () => { if (learnRun?.Next() == true) StartLearnStep(); else EndLearning(); };
+            learnCard.MoreClicked += () => { if (learnRun != null) OpenUrl(HelpLinks.For(learnRun.Learning.Page, CultureInfo.CurrentUICulture)); };
+            learnCard.CloseClicked += EndLearning;
+            Controls.Add(learnCard);
+
+            foreach (var address in LearnPath.Controls)
+            {
+                var knob = KnobFor(address);
+                knob.ValueChanged += (_, _) => LearnControlMoved(address, knob.Value);
+            }
+            LocationChanged += (_, _) => PlaceLearning();
+            SizeChanged += (_, _) => PlaceLearning();
+            Scroll += (_, _) => PlaceLearning();
+        }
+
+        private IEnumerable<PickEntry?> LearnMenuEntries() => LearnPath.Learnings.Select(l =>
+            (PickEntry?)new PickEntry(l.Title, learnRun?.Learning == l, () => StartLearning(l), Tip: UiText.LearnTip));
+
+        /// <summary>Something records right now, or waits for the bar to start recording.</summary>
+        private bool AnythingRecords()
+        {
+            var box = synthEngine.Groovebox;
+            return isDrumRecording || runningSong != null
+                || new LoopStateMachine[] { box.BassLoop, box.HighLoop, box.MicLoopA, box.MicLoopB }
+                    .Any(l => l.State is not (LoopState.Empty or LoopState.Playing));
+        }
+
+        private void StartLearning(Learning learning)
+        {
+            if (learnRun != null) { learnRun.GoTo(learning); StartLearnStep(); return; }
+            if (AnythingRecords()) { lblStatusBar.Text = UiText.LearnStopRecording; return; }
+            var recipe = FindStyleEntry(LearnPath.SoundId)?.Recipe;
+            if (recipe == null) { lblStatusBar.Text = UiText.LearnNoSound; return; }
+            if (recipeApplier.PreviewActive) RevertPreviewUi();
+            if (synthEngine.Groovebox.Karaoke) SetKaraoke(false, announce: false);
+
+            restoreAfterLearning = RememberOwnSound();
+            float master = SimplePanel.KidsMaster(knobMasterVol.Value); // at least 30 %, else a step could be silent
+            // The learning sound on top of the defaults: the same for everybody, whatever played before.
+            ApplyPreset(new GrooveboxPreset { MasterVol = master });
+            ApplyPlanToEngine(recipeApplier.Plan(RecipeResolver.Resolve(recipe)));
+            SwitchStylePartsOn(recipe);
+            bypassBeforePreview = null; // that way back belongs to a style preview
+            naturalBeforePreview = null;
+            currentStyleId = LearnPath.SoundId;
+
+            learnRun = new LearnRun(parameterRegistry, LearnPath.Controls.ToDictionary(a => a, ReadParameterFromUi));
+            learnRun.GoTo(learning);
+            ApplyMicSettingsToEngine(); // the mic loop is silent while a path is open
+            if (!synthEngine.Sequencer.IsRunning) btnSeqPlayStop_Click(this, EventArgs.Empty);
+            lblStatusBar.Text = UiText.LearnRunning;
+            StartLearnStep();
+        }
+
+        /// <summary>Holds the own sound, so every save writes it (D101, #149), and returns the way back to it.</summary>
+        private Action RememberOwnSound()
+        {
+            var session = CaptureSession();
+            soundHold.Hold(session);
+            // What a preset does not carry, or only rounded.
+            bool playing = synthEngine.Sequencer.IsRunning, muted = knobMasterVol.IsBypassed;
+            double root = synthEngine.Sequencer.BaseRootFrequency;
+            float bpm = knobBpm.Value;
+            var high = (synthEngine.Groovebox.High.Line, synthEngine.Groovebox.High.Settings);
+            var chordsBefore = chordsOnBeforeMusicOff;
+            return () =>
+            {
+                ApplyPreset(session.State);
+                SetHighVox(high);
+                synthEngine.Sequencer.BaseRootFrequency = root;
+                knobBpm.Value = bpm;
+                knobMasterVol.IsBypassed = muted;
+                chordsOnBeforeMusicOff = chordsBefore;
+                currentStyleId = session.StyleId;
+                if (synthEngine.Sequencer.IsRunning != playing) btnSeqPlayStop_Click(this, EventArgs.Empty);
+                UpdateAllStepButtons();
+                soundHold.Release();
+            };
+        }
+
+        /// <summary>✕, Esc or Done: the own sound comes back; the view stays.</summary>
+        private void EndLearning()
+        {
+            if (learnRun == null) return;
+            learnRun = null;
+            learnCard.Visible = false;
+            learnOverlay?.Hide();
+            restoreAfterLearning?.Invoke();
+            restoreAfterLearning = null;
+            ApplyMicSettingsToEngine();
+            UpdateUndoButtons();
+            lblStatusBar.Text = UiText.LearnEnded;
+        }
+
+        /// <summary>A step begins: its controls at the start values, then the card.</summary>
+        private void StartLearnStep()
+        {
+            ResetLearnControls();
+            ShowLearnStep();
+        }
+
+        /// <summary>Also ↶ inside a step.</summary>
+        private void ResetLearnControls()
+        {
+            if (learnRun == null) return;
+            foreach (var (address, value) in learnRun.Start) KnobFor(address).Value = (float)value;
+            knobMasterVol.IsBypassed = false;
+        }
+
+        private void ShowLearnStep()
+        {
+            if (learnRun == null) return;
+            ActiveControl = null; // no arrow key may move a control that is faded now
+            learnCard.ShowStep(learnRun, simpleMode);
+            learnCard.Visible = true;
+            learnCard.BringToFront();
+            PlaceLearning();
+            UpdateUndoButtons();
+        }
+
+        private void LearnControlMoved(string address, double value)
+        {
+            if (learnRun == null || learnRun.Tried(simpleMode)) return;
+            learnRun.Moved(address, value);
+            if (learnRun.Tried(simpleMode)) learnCard.ShowStep(learnRun, simpleMode);
+        }
+
+        // ---------------- where things are ----------------
+
+        private void PlaceLearning()
+        {
+            if (learnRun == null || WindowState == FormWindowState.Minimized) return;
+            learnCard.Arrange(RectangleToClient(simpleMode
+                ? OnSimple(SimplePanel.LearnCardBounds)
+                : grpBackingFx.RectangleToScreen(grpBackingFx.ClientRectangle)));
+
+            Rectangle Around(Control c, int gap) =>
+                Rectangle.Inflate(c.RectangleToScreen(c.ClientRectangle), UiScaler.Px(gap), UiScaler.Px(gap));
+            var open = new Control[] { simpleMode ? btnSimplePlay : btnSeqPlayStop, btnUndo, btnHelp, btnSimpleToggle }
+                .Select(c => Around(c, 2)).Append(Around(learnCard, 1));
+            var framed = learnRun.Step.For(simpleMode).Controls.Select(a => simpleMode
+                ? OnSimple(SimplePanel.SliderRow(SimpleSliderFor(a).Name))
+                : Around(KnobFor(a), 2));
+            learnOverlay ??= new LearnOverlay(this);
+            learnOverlay.Cover(simpleMode ? pnlSimple.BackColor : BackColor, open, framed);
+        }
+
+        /// <summary>A rectangle of the SIMPLE panel, laid out at 100 %, on the screen.</summary>
+        private Rectangle OnSimple(Rectangle at100) => pnlSimple.RectangleToScreen(new Rectangle(
+            UiScaler.Px(at100.X), UiScaler.Px(at100.Y), UiScaler.Px(at100.Width), UiScaler.Px(at100.Height)));
+
+        private (string Name, TrackBar Track) SimpleSliderFor(string address) => address switch
+        {
+            DefaultParameters.Bpm => ("tempo", trkSimpleTempo),
+            DefaultParameters.MasterVolume => ("volume", trkSimpleVolume),
+            _ => throw new InvalidOperationException($"{address}: no slider in SIMPLE"),
+        };
+
+        // ---------------- keyboard ----------------
+
+        internal enum LearnKey { Pass, Block, Reset, Close }
+
+        /// <summary>While a card is open only these keys work: F1 F2 F3, Esc, Ctrl+Z, the piano keys, and the
+        /// arrow keys on a slider of the step. Windows keys (Alt+F4) always do.</summary>
+        internal static LearnKey LearnKeyFor(Keys keyData, bool pianoKey, bool onStepSlider)
+        {
+            var key = keyData & Keys.KeyCode;
+            var modifiers = keyData & Keys.Modifiers;
+            if ((modifiers & Keys.Alt) != 0 || key is Keys.ShiftKey or Keys.ControlKey or Keys.Menu) return LearnKey.Pass;
+            if (keyData == Keys.Escape) return LearnKey.Close;
+            if (keyData == (Keys.Control | Keys.Z)) return LearnKey.Reset;
+            if (keyData is Keys.F1 or Keys.F2 or Keys.F3) return LearnKey.Pass;
+            if ((modifiers & Keys.Control) == 0 && pianoKey) return LearnKey.Pass;
+            if (onStepSlider && key is (Keys.Left or Keys.Right or Keys.Up or Keys.Down)) return LearnKey.Pass;
+            return LearnKey.Block;
+        }
+
+        /// <summary>True = the key is used up here.</summary>
+        private bool HandleLearnKey(Keys keyData)
+        {
+            if (learnRun == null) return false;
+            bool onSlider = simpleMode && learnRun.Step.Simple.Controls.Any(a => SimpleSliderFor(a).Track == ActiveControl);
+            switch (LearnKeyFor(keyData, keyMap.ContainsKey(keyData & Keys.KeyCode), onSlider))
+            {
+                case LearnKey.Pass: return false;
+                case LearnKey.Reset: ResetLearnControls(); break;
+                case LearnKey.Close: EndLearning(); break;
+            }
+            return true;
+        }
+    }
+}

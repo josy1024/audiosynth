@@ -1,6 +1,6 @@
 # Spec: Learning path "What happens if …?" with Help
 
-- **Status:** `in-progress` (accepted by josy 2026-12-24; stage 1: #147)
+- **Status:** `in-progress` (accepted by josy 2026-12-24; stage 1: #147, stage 2: #154)
 - **Idea:** josy 2026-12-20, SIMPLE phase "Understand", V3 (experiments) and the first part of V5 (missions inside the app)
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Learn it:** [docs/learning/LearningSynth.md](../learning/LearningSynth.md)
@@ -92,18 +92,22 @@ which D43 removed: that gets corrected.
 - **Place in these three learnings:** SIMPLE over the 16 big steps, ADVANCED over box 3 (Drums & FX).
 - **Tried** means: a slider or knob moved at least 10 % of its range away from the start value of the step
   (steps with two controls: both), or a switch changed.
-- **Fading (proposal):** one owned, half-transparent window over the client area with holes for the
+- **Fading (built in stage 2):** one owned, half-transparent window over the client area with holes for the
   step's controls, Play, ↶, `? Help`, SIMPLE / ADVANCED and the card, in the background colour of the view. It
   fades everything evenly and catches the clicks. No faded state is needed in every control. It follows the pattern of
   `ClickFlash.cs`, but is *not* click-through. The mouse wheel already ignores other windows
-  (`PreFilterMessage`). It has to follow moving, minimising and the D67 scale.
+  (`PreFilterMessage`). It follows moving, minimising and the D67 scale.
+  The frame is orange, so it stands out on the dark SIMPLE and on the light ADVANCED view. The card itself is a
+  panel of the main window under a hole, so buttons and keyboard work as usual.
 - **Keyboard while a card is open:** F1, F2, F3, Esc, Ctrl+Z and the piano keys work (they change no
   setting). Everything else that would change something is off: loops, drum REC and hits, octave, waveform, Tab.
 - **↶ inside a step** puts the step's controls back to their start values.
 
 ### Sound and state
+- **Same sound for everybody:** Disco Funk is applied on top of the default settings, not on top of yours, so
+  a muted drum or an echo of your own sound never slips into a step.
 - **Start:** a running style preview goes back first. While a loop, the drums, the mic or a song export
-  records, the path does not start; the status bar says "Stop the recording first." KARAOKE goes off, the mic
+  records, the path does not start; the status bar says "Stop the recording first." KARAOKE goes off and stays off, the mic
   loop is silent during the path and comes back after it.
 - **Your sound is safe:** the app keeps the session from before the path. Autosave, the crash save and
   closing the window write *that* session, never the learning sound. The path adds no ↶ steps
@@ -135,10 +139,11 @@ which D43 removed: that gets corrected.
 | Block | Job |
 |---|---|
 | `Core/SoundHold.cs` | exists since #149: holds the own session while another sound is on trial; every save writes the held one and undo pauses. The path calls `Hold` at the start and `Release` at the end |
-| `Core/LearnPath.cs` | the list of learnings and steps: texts, controls per view, start values, card place, page; back / next / tried. No WinForms, fully testable |
+| `Core/LearnPath.cs` | the list of learnings and steps: texts, controls per view, page; `LearnRun` holds the position, start values, back / next / tried. Knows no window, fully testable |
 | `Core/HelpLinks.cs` | page + language → address |
 | `UI/KeyPlayerForm.Learn.cs` | menu, start and end, connects steps to knobs and sliders |
-| `UI/LearnOverlay.cs` | fading, frame, card |
+| `UI/LearnOverlay.cs` | fading and frame |
+| `UI/LearnCard.cs` | the card |
 
 A new learning later is one more entry in `LearnPath` plus a short page.
 
@@ -149,7 +154,7 @@ One issue and one PR per stage; each is usable on its own.
       translated links, the three short pages, volume cap text corrected.
       *Done when:* both views show the button, a German Windows opens the German page, a test
       checks that every page the app links to exists in the repo.
-- [ ] **Stage 2, learning 1:** overlay, card, path, safe sound, with "Loud and fast" in both views.
+- [x] **Stage 2, learning 1:** overlay, card, path, safe sound, with "Loud and fast" in both views.
       *Done when:* start → try → next → close brings back the exact same sound, also after killing the app in
       the middle; faded controls do not react.
 - [ ] **Stage 3, learnings 2 and 3:** the other six steps, switches without the 100 % jump.
@@ -176,5 +181,6 @@ josy, 2026-12-24 ("Passt, bau Etappe 1"):
   there is room in both directions.
 - **Jump to a section:** works on github.com. On freshly opened translated pages it failed in two of three tries
   (French, Spanish), so the design uses short pages without a jump.
-- **Not checked:** the overlay idea in the running app, Disco Funk by ear in
-  these nine steps, how well the short pages read after translation.
+- **Checked in the running app, stage 2:** the three steps in both views at 100 % and 150 %, faded controls do not
+  get the click, session before = session after, and the file on disk during a step holds the own sound.
+- **Not checked:** Disco Funk by ear in these nine steps, how well the short pages read after translation.

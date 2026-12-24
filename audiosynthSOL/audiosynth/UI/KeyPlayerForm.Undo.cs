@@ -60,6 +60,7 @@ namespace audiosynth
             bool suspended = soundHold.Active || synthEngine.Groovebox.BassLoop.IsRecording || synthEngine.Groovebox.HighLoop.IsRecording;
             undoHistory.Observe(snapshot, DateTime.Now, suspended);
             UpdateUndoButtons();
+            if (learnRun != null) return; // the learning sound is not the own one: no • in the title
             lastUndoSnapshot = snapshot;
             TrackSoundChanges(snapshot); // title bar • (D27)
         }
@@ -67,6 +68,13 @@ namespace audiosynth
         private void UpdateUndoButtons()
         {
             if (btnUndo == null) return;
+            if (learnRun != null)
+            {
+                btnUndo.Enabled = true;
+                btnRedo.Enabled = false;
+                keyTips.SetToolTip(btnUndo, UiText.LearnUndoTip);
+                return;
+            }
             var steps = undoHistory.Steps;
             btnUndo.Enabled = steps.Count > 0 || LoopIsRecording;
             btnRedo.Enabled = undoHistory.CanRedo;
@@ -77,6 +85,7 @@ namespace audiosynth
 
         private void GlobalUndo()
         {
+            if (learnRun != null) { ResetLearnControls(); return; }
             if (LoopIsRecording)
             {
                 UndoLastLoop(); // the last pass of the running loop
@@ -88,7 +97,7 @@ namespace audiosynth
 
         private void GlobalRedo()
         {
-            if (recipeApplier.PreviewActive) return;
+            if (recipeApplier.PreviewActive || learnRun != null) return;
             ApplyUndoResult(undoHistory.Redo(UndoSnapshot(), DateTime.Now), "Redo");
         }
 
@@ -117,7 +126,7 @@ namespace audiosynth
         private void ShowUndoList()
         {
             var steps = undoHistory.Steps;
-            if (steps.Count == 0) return;
+            if (steps.Count == 0 || learnRun != null) return;
             var menu = new ContextMenuStrip();
             for (int i = 0; i < Math.Min(steps.Count, 30); i++)
             {

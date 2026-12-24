@@ -84,6 +84,7 @@ namespace audiosynth
         /// <summary>Tab never reaches KeyDown (WinForms uses it for focus), so the waveform keys are caught here.</summary>
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            if (HandleLearnKey(keyData)) return true; // learn-path: most keys are off while a card is open
             if (keyData == Keys.Tab) { CycleWaveType(+1); return true; }
             if (keyData == (Keys.Shift | Keys.Tab)) { CycleWaveType(-1); return true; }
             return base.ProcessCmdKey(ref msg, keyData);

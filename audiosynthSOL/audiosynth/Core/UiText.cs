@@ -14,12 +14,25 @@ namespace audiosynth.Core
 
         // ── "? Help" menu (learn-path D98, D102) ──
         public const string Help = "? Help";
-        public const string HelpTip = "Key list and online help (F1).";
+        public const string HelpTip = "What happens if …? Try it out, key list and online help (F1).";
         public const string KeysHelpTitle = "Keys and help";
         public const string OnlineHelp = "Online help";
         public const string OnlineHelpEnglish = "Online help (English)";
         public const string OnlineHelpTip = "Opens the lessons on GitHub in your browser.";
         public const string OnlineHelpTranslatedTip = "Opens the lessons in your browser, translated into your Windows language by Google.";
+
+        // ── Learning path "What happens if …?" (learn-path D97 – D101); the steps are in LearnPath ──
+        public const string LearnTip = "Try it out, step by step. Your own sound comes back at the end.";
+        public const string LearnBack = "< Back";
+        public const string LearnNext = "Next >";
+        public const string LearnDone = "Done";
+        public const string LearnMore = "Read more ↗";
+        public static string LearnStepOf(int step, int of) => $"Step {step} of {of}";
+        public const string LearnRunning = "Learning: this is a practice sound, yours is safe. ✕ or Esc = back to your sound.";
+        public const string LearnEnded = "Your sound is back.";
+        public const string LearnStopRecording = "Stop the recording first.";
+        public const string LearnNoSound = "The practice sound (Disco Funk) is missing.";
+        public const string LearnUndoTip = "Back to the start of this step (Ctrl+Z).";
 
         // ── "Keys and help" box (after the play line, which depends on the key layout) ──
         public const string KeysHelp =

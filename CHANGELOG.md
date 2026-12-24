@@ -7,6 +7,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ### Added
 
+- **What happens if …? (D97, D99 – D101, #154):** ? Help → **Loud and fast** asks three questions about tempo and volume, in SIMPLE and ADVANCED. Only the controls of the step stay bright, everything else is faded and does not react. After trying, the card says why. It plays a practice sound; your own sound comes back exactly, also after a crash.
 - **? Help in SIMPLE and ADVANCED (D98, #147):** one button in the top bar, or F1, with the key list and the online help.
 - **Online help in your language (D102, #147):** the lessons open in your Windows language through Google Translate. "Online help (English)" opens the original.
 - **First steps (#147):** three short pages to try out: Loud and fast, Who is playing?, Dark and bright.
