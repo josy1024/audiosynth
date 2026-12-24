@@ -338,6 +338,7 @@ namespace audiosynth
                     entry.Recipe.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            soundHold.Hold(CaptureSession()); // #149: saves keep the own sound until Apply
             presetBeforePreview = System.Text.Json.JsonSerializer.Serialize(
                 CaptureCurrentPreset("Vor Style"), PresetManager.JsonOptions);
             SyncStateFromKnobs();
@@ -372,9 +373,11 @@ namespace audiosynth
                 RestoreStylePartsBefore();
                 if (previewFullState != null) ApplyPresetJsonKeepMaster(presetBeforePreview);
                 previewIsB = false;
+                soundHold.Release();
             }
             else
             {
+                soundHold.Hold(CaptureSession());
                 var plan = recipeApplier.Preview(previewResolved);
                 ApplyPlanToEngine(plan);
                 SwitchStylePartsOn(previewEntry.Recipe);
@@ -396,6 +399,7 @@ namespace audiosynth
             naturalBeforePreview = null;
             pnlPreviewCard.Visible = false;
             previewEntry = null;
+            soundHold.Release();
         }
 
         private void RevertPreviewUi()
@@ -410,6 +414,7 @@ namespace audiosynth
             pnlPreviewCard.Visible = false;
             previewEntry = null;
             previewIsB = false;
+            soundHold.Release();
         }
 
         private void OwnStart()

@@ -57,7 +57,7 @@ namespace audiosynth
             {
                 return;
             }
-            bool suspended = recipeApplier.PreviewActive || synthEngine.Groovebox.BassLoop.IsRecording || synthEngine.Groovebox.HighLoop.IsRecording;
+            bool suspended = soundHold.Active || synthEngine.Groovebox.BassLoop.IsRecording || synthEngine.Groovebox.HighLoop.IsRecording;
             undoHistory.Observe(snapshot, DateTime.Now, suspended);
             UpdateUndoButtons();
             lastUndoSnapshot = snapshot;
