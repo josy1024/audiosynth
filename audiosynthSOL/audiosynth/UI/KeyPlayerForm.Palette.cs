@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Windows.Forms;
 using audiosynth.Core;
 
@@ -18,6 +21,7 @@ namespace audiosynth
         private Button btnPalette = null!;
         private CommandPalette? palette;
         private IReadOnlyList<PaletteEntry>? paletteEntries;
+        private IReadOnlyList<SettingEntry>? settingEntries;
         private readonly RecentJumps recentJumps = new();
         private ClickFlash.RingWindow? jumpFrame;
         private readonly System.Windows.Forms.Timer jumpFrameTimer = new() { Interval = JumpFrameMs };
@@ -63,15 +67,33 @@ namespace audiosynth
         // ---------------- finding ----------------
 
         private IReadOnlyList<PaletteEntry> PaletteEntries =>
-            paletteEntries ??= PaletteControls.Build(parameterRegistry, name => KnobNamed(name).Title);
+            paletteEntries ??= PaletteControls.Build(parameterRegistry, name => KnobNamed(name).Title)
+                .Concat(SettingsSearch.Entries(SettingEntries)).ToList();
+
+        private IReadOnlyList<SettingEntry> SettingEntries => settingEntries ??= ReadSettingEntries();
+
+        private IReadOnlyList<SettingEntry> ReadSettingEntries()
+        {
+            string? json = null;
+            try { json = File.ReadAllText(settingsPaths.DescriptorFile); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* no settings in the list then */ }
+            return SettingsSearch.Read(json);
+        }
 
         private IReadOnlyList<PaletteLine> PaletteLines(string text)
         {
             var found = string.IsNullOrWhiteSpace(text)
                 ? recentJumps.Ids.Select(id => PaletteEntries.First(e => JumpKey(e) == id))
                 : PaletteSearch.Find(PaletteEntries, text);
+            JsonNode? values = null;
             return found.Select(e =>
             {
+                if (SettingEntries.FirstOrDefault(s => s.Id == e.Id) is { } setting)
+                {
+                    values ??= JsonSerializer.SerializeToNode(settings);
+                    return new PaletteLine(e.Label, UiText.PalettePlaceSettings(setting.SectionLabel), SettingsSearch.ValueText(setting, values),
+                        () => { recentJumps.Add(JumpKey(e)); _ = OpenSettingsAsync(setting); });
+                }
                 var control = PaletteControl(e.Id);
                 return new PaletteLine(e.Label, PlaceName(control), ValueOf(control), () => JumpTo(e));
             }).ToList();

@@ -107,4 +107,56 @@ public sealed class CommandPaletteTests
 
     [Fact]
     public void The_help_names_the_key() => Assert.Contains("Ctrl+K", UiText.KeysHelp);
+
+    // ---------------- settings (D107) ----------------
+
+    private static readonly IReadOnlyList<SettingEntry> Settings =
+        SettingsSearch.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "appsettings.editor.json")));
+
+    [Fact]
+    public void Every_visible_setting_is_found_by_its_label_and_by_a_german_word()
+    {
+        var entries = Entries.Concat(SettingsSearch.Entries(Settings)).ToList();
+        Assert.Contains(Settings, s => s.Key == "Audio:LatencyMs");
+        foreach (var s in Settings)
+        {
+            var words = SettingsSearch.WordsFor(s.Key);
+            Assert.True(words.Count > 0, $"{s.Key}: add its German words to SettingsSearch");
+            foreach (var text in words.Append(s.Label))
+                Assert.Contains(s.Id, PaletteSearch.Find(entries, text, int.MaxValue).Select(e => e.Id));
+        }
+    }
+
+    [Fact]
+    public void Hidden_settings_and_the_values_of_the_start_sound_are_left_out()
+    {
+        Assert.DoesNotContain(Settings, s => s.Key is "AppSettingsVersion" or "Tools:ConfigEditorSha256");
+        Assert.Equal(SettingsSearch.StartSound, Assert.Single(Settings, s => s.Section == SettingsSearch.StartSound).Key);
+    }
+
+    [Theory]
+    [InlineData("Audio:LatencyMs", "30 ms")]
+    [InlineData("Audio:SampleRateHz", "44.1 kHz")]
+    [InlineData("Audio:OutputDeviceName", "automatic")]
+    [InlineData("Mouse:InvertKnobs", "on")]
+    [InlineData("DefaultPreset", "")]
+    public void A_setting_shows_its_value_like_the_editor(string key, string text) =>
+        Assert.Equal(text, SettingsSearch.ValueText(Settings.Single(s => s.Key == key),
+            System.Text.Json.JsonSerializer.SerializeToNode(new AppSettings())));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("{ broken")]
+    [InlineData("[]")]
+    [InlineData("{\"fields\":{\"A:B\":{\"label\":5,\"hidden\":\"x\"}}}")]
+    public void A_broken_descriptor_never_throws(string? json) => Assert.InRange(SettingsSearch.Read(json).Count, 0, 1);
+
+    [Fact]
+    public void The_editor_opens_at_the_section_of_the_setting()
+    {
+        var args = ConfigEditorTool.StartInfo("e.exe", "d.json", 7, "Audio").ArgumentList;
+        Assert.Equal(new[] { "d.json", "--owner-pid", "7", "--section", "Audio" }, args);
+        Assert.DoesNotContain("--section", ConfigEditorTool.StartInfo("e.exe", "d.json", 7).ArgumentList);
+    }
 }

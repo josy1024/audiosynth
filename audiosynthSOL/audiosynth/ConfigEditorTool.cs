@@ -314,12 +314,18 @@ namespace audiosynth
         }
 
         /// <summary>Call: descriptor as the only path; the editor closes together with audiosynth.</summary>
-        public static ProcessStartInfo StartInfo(string exe, string descriptor, int ownerPid)
+        /// <param name="section">Open at this section, also in an editor that is already open.</param>
+        public static ProcessStartInfo StartInfo(string exe, string descriptor, int ownerPid, string? section = null)
         {
             var psi = new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe)! };
             psi.ArgumentList.Add(descriptor);
             psi.ArgumentList.Add("--owner-pid");
             psi.ArgumentList.Add(ownerPid.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (section != null)
+            {
+                psi.ArgumentList.Add("--section");
+                psi.ArgumentList.Add(section);
+            }
             return psi;
         }
 

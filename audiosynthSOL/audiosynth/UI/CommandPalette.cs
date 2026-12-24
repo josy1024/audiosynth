@@ -117,7 +117,7 @@ namespace audiosynth
                 e.Graphics.FillRectangle(back, e.Bounds);
             var area = Rectangle.Inflate(e.Bounds, -UiScaler.Px(14), 0);
             const TextFormatFlags flags = TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
-            int left = area.Width * 45 / 100, middle = area.Width * 33 / 100;
+            int left = area.Width * 42 / 100, middle = area.Width * 35 / 100;
             using var bold = new Font(list.Font, FontStyle.Bold);
             TextRenderer.DrawText(e.Graphics, line.Text, bold, new Rectangle(area.X, area.Y, left, area.Height), Color.White, flags);
             TextRenderer.DrawText(e.Graphics, line.Where, list.Font, new Rectangle(area.X + left, area.Y, middle, area.Height), Quiet, flags);
