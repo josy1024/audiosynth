@@ -134,6 +134,7 @@ which D43 removed: that gets corrected.
 ### Building blocks
 | Block | Job |
 |---|---|
+| `Core/SoundHold.cs` | exists since #149: holds the own session while another sound is on trial; every save writes the held one and undo pauses. The path calls `Hold` at the start and `Release` at the end |
 | `Core/LearnPath.cs` | the list of learnings and steps: texts, controls per view, start values, card place, page; back / next / tried. No WinForms, fully testable |
 | `Core/HelpLinks.cs` | page + language → address |
 | `UI/KeyPlayerForm.Learn.cs` | menu, start and end, connects steps to knobs and sliders |

@@ -16,6 +16,11 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 - **Style hint (D98, #147):** the grey line next to ↶ ↷ is now the tooltip of Styles. The "? Keys and help" button in the mixer is gone, it is in the Help menu.
 - **LearningSynth** no longer promises a volume limit for kids styles. That limit was removed in v0.5.2.
 
+### Fixed
+
+- **Preview keeps your sound safe (#149):** closing the app or a crash while a style preview is open no longer saves the previewed style over your own sound. Only Apply takes it over.
+- **Styles always sound the same (#150):** open hats you set by hand, or cleared with Reset Drums, no longer stay in the next style. Back brings yours back.
+
 ## [v0.9.0] — Jazz & E-Piano
 
 ### Added
