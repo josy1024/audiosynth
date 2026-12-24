@@ -44,9 +44,9 @@ namespace audiosynth
         }
 
         /// <summary>Screen rectangle of the ring around a control at <paramref name="screenBounds"/>.</summary>
-        public static Rectangle RingBounds(Rectangle screenBounds)
+        public static Rectangle RingBounds(Rectangle screenBounds, int thickness = Thickness)
         {
-            var grow = Gap + Thickness;
+            var grow = Gap + thickness;
             return Rectangle.Inflate(screenBounds, grow, grow);
         }
 
@@ -64,7 +64,7 @@ namespace audiosynth
             try
             {
                 var bounds = RingBounds(control.RectangleToScreen(control.ClientRectangle));
-                window ??= new RingWindow();
+                window ??= new RingWindow(Color.White, Thickness);
                 window.ShowRing(owner, bounds);
                 ticksLeft = DurationMs / TickMs;
                 timer.Start();
@@ -88,19 +88,28 @@ namespace audiosynth
             window.Opacity = Math.Max(0, ticksLeft * TickMs / (double)DurationMs);
         }
 
-        private sealed class RingWindow : Form
+        /// <summary>A frame around something, click-through; also the frame of a palette jump (command-palette D104).</summary>
+        internal sealed class RingWindow : Form
         {
             private const int WS_EX_TRANSPARENT = 0x20;
             private const int WS_EX_LAYERED = 0x80000;
             private const int WS_EX_TOOLWINDOW = 0x80;
             private const int WS_EX_NOACTIVATE = 0x8000000;
 
-            public RingWindow()
+            /// <summary>Not 1: at exactly 1 WinForms never tells Windows the opacity, and a layered window
+            /// without one is not drawn at all.</summary>
+            internal const double Shown = 0.99;
+
+            private readonly int thickness;
+
+            public RingWindow(Color color, int thickness)
             {
+                this.thickness = thickness;
                 FormBorderStyle = FormBorderStyle.None;
                 ShowInTaskbar = false;
                 StartPosition = FormStartPosition.Manual;
-                BackColor = Color.White;
+                BackColor = color;
+                Opacity = Shown;
             }
 
             protected override bool ShowWithoutActivation => true;
@@ -121,12 +130,12 @@ namespace audiosynth
                 using (var path = new GraphicsPath { FillMode = FillMode.Alternate })
                 {
                     path.AddRectangle(new Rectangle(Point.Empty, bounds.Size));
-                    path.AddRectangle(Rectangle.Inflate(new Rectangle(Point.Empty, bounds.Size), -Thickness, -Thickness));
+                    path.AddRectangle(Rectangle.Inflate(new Rectangle(Point.Empty, bounds.Size), -thickness, -thickness));
                     var old = Region;
                     Region = new Region(path);
                     old?.Dispose();
                 }
-                Opacity = 1.0;
+                Opacity = Shown;
                 if (!Visible)
                 {
                     // Owned windows stay above their owner; no TopMost over other apps.

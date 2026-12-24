@@ -156,6 +156,9 @@ namespace audiosynth
             catch { return currentValue.ToString("F1"); }
         }
 
+        /// <summary>The value as the knob shows it, or "off" when it is right-clicked off.</summary>
+        internal string ValueText => isBypassed ? Core.UiText.PaletteOff : FormatValueText();
+
         private string BuildStatusText()
         {
             // D27: a bypassed knob still shows (and changes) its value; it applies when switched on.
