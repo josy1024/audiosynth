@@ -111,7 +111,7 @@ namespace audiosynth
             {
                 Text = "💾 Save", Location = new Point(255, 23), Size = new Size(58, 23),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                BackColor = Color.FromArgb(70, 75, 85), // like "? Keys and help": white text needs a dark button
+                BackColor = Color.FromArgb(70, 75, 85), // white text needs a dark button
                 Font = new Font("Segoe UI", 8F, FontStyle.Bold),
             };
             save.FlatAppearance.BorderColor = Color.FromArgb(70, 80, 95);

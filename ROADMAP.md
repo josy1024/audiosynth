@@ -33,7 +33,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] DnB pack D49: Downhill, Fahrrad-Flitzer, DnB Two-Step/Rolling grooves
 - [x] V2: style card in SIMPLE, kit and slider pictures kids know (D46 – D48)
 - [x] Reset Drums + Clear All in SIMPLE (#113): drums only, or bass + HIGH + drums; knobs/style/mic loops stay, one ↶ step back
-- [ ] V3: "What happens if …?" learning path with Help, SIMPLE and ADVANCED: loud and fast, who is playing, dark and bright (spec, waiting for josy's OK: [docs/specs/learn-path.md](docs/specs/learn-path.md), D97 – D102)
+- [ ] V3: "What happens if …?" learning path with Help, SIMPLE and ADVANCED: loud and fast, who is playing, dark and bright ([spec](docs/specs/learn-path.md), D97 – D102), released as v0.10.0
 - [x] V4: glowing steps, 🎲 Surprise, a background for every style (D50–D55, plan: [docs/ideas/simple-playfulness.md](docs/ideas/simple-playfulness.md))
 - [x] Jazz step 1: Katzen-Jazzclub and Nachtcafé (D56); jazz kit (D83), E-Piano, chord rhythms and real swing (D87 – D89) done; II-V-I with a following bass and free chord steps open ([docs/ideas/jazz.md](docs/ideas/jazz.md))
 - [x] Hand-test feedback D57–D60: Stop stops everything, clicks make a sound, a style turns its parts back on, Music and Drums switches
@@ -190,8 +190,14 @@ Spec: [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md) D44–D60
 - [x] Piano keys L Ö Ä O P Ü, hold to reset lanes and tracks, noise 35 % quieter (D92 – D94, #143)
 - [x] Styles picked in SIMPLE stay in SIMPLE, E-Piano in four more styles (D95, D96, #144)
 
-### v0.10.0 — Modulation & FX
-*Was planned as v0.9.0; that became the jazz release.*
+### v0.10.0 — What happens if …?
+Spec: [docs/specs/learn-path.md](docs/specs/learn-path.md)
+- [x] Stage 1: `? Help` in both views, F1, online help in the Windows language, three short pages (D98, D102, #147)
+- [ ] Stage 2: card, fading, safe sound, learning "Loud and fast" (D97, D99 – D101)
+- [ ] Stage 3: learnings "Who is playing?" and "Dark and bright"
+
+### v0.11.0 — Modulation & FX
+*Was planned as v0.9.0, then v0.10.0; those became the jazz and the learning release.*
 Goal: modular feel without patch cables.
 - [ ] Second LFO, small mod matrix (source → target → amount)
 - [x] Tempo-synced delay: ECHO *(v0.5.1, D35; reverb: ROOM, #65)*

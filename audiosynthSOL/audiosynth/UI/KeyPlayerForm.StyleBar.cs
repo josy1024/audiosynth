@@ -29,6 +29,8 @@ namespace audiosynth
         private double engineRootBefore;
         private string? presetBeforePreview;
 
+        private Button btnStyles = null!;
+
         private void BuildStyleBar()
         {
             recipeApplier = new RecipeApplier(grooveboxState, commandHistory);
@@ -48,15 +50,16 @@ namespace audiosynth
             Controls.Add(pnlStyleBar);
             pnlStyleBar.BringToFront();
 
-            var styles = new Button
+            btnStyles = new Button
             {
                 Text = "🎵 Styles", Location = new Point(8, 8), Size = new Size(110, 38),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
                 BackColor = Color.FromArgb(38, 92, 64),
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
             };
-            styles.Click += (_, _) => ShowStylePopup();
-            pnlStyleBar.Controls.Add(styles);
+            btnStyles.Click += (_, _) => ShowStylePopup();
+            keyTips.SetToolTip(btnStyles, UiText.StyleHint(simple: false));
+            pnlStyleBar.Controls.Add(btnStyles);
 
             // D22: one save system in the top bar: Styles · Save · Open · Import · Export · ↶ ↷ (D24).
             TopBarButton("💾 Save", 126, 92, SaveOwnUi, "Save the complete sound as an own recipe (📂 Open → Own).");
@@ -66,13 +69,7 @@ namespace audiosynth
 
             BuildUndoButtons(518);
 
-            var hint = new Label
-            {
-                Name = "lblStyleHint", Text = UiText.StyleHint(simple: false),
-                ForeColor = Color.FromArgb(159, 179, 200), Location = new Point(612, 18), AutoSize = true,
-                Font = new Font("Segoe UI", 9.5F),
-            };
-            pnlStyleBar.Controls.Add(hint);
+            BuildHelpButton(618); // D98
 
             pnlPreviewCard = new Panel
             {

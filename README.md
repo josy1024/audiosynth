@@ -51,7 +51,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 * HIGH next to BASS above the steps: the steps, the keys and loop 1 now work on the HIGH voice; BASS switches back
 * hover ROOM for half a second (Advanced): a small panel with the room details
 * drag or mouse wheel turns knobs; a click lights the knob ring
-* `? Keys and help` lists all keys; click the status bar or press F3 for the last messages
+* `? Help` in the top bar (or F1) opens the key list and the online help, translated into your Windows language; click the status bar or press F3 for the last messages
 
 ## status
 
@@ -63,7 +63,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 
 ## Documentation
 
-* [docs/learning/LearningSynth.md](docs/learning/LearningSynth.md) - 16 step-by-step lessons, one per style, plus loop, drum and recipe labs
+* [docs/learning/LearningSynth.md](docs/learning/LearningSynth.md) - three first experiments, then 16 step-by-step lessons, one per style, plus loop, drum and recipe labs
 * [docs/guides/high-track.md](docs/guides/high-track.md) - how to use the HIGH track, feature by feature
 * [CHANGELOG.md](CHANGELOG.md)
 * [ROADMAP.md](ROADMAP.md)

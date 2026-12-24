@@ -12,7 +12,16 @@ namespace audiosynth.Core
         public const string CrashNotSaved = "The session could not be saved.";
         public static string CrashReport(string log) => $"Report: {log}";
 
-        // ── "? Keys and help" box (after the play line, which depends on the key layout) ──
+        // ── "? Help" menu (learn-path D98, D102) ──
+        public const string Help = "? Help";
+        public const string HelpTip = "Key list and online help (F1).";
+        public const string KeysHelpTitle = "Keys and help";
+        public const string OnlineHelp = "Online help";
+        public const string OnlineHelpEnglish = "Online help (English)";
+        public const string OnlineHelpTip = "Opens the lessons on GitHub in your browser.";
+        public const string OnlineHelpTranslatedTip = "Opens the lessons in your browser, translated into your Windows language by Google.";
+
+        // ── "Keys and help" box (after the play line, which depends on the key layout) ──
         public const string KeysHelp =
             "Knobs and steps: mouse wheel, or drag up / down with the left or right button. Shift / Ctrl = fine. " +
             "Right-click a knob = off / bypass (e.g. DRUMS, CHORDS, CHORUS). Double-click = default.\r\n\r\n" +
@@ -32,7 +41,7 @@ namespace audiosynth.Core
             "NOISE = rain/wind/air/metal bed (button under the knob picks the type); it plays with the transport and fades out on Stop. " +
             "Rest the mouse on ROOM for half a second: SIZE, DECAY, MIX, PRE-DLY.\r\n\r\n" +
             "⬆ Export: Sound (JSON) shares the settings; Song (WAV) records everything you hear, KARAOKE and knob turns too, until you click the red button again. Export voice… in the MIC LOOP box saves only the mic loop.\r\n\r\n" +
-            "F2 = SIMPLE ↔ ADVANCED. SIMPLE: the pictures pick what the big steps play (whale = bass, drums, bell = hat, hands = clap); a step you switch on plays once. " +
+            "F1 = Help menu. F2 = SIMPLE ↔ ADVANCED. F3 = last messages. SIMPLE: the pictures pick what the big steps play (whale = bass, drums, bell = hat, hands = clap); a step you switch on plays once. " +
             "Reset Drums empties only the drums, Clear All empties bass, HIGH and drums (knobs, style and mic loops stay); ↶ brings them back.";
 
         // ── Recipes ──
@@ -47,7 +56,7 @@ namespace audiosynth.Core
         public const string NotSafeForKids = "This recipe is not safe enough for kids and will not play.";
 
         // ── Style preview card and recipe download ──
-        /// <summary>Hint in the top bar: ADVANCED previews a style first, SIMPLE takes it at once (D95).</summary>
+        /// <summary>Tooltip of Styles: ADVANCED previews a style first, SIMPLE takes it at once (D95).</summary>
         public static string StyleHint(bool simple) => simple
             ? "Click a style = it plays. ↶ = back to before."
             : "Click a style = preview. A/B, Apply or Back.";

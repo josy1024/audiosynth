@@ -8,8 +8,9 @@ way, and ends with a way to **make it yours**. The order follows the style popup
 (lessons 1–8), then the beginner styles (9–12), then the newer fast and jazz styles (13–16, two for
 kids and two for beginners), then three labs.
 
-* **Kids:** play with a grown-up nearby for the first lessons. Kids styles cap the volume at
-  −12 dB and lock the scale, so no note sounds wrong and nothing gets too loud.
+* **Kids:** play with a grown-up nearby for the first lessons. Kids styles lock
+  the scale, so no note sounds wrong. They do not limit the volume: set **MASTER** (**Volume** in Simple)
+  yourself, above all with headphones.
 * **Beginners:** you can start at lesson 9, but lessons 1–8 are quick and teach one idea each.
 * **Nothing breaks:** ↶ (Ctrl+Z) undoes every change, **Back** leaves a style preview, and a
   double-click puts a knob back to its default. Messed up a lane or a track? Hold its button above
@@ -65,6 +66,17 @@ graph TD
 | Chords and harmony | [4](#lesson-04), [11](#lesson-11), [14](#lesson-14), [16](#lesson-16) | [HIGH guide §7](../guides/high-track.md#7-harmony), [sound-recipe spec](../specs/sound-recipe.md) D87, D88 |
 | Loops | [Loop lab](#lesson-loops) | [loop-pedal spec](../specs/loop-pedal.md) |
 | Recipes, saving, sharing | [Save and share lab](#lesson-share) | [sound-recipe spec](../specs/sound-recipe.md), [schema](../../recipes/sound-recipe.schema.json) |
+
+---
+
+<a id="first-steps"></a>
+## First steps — what happens if …?
+
+Three short experiments, about 3 minutes each, for Simple and Advanced:
+
+1. [Loud and fast](first-loud-and-fast.md): tempo and volume
+2. [Who is playing?](first-who-is-playing.md): music and drums on and off
+3. [Dark and bright](first-dark-and-bright.md): the filter
 
 ---
 
@@ -278,10 +290,9 @@ beat (here 3/8, a dotted quarter note), the repeats land on the grid and become 
 ## Lesson 8 — Feuerwerk: accents as events, METAL
 
 **Style:** Feuerwerk · kids · 124 BPM · [recipe](../../recipes/style/feuerwerk.json)
-**You learn:** accents tell a story; a metallic tone; safe volume.
+**You learn:** accents tell a story; a metallic tone.
 
-**Listen:** bright notes rise like rockets, accents bang, metal crackle as sparks. The volume stays
-capped.
+**Listen:** bright notes rise like rockets, accents bang, metal crackle as sparks.
 
 **Try:**
 1. Lane **ACCENT**: put an accent on a high step: your own rocket (the recipe's tip).
@@ -289,7 +300,6 @@ capped.
 3. **METAL** (FX box) up: each note strikes like a bell, then settles. Down to 0: plain bass.
 4. **NOISE** with the type **Metal**: more sparks.
 5. **BPM** down a lot: slow motion fireworks.
-6. Try turning **MASTER** up: the kids cap holds; the knob shows the ceiling.
 
 **Why it works:** surprise is louder than loudness: one accent among quiet notes feels like an
 event. METAL uses FM: one wave wobbles the pitch of another very fast, which creates bell-like,

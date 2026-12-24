@@ -5,6 +5,17 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Added
+
+- **? Help in SIMPLE and ADVANCED (D98, #147):** one button in the top bar, or F1, with the key list and the online help.
+- **Online help in your language (D102, #147):** the lessons open in your Windows language through Google Translate. "Online help (English)" opens the original.
+- **First steps (#147):** three short pages to try out: Loud and fast, Who is playing?, Dark and bright.
+
+### Changed
+
+- **Style hint (D98, #147):** the grey line next to ↶ ↷ is now the tooltip of Styles. The "? Keys and help" button in the mixer is gone, it is in the Help menu.
+- **LearningSynth** no longer promises a volume limit for kids styles. That limit was removed in v0.5.2.
+
 ## [v0.9.0] — Jazz & E-Piano
 
 ### Added
