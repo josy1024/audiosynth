@@ -307,10 +307,14 @@ namespace audiosynth
 
         // ── Complete state (session) ────────────────────────────────────────────
 
+        /// <summary>#149: the own sound while a style is only previewed.</summary>
+        private readonly Core.SoundHold soundHold = new();
+
+        /// <summary>What a save writes: the current state, with the own sound while another one is on trial.</summary>
         private SessionState CaptureSession()
         {
             var bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
-            return new SessionState
+            return soundHold.Keep(new SessionState
             {
                 State = CaptureCurrentPreset("Session"),
                 WindowBounds = new[] { bounds.X, bounds.Y, bounds.Width, bounds.Height },
@@ -321,7 +325,7 @@ namespace audiosynth
                 SoundChanged = SoundChanged,
                 StyleId = currentStyleId,
                 AnimationOff = !animationOn,
-            };
+            });
         }
 
         private void SaveSession(string path, bool quiet)
