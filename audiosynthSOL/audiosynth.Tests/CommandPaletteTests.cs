@@ -159,4 +159,35 @@ public sealed class CommandPaletteTests
         Assert.Equal(new[] { "d.json", "--owner-pid", "7", "--section", "Audio" }, args);
         Assert.DoesNotContain("--section", ConfigEditorTool.StartInfo("e.exe", "d.json", 7).ArgumentList);
     }
+
+    [Fact]
+    public void The_field_is_handed_over_as_one_argument() =>
+        Assert.Equal("--search=MIDI channel", ConfigEditorTool.StartInfo("e.exe", "d.json", 7, "Midi", "MIDI channel").ArgumentList[^1]);
+
+    /// <summary>An editor before 0.5.0 stops with an error at --search.</summary>
+    [Theory]
+    [InlineData("0.4.6", false)]
+    [InlineData("0.5.0", true)]
+    [InlineData("1.0.0", true)]
+    public void Only_a_new_editor_gets_the_search(string version, bool supported) =>
+        Assert.Equal(supported, ConfigEditorTool.SupportsSearch(new Version(version)));
+
+    [Fact]
+    public void An_exe_that_is_not_there_gets_no_search() => Assert.False(ConfigEditorTool.SupportsSearch(@"C:\not\there.exe"));
+
+    /// <summary>The editor frames the field whose label (or key) is exactly the text, within the section.</summary>
+    [Fact]
+    public void Every_search_text_means_exactly_one_field_of_its_section()
+    {
+        foreach (var s in Settings.Where(s => s.Key != SettingsSearch.StartSound))
+        {
+            Assert.False(string.IsNullOrWhiteSpace(s.SearchText), s.Key);
+            Assert.Equal(s, Assert.Single(Settings, o => o.Section == s.Section && o.SearchText == s.SearchText));
+        }
+        Assert.Null(Settings.Single(s => s.Key == SettingsSearch.StartSound).SearchText);
+    }
+
+    [Fact]
+    public void A_field_without_a_label_is_searched_by_its_key() =>
+        Assert.Equal("A:B", Assert.Single(SettingsSearch.Read("{\"fields\":{\"A:B\":{}}}")).SearchText);
 }
