@@ -25,7 +25,7 @@ namespace audiosynth
         private ResolvedRecipe? previewResolved;
         private bool previewIsB;
         private SequencerStep[]? enginePatternBefore;
-        private bool[]? engineDrumsBefore;
+        private (bool[] Grid, bool[] OpenHats)? engineDrumsBefore;
         private double engineRootBefore;
         private string? presetBeforePreview;
 
@@ -342,7 +342,7 @@ namespace audiosynth
                 CaptureCurrentPreset("Vor Style"), PresetManager.JsonOptions);
             SyncStateFromKnobs();
             enginePatternBefore = synthEngine.Sequencer.ExportPattern(synthEngine.Sequencer.CurrentPatternChoice);
-            engineDrumsBefore = synthEngine.Drums.ExportGridFlat();
+            engineDrumsBefore = (synthEngine.Drums.ExportGridFlat(), synthEngine.Drums.ExportOpenHats());
             engineKitBefore = synthEngine.Drums.Kit;
             engineHighBefore = (synthEngine.Groovebox.High.Line, synthEngine.Groovebox.High.Settings);
             engineRootBefore = synthEngine.Sequencer.BaseRootFrequency;
@@ -427,8 +427,11 @@ namespace audiosynth
         {
             if (enginePatternBefore != null)
                 synthEngine.Sequencer.ImportPattern(synthEngine.Sequencer.CurrentPatternChoice, enginePatternBefore);
-            if (engineDrumsBefore != null)
-                synthEngine.Drums.ImportGridFlat(engineDrumsBefore);
+            if (engineDrumsBefore is { } drums)
+            {
+                synthEngine.Drums.ImportGridFlat(drums.Grid);
+                synthEngine.Drums.ImportOpenHats(drums.OpenHats);
+            }
             if (engineKitBefore != null) SetDrumKit(engineKitBefore); // Zurück also restores the kit (D21)
             if (engineHighBefore is { } high) SetHighVox(high);
             synthEngine.Sequencer.BaseRootFrequency = engineRootBefore;
@@ -449,15 +452,7 @@ namespace audiosynth
                 synthEngine.Sequencer.ImportPattern(synthEngine.Sequencer.CurrentPatternChoice, StyleBarPanel.BassSteps(p.Bass));
             if (p.Drums != null)
             {
-                void Lane(DrumInstrument inst, System.Collections.Generic.IReadOnlyList<double>? lane)
-                {
-                    if (lane != null)
-                        synthEngine.Drums.ImportLane(inst, StyleBarPanel.DrumSteps(lane));
-                }
-                Lane(DrumInstrument.Kick, p.Drums.Kick);
-                Lane(DrumInstrument.Snare, p.Drums.Snare);
-                Lane(DrumInstrument.HiHat, p.Drums.Hat);
-                Lane(DrumInstrument.Clap, p.Drums.Clap);
+                StyleBarPanel.ApplyDrumLanes(synthEngine.Drums, p.Drums);
                 if (DrumKits.Find(p.Drums.Kit) is { } kit) SetDrumKit(kit); // suggested kit (D21)
             }
             UpdateAllStepButtons();
