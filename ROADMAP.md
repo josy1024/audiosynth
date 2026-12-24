@@ -39,6 +39,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] V4: glowing steps, 🎲 Surprise, a background for every style (D50–D55, plan: [docs/ideas/simple-playfulness.md](docs/ideas/simple-playfulness.md))
 - [x] Jazz step 1: Katzen-Jazzclub and Nachtcafé (D56); jazz kit (D83), E-Piano, chord rhythms and real swing (D87 – D89) done; II-V-I with a following bass and free chord steps open ([docs/ideas/jazz.md](docs/ideas/jazz.md))
 - [x] Hand-test feedback D57–D60: Stop stops everything, clicks make a sound, a style turns its parts back on, Music and Drums switches
+- [x] Fourth learning "Build a drop" (D108, #165)
 - [ ] V5: missions from LearningSynth inside the app
 
 ## Release Plan
