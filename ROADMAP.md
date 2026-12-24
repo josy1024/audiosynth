@@ -194,7 +194,7 @@ Spec: [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md) D44–D60
 Spec: [docs/specs/learn-path.md](docs/specs/learn-path.md)
 - [x] Stage 1: `? Help` in both views, F1, online help in the Windows language, three short pages (D98, D102, #147)
 - [x] Stage 2: card, fading, safe sound, learning "Loud and fast" (D97, D99 – D101)
-- [ ] Stage 3: learnings "Who is playing?" and "Dark and bright"
+- [x] Stage 3: learnings "Who is playing?" and "Dark and bright"
 
 ### v0.11.0 — Modulation & FX
 *Was planned as v0.9.0, then v0.10.0; those became the jazz and the learning release.*

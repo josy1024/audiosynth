@@ -1,6 +1,6 @@
 # Spec: Learning path "What happens if …?" with Help
 
-- **Status:** `in-progress` (accepted by josy 2026-12-24; stage 1: #147, stage 2: #154)
+- **Status:** `in-progress` (accepted by josy 2026-12-24; stage 1: #147, stage 2: #154, stage 3: #157)
 - **Idea:** josy 2026-12-20, SIMPLE phase "Understand", V3 (experiments) and the first part of V5 (missions inside the app)
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Learn it:** [docs/learning/LearningSynth.md](../learning/LearningSynth.md)
@@ -66,7 +66,8 @@ Names are the ones on the screen. Texts are drafts.
 | 3.3 | SIMPLE: What fits together? ADVANCED: What happens with more RESONANCE? | Sound + Tempo | CUTOFF + RESONANCE | SIMPLE: dark and slow is night, bright and fast is day. ADVANCED: resonance lifts the tones right at the cutoff, so the filter starts to sing. |
 
 Step 2.1 differs a little: **Music** in SIMPLE is bass, chords and HIGH together (D60), **BASS** in
-ADVANCED is only the bass. The explanation is therefore written per view.
+ADVANCED is only the bass. Question and explanation are therefore written per view (ADVANCED asks "What happens without
+the bass?").
 
 **What LearningSynth covers today**
 
@@ -117,7 +118,8 @@ which D43 removed: that gets corrected.
 - **Switches in learning 2:** switching Music or Drums back on returns to the step's volume, not to 100 %
   as in D63. That would jump in loudness in the middle of a comparison.
 - **Changing the view:** SIMPLE normally switches all parts on (D64). Inside the path the step's own
-  state wins.
+  state wins: Music, bass, drums and chords are on again after the switch, and so are values the other view
+  cannot turn (RESONANCE in SIMPLE). Tempo, volume and Sound stay where they are if both views use them in the step.
 - **End:** your sound, and playing or stopped as before. The view stays the one you are in.
 
 ### Links and language
@@ -157,7 +159,7 @@ One issue and one PR per stage; each is usable on its own.
 - [x] **Stage 2, learning 1:** overlay, card, path, safe sound, with "Loud and fast" in both views.
       *Done when:* start → try → next → close brings back the exact same sound, also after killing the app in
       the middle; faded controls do not react.
-- [ ] **Stage 3, learnings 2 and 3:** the other six steps, switches without the 100 % jump.
+- [ ] **Stage 3, learnings 2 and 3:** the other six steps, switches without the 100 % jump. Built with #157, josy's walk is open.
       *Done when:* josy walks the whole path once in SIMPLE and once in ADVANCED.
 
 ## Verification / Acceptance Criteria
@@ -183,4 +185,6 @@ josy, 2026-12-24 ("Passt, bau Etappe 1"):
   (French, Spanish), so the design uses short pages without a jump.
 - **Checked in the running app, stage 2:** the three steps in both views at 100 % and 150 %, faded controls do not
   get the click, session before = session after, and the file on disk during a step holds the own sound.
+- **Checked in the running app, stage 3:** the six steps in both views; 100 % and 150 %, SIMPLE sliders of learning 3
+  dragged at 100 % only. The path does not start while drum REC runs.
 - **Not checked:** Disco Funk by ear in these nine steps, how well the short pages read after translation.

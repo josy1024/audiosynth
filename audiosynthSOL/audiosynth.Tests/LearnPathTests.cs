@@ -14,6 +14,11 @@ public class LearnPathTests
     {
         [DefaultParameters.Bpm] = 116,
         [DefaultParameters.MasterVolume] = 40,
+        [DefaultParameters.BassVolume] = 60,
+        [DefaultParameters.DrumsVolume] = 60,
+        [DefaultParameters.ChordsVolume] = 40,
+        [DefaultParameters.BassCutoff] = 1600,
+        [DefaultParameters.BassResonance] = 2,
     });
 
     private static string RepoFile(params string[] parts)
@@ -92,6 +97,70 @@ public class LearnPathTests
                 Assert.NotEmpty(view.Controls);
                 Assert.All(view.Controls, a => Assert.True(ParameterKnobs.KnobFields.ContainsKey(a), a));
             }
+    }
+
+    [Fact]
+    public void SwitchingAPartOffCountsAsTried()
+    {
+        var run = Run();
+        run.GoTo(LearnPath.Learnings[1]);
+        run.SwitchedOff(DefaultParameters.DrumsVolume); // faded in this step
+        Assert.False(run.Tried(true));
+        run.SwitchedOff(DefaultParameters.BassVolume);
+        Assert.True(run.Tried(true));
+        Assert.True(run.Tried(false));
+    }
+
+    /// <summary>Taking turns: SIMPLE has two switches, ADVANCED has CHORDS too.</summary>
+    [Fact]
+    public void TakingTurnsWantsEveryPartOfItsView()
+    {
+        var run = Run();
+        run.GoTo(LearnPath.Learnings[1]);
+        run.Next();
+        run.Next();
+        run.SwitchedOff(DefaultParameters.BassVolume);
+        run.SwitchedOff(DefaultParameters.DrumsVolume);
+        Assert.True(run.Tried(true));
+        Assert.False(run.Tried(false));
+        run.SwitchedOff(DefaultParameters.ChordsVolume);
+        Assert.True(run.Tried(false));
+    }
+
+    /// <summary>A turned RESONANCE or a bass at 0 % cannot be put back in SIMPLE, so it starts again there.</summary>
+    [Fact]
+    public void ChangingTheViewKeepsOnlyWhatBothViewsCanTurn()
+    {
+        var run = Run();
+        Assert.DoesNotContain(DefaultParameters.Bpm, run.ResetOnViewChange());
+        run.GoTo(LearnPath.Learnings[1]);
+        Assert.Contains(DefaultParameters.BassVolume, run.ResetOnViewChange());
+        Assert.Contains(DefaultParameters.ChordsVolume, run.ResetOnViewChange());
+        run.GoTo(LearnPath.Learnings[2]);
+        run.Next();
+        run.Next();
+        Assert.Contains(DefaultParameters.BassResonance, run.ResetOnViewChange());
+        Assert.Contains(DefaultParameters.Bpm, run.ResetOnViewChange());
+        Assert.DoesNotContain(DefaultParameters.BassCutoff, run.ResetOnViewChange());
+    }
+
+    [Fact]
+    public void EveryControlHasAPlaceInSimpleOutsideTheCard()
+    {
+        foreach (var address in LearnPath.Learnings.SelectMany(l => l.Steps).SelectMany(s => s.Simple.Controls).Distinct())
+            Assert.False(SimplePanel.LearnCardBounds.IntersectsWith(SimplePanel.LearnControlBounds(address)), address);
+        // The frame (6 px) around Music and Drums stays off the button between them.
+        var bass = SimplePanel.TrackRowSlot(SimplePanel.TabSlot(SimpleTrack.Bass));
+        Assert.False(bass.IntersectsWith(Rectangle.Inflate(SimplePanel.LearnControlBounds(DefaultParameters.BassVolume), 4, 0)));
+        Assert.False(bass.IntersectsWith(Rectangle.Inflate(SimplePanel.LearnControlBounds(DefaultParameters.DrumsVolume), 4, 0)));
+    }
+
+    /// <summary>D97: three learnings, one to three steps each.</summary>
+    [Fact]
+    public void ThePathHasItsThreeLearnings()
+    {
+        Assert.Equal(new[] { "Loud and fast", "Who is playing?", "Dark and bright" }, LearnPath.Learnings.Select(l => l.Title));
+        Assert.All(LearnPath.Learnings, l => Assert.InRange(l.Steps.Length, 1, 3));
     }
 
     [Fact]
