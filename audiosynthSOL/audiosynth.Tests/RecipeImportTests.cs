@@ -35,7 +35,7 @@ public class RecipeImportTests : IDisposable
     public void SaveOwnSurvivesReloadThroughLibrary()
     {
         var state = new GrooveboxState(DefaultParameters.CreateRegistry());
-        var history = new CommandHistory(state, (_, _) => { });
+        var history = new ParameterWriter(state, (_, _) => { });
         var applier = new RecipeApplier(state, history);
         var acid = RecipeLoader.LoadFile(Directory.GetFiles(
             Path.Combine(RepoRoot(), "recipes", "style"), "*.json")

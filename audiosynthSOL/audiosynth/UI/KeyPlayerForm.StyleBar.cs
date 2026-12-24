@@ -33,7 +33,7 @@ namespace audiosynth
 
         private void BuildStyleBar()
         {
-            recipeApplier = new RecipeApplier(grooveboxState, commandHistory);
+            recipeApplier = new RecipeApplier(grooveboxState, parameterWriter);
 
             // Make room at the top without touching the designer layout.
             foreach (Control c in Controls.Cast<Control>().ToList())
@@ -312,7 +312,7 @@ namespace audiosynth
         {
             // Every registered setting (#95): what you hear, bypassed amount knobs as 0.
             var values = StyleBarPanel.SnapshotValues(parameterRegistry, ReadParameterFromUi, IsParameterBypassed);
-            commandHistory.ApplyWithoutUndo(values);
+            parameterWriter.Apply(values);
         }
 
         /// <summary>A sound chosen from Styles or Open. ADVANCED shows the preview card (Apply / Back); SIMPLE

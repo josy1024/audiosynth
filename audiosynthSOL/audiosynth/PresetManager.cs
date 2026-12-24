@@ -411,10 +411,7 @@ namespace audiosynth
             // Every registered sound setting: range and default come from the parameter registry (#92).
             PresetParameters.Clamp(p, PresetParameters.Registry);
 
-            p.Sub1Pitch = Clamp(p.Sub1Pitch, -24f, 24f, -12f);
             p.Sub1Wave = Math.Clamp(p.Sub1Wave, 0, 2);
-            p.Sub2Mix = Clamp(p.Sub2Mix, 0f, 100f, 0f);
-            p.Sub2Pitch = Clamp(p.Sub2Pitch, -24f, 24f, -24f);
             p.Sub2Wave = Math.Clamp(p.Sub2Wave, 0, 2);
 
             p.PatternChoice = Math.Clamp(p.PatternChoice, 0, 1);
@@ -432,17 +429,11 @@ namespace audiosynth
             p.PatternBAccents = Length(p.PatternBAccents, 16);
             p.PatternBSlides = Length(p.PatternBSlides, 16);
             p.PatternBOctaves = Length(p.PatternBOctaves, 16)?.Select(v => Math.Clamp(v, -1, 1)).ToArray();
-            p.KeysVol = Clamp(p.KeysVol, 0f, 100f, 100f);
 
             p.DrumPattern = Math.Clamp(p.DrumPattern, 0, (int)DrumPatterns.Last);
-            p.KickVol = Clamp(p.KickVol, 0f, 100f, 100f);
-            p.SnareVol = Clamp(p.SnareVol, 0f, 100f, 80f);
-            p.HatVol = Clamp(p.HatVol, 0f, 100f, 65f);
-            p.ClapVol = Clamp(p.ClapVol, 0f, 100f, 85f);
             p.DrumGridFlat = Length(p.DrumGridFlat, 64);
             p.DrumOpenHat = Length(p.DrumOpenHat, 16);
             p.DrumKit = Core.DrumKits.Find(p.DrumKit)?.Id; // unknown → null = "standard"
-            p.NaturalAmount = Clamp(p.NaturalAmount, 0f, 100f, 0f);
             return p;
         }
 

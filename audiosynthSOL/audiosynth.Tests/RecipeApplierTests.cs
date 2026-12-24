@@ -22,32 +22,30 @@ public class RecipeApplierTests : IDisposable
         return RecipeLoader.LoadFile(file).Recipe!;
     }
 
-    private static (GrooveboxState State, CommandHistory History, RecipeApplier Applier) Rig()
+    private static (GrooveboxState State, ParameterWriter Writer, RecipeApplier Applier) Rig()
     {
         var registry = DefaultParameters.CreateRegistry();
         var state = new GrooveboxState(registry);
-        var history = new CommandHistory(state, (_, _) => { });
-        return (state, history, new RecipeApplier(state, history));
+        var writer = new ParameterWriter(state, (_, _) => { });
+        return (state, writer, new RecipeApplier(state, writer));
     }
 
     [Fact]
-    public void ApplyChangesStateAndUndoRestoresExactly()
+    public void ApplyChangesStateAndBringsThePatterns()
     {
-        var (state, history, applier) = Rig();
-        var before = state.ToJson();
+        var (state, _, applier) = Rig();
         var plan = applier.Apply(RecipeResolver.Resolve(Load("classic-acid")));
         Assert.Equal(132, state.Get("transport.bpm"));
         Assert.True(plan.StartAtNextBar);
         Assert.NotNull(plan.Patterns.Bass);
-        Assert.True(history.Undo());
-        Assert.Equal(before, state.ToJson());
+        Assert.Equal(36, state.Patterns.RootMidi);
     }
 
     [Fact]
     public void MasterVolumeSurvivesEveryRecipe()
     {
-        var (state, history, applier) = Rig();
-        history.Execute(GrooveboxCommand.Set("mixer.masterVolume", 42));
+        var (state, writer, applier) = Rig();
+        writer.SetFromControl("mixer.masterVolume", 42);
         foreach (var id in new[] { "regenbogen-huepfen", "robot-iron", "classic-acid" })
         {
             var plan = applier.Apply(RecipeResolver.Resolve(Load(id)));
@@ -75,9 +73,9 @@ public class RecipeApplierTests : IDisposable
     }
 
     [Fact]
-    public void PreviewRevertRestoresAndCommitKeepsOneUndoStep()
+    public void PreviewRevertRestoresAndCommitKeepsTheStyle()
     {
-        var (state, history, applier) = Rig();
+        var (state, _, applier) = Rig();
         var before = state.ToJson();
         applier.Preview(RecipeResolver.Resolve(Load("dino-stampfen")));
         Assert.True(applier.PreviewActive);
@@ -89,9 +87,8 @@ public class RecipeApplierTests : IDisposable
         applier.Preview(RecipeResolver.Resolve(Load("dino-stampfen")));
         applier.CommitPreview();
         Assert.Equal(82, state.Get("transport.bpm"));
-        Assert.True(history.Undo()); // one undo step for the committed preview (D7)
-        Assert.Equal(before, state.ToJson());
-        Assert.False(history.CanUndo);
+        Assert.NotNull(state.Patterns.Bass);
+        Assert.False(applier.PreviewActive);
     }
 
     [Fact]
@@ -113,28 +110,26 @@ public class RecipeApplierTests : IDisposable
 
     /// <summary>from #11</summary>
     [Fact]
-    public void UndoRestoresTheLoopNotOnlyKnobs()
+    public void RevertRestoresTheLoopNotOnlyKnobs()
     {
-        var (state, history, applier) = Rig();
-        applier.Apply(RecipeResolver.Resolve(Load("classic-acid")));
+        var (state, _, applier) = Rig();
+        applier.Preview(RecipeResolver.Resolve(Load("classic-acid")));
         Assert.NotNull(state.Patterns.Bass);
         Assert.Equal(36, state.Patterns.RootMidi);
-        Assert.True(history.Undo());
+        applier.RevertPreview();
         Assert.Null(state.Patterns.Bass);
         Assert.Null(state.Patterns.RootMidi);
     }
 
     /// <summary>from #11</summary>
     [Fact]
-    public void PreviewToggleAddsNoUndoStepsAndHandTurnsSurvive()
+    public void HandTurnsDuringAPreviewSurviveBack()
     {
-        var (state, history, applier) = Rig();
+        var (state, writer, applier) = Rig();
         applier.Preview(RecipeResolver.Resolve(Load("dino-stampfen")));
-        history.Execute(GrooveboxCommand.Set("mixer.chordsVolume", 33)); // hand turn during preview
+        writer.SetFromControl("mixer.chordsVolume", 33); // hand turn during preview
         applier.RevertPreview();
         Assert.Equal(33, state.Get("mixer.chordsVolume"));
-        Assert.True(history.Undo()); // only the hand turn
-        Assert.False(history.CanUndo);
     }
 
     /// <summary>from #11</summary>
@@ -177,7 +172,7 @@ public class RecipeApplierTests : IDisposable
         var state = new GrooveboxState(DefaultParameters.CreateRegistry());
         var saved = RecipeImport.SaveOwn("Laut", "x", state, own);
         Assert.True(saved.Success, string.Join("; ", saved.Errors));
-        var plan = new RecipeApplier(state, new CommandHistory(state, (_, _) => { }))
+        var plan = new RecipeApplier(state, new ParameterWriter(state, (_, _) => { }))
             .Plan(RecipeResolver.Resolve(saved.Recipe!));
         Assert.False(plan.ParameterChanges.ContainsKey("mixer.masterVolume"));
     }

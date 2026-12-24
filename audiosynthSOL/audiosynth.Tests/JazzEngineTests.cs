@@ -178,7 +178,7 @@ public sealed class JazzEngineTests
         while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "recipes", "style"))) dir = dir.Parent;
         var recipe = RecipeLoader.LoadFile(Path.Combine(dir!.FullName, "recipes", "style", id + ".json")).Recipe!;
         var state = new GrooveboxState(DefaultParameters.CreateRegistry());
-        return new RecipeApplier(state, new CommandHistory(state, (_, _) => { })).Plan(RecipeResolver.Resolve(recipe));
+        return new RecipeApplier(state, new ParameterWriter(state, (_, _) => { })).Plan(RecipeResolver.Resolve(recipe));
     }
 
     [Theory]

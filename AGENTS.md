@@ -37,9 +37,9 @@ Done means every box holds:
 
 ## Gotchas
 
-- **Knob echo.** Setting a knob in code fires its `ValueChanged`, which may call
-  `commandHistory.Execute`. `CommandHistory` ignores calls while it applies values
-  (`IsApplying`); route value changes through it so undo, redo and previews stay clean.
+- **Knob echo.** Setting a knob in code fires its `ValueChanged`, which may write
+  the value a second time. `ParameterWriter.SetFromControl` ignores that echo while values are
+  applied; send style and preview values through `ParameterWriter.Apply`. Undo is `UndoHistory` only.
 - **No transparent WinForms controls.** `BackColor = Color.Transparent` on a plain
   `Control` throws. Overlays like the click flash use a small owned, click-through
   window (`ClickFlash.cs`).
@@ -56,3 +56,5 @@ Done means every box holds:
   does not survive save → load (#92). The window saves and loads it through `ParameterKnobs`
   (#94): add its knob field name there, or, without a knob, to `Special` plus
   `KeyPlayerForm.ReadSpecialParameter` / `WriteSpecialParameter`. `ParameterKnobsTests` goes red otherwise.
+  A new right-click-off switch goes into `ParameterKnobs.OffSwitches`; any other new save-file field
+  into `SavedByHand`, plus its lines in `CaptureCurrentPreset` and `ApplyPreset` (#153).

@@ -152,6 +152,18 @@ namespace audiosynth.Core
         public const string ChordsSound = "chords.sound";    // (int)ChordSound, D87
         public const string ChordsRhythm = "chords.rhythm";  // (int)ChordRhythm, D88
 
+        // Knobs that were saved by hand until #153; styles do not set them.
+        public const string BassSubPitch = "bass.sub.pitch";
+        public const string BassSub2Mix = "bass.sub2.mix";
+        public const string BassSub2Pitch = "bass.sub2.pitch";
+        public const string KeysVolume = "mixer.keysVolume";
+        public const string KickVolume = "drums.kick.volume";
+        public const string SnareVolume = "drums.snare.volume";
+        public const string HatVolume = "drums.hat.volume";
+        public const string ClapVolume = "drums.clap.volume";
+        public const string DrumsNatural = "drums.natural";
+        public const string HighVolume = "mixer.highVolume";
+
         public static ParameterRegistry CreateRegistry() => new ParameterRegistry()
             .Register(new(Bpm, 60, 200, 125, "BPM", "Tempo", "Tempo (BPM)", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Bpm)))
             .Register(new(Swing, 50, 75, 50, "%", "Wippen", "Swing", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Swing)))
@@ -193,6 +205,16 @@ namespace audiosynth.Core
             .Register(new(BassEnvDepth, -6.5, 6.5, 0, "oct", "Wah stark", "Filter envelope depth", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.EnvDepth)))
             .Register(new(ChordsProgression, 0, 3, 0, "type", "Akkordfolge", "Chord progression", Capability.Chords, PresetField: nameof(GrooveboxPreset.ChordProgression)))
             .Register(new(ChordsSound, 0, 1, 0, "type", "Akkord-Klang", "Chord sound (pad / E-Piano)", Capability.Chords, PresetField: nameof(GrooveboxPreset.ChordSound)))
-            .Register(new(ChordsRhythm, 0, 3, 0, "type", "Akkord-Rhythmus", "Chord rhythm", Capability.Chords, PresetField: nameof(GrooveboxPreset.ChordRhythm)));
+            .Register(new(ChordsRhythm, 0, 3, 0, "type", "Akkord-Rhythmus", "Chord rhythm", Capability.Chords, PresetField: nameof(GrooveboxPreset.ChordRhythm)))
+            .Register(new(BassSubPitch, -24, 24, -12, "st", "Unterton hoch oder tief", "Sub 1 pitch", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Sub1Pitch)))
+            .Register(new(BassSub2Mix, 0, 100, 0, "%", "Zweiter Unterton", "Sub 2 mix", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Sub2Mix)))
+            .Register(new(BassSub2Pitch, -24, 24, -24, "st", "Zweiter Unterton hoch oder tief", "Sub 2 pitch", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.Sub2Pitch)))
+            .Register(new(KeysVolume, 0, 100, 100, "%", "Tasten laut", "Keys / MIDI volume", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.KeysVol)))
+            .Register(new(KickVolume, 0, 100, 100, "%", "Kick laut", "Kick volume", Capability.Drums, PresetField: nameof(GrooveboxPreset.KickVol)))
+            .Register(new(SnareVolume, 0, 100, 80, "%", "Snare laut", "Snare volume", Capability.Drums, PresetField: nameof(GrooveboxPreset.SnareVol)))
+            .Register(new(HatVolume, 0, 100, 65, "%", "Hat laut", "Hi-hat volume", Capability.Drums, PresetField: nameof(GrooveboxPreset.HatVol)))
+            .Register(new(ClapVolume, 0, 100, 85, "%", "Klatschen laut", "Clap volume", Capability.Drums, PresetField: nameof(GrooveboxPreset.ClapVol)))
+            .Register(new(DrumsNatural, 0, 100, 0, "%", "Echte Trommeln", "Natural drums amount", Capability.Drums, PresetField: nameof(GrooveboxPreset.NaturalAmount)))
+            .Register(new(HighVolume, 0, 100, 50, "%", "HIGH laut", "HIGH volume", Capability.HighVox, PresetField: nameof(GrooveboxPreset.VoxVolume)));
     }
 }

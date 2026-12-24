@@ -21,10 +21,10 @@ public class StyleBassSoundTests
         return RecipeLoader.LoadFile(file).Recipe!;
     }
 
-    private static (GrooveboxState State, CommandHistory History, RecipeApplier Applier) Rig()
+    private static (GrooveboxState State, ParameterWriter Writer, RecipeApplier Applier) Rig()
     {
         var state = new GrooveboxState(DefaultParameters.CreateRegistry());
-        var history = new CommandHistory(state, (_, _) => { });
+        var history = new ParameterWriter(state, (_, _) => { });
         return (state, history, new RecipeApplier(state, history));
     }
 
@@ -83,7 +83,7 @@ public class StyleBassSoundTests
     public void BackRestoresThePlayersBassSound()
     {
         var (state, history, applier) = Rig();
-        history.ApplyWithoutUndo(new System.Collections.Generic.Dictionary<string, double>
+        history.Apply(new System.Collections.Generic.Dictionary<string, double>
         {
             [DefaultParameters.BassWaveform] = (double)WaveType.Square,
             [DefaultParameters.BassAmpRelease] = 0.3,

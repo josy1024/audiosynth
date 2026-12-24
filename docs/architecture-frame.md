@@ -19,7 +19,7 @@ GrooveboxState (ein Zustand, Patterns, Stimmen, Mixer, Transport)
         ^
 Parameter-Register (jeder Regler adressierbar, mit Bereich und Einheit)
         ^
-Commands (setzen, anwenden, mutieren, undo)  <--  Rezept-Resolver
+ParameterWriter (setzen, anwenden)           <--  Rezept-Resolver
         ^                                            ^
 UI-Ebenen (Spielen / Entdecken / Groovebox)     Rezept-Bibliothek
         ^                                            ^
@@ -31,7 +31,7 @@ Regeln:
 - Abhängigkeiten zeigen nur nach innen. Engine kennt keine UI, kein JSON,
   kein Netz. UI kennt keine DSP-Details.
 - Kein Adapter, auch kein späterer KI- oder MCP-Adapter, schreibt direkt in
-  die Engine. Alles geht über Commands und den Resolver.
+  die Engine. Alles geht über Register, `ParameterWriter` und den Resolver.
 - Jede Schicht ist ohne die äußeren testbar. Engine und State ohne Fenster,
   Resolver ohne Audio.
 
@@ -54,7 +54,7 @@ Jeder musikalische Parameter bekommt eine stabile Adresse, zum Beispiel
 - Bereich, Standardwert, Einheit (Hz, ms, dB, BPM oder 0–1)
 - einfacher Name für Kids und technischer Name für Beginner
 - Capability, zu der er gehört (siehe Punkt 5)
-- Markierung, ob er sicherheitsrelevant ist (Master, Kids-Deckel)
+- Markierung, ob er sicherheitsrelevant ist (Master)
 
 Warum das die wichtigste Rahmenentscheidung ist:
 - Rezepte, Presets, Undo, Mutate, Missionen, später MIDI-Learn, Sprache,
@@ -66,15 +66,19 @@ Warum das die wichtigste Rahmenentscheidung ist:
 - Von Jambot übernommen: Agent ist nur ein weiterer Nutzer desselben
   adressierbaren Systems, mit sichtbaren Tool-Chips.
 
-## 4. Commands, Snapshot, Undo
+## 4. Werte schreiben, Snapshot, Undo
 
-- Jede Änderung ist ein Command mit Name, vorher/nachher und Quelle
-  (Hand, Rezept, Import, Mutate, später Adapter).
-- Snapshot vor jedem Apply, Undo stellt exakt wieder her, Redo optional.
-- Commands sind die Grundlage für A/B-Vorschau, Verlauf, Missionen
-  („dreh den Filter zu“) und späteres Session-JSON mit Abstammung.
+Stand 2026-12-24 (Issue 153): Der erste Plan war ein Command je Änderung mit
+eigenem Undo. Gebaut wurde Undo über ganze Zustände, das Command-Undo ist raus.
+
+- `ParameterWriter` schreibt Werte begrenzt in den Zustand und gibt sie an
+  Engine und Regler weiter. Das Echo eines im Code gesetzten Reglers zählt nicht.
+- `UndoHistory` merkt sich ganze Zustände (D24): Regler, Patterns, Schalter.
+  Undo und Redo stellen exakt wieder her, egal wer geändert hat.
+- A/B-Vorschau: `RecipeApplier` merkt den Stand davor, `SoundHold` hält den
+  eigenen Klang, damit Autosave und Undo nie den Probeklang erwischen.
 - Audio-Thread bekommt nur fertige, lock-freie Parameteränderungen,
-  nie Commands, nie JSON, nie Dateizugriff.
+  nie JSON, nie Dateizugriff.
 
 ## 5. Capabilities statt Versionsnummern im Rezept
 
@@ -101,8 +105,9 @@ Warum das die wichtigste Rahmenentscheidung ist:
 
 ## 7. Sicherheit und Vertrauen als Architektur, nicht als Dialog
 
-- Kids-Deckel und Scale Lock werden im Apply-Pfad erzwungen, nicht in der
-  UI versprochen. Manipuliertes Rezept scheitert am selben Tor.
+- Scale Lock und die Sperre für unsichere Kids-Rezepte sitzen im Apply-Pfad,
+  nicht in der UI. Manipuliertes Rezept scheitert am selben Tor. MASTER gehört
+  dem Spieler (D17), einen Lautstärke-Deckel gibt es seit D43 nicht mehr.
 - Quellen sind gekennzeichnet: Mitgeliefert / Heruntergeladen / Eigenes.
   Fremde Rezepte durchlaufen Validierung, Vorschau und Undo wie eigene.
 - Kein Konto, kein Server, keine Telemetrie als Standard. Netz nur für
@@ -114,7 +119,7 @@ Warum das die wichtigste Rahmenentscheidung ist:
 
 - Audio-Thread: keine Allokationen im heißen Pfad, kein Lock auf UI,
   kein Datei- oder Netz-Zugriff, Parameter über lock-freie Übergabe.
-- Limiter und Master-Deckel sitzen in der Engine, unterhalb jeder UI.
+- Der Limiter sitzt in der Engine, unterhalb jeder UI.
 - Gerätewechsel und Absturz-Wiederherstellung sind Engine-Aufgaben mit
   klarem Zustand danach: Session wird autosave-gesichert und beim Start
   angeboten, nie still verworfen.
@@ -179,7 +184,7 @@ Warum das die wichtigste Rahmenentscheidung ist:
 Jetzt, vor P1.1/P1.4, weil es sonst Umbau kostet:
 1. GrooveboxState als einzige Wahrheit, getrennt von der Form.
 2. Parameter-Register mit stabilen Adressen als Bindung für UI und Rezepte.
-3. Commands plus Snapshot/Undo als einziger Änderungsweg.
+3. Undo über ganze Zustände, Werte nur über `ParameterWriter` (siehe Punkt 4).
 4. Capability-Set und Resolver-Grenze.
 5. Format-Versionierung und Golden Files ab dem ersten gespeicherten Rezept.
 
@@ -187,15 +192,15 @@ Später, ohne Umbau möglich:
 - Play- und Entdecken-Ebenen, Missionen
 - MIDI-Eingang und MIDI-Learn über dieselben Adressen
 - Capture & Share: WAV, Stems, MIDI-Export, Projektdatei
-- Sprache, Text-KI, MCP als Adapter über Commands und Rezept-JSON
+- Sprache, Text-KI, MCP als Adapter über Register und Rezept-JSON
 - Community-Rezepte mit Prüfung, Publish/Remix mit Abstammung
 - Weiterer Plattform-Port der UI
 
 ## Einordnung in die Arbeitspakete
 
-- Neuer Rahmen-Schritt P1.0b vor P1.1: State, Register und Command-Grenze
+- Neuer Rahmen-Schritt P1.0b vor P1.1: State, Register und Schreib-Grenze
   als dünne Schicht festlegen, auch wenn erst wenige Parameter darüber
   laufen. Lieber zehn Adressen sauber als hundert direkt verdrahtet.
-- P1.4 Apply-Pfad baut auf Commands, nicht auf direktem Zustands-Schreiben.
-- P1.5 Style-Leiste bindet an Register und Commands, damit die spätere
+- P1.4 Apply-Pfad schreibt über `ParameterWriter`, nicht direkt in den Zustand.
+- P1.5 Style-Leiste bindet an Register und `ParameterWriter`, damit die spätere
   Play-Ebene dieselbe Bibliothek und denselben Zustand nutzt.

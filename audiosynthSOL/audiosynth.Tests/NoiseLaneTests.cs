@@ -80,28 +80,27 @@ public class NoiseLaneTests
 
         var registry = DefaultParameters.CreateRegistry();
         var state = new GrooveboxState(registry);
-        var applier = new RecipeApplier(state, new CommandHistory(state, (_, _) => { }));
+        var applier = new RecipeApplier(state, new ParameterWriter(state, (_, _) => { }));
         var plan = applier.Plan(resolved);
         Assert.Equal(0, plan.ParameterChanges[DefaultParameters.NoiseAmount]);
     }
 
     [Fact]
-    public void ApplierMapsRecipeNoiseAndUndoRestoresExactly()
+    public void ApplierMapsRecipeNoiseAndBackRestoresExactly()
     {
         var registry = DefaultParameters.CreateRegistry();
         var state = new GrooveboxState(registry);
-        var history = new CommandHistory(state, (_, _) => { });
-        var applier = new RecipeApplier(state, history);
+        var applier = new RecipeApplier(state, new ParameterWriter(state, (_, _) => { }));
         var before = state.ToJson();
 
-        applier.Apply(RecipeResolver.Resolve(Load("regen-auf-blechdach")));
+        applier.Preview(RecipeResolver.Resolve(Load("regen-auf-blechdach")));
         Assert.Equal(10, state.Get(DefaultParameters.NoiseAmount), 6);    // amount 0.1 (D65, D94: quieter rain)
         Assert.Equal((double)NoiseType.Rain, state.Get(DefaultParameters.NoiseType));
         Assert.Equal(3800, state.Get(DefaultParameters.NoiseFilterHz));
         Assert.Equal(35, state.Get(DefaultParameters.NoiseMovement), 3);  // movement 0.35
         Assert.Equal(-27, state.Get(DefaultParameters.NoiseVolumeDb));
 
-        Assert.True(history.Undo());
+        applier.RevertPreview();
         Assert.Equal(before, state.ToJson());
     }
 

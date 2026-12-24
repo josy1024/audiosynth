@@ -11,11 +11,13 @@ namespace audiosynth
     {
         private static readonly ConcurrentDictionary<string, FieldInfo> KnobFieldInfos = new(StringComparer.Ordinal);
 
-        private KnobControl KnobFor(string address)
+        private KnobControl KnobFor(string address) => KnobNamed(ParameterKnobs.KnobFields[address]);
+
+        private KnobControl KnobNamed(string name)
         {
-            var field = KnobFieldInfos.GetOrAdd(address, a =>
-                typeof(KeyPlayerForm).GetField(ParameterKnobs.KnobFields[a], BindingFlags.Instance | BindingFlags.NonPublic)
-                ?? throw new InvalidOperationException($"{a}: no knob field {ParameterKnobs.KnobFields[a]}"));
+            var field = KnobFieldInfos.GetOrAdd(name, n =>
+                typeof(KeyPlayerForm).GetField(n, BindingFlags.Instance | BindingFlags.NonPublic)
+                ?? throw new InvalidOperationException($"no knob field {n}"));
             return (KnobControl)field.GetValue(this)!;
         }
 

@@ -20,10 +20,10 @@ public class KidsSafetyTests
         return RecipeLoader.LoadFile(file).Recipe!;
     }
 
-    private static (GrooveboxState, CommandHistory, RecipeApplier) Rig()
+    private static (GrooveboxState, ParameterWriter, RecipeApplier) Rig()
     {
         var state = new GrooveboxState(DefaultParameters.CreateRegistry());
-        var history = new CommandHistory(state, (_, _) => { });
+        var history = new ParameterWriter(state, (_, _) => { });
         return (state, history, new RecipeApplier(state, history));
     }
 

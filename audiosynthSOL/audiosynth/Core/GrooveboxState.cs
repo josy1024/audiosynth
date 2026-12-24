@@ -9,10 +9,10 @@ namespace audiosynth.Core
     /// The single source of truth for addressable parameter values, separate from the form.
     /// Style bar, Play level, missions and the full groovebox are views on this state, never copies.
     /// Serializable and versioned; testable without a window. Values only change through
-    /// <see cref="CommandHistory"/> commands (or snapshot restore for undo/preset load).
+    /// <see cref="ParameterWriter"/>.
     /// </summary>
-    /// <summary>The loop itself: lanes, drums, root, scale. Part of the state so undo and
-    /// A/B restore the exact previous loop, not only the knobs (P1.4 done criterion).</summary>
+    /// <summary>The loop itself: lanes, drums, root, scale. Part of the state so
+    /// A/B restores the exact previous loop, not only the knobs (P1.4 done criterion).</summary>
     public sealed record PatternState(
         RecipeStepLane? Bass, RecipeStepLane? High, RecipeDrums? Drums,
         RecipeChords? Chords, int? RootMidi, string? Scale)
@@ -38,8 +38,6 @@ namespace audiosynth.Core
 
         public PatternState Patterns { get; internal set; } = PatternState.Empty;
 
-        internal ParameterRegistry Registry => registry;
-
         public double Get(string address) => values[registry.Get(address).Address];
 
         /// <summary>Set one value, clamped to the registry range. Returns the value actually stored.</summary>
@@ -51,19 +49,12 @@ namespace audiosynth.Core
             return clamped;
         }
 
-        /// <summary>Deep copy for undo snapshots and A/B preview.</summary>
+        /// <summary>Deep copy for the A/B preview.</summary>
         public GrooveboxState Snapshot()
         {
             var copy = new GrooveboxState(registry) { Version = Version, Patterns = Patterns };
             foreach (var pair in values) copy.values[pair.Key] = pair.Value;
             return copy;
-        }
-
-        internal void RestoreFrom(GrooveboxState snapshot)
-        {
-            Version = snapshot.Version;
-            Patterns = snapshot.Patterns;
-            foreach (var pair in snapshot.values) values[pair.Key] = pair.Value;
         }
 
         public string ToJson()
