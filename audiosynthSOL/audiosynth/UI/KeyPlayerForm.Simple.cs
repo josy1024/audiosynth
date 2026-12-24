@@ -68,16 +68,16 @@ namespace audiosynth
                 Visible = false,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom,
             };
-            var play = new Button
+            btnSimplePlay = new Button
             {
                 Text = "▶ / ⏸", Location = new Point(40, 12), Size = new Size(130, 84),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White,
                 BackColor = Color.FromArgb(38, 92, 64),
                 Font = new Font("Segoe UI", 18F, FontStyle.Bold), TabStop = false,
             };
-            play.Click += (_, _) => btnSeqPlayStop.PerformClick();
-            keyTips.SetToolTip(play, "Play / stop the loop.");
-            pnlSimple.Controls.Add(play);
+            btnSimplePlay.Click += (_, _) => btnSeqPlayStop.PerformClick();
+            keyTips.SetToolTip(btnSimplePlay, "Play / stop the loop.");
+            pnlSimple.Controls.Add(btnSimplePlay);
             BuildSimpleStyleCard();
             BuildSimpleTrackTabs();
             BuildSimpleActions();
@@ -287,6 +287,7 @@ namespace audiosynth
             }
         }
 
+        private Button btnSimplePlay = null!;
         private Button btnStylePrev = null!;
         private Button btnStyleNext = null!;
         private string? currentStyleId;
@@ -334,7 +335,7 @@ namespace audiosynth
             keyTips.SetToolTip(btnStyles, UiText.StyleHint(simple));
             if (simple)
             {
-                MakeSureKidsHearIt(); // D64
+                if (learnRun == null) MakeSureKidsHearIt(); // D64; inside the path the step decides
                 SyncSimpleSliders();
                 RefreshSimpleSteps(force: true);
             }
@@ -346,6 +347,7 @@ namespace audiosynth
             btnSimpleToggle.BackColor = simple
                 ? Color.FromArgb(52, 64, 96) : Color.FromArgb(38, 92, 64);
             if (simple) RefreshSimpleStyleCard();
+            ShowLearnStep(); // same step, card and holes for the other view
         }
 
         // ---------------- D44: track pictures, steps per track, click = listen ----------------

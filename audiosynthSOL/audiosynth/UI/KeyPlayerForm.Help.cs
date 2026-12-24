@@ -16,8 +16,9 @@ namespace audiosynth
         {
             var language = CultureInfo.CurrentUICulture;
             bool translated = HelpLinks.IsTranslated(language);
-            var entries = new List<PickEntry?>
+            var entries = new List<PickEntry?>(LearnMenuEntries())
             {
+                null,
                 new(UiText.KeysHelpTitle, false, ShowKeysHelp),
                 null,
                 new(UiText.OnlineHelp, false, () => OpenUrl(HelpLinks.For(HelpLinks.Overview, language)),

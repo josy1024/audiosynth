@@ -1,0 +1,160 @@
+using System.Drawing;
+using System.Windows.Forms;
+using audiosynth.Core;
+using Xunit;
+
+namespace audiosynth.Tests;
+
+/// <summary>The learning path (docs/specs/learn-path.md, stage 2): order, start values, "tried", places and keys.</summary>
+public class LearnPathTests
+{
+    private static readonly ParameterRegistry Registry = DefaultParameters.CreateRegistry();
+
+    private static LearnRun Run() => new(Registry, new Dictionary<string, double>
+    {
+        [DefaultParameters.Bpm] = 116,
+        [DefaultParameters.MasterVolume] = 40,
+    });
+
+    private static string RepoFile(params string[] parts)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "docs", "learning"))) dir = dir.Parent;
+        return Path.Combine(new[] { dir!.FullName }.Concat(parts).ToArray());
+    }
+
+    [Fact]
+    public void NextWalksEveryStepAndBackTheSameWay()
+    {
+        var run = Run();
+        var there = new List<LearnStep> { run.Step };
+        Assert.False(run.CanGoBack);
+        Assert.False(run.Back());
+        while (run.Next()) there.Add(run.Step);
+        Assert.Equal(LearnPath.Learnings.SelectMany(l => l.Steps), there);
+        Assert.True(run.IsLast);
+
+        var back = new List<LearnStep> { run.Step };
+        while (run.Back()) back.Add(run.Step);
+        there.Reverse();
+        Assert.Equal(there, back);
+    }
+
+    [Fact]
+    public void TheMenuStartsALearningAtItsFirstStep()
+    {
+        var run = Run();
+        run.Next();
+        run.GoTo(LearnPath.Learnings[0]);
+        Assert.Equal(1, run.StepNumber);
+        Assert.Same(LearnPath.Learnings[0], run.Learning);
+    }
+
+    /// <summary>BPM goes from 60 to 200, so 10 % are 14 beats.</summary>
+    [Theory]
+    [InlineData(116, false)]
+    [InlineData(129, false)]
+    [InlineData(130, true)]
+    [InlineData(103, false)]
+    [InlineData(102, true)]
+    public void TriedNeedsAClearMoveUpOrDown(double bpm, bool tried)
+    {
+        var run = Run();
+        run.Moved(DefaultParameters.Bpm, bpm);
+        Assert.Equal(tried, run.Tried(simple: true));
+        Assert.Equal(tried, run.Tried(simple: false));
+    }
+
+    [Fact]
+    public void AStepWithTwoControlsWantsBothAndForgetsTheStepBefore()
+    {
+        var run = Run();
+        run.Moved(DefaultParameters.Bpm, 180);
+        run.Next();
+        run.Next();
+        Assert.Equal(2, run.Step.Simple.Controls.Length);
+        run.Moved(DefaultParameters.MasterVolume, 10);
+        Assert.False(run.Tried(true)); // BPM was moved in step 1, not here
+        run.Moved(DefaultParameters.Bpm, 180);
+        run.Moved(DefaultParameters.Bpm, 116); // turned back: tried stays tried
+        Assert.True(run.Tried(true));
+    }
+
+    [Fact]
+    public void EveryStepHasTextsAndControlsInBothViews()
+    {
+        foreach (var step in LearnPath.Learnings.SelectMany(l => l.Steps))
+            foreach (var view in new[] { step.Simple, step.Advanced })
+            {
+                Assert.EndsWith("?", view.Question);
+                Assert.False(string.IsNullOrWhiteSpace(view.Try));
+                Assert.False(string.IsNullOrWhiteSpace(view.Why));
+                Assert.NotEmpty(view.Controls);
+                Assert.All(view.Controls, a => Assert.True(ParameterKnobs.KnobFields.ContainsKey(a), a));
+            }
+    }
+
+    [Fact]
+    public void EveryLearningHasItsPage()
+    {
+        foreach (var learning in LearnPath.Learnings)
+            Assert.True(File.Exists(RepoFile("docs", "learning", learning.Page)), learning.Page);
+    }
+
+    /// <summary>The path starts at 116 BPM, so there is room to both sides on the slider.</summary>
+    [Fact]
+    public void ThePracticeSoundIsDiscoFunkAndPlaysEverything()
+    {
+        var recipe = RecipeLibrary.LoadDefault().Entries.Single(e => e.Id == LearnPath.SoundId).Recipe;
+        Assert.Equal(116, recipe.Music!.Bpm);
+        Assert.NotNull(recipe.Lanes!.Bass);
+        Assert.NotNull(recipe.Lanes.Drums);
+        Assert.True(StyleBarPanel.StyleWantsChords(recipe));
+        Assert.Null(RecipeImport.FullState(recipe));
+    }
+
+    [Fact]
+    public void TheCardInSimpleCoversNoPlayButtonAndNoSlider()
+    {
+        var card = SimplePanel.LearnCardBounds;
+        Assert.False(card.IntersectsWith(new Rectangle(40, 12, 130, 84))); // Play
+        foreach (var slider in new[] { "tempo", "sound", "volume", "effect" })
+            Assert.False(card.IntersectsWith(SimplePanel.SliderRow(slider)), slider);
+        // It lies on the steps and leaves the buttons right of them alone.
+        Assert.True(card.Right < SimplePanel.MicLoopBounds.X);
+    }
+
+    [Fact]
+    public void ASliderRowHoldsTheWholeSliderAndNotItsNeighbour()
+    {
+        foreach (var slider in new[] { "tempo", "volume" })
+        {
+            var (label, left, track, right) = SimplePanel.SliderLayout(slider);
+            var row = SimplePanel.SliderRow(slider);
+            Assert.True(row.Contains(label) && row.Contains(left) && row.Contains(track));
+            Assert.True(row.Contains(new Rectangle(right, new Size(SimplePanel.SliderPictureSize, SimplePanel.SliderPictureSize))));
+        }
+        Assert.False(SimplePanel.SliderRow("tempo").IntersectsWith(SimplePanel.SliderRow("volume")));
+        Assert.False(SimplePanel.SliderRow("tempo").IntersectsWith(SimplePanel.SliderRow("sound")));
+    }
+
+    [Theory]
+    [InlineData(Keys.F1, false, false, "Pass")]
+    [InlineData(Keys.F2, false, false, "Pass")]
+    [InlineData(Keys.F3, false, false, "Pass")]
+    [InlineData(Keys.Escape, false, false, "Close")]
+    [InlineData(Keys.Control | Keys.Z, false, false, "Reset")]
+    [InlineData(Keys.Control | Keys.Z, true, false, "Reset")]   // Z is a piano key in one layout
+    [InlineData(Keys.Control | Keys.Y, false, false, "Block")]
+    [InlineData(Keys.D, true, false, "Pass")]
+    [InlineData(Keys.D1, false, false, "Block")]                // loop
+    [InlineData(Keys.D3, false, false, "Block")]                // drum REC
+    [InlineData(Keys.Space, false, false, "Block")]
+    [InlineData(Keys.OemMinus, false, false, "Block")]          // octave
+    [InlineData(Keys.Tab, false, false, "Block")]               // waveform
+    [InlineData(Keys.Left, false, true, "Pass")]                // a slider of the step
+    [InlineData(Keys.Left, false, false, "Block")]
+    [InlineData(Keys.Alt | Keys.F4, false, false, "Pass")]
+    public void OnlyHarmlessKeysWorkWhileACardIsOpen(Keys key, bool piano, bool onSlider, string expected) =>
+        Assert.Equal(expected, KeyPlayerForm.LearnKeyFor(key, piano, onSlider).ToString());
+}

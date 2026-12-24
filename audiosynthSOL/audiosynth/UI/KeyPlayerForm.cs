@@ -83,6 +83,7 @@ namespace audiosynth
             BuildAudioPickers();
             BuildPolish();
             BuildHighTrack();
+            BuildLearning();
             UiScaler.Apply(this); // D67: everything above is laid out at 100 %
             ClickFlash.Attach(this);
             ApplyAcidKnobsToEngine();
