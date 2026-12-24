@@ -58,9 +58,9 @@ Style popup: click a picture, hear the style, Apply or Back:
 
 * Phase 1 Sound Recipes: done in code, kids test with a real child still open
 * Phase 2 sound enablers: done - ROOM, NOISE, ECHO, METAL, HIGH Vox with its own track and loop, Natural drums; every style recipe plays natively, no fallback left
-* Phase "Understand" (SIMPLE): pictures, style card, Surprise, backgrounds, Music/Drums switches done; "What happens if …?" experiments and missions next
+* Phase "Understand" (SIMPLE): pictures, style card, Surprise, backgrounds, Music/Drums switches and the "What happens if …?" learning path done; missions next
 * next: more mic loops, see [ROADMAP](ROADMAP.md)
-* v0.9.0 is released (Jazz & E-Piano), see [CHANGELOG](CHANGELOG.md) and [Releases](https://github.com/josy1024/audiosynth/releases)
+* v0.10.0 is released (What happens if …?), see [CHANGELOG](CHANGELOG.md) and [Releases](https://github.com/josy1024/audiosynth/releases)
 
 ## Documentation
 

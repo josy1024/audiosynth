@@ -25,6 +25,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] Hand-test v0.7.1 done by josy 2026-12-23, functionally ok, polish later — with a real microphone: MIC states, KARAOKE on laptop speakers, all six voices and their levels 1 to 5, the milder Monster ([spec](docs/specs/mic-kids-karaoke.md), "By hand")
 - [ ] Hand-test v0.8.0: listen to all eight kits (Jazz and Trap first), TUNE / DECAY, record and save a song with sound, close the app with an unsaved song
 - [ ] Hand-test v0.9.0: E-Piano on HIGH and as chords, the four styles that got it (Nachtzug first), piano keys L Ö Ä O P Ü, hold to reset, quieter noise, styles picked in SIMPLE (D87 – D96)
+- [ ] Hand-test v0.10.0: the learning path with sound in SIMPLE and ADVANCED, Ctrl+K and the jump into settings editor 0.5.0 (D97 – D107)
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
 
@@ -33,7 +34,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] DnB pack D49: Downhill, Fahrrad-Flitzer, DnB Two-Step/Rolling grooves
 - [x] V2: style card in SIMPLE, kit and slider pictures kids know (D46 – D48)
 - [x] Reset Drums + Clear All in SIMPLE (#113): drums only, or bass + HIGH + drums; knobs/style/mic loops stay, one ↶ step back
-- [ ] V3: "What happens if …?" learning path with Help, SIMPLE and ADVANCED: loud and fast, who is playing, dark and bright ([spec](docs/specs/learn-path.md), D97 – D102), released as v0.10.0
+- [x] V3: "What happens if …?" learning path with Help, SIMPLE and ADVANCED: loud and fast, who is playing, dark and bright ([spec](docs/specs/learn-path.md), D97 – D102), released as v0.10.0
 - [x] V4: glowing steps, 🎲 Surprise, a background for every style (D50–D55, plan: [docs/ideas/simple-playfulness.md](docs/ideas/simple-playfulness.md))
 - [x] Jazz step 1: Katzen-Jazzclub and Nachtcafé (D56); jazz kit (D83), E-Piano, chord rhythms and real swing (D87 – D89) done; II-V-I with a following bass and free chord steps open ([docs/ideas/jazz.md](docs/ideas/jazz.md))
 - [x] Hand-test feedback D57–D60: Stop stops everything, clicks make a sound, a style turns its parts back on, Music and Drums switches
@@ -190,11 +191,12 @@ Spec: [docs/specs/ui-cleanup.md](docs/specs/ui-cleanup.md) D44–D60
 - [x] Piano keys L Ö Ä O P Ü, hold to reset lanes and tracks, noise 35 % quieter (D92 – D94, #143)
 - [x] Styles picked in SIMPLE stay in SIMPLE, E-Piano in four more styles (D95, D96, #144)
 
-### v0.10.0 — What happens if …?
+### v0.10.0 — What happens if …? (released 2026-12-24)
 Spec: [docs/specs/learn-path.md](docs/specs/learn-path.md)
 - [x] Stage 1: `? Help` in both views, F1, online help in the Windows language, three short pages (D98, D102, #147)
 - [x] Stage 2: card, fading, safe sound, learning "Loud and fast" (D97, D99 – D101)
 - [x] Stage 3: learnings "Who is playing?" and "Dark and bright"
+- [x] `>_` command palette: find controls and settings with Ctrl+K ([spec](docs/specs/command-palette.md), D103, D104, D107, #159, #161, #163)
 
 ### v0.11.0 — Modulation & FX
 *Was planned as v0.9.0, then v0.10.0; those became the jazz and the learning release.*
@@ -221,10 +223,11 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 - Track / loop function (loop templates)? *(maybe out of scope — use LMMS?)*
 - "Surprise me" randomizer with musical limits
 - Jazz scene, what is left: II-V-I with a following bass, free chord steps, Lo-Fi / Bossa Nova / Boogie (josy 2026-12-20, draft: [docs/ideas/jazz.md](docs/ideas/jazz.md))
-- `>_` command palette in ADVANCED: type to jump to a control and search the docs, like on GitHub (josy 2026-12-24; controls: #159, search in the lessons is next, release open: [docs/specs/command-palette.md](docs/specs/command-palette.md), D103 – D106)
+- `>_` command palette in ADVANCED: type to jump to a control and search the docs, like on GitHub (josy 2026-12-24; controls and settings: v0.10.0, search in the lessons is next: [docs/specs/command-palette.md](docs/specs/command-palette.md), D103 – D106)
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
+- [x] What happens if …?: learning path with three learnings, Help in both views and in your language, `>_` search for controls and settings (v0.10.0, 2026-12-24)
 - [x] Jazz & E-Piano: E-Piano chords and HIGH, chord rhythms, jazz swing, 19 piano keys, hold to reset, quieter noise (v0.9.0, 2026-12-23)
 - [x] Drums & Export: eight kits with their own character, TUNE and DECAY, song recorded live as WAV (v0.8.0, 2026-12-23)
 - [x] Voice levels: effect strength 1 to 5, milder Monster, right-click menus, split mic tile in ADVANCED (v0.7.1, 2026-12-23)

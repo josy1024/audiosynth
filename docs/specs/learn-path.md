@@ -1,6 +1,6 @@
 # Spec: Learning path "What happens if …?" with Help
 
-- **Status:** `in-progress` (accepted by josy 2026-12-24; stage 1: #147, stage 2: #154, stage 3: #157)
+- **Status:** `shipped` (accepted by josy 2026-12-24; stage 1: #147, stage 2: #154, stage 3: #157)
 - **Idea:** josy 2026-12-20, SIMPLE phase "Understand", V3 (experiments) and the first part of V5 (missions inside the app)
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Learn it:** [docs/learning/LearningSynth.md](../learning/LearningSynth.md)
@@ -159,7 +159,7 @@ One issue and one PR per stage; each is usable on its own.
 - [x] **Stage 2, learning 1:** overlay, card, path, safe sound, with "Loud and fast" in both views.
       *Done when:* start → try → next → close brings back the exact same sound, also after killing the app in
       the middle; faded controls do not react.
-- [ ] **Stage 3, learnings 2 and 3:** the other six steps, switches without the 100 % jump. Built with #157, josy's walk is open.
+- [x] **Stage 3, learnings 2 and 3:** the other six steps, switches without the 100 % jump. Built with #157, released on josy's word 2026-12-24.
       *Done when:* josy walks the whole path once in SIMPLE and once in ADVANCED.
 
 ## Verification / Acceptance Criteria

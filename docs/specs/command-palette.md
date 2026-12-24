@@ -3,7 +3,7 @@
 - **Status:** `in-progress` (D103 – D107 and the [details](#details) accepted by josy 2026-12-24; stage 1 built in #159, settings in #161 and #163, stage 2 open)
 - **Idea:** [docs/ideas/command-palette.md](../ideas/command-palette.md)
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
-- **Target Release:** open, josy decides
+- **Target Release:** `v0.10.0` (controls and settings), stage 2 open
 
 ## Goal
 In ADVANCED you press **Ctrl+K** or click **`>_`**, type a word and see where the control is and which

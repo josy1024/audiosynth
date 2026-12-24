@@ -5,6 +5,8 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+## [v0.10.0] — What happens if …?
+
 ### Added
 
 - **Find any control (D103, D104, #159):** in ADVANCED press **Ctrl+K** or the new **>_** button and type a word, in English or German: `reso`, `echo`, `Hall`. Enter shows where the control is with an orange frame, also when it is hidden (HIGH knobs, ROOM details). Nothing changes in your sound.
