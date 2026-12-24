@@ -96,5 +96,20 @@ namespace audiosynth.Core
 
         /// <summary>A recipe drum lane (velocities) as on/off steps; quiet ghost notes from 0.05 stay audible (#18).</summary>
         public static bool[] DrumSteps(IReadOnlyList<double> lane) => lane.Select(v => v >= 0.05).ToArray();
+
+        /// <summary>A recipe's drum lanes into the drum machine; missing lanes stay as they are.
+        /// A hat lane brings the normal open hats, not the ones that were there before (#150).</summary>
+        public static void ApplyDrumLanes(DrumMachine drums, RecipeDrums lanes)
+        {
+            void Lane(DrumInstrument instrument, IReadOnlyList<double>? lane)
+            {
+                if (lane != null) drums.ImportLane(instrument, DrumSteps(lane));
+            }
+            Lane(DrumInstrument.Kick, lanes.Kick);
+            Lane(DrumInstrument.Snare, lanes.Snare);
+            Lane(DrumInstrument.HiHat, lanes.Hat);
+            Lane(DrumInstrument.Clap, lanes.Clap);
+            if (lanes.Hat != null) drums.ImportOpenHats(null); // null = the normal ones
+        }
     }
 }
