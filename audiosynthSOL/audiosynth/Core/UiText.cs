@@ -36,8 +36,8 @@ namespace audiosynth.Core
 
         // ── ">_" command palette (command-palette D103 – D106) ──
         public const string PaletteButton = ">_";
-        public const string PaletteTip = "Find a control (Ctrl+K).";
-        public const string PalettePlaceholder = "Search controls…";
+        public const string PaletteTip = "Find a control or a setting (Ctrl+K).";
+        public const string PalettePlaceholder = "Search controls and settings…";
         public const string PaletteStart = "Type a word, for example echo, reso or drum.";
         public const string PaletteNothing = "Nothing found. Try another word.";
         public const string PaletteOnlyAdvanced = "Search is in Advanced (F2).";
@@ -46,6 +46,10 @@ namespace audiosynth.Core
         public const string PalettePlaceRoom = "ROOM details";
         public const string PaletteOn = "on";
         public const string PaletteOff = "off";
+        public const string PaletteAutomatic = "automatic";
+        public static string PalettePlaceSettings(string section) => $"⚙ {section}";
+        public static string PaletteSettingOpened(string label, string section, bool advanced) =>
+            $"Settings opened: look for {label} under {section}." + (advanced ? " It is an advanced field: tick \"Erweitert anzeigen\" there." : "");
         public static string PaletteJumped(string label, string where) =>
             where.Length > 0 ? $"{label} is here, in {where}." : $"{label} is here.";
         public static string PaletteNeedsVox(string label) => $"{label} works with Vox only. The E-Piano is on now.";
@@ -70,7 +74,7 @@ namespace audiosynth.Core
             "NOISE = rain/wind/air/metal bed (button under the knob picks the type); it plays with the transport and fades out on Stop. " +
             "Rest the mouse on ROOM for half a second: SIZE, DECAY, MIX, PRE-DLY.\r\n\r\n" +
             "⬆ Export: Sound (JSON) shares the settings; Song (WAV) records everything you hear, KARAOKE and knob turns too, until you click the red button again. Export voice… in the MIC LOOP box saves only the mic loop.\r\n\r\n" +
-            "F1 = Help menu. F2 = SIMPLE ↔ ADVANCED. F3 = last messages. Ctrl+K or >_ (ADVANCED) = find a control. SIMPLE: the pictures pick what the big steps play (whale = bass, drums, bell = hat, hands = clap); a step you switch on plays once. " +
+            "F1 = Help menu. F2 = SIMPLE ↔ ADVANCED. F3 = last messages. Ctrl+K or >_ (ADVANCED) = find a control or a setting. SIMPLE: the pictures pick what the big steps play (whale = bass, drums, bell = hat, hands = clap); a step you switch on plays once. " +
             "Reset Drums empties only the drums, Clear All empties bass, HIGH and drums (knobs, style and mic loops stay); ↶ brings them back.";
 
         // ── Recipes ──

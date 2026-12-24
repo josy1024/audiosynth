@@ -51,7 +51,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 * HIGH next to BASS above the steps: the steps, the keys and loop 1 now work on the HIGH voice; BASS switches back
 * hover ROOM for half a second (Advanced): a small panel with the room details
 * drag or mouse wheel turns knobs; a click lights the knob ring
-* Ctrl+K or `>_` in the top bar (Advanced): type a word, Enter shows where the control is
+* Ctrl+K or `>_` in the top bar (Advanced): type a word, Enter shows where the control is or opens the setting
 * `? Help` in the top bar (or F1) opens the key list and the online help, translated into your Windows language; click the status bar or press F3 for the last messages
 
 ## status

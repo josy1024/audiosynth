@@ -1,3 +1,4 @@
+using audiosynth.Core;
 using System.Diagnostics;
 
 namespace audiosynth
@@ -173,7 +174,10 @@ namespace audiosynth
 
         /// <summary>⚙: settings editor (downloaded on demand, checked before each start), else the file in the text editor.
         /// Same flow as PraxisRecorder (docs/specs/app-settings.md, decision 14).</summary>
-        private async void btnSettings_Click(object? sender, EventArgs e)
+        private async void btnSettings_Click(object? sender, EventArgs e) => await OpenSettingsAsync();
+
+        /// <param name="target">The setting to look for (>_ palette, D107): the editor opens at its section.</param>
+        private async Task OpenSettingsAsync(SettingEntry? target = null)
         {
             if (editorBusy) return;
             EnsureUserSettingsWatcher();
@@ -188,7 +192,7 @@ namespace audiosynth
             switch (plan.Kind)
             {
                 case EditorPlanKind.Launch:
-                    StartConfigEditor(plan.Candidates!);
+                    StartConfigEditor(plan.Candidates!, target);
                     return;
 
                 case EditorPlanKind.NeedsRuntime:
@@ -224,7 +228,7 @@ namespace audiosynth
                         var progress = new Progress<long>(bytes => lblStatusBar.Text = $"⬇ Downloading settings editor … {bytes / 1024} KB");
                         var exes = await tool.DownloadAsync(http, progress, CancellationToken.None);
                         lblStatusBar.Text = $"Settings editor {tool.Version} downloaded ✓ ({Path.GetDirectoryName(exes[0])})";
-                        StartConfigEditor(exes);
+                        StartConfigEditor(exes, target);
                     }
                     catch (Exception ex)
                     {
@@ -239,16 +243,17 @@ namespace audiosynth
         /// Start the candidates in order (explicit, bundled, ProgramData, LocalAppData). If application control
         /// (AppLocker, WDAC, Smart App Control) blocks one place, the next one is tried, last the text editor.
         /// </summary>
-        private void StartConfigEditor(IReadOnlyList<string> candidates)
+        private void StartConfigEditor(IReadOnlyList<string> candidates, SettingEntry? target = null)
         {
             var failed = new List<string>();
             foreach (var exe in candidates)
             {
                 try
                 {
-                    Process.Start(ConfigEditorTool.StartInfo(exe, settingsPaths.DescriptorFile, Environment.ProcessId));
+                    Process.Start(ConfigEditorTool.StartInfo(exe, settingsPaths.DescriptorFile, Environment.ProcessId, target?.Section));
                     lblStatusBar.Text = failed.Count > 0
                         ? $"Settings editor started from {Path.GetDirectoryName(exe)} ({failed.Count} other place blocked) — changes apply when it saves."
+                        : target != null ? UiText.PaletteSettingOpened(target.Label, target.SectionLabel, target.Advanced)
                         : "Settings editor opened — changes apply when it saves.";
                     return;
                 }
