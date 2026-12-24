@@ -221,6 +221,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 - Track / loop function (loop templates)? *(maybe out of scope — use LMMS?)*
 - "Surprise me" randomizer with musical limits
 - Jazz scene, what is left: II-V-I with a following bass, free chord steps, Lo-Fi / Bossa Nova / Boogie (josy 2026-12-20, draft: [docs/ideas/jazz.md](docs/ideas/jazz.md))
+- `>_` command palette in ADVANCED: type to jump to a control and search the docs, like on GitHub (josy 2026-12-24, ready for grilling: [docs/ideas/command-palette.md](docs/ideas/command-palette.md))
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
