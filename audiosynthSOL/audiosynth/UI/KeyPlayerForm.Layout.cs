@@ -10,7 +10,6 @@ namespace audiosynth
         private GroupBox grpMixer = null!;
         private KnobControl knobKeysVol = null!;
         private Button btnTrackDrums = null!;
-        private Button btnHelp = null!;
         private readonly ToolTip keyTips = new() { InitialDelay = 300 };
 
         /// <summary>Help after the play line; the play line depends on the key layout (KeyPlayerForm.Keys.cs).</summary>
@@ -129,21 +128,7 @@ namespace audiosynth
                 grpMixer.Controls.Add(k);
             }
 
-            btnHelp = new Button
-            {
-                Text = "? Keys and help",
-                Location = new Point(760, 60),
-                Size = new Size(140, 28),
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
-                ForeColor = Color.White,
-                BackColor = Color.FromArgb(70, 75, 85),
-                TabStop = false
-            };
-            btnHelp.FlatAppearance.BorderSize = 0;
-            btnHelp.Click += (_, _) => MessageBox.Show(this, HelpText, "Keys and help", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            grpMixer.Controls.Add(btnHelp);
-            BuildKeyLayoutButton(grpMixer, new Point(760, 24), new Size(140, 28)); // above "? Keys and help", right of the knobs
+            BuildKeyLayoutButton(grpMixer, new Point(760, 24), new Size(140, 28)); // right of the knobs
 
             // --- 5. The columns without their volume knobs ---
             int dx = 12;

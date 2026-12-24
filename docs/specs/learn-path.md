@@ -1,10 +1,10 @@
 # Spec: Learning path "What happens if …?" with Help
 
-- **Status:** `grilling` (interview with josy done 2026-12-24, waiting for the OK on this spec; no code yet)
+- **Status:** `in-progress` (accepted by josy 2026-12-24; stage 1: #147)
 - **Idea:** josy 2026-12-20, SIMPLE phase "Understand", V3 (experiments) and the first part of V5 (missions inside the app)
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Learn it:** [docs/learning/LearningSynth.md](../learning/LearningSynth.md)
-- **Target Release:** open (see [Open points](#open-points))
+- **Target Release:** `v0.10.0`
 
 ## Goal
 You click **? Help**, pick a learning, and the app asks "What happens if …?". You try exactly the
@@ -144,7 +144,7 @@ A new learning later is one more entry in `LearnPath` plus a short page.
 ## Implementation Plan
 One issue and one PR per stage; each is usable on its own.
 
-- [ ] **Stage 1, Help and links:** `? Help` + F1 + menu (without learnings), hint text into the tooltip,
+- [x] **Stage 1, Help and links:** `? Help` + F1 + menu (without learnings), hint text into the tooltip,
       translated links, the three short pages, volume cap text corrected.
       *Done when:* both views show the button, a German Windows opens the German page, a test
       checks that every page the app links to exists in the repo.
@@ -162,10 +162,10 @@ One issue and one PR per stage; each is usable on its own.
 - [ ] No control of a step and no Play button is covered by the card, in both views
 - [ ] By hand: walk the path with sound; then with a real child, if possible
 
-## Open points
-- **Target release:** v0.10.0 is planned as Modulation & FX. Proposal: this path becomes v0.10.0 and Modulation
-  & FX moves back once more. josy decides.
-- **Proposals by Claude that were not part of the interview:** 10 % as "tried", which keys stay active, ↶ inside a step, the volume
+## Accepted with the spec
+josy, 2026-12-24 ("Passt, bau Etappe 1"):
+- **Release:** this path becomes v0.10.0, Modulation & FX moves to v0.11.0.
+- **Claude's proposals from outside the interview:** 10 % as "tried", which keys stay active, ↶ inside a step, the volume
   exceptions (30 %, no jump to 100 %), no start while recording, step 3.3 in SIMPLE (Sound + Tempo), the extra
   "Online help (English)" entry.
 

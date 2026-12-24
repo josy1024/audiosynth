@@ -5,8 +5,8 @@ using System.Windows.Forms;
 
 namespace audiosynth
 {
-    /// <summary>One line of a <see cref="PickMenu"/>: text, tick on the current one, what a click does, a picture.</summary>
-    public sealed record PickEntry(string Text, bool Current, Action Pick, Image? Picture = null);
+    /// <summary>One line of a <see cref="PickMenu"/>: text, tick on the current one, what a click does, a picture, a tooltip.</summary>
+    public sealed record PickEntry(string Text, bool Current, Action Pick, Image? Picture = null, string? Tip = null);
 
     /// <summary>
     /// Right-click menu for direct selection (D79): the buttons that step to the next voice or drum kit
@@ -23,7 +23,7 @@ namespace audiosynth
             foreach (var entry in entries)
             {
                 if (entry == null) { menu.Items.Add(new ToolStripSeparator()); continue; }
-                var item = new ToolStripMenuItem(entry.Text, entry.Picture) { Checked = entry.Current };
+                var item = new ToolStripMenuItem(entry.Text, entry.Picture) { Checked = entry.Current, ToolTipText = entry.Tip };
                 item.Click += (_, _) => entry.Pick();
                 menu.Items.Add(item);
             }
