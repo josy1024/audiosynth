@@ -11,11 +11,11 @@ namespace audiosynth
     {
         private static readonly Color NextIdle = Color.FromArgb(70, 78, 96), NextLit = Color.FromArgb(38, 140, 70);
 
-        private readonly Label title = Line(10F, FontStyle.Bold, Color.FromArgb(255, 180, 80));
-        private readonly Label count = Line(10F, FontStyle.Regular, Color.FromArgb(159, 179, 200));
-        private readonly Label question = Line(16F, FontStyle.Bold, Color.White);
-        private readonly Label todo = Line(12F, FontStyle.Regular, Color.White);
-        private readonly Label why = Line(12F, FontStyle.Regular, Color.FromArgb(150, 230, 170));
+        private readonly Label title = Line(UiFonts.Normal, FontStyle.Bold, Color.FromArgb(255, 180, 80));
+        private readonly Label count = Line(UiFonts.Normal, FontStyle.Regular, UiColors.TextQuiet);
+        private readonly Label question = Line(UiFonts.Big, FontStyle.Bold, Color.White);
+        private readonly Label todo = Line(UiFonts.Button, FontStyle.Regular, Color.White);
+        private readonly Label why = Line(UiFonts.Button, FontStyle.Regular, Color.FromArgb(150, 230, 170));
         private readonly Button back = Action(UiText.LearnBack), next = Action(UiText.LearnNext), more = Action(UiText.LearnMore), close = Action("✕");
 
         public event Action? BackClicked, NextClicked, MoreClicked, CloseClicked;
@@ -28,6 +28,7 @@ namespace audiosynth
             back.Click += (_, _) => BackClicked?.Invoke();
             next.Click += (_, _) => NextClicked?.Invoke();
             more.Click += (_, _) => MoreClicked?.Invoke();
+            close.AccessibleName = UiText.LearnClose;
             close.Click += (_, _) => CloseClicked?.Invoke();
             count.TextAlign = ContentAlignment.TopRight;
             more.BackColor = BackColor;
@@ -43,7 +44,7 @@ namespace audiosynth
             var b = new Button
             {
                 Text = text, FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = NextIdle,
-                Font = new Font("Segoe UI", 11F, FontStyle.Bold), TabStop = false,
+                Font = new Font("Segoe UI", UiFonts.Button, FontStyle.Bold), TabStop = false,
             };
             b.FlatAppearance.BorderSize = 0;
             return b;

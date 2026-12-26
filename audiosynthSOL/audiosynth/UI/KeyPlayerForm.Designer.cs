@@ -20,7 +20,7 @@
             lblStatusBar = new Label();
             labelAppTitle = new Label();
             labelWaveform = new Label();
-            comboBoxWaveType = new ComboBox();
+            comboBoxWaveType = new PickBox();
             chkAntiAliasing = new CheckBox();
             labelOctave = new Label();
             btnOctaveDown = new Button();
@@ -47,9 +47,9 @@
             chkFilter24dB = new CheckBox();
             pnlEnvMeter = new DoubleBufferedPanel();
             lblSub1Wave = new Label();
-            cboSub1Wave = new ComboBox();
+            cboSub1Wave = new PickBox();
             lblSub2Wave = new Label();
-            cboSub2Wave = new ComboBox();
+            cboSub2Wave = new PickBox();
 
             // Group 2: Step Sequencer & Arpeggiator
             grpSequencer = new GroupBox();
@@ -75,7 +75,7 @@
             // Group 3: Backing Drums, Chords & Master FX
             grpBackingFx = new GroupBox();
             lblDrumPattern = new Label();
-            cboDrumPattern = new ComboBox();
+            cboDrumPattern = new PickBox();
             knobDrumMasterVol = new KnobControl();
             knobKickVol = new KnobControl();
             knobSnareVol = new KnobControl();
@@ -83,12 +83,12 @@
             knobClapVol = new KnobControl();
             knobChorusDepth = new KnobControl();
             knobMasterVol = new KnobControl();
-            cboChordProg = new ComboBox();
+            cboChordProg = new PickBox();
 
             // Arrangement & Presets Bar
             pnlArrangePresets = new Panel();
             lblArrange = new Label();
-            cboArrangement = new ComboBox();
+            cboArrangement = new PickBox();
             btnSettings = new Button();
 
             // Footer
@@ -101,7 +101,7 @@
             chkSubSquare = new CheckBox();
             ModulatorFrequencyTrackBar = new TrackBar();
             modulationIndexTrackBar = new TrackBar();
-            comboBoxFmMultiplier = new ComboBox();
+            comboBoxFmMultiplier = new PickBox();
             labelModulationIndex = new Label();
             labelFmMultiplier = new Label();
             label1 = new Label();
@@ -146,44 +146,44 @@
             // 
             lblStatusBar.BackColor = Color.FromArgb(18, 22, 30);
             lblStatusBar.BorderStyle = BorderStyle.FixedSingle;
-            lblStatusBar.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular);
+            lblStatusBar.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Regular);
             lblStatusBar.ForeColor = Color.FromArgb(255, 200, 95);
             lblStatusBar.Location = new Point(14, 112);
             lblStatusBar.Name = "lblStatusBar";
             lblStatusBar.Padding = new Padding(6, 0, 6, 0);
             lblStatusBar.Size = new Size(659, 22);
             lblStatusBar.TabIndex = 16;
-            lblStatusBar.Text = "Ready — Hover or turn any knob for live parameter status (Right-click knob to Bypass).";
+            lblStatusBar.Text = Core.UiText.ReadyHoverOrTurn;
             lblStatusBar.TextAlign = ContentAlignment.MiddleLeft;
 
             // 
             // labelAppTitle
             // 
             labelAppTitle.AutoSize = true;
-            labelAppTitle.Font = new Font("Segoe UI", 12.5F, FontStyle.Bold);
+            labelAppTitle.Font = new Font("Segoe UI", UiFonts.Title, FontStyle.Bold);
             labelAppTitle.ForeColor = Color.SteelBlue;
             labelAppTitle.Location = new Point(685, 8);
             labelAppTitle.Name = "labelAppTitle";
             labelAppTitle.Size = new Size(185, 23);
             labelAppTitle.TabIndex = 2;
-            labelAppTitle.Text = "Acid Bass Groovebox";
+            labelAppTitle.Text = Core.UiText.AcidBassGroovebox;
 
             // 
             // labelWaveform
             // 
             labelWaveform.AutoSize = true;
-            labelWaveform.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular);
+            labelWaveform.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Regular);
             labelWaveform.Location = new Point(685, 33);
             labelWaveform.Name = "labelWaveform";
             labelWaveform.Size = new Size(144, 13);
             labelWaveform.TabIndex = 3;
-            labelWaveform.Text = "Waveform (Tab / Shift+Tab):";
+            labelWaveform.Text = Core.UiText.WaveformTabShiftTab;
 
             // 
             // comboBoxWaveType
             // 
             comboBoxWaveType.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboBoxWaveType.Font = new Font("Segoe UI", 8.5F);
+            comboBoxWaveType.Font = new Font("Segoe UI", UiFonts.Small);
             comboBoxWaveType.FormattingEnabled = true;
             comboBoxWaveType.Location = new Point(685, 50);
             comboBoxWaveType.Name = "comboBoxWaveType";
@@ -197,13 +197,13 @@
             // chkAntiAliasing
             // 
             chkAntiAliasing.AutoSize = true;
-            chkAntiAliasing.Font = new Font("Segoe UI", 8.25F);
+            chkAntiAliasing.Font = new Font("Segoe UI", UiFonts.Small);
             chkAntiAliasing.Location = new Point(685, 78);
             chkAntiAliasing.Name = "chkAntiAliasing";
             chkAntiAliasing.Size = new Size(157, 17);
             chkAntiAliasing.TabIndex = 5;
             chkAntiAliasing.TabStop = false;
-            chkAntiAliasing.Text = "Anti-Aliased (PolyBLEP)";
+            chkAntiAliasing.Text = Core.UiText.AntiAliasedPolyblep;
             chkAntiAliasing.UseVisualStyleBackColor = true;
             chkAntiAliasing.Checked = true;
             chkAntiAliasing.CheckedChanged += chkAntiAliasing_CheckedChanged;
@@ -212,7 +212,7 @@
             // labelOctave
             // 
             labelOctave.AutoSize = true;
-            labelOctave.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            labelOctave.Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold);
             labelOctave.Location = new Point(860, 31);
             labelOctave.Name = "labelOctave";
             labelOctave.Size = new Size(66, 17);
@@ -222,7 +222,7 @@
             // 
             // btnOctaveDown
             // 
-            btnOctaveDown.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnOctaveDown.Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold);
             btnOctaveDown.Location = new Point(860, 49);
             btnOctaveDown.Name = "btnOctaveDown";
             btnOctaveDown.Size = new Size(30, 24);
@@ -235,7 +235,7 @@
             // 
             // btnOctaveUp
             // 
-            btnOctaveUp.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnOctaveUp.Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold);
             btnOctaveUp.Location = new Point(894, 49);
             btnOctaveUp.Name = "btnOctaveUp";
             btnOctaveUp.Size = new Size(30, 24);
@@ -249,7 +249,7 @@
             // Reset
             // 
             Reset.BackColor = Color.IndianRed;
-            Reset.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            Reset.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             Reset.ForeColor = Color.White;
             Reset.Location = new Point(934, 49);
             Reset.Name = "Reset";
@@ -262,7 +262,7 @@
             // 
             // btnSettings
             // 
-            btnSettings.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnSettings.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             btnSettings.Location = new Point(934, 20);
             btnSettings.Name = "btnSettings";
             btnSettings.Size = new Size(86, 24);
@@ -274,13 +274,13 @@
             // 
             // labelWaveTypeMode
             // 
-            labelWaveTypeMode.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular);
+            labelWaveTypeMode.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Regular);
             labelWaveTypeMode.ForeColor = Color.DimGray;
             labelWaveTypeMode.Location = new Point(860, 78);
             labelWaveTypeMode.Name = "labelWaveTypeMode";
             labelWaveTypeMode.Size = new Size(160, 39);
             labelWaveTypeMode.TabIndex = 10;
-            labelWaveTypeMode.Text = "Mode: Pure Clean Saw Wave";
+            labelWaveTypeMode.Text = Core.UiText.ModePureCleanSaw;
 
             // -------------------------------------------------------------
             // GROUP 1: SYNTH SOUND SHAPING (FIRST IN ROW: CUTOFF, END 2 ENV)
@@ -305,7 +305,7 @@
             grpSynth.Controls.Add(cboSub1Wave);
             grpSynth.Controls.Add(lblSub2Wave);
             grpSynth.Controls.Add(cboSub2Wave);
-            grpSynth.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            grpSynth.Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold);
             grpSynth.Location = new Point(14, 138);
             grpSynth.Name = "grpSynth";
             grpSynth.Size = new Size(325, 400);
@@ -323,7 +323,7 @@
             knobCutoff.Title = "CUTOFF";
             knobCutoff.ValueFormat = "{0:F0} Hz";
             knobCutoff.ArcColor = Color.FromArgb(245, 145, 45);
-            knobCutoff.Description = "Low-Pass Filter Cutoff: Removes high frequencies. Right-click to bypass filter.";
+            knobCutoff.Description = Core.UiText.LowPassFilterCutoff;
             knobCutoff.ValueChanged += knobCutoff_ValueChanged;
             knobCutoff.BypassChanged += knobCutoff_BypassChanged;
             knobCutoff.DescriptionHovered += OnKnobHovered;
@@ -337,7 +337,7 @@
             knobResonance.Title = "RESONANCE";
             knobResonance.ValueFormat = "{0:F1} Q";
             knobResonance.ArcColor = Color.FromArgb(245, 145, 45);
-            knobResonance.Description = "Resonance (Q): Boosts frequency peak at cutoff. Right-click to flatten.";
+            knobResonance.Description = Core.UiText.ResonanceQBoostsFrequency;
             knobResonance.ValueChanged += knobResonance_ValueChanged;
             knobResonance.BypassChanged += knobResonance_BypassChanged;
             knobResonance.DescriptionHovered += OnKnobHovered;
@@ -351,7 +351,7 @@
             knobEnvMod.Title = "ENV DEPTH";
             knobEnvMod.ValueFormat = "{0:+0.0;-0.0;0.0} oct";
             knobEnvMod.ArcColor = Color.FromArgb(220, 130, 40);
-            knobEnvMod.Description = "Bipolar Filter Env Depth (-6.5..+6.5 oct): Snaps filter open (+) or closed (-).";
+            knobEnvMod.Description = Core.UiText.BipolarFilterEnvDepth;
             knobEnvMod.ValueChanged += knobEnvMod_ValueChanged;
             knobEnvMod.BypassChanged += knobEnvMod_BypassChanged;
             knobEnvMod.DescriptionHovered += OnKnobHovered;
@@ -365,7 +365,7 @@
             knobFilterDecay.Title = "FLT DECAY";
             knobFilterDecay.ValueFormat = "{0:F2} s";
             knobFilterDecay.ArcColor = Color.FromArgb(220, 130, 40);
-            knobFilterDecay.Description = "Filter Envelope Decay: How fast filter closes down after key strike.";
+            knobFilterDecay.Description = Core.UiText.FilterEnvelopeDecayHow;
             knobFilterDecay.ValueChanged += knobFilterDecay_ValueChanged;
             knobFilterDecay.DescriptionHovered += OnKnobHovered;
 
@@ -379,7 +379,7 @@
             knobSub1Mix.Title = "SUB1 MIX";
             knobSub1Mix.ValueFormat = "{0:F0}%";
             knobSub1Mix.ArcColor = Color.DodgerBlue;
-            knobSub1Mix.Description = "Sub-Oscillator 1 Mix. Right-click to mute.";
+            knobSub1Mix.Description = Core.UiText.SubOscillator1Mix;
             knobSub1Mix.ValueChanged += knobSub1Mix_ValueChanged;
             knobSub1Mix.BypassChanged += knobSub1Mix_BypassChanged;
             knobSub1Mix.DescriptionHovered += OnKnobHovered;
@@ -394,7 +394,7 @@
             knobSub1Pitch.Title = "SUB1 PITCH";
             knobSub1Pitch.ValueFormat = "{0:+0;-0;0} st";
             knobSub1Pitch.ArcColor = Color.CornflowerBlue;
-            knobSub1Pitch.Description = "Sub 1 Pitch (-24..+24 st). Hold Shift/Ctrl for between-step fine tuning.";
+            knobSub1Pitch.Description = Core.UiText.Sub1Pitch24;
             knobSub1Pitch.ValueChanged += knobSub1Pitch_ValueChanged;
             knobSub1Pitch.DescriptionHovered += OnKnobHovered;
 
@@ -407,7 +407,7 @@
             knobSub2Mix.Title = "SUB2 MIX";
             knobSub2Mix.ValueFormat = "{0:F0}%";
             knobSub2Mix.ArcColor = Color.DodgerBlue;
-            knobSub2Mix.Description = "Sub-Oscillator 2 Mix. Right-click to mute.";
+            knobSub2Mix.Description = Core.UiText.SubOscillator2Mix;
             knobSub2Mix.ValueChanged += knobSub2Mix_ValueChanged;
             knobSub2Mix.BypassChanged += knobSub2Mix_BypassChanged;
             knobSub2Mix.DescriptionHovered += OnKnobHovered;
@@ -422,21 +422,21 @@
             knobSub2Pitch.Title = "SUB2 PITCH";
             knobSub2Pitch.ValueFormat = "{0:+0;-0;0} st";
             knobSub2Pitch.ArcColor = Color.CornflowerBlue;
-            knobSub2Pitch.Description = "Sub 2 Pitch (-24..+24 st). Hold Shift/Ctrl for between-step fine tuning.";
+            knobSub2Pitch.Description = Core.UiText.Sub2Pitch24;
             knobSub2Pitch.ValueChanged += knobSub2Pitch_ValueChanged;
             knobSub2Pitch.DescriptionHovered += OnKnobHovered;
 
             // Row 3: Sub Waveform Selectors + 12dB/24dB Filter Slope Toggle
             lblSub1Wave.AutoSize = true;
-            lblSub1Wave.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            lblSub1Wave.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             lblSub1Wave.ForeColor = Color.DarkSlateBlue;
-            lblSub1Wave.Location = new Point(12, 184);
+            lblSub1Wave.Location = new Point(12, 181);
             lblSub1Wave.Name = "lblSub1Wave";
             lblSub1Wave.Size = new Size(65, 12);
             lblSub1Wave.Text = "Sub 1 Wave:";
 
             cboSub1Wave.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboSub1Wave.Font = new Font("Segoe UI", 8F);
+            cboSub1Wave.Font = new Font("Segoe UI", UiFonts.Small);
             cboSub1Wave.FormattingEnabled = true;
             cboSub1Wave.Location = new Point(12, 198);
             cboSub1Wave.Name = "cboSub1Wave";
@@ -446,15 +446,15 @@
             cboSub1Wave.SelectedIndexChanged += cboSub1Wave_SelectedIndexChanged;
 
             lblSub2Wave.AutoSize = true;
-            lblSub2Wave.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            lblSub2Wave.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             lblSub2Wave.ForeColor = Color.DarkSlateBlue;
-            lblSub2Wave.Location = new Point(124, 184);
+            lblSub2Wave.Location = new Point(124, 181);
             lblSub2Wave.Name = "lblSub2Wave";
             lblSub2Wave.Size = new Size(65, 12);
             lblSub2Wave.Text = "Sub 2 Wave:";
 
             cboSub2Wave.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboSub2Wave.Font = new Font("Segoe UI", 8F);
+            cboSub2Wave.Font = new Font("Segoe UI", UiFonts.Small);
             cboSub2Wave.FormattingEnabled = true;
             cboSub2Wave.Location = new Point(124, 198);
             cboSub2Wave.Name = "cboSub2Wave";
@@ -466,7 +466,7 @@
             chkFilter24dB.AutoSize = true;
             chkFilter24dB.Checked = true;
             chkFilter24dB.CheckState = CheckState.Checked;
-            chkFilter24dB.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            chkFilter24dB.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             chkFilter24dB.ForeColor = Color.FromArgb(180, 90, 20);
             chkFilter24dB.Location = new Point(236, 200);
             chkFilter24dB.Name = "chkFilter24dB";
@@ -487,7 +487,7 @@
             knobFilterAttack.Title = "FLT ATK";
             knobFilterAttack.ValueFormat = "{0:F3} s";
             knobFilterAttack.ArcColor = Color.FromArgb(220, 130, 40);
-            knobFilterAttack.Description = "Filter Envelope Attack: Time for filter to snap open on key press.";
+            knobFilterAttack.Description = Core.UiText.FilterEnvelopeAttackTime;
             knobFilterAttack.ValueChanged += knobFilterAttack_ValueChanged;
             knobFilterAttack.DescriptionHovered += OnKnobHovered;
 
@@ -500,7 +500,7 @@
             knobFilterSustain.Title = "FLT SUS";
             knobFilterSustain.ValueFormat = "{0:F0}%";
             knobFilterSustain.ArcColor = Color.FromArgb(220, 130, 40);
-            knobFilterSustain.Description = "Filter Envelope Sustain: Cutoff hold level while key is held.";
+            knobFilterSustain.Description = Core.UiText.FilterEnvelopeSustainCutoff;
             knobFilterSustain.ValueChanged += knobFilterSustain_ValueChanged;
             knobFilterSustain.DescriptionHovered += OnKnobHovered;
 
@@ -513,7 +513,7 @@
             knobAmpAttack.Title = "AMP ATK";
             knobAmpAttack.ValueFormat = "{0:F3} s";
             knobAmpAttack.ArcColor = Color.SpringGreen;
-            knobAmpAttack.Description = "Loudness Attack: Fade-in time when key is pressed (0.002s = snappy pluck).";
+            knobAmpAttack.Description = Core.UiText.LoudnessAttackFadeTime;
             knobAmpAttack.ValueChanged += knobAmpAttack_ValueChanged;
             knobAmpAttack.DescriptionHovered += OnKnobHovered;
 
@@ -526,7 +526,7 @@
             knobAmpDecay.Title = "AMP DEC";
             knobAmpDecay.ValueFormat = "{0:F2} s";
             knobAmpDecay.ArcColor = Color.SpringGreen;
-            knobAmpDecay.Description = "Loudness Decay: Time to drop from peak to Amp Sustain level.";
+            knobAmpDecay.Description = Core.UiText.LoudnessDecayTimeDrop;
             knobAmpDecay.ValueChanged += knobAmpDecay_ValueChanged;
             knobAmpDecay.DescriptionHovered += OnKnobHovered;
 
@@ -540,7 +540,7 @@
             knobAmpSustain.Title = "AMP SUS";
             knobAmpSustain.ValueFormat = "{0:F0}%";
             knobAmpSustain.ArcColor = Color.SpringGreen;
-            knobAmpSustain.Description = "Loudness Sustain: Hold level while key is held (0% = pluck, 50% = half, 100% = full).";
+            knobAmpSustain.Description = Core.UiText.LoudnessSustainHoldLevel;
             knobAmpSustain.ValueChanged += knobAmpSustain_ValueChanged;
             knobAmpSustain.DescriptionHovered += OnKnobHovered;
 
@@ -553,7 +553,7 @@
             knobAmpRelease.Title = "AMP REL";
             knobAmpRelease.ValueFormat = "{0:F2} s";
             knobAmpRelease.ArcColor = Color.SpringGreen;
-            knobAmpRelease.Description = "Loudness Release: Fade-out time after releasing key.";
+            knobAmpRelease.Description = Core.UiText.LoudnessReleaseFadeOut;
             knobAmpRelease.ValueChanged += knobAmpRelease_ValueChanged;
             knobAmpRelease.DescriptionHovered += OnKnobHovered;
 
@@ -585,7 +585,7 @@
             grpSequencer.Controls.Add(btnModeClap);
             grpSequencer.Controls.Add(btnDrumRecord);
             grpSequencer.Controls.Add(pnlStepIndicators);
-            grpSequencer.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            grpSequencer.Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold);
             grpSequencer.Location = new Point(348, 138);
             grpSequencer.Name = "grpSequencer";
             grpSequencer.Size = new Size(335, 400);
@@ -594,22 +594,22 @@
             grpSequencer.Text = "2. Sequencer";
 
             // Play/Stop Button
-            btnSeqPlayStop.BackColor = Color.ForestGreen;
-            btnSeqPlayStop.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnSeqPlayStop.BackColor = UiColors.Go;
+            btnSeqPlayStop.Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold);
             btnSeqPlayStop.ForeColor = Color.White;
             btnSeqPlayStop.Location = new Point(14, 20);
             btnSeqPlayStop.Name = "btnSeqPlayStop";
             btnSeqPlayStop.Size = new Size(190, 30);
             btnSeqPlayStop.TabIndex = 0;
             btnSeqPlayStop.TabStop = false;
-            btnSeqPlayStop.Text = "▶ START SEQUENCER";
+            btnSeqPlayStop.Text = Core.UiText.Play;
             btnSeqPlayStop.UseVisualStyleBackColor = false;
             btnSeqPlayStop.Click += btnSeqPlayStop_Click;
 
             // Pattern Selection
             rbPatternA.AutoSize = true;
             rbPatternA.Checked = true;
-            rbPatternA.Font = new Font("Segoe UI", 8.5F);
+            rbPatternA.Font = new Font("Segoe UI", UiFonts.Small);
             rbPatternA.Location = new Point(18, 58);
             rbPatternA.Name = "rbPatternA";
             rbPatternA.Size = new Size(155, 19);
@@ -620,7 +620,7 @@
             rbPatternA.CheckedChanged += rbPattern_CheckedChanged;
 
             rbPatternB.AutoSize = true;
-            rbPatternB.Font = new Font("Segoe UI", 8.5F);
+            rbPatternB.Font = new Font("Segoe UI", UiFonts.Small);
             rbPatternB.Location = new Point(180, 58);
             rbPatternB.Name = "rbPatternB";
             rbPatternB.Size = new Size(140, 19);
@@ -632,15 +632,15 @@
 
             // Transposition Section (Root, 4th, 5th)
             lblTranspose.AutoSize = true;
-            lblTranspose.Font = new Font("Segoe UI", 8F);
+            lblTranspose.Font = new Font("Segoe UI", UiFonts.Small);
             lblTranspose.Location = new Point(14, 82);
             lblTranspose.Name = "lblTranspose";
             lblTranspose.Size = new Size(205, 13);
             lblTranspose.TabIndex = 4;
-            lblTranspose.Text = "Real-Time Transposition (Root, 4th, 5th):";
+            lblTranspose.Text = Core.UiText.RealTimeTranspositionRoot;
 
             btnTransposeRoot.BackColor = Color.LightSkyBlue;
-            btnTransposeRoot.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            btnTransposeRoot.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             btnTransposeRoot.Location = new Point(14, 98);
             btnTransposeRoot.Name = "btnTransposeRoot";
             btnTransposeRoot.Size = new Size(95, 26);
@@ -651,7 +651,7 @@
             btnTransposeRoot.Click += btnTransposeRoot_Click;
 
             btnTransposeFourth.BackColor = Color.WhiteSmoke;
-            btnTransposeFourth.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            btnTransposeFourth.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             btnTransposeFourth.Location = new Point(120, 98);
             btnTransposeFourth.Name = "btnTransposeFourth";
             btnTransposeFourth.Size = new Size(95, 26);
@@ -662,7 +662,7 @@
             btnTransposeFourth.Click += btnTransposeFourth_Click;
 
             btnTransposeFifth.BackColor = Color.WhiteSmoke;
-            btnTransposeFifth.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            btnTransposeFifth.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             btnTransposeFifth.Location = new Point(226, 98);
             btnTransposeFifth.Name = "btnTransposeFifth";
             btnTransposeFifth.Size = new Size(95, 26);
@@ -674,12 +674,12 @@
 
             // Arpeggiator / Custom Pitch Sequence Box
             lblArpTitle.AutoSize = true;
-            lblArpTitle.Font = new Font("Segoe UI", 8F);
+            lblArpTitle.Font = new Font("Segoe UI", UiFonts.Small);
             lblArpTitle.Location = new Point(14, 130);
             lblArpTitle.Name = "lblArpTitle";
             lblArpTitle.Size = new Size(245, 13);
             lblArpTitle.TabIndex = 8;
-            lblArpTitle.Text = "Custom Arp Range / Offsets (e.g. 0, 12, 2):";
+            lblArpTitle.Text = Core.UiText.CustomArpRangeOffsets;
 
             txtArpOffsets.Font = new Font("Consolas", 8.5F);
             txtArpOffsets.Location = new Point(14, 146);
@@ -688,20 +688,20 @@
             txtArpOffsets.TabIndex = 9;
             txtArpOffsets.Text = "0, 12, 2";
 
-            btnApplyArp.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            btnApplyArp.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             btnApplyArp.Location = new Point(180, 145);
             btnApplyArp.Name = "btnApplyArp";
             btnApplyArp.Size = new Size(141, 23);
             btnApplyArp.TabIndex = 10;
             btnApplyArp.TabStop = false;
-            btnApplyArp.Text = "Arp / Copy to Steps";
+            btnApplyArp.Text = Core.UiText.ArpCopySteps;
             btnApplyArp.UseVisualStyleBackColor = true;
             btnApplyArp.Click += btnApplyArp_Click;
 
             // PO-32 Inspired Drum Step Recorder / Bass Step Mode Strip
             btnModeBass.BackColor = Color.FromArgb(40, 120, 200);
             btnModeBass.FlatStyle = FlatStyle.Flat;
-            btnModeBass.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            btnModeBass.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             btnModeBass.ForeColor = Color.White;
             btnModeBass.Location = new Point(14, 174);
             btnModeBass.Name = "btnModeBass";
@@ -711,9 +711,9 @@
             btnModeBass.UseVisualStyleBackColor = false;
             btnModeBass.Click += btnStepMode_Click;
 
-            btnModeKick.BackColor = Color.FromArgb(55, 60, 70);
+            btnModeKick.BackColor = UiColors.ButtonOff;
             btnModeKick.FlatStyle = FlatStyle.Flat;
-            btnModeKick.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            btnModeKick.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             btnModeKick.ForeColor = Color.White;
             btnModeKick.Location = new Point(60, 174);
             btnModeKick.Name = "btnModeKick";
@@ -723,9 +723,9 @@
             btnModeKick.UseVisualStyleBackColor = false;
             btnModeKick.Click += btnStepMode_Click;
 
-            btnModeSnare.BackColor = Color.FromArgb(55, 60, 70);
+            btnModeSnare.BackColor = UiColors.ButtonOff;
             btnModeSnare.FlatStyle = FlatStyle.Flat;
-            btnModeSnare.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            btnModeSnare.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             btnModeSnare.ForeColor = Color.White;
             btnModeSnare.Location = new Point(108, 174);
             btnModeSnare.Name = "btnModeSnare";
@@ -735,9 +735,9 @@
             btnModeSnare.UseVisualStyleBackColor = false;
             btnModeSnare.Click += btnStepMode_Click;
 
-            btnModeHat.BackColor = Color.FromArgb(55, 60, 70);
+            btnModeHat.BackColor = UiColors.ButtonOff;
             btnModeHat.FlatStyle = FlatStyle.Flat;
-            btnModeHat.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            btnModeHat.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             btnModeHat.ForeColor = Color.White;
             btnModeHat.Location = new Point(160, 174);
             btnModeHat.Name = "btnModeHat";
@@ -747,9 +747,9 @@
             btnModeHat.UseVisualStyleBackColor = false;
             btnModeHat.Click += btnStepMode_Click;
 
-            btnModeClap.BackColor = Color.FromArgb(55, 60, 70);
+            btnModeClap.BackColor = UiColors.ButtonOff;
             btnModeClap.FlatStyle = FlatStyle.Flat;
-            btnModeClap.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            btnModeClap.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             btnModeClap.ForeColor = Color.White;
             btnModeClap.Location = new Point(204, 174);
             btnModeClap.Name = "btnModeClap";
@@ -761,7 +761,7 @@
 
             btnDrumRecord.BackColor = Color.FromArgb(65, 45, 45);
             btnDrumRecord.FlatStyle = FlatStyle.Flat;
-            btnDrumRecord.Font = new Font("Segoe UI", 7.25F, FontStyle.Bold);
+            btnDrumRecord.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             btnDrumRecord.ForeColor = Color.White;
             btnDrumRecord.Location = new Point(256, 174);
             btnDrumRecord.Name = "btnDrumRecord";
@@ -789,7 +789,7 @@
             grpBackingFx.Controls.Add(knobClapVol);
             grpBackingFx.Controls.Add(knobChorusDepth);
             grpBackingFx.Controls.Add(cboChordProg);
-            grpBackingFx.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            grpBackingFx.Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold);
             grpBackingFx.Location = new Point(692, 138);
             grpBackingFx.Name = "grpBackingFx";
             grpBackingFx.Size = new Size(325, 400);
@@ -799,14 +799,14 @@
 
             // Drum Groove Pattern Selector
             lblDrumPattern.AutoSize = true;
-            lblDrumPattern.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            lblDrumPattern.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             lblDrumPattern.Location = new Point(12, 28);
             lblDrumPattern.Name = "lblDrumPattern";
             lblDrumPattern.Size = new Size(78, 13);
             lblDrumPattern.Text = "Drum Groove:";
 
             cboDrumPattern.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboDrumPattern.Font = new Font("Segoe UI", 8.25F);
+            cboDrumPattern.Font = new Font("Segoe UI", UiFonts.Small);
             cboDrumPattern.FormattingEnabled = true;
             cboDrumPattern.Location = new Point(96, 24);
             cboDrumPattern.Name = "cboDrumPattern";
@@ -825,7 +825,7 @@
             knobDrumMasterVol.Title = "DRUM VOL";
             knobDrumMasterVol.ValueFormat = "{0:F0}%";
             knobDrumMasterVol.ArcColor = Color.DarkOrange;
-            knobDrumMasterVol.Description = "Drum machine volume. Right-click = drums off / on.";
+            knobDrumMasterVol.Description = Core.UiText.DrumMachineVolumeRight;
             knobDrumMasterVol.ValueChanged += knobDrumMasterVol_ValueChanged;
             knobDrumMasterVol.BypassChanged += knobDrumMasterVol_ValueChanged;
             knobDrumMasterVol.DescriptionHovered += OnKnobHovered;
@@ -839,7 +839,7 @@
             knobKickVol.Title = "KICK";
             knobKickVol.ValueFormat = "{0:F0}%";
             knobKickVol.ArcColor = Color.FromArgb(240, 100, 50);
-            knobKickVol.Description = "Kick drum volume. Right-click to mute kick.";
+            knobKickVol.Description = Core.UiText.KickDrumVolumeRight;
             knobKickVol.ValueChanged += knobKickVol_ValueChanged;
             knobKickVol.BypassChanged += knobKickVol_ValueChanged;
             knobKickVol.DescriptionHovered += OnKnobHovered;
@@ -853,7 +853,7 @@
             knobSnareVol.Title = "SNARE";
             knobSnareVol.ValueFormat = "{0:F0}%";
             knobSnareVol.ArcColor = Color.FromArgb(240, 100, 50);
-            knobSnareVol.Description = "Snare drum volume. Right-click to mute snare.";
+            knobSnareVol.Description = Core.UiText.SnareDrumVolumeRight;
             knobSnareVol.ValueChanged += knobSnareVol_ValueChanged;
             knobSnareVol.BypassChanged += knobSnareVol_ValueChanged;
             knobSnareVol.DescriptionHovered += OnKnobHovered;
@@ -867,7 +867,7 @@
             knobHatVol.Title = "HI-HAT";
             knobHatVol.ValueFormat = "{0:F0}%";
             knobHatVol.ArcColor = Color.FromArgb(240, 100, 50);
-            knobHatVol.Description = "Closed & open hi-hat volume. Right-click to mute hats.";
+            knobHatVol.Description = Core.UiText.ClosedOpenHiHat;
             knobHatVol.ValueChanged += knobHatVol_ValueChanged;
             knobHatVol.BypassChanged += knobHatVol_ValueChanged;
             knobHatVol.DescriptionHovered += OnKnobHovered;
@@ -883,7 +883,7 @@
             knobClapVol.Title = "CLAP";
             knobClapVol.ValueFormat = "{0:F0}%";
             knobClapVol.ArcColor = Color.FromArgb(240, 100, 50);
-            knobClapVol.Description = "Hand clap volume. Right-click to mute claps.";
+            knobClapVol.Description = Core.UiText.HandClapVolumeRight;
             knobClapVol.ValueChanged += knobClapVol_ValueChanged;
             knobClapVol.BypassChanged += knobClapVol_ValueChanged;
             knobClapVol.DescriptionHovered += OnKnobHovered;
@@ -897,7 +897,7 @@
             knobChorusDepth.Title = "CHORUS WET";
             knobChorusDepth.ValueFormat = "{0:F0}%";
             knobChorusDepth.ArcColor = Color.FromArgb(160, 100, 240);
-            knobChorusDepth.Description = "Stereo chorus on the bass, wet mix. Right-click = chorus off / on.";
+            knobChorusDepth.Description = Core.UiText.StereoChorusOnBass;
             knobChorusDepth.ValueChanged += knobChorusDepth_ValueChanged;
             knobChorusDepth.BypassChanged += knobChorusDepth_ValueChanged;
             knobChorusDepth.DescriptionHovered += OnKnobHovered;
@@ -910,14 +910,14 @@
             knobMasterVol.Title = "MASTER VOL";
             knobMasterVol.ValueFormat = "{0:F0}%";
             knobMasterVol.ArcColor = Color.LimeGreen;
-            knobMasterVol.Description = "Master groovebox output volume. Right-click = mute everything / unmute (volume stays).";
+            knobMasterVol.Description = Core.UiText.MasterGrooveboxOutputVolume;
             knobMasterVol.ValueChanged += knobMasterVol_ValueChanged;
             knobMasterVol.BypassChanged += knobMasterVol_ValueChanged;
             knobMasterVol.DescriptionHovered += OnKnobHovered;
 
             // Polyphonic Chord / Pad Layer (Bottom of Group 3)
             cboChordProg.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboChordProg.Font = new Font("Segoe UI", 8.25F);
+            cboChordProg.Font = new Font("Segoe UI", UiFonts.Small);
             cboChordProg.FormattingEnabled = true;
             cboChordProg.Location = new Point(172, 256);
             cboChordProg.Name = "cboChordProg";
@@ -937,12 +937,12 @@
             pnlArrangePresets.Controls.Add(cboArrangement);
 
             lblArrange.AutoSize = true;
-            lblArrange.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            lblArrange.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             lblArrange.Location = new Point(10, 9);
             lblArrange.Text = "Arrangement:";
 
             cboArrangement.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboArrangement.Font = new Font("Segoe UI", 8.5F);
+            cboArrangement.Font = new Font("Segoe UI", UiFonts.Small);
             cboArrangement.Location = new Point(98, 6);
             cboArrangement.Size = new Size(225, 21);
             cboArrangement.TabStop = false;
@@ -963,13 +963,13 @@
             textBoxHistory.TabStop = false;
 
             lblFooterInfo.BorderStyle = BorderStyle.FixedSingle;
-            lblFooterInfo.Font = new Font("Segoe UI", 9F);
+            lblFooterInfo.Font = new Font("Segoe UI", UiFonts.Normal);
             lblFooterInfo.Location = new Point(348, 584);
             lblFooterInfo.Name = "lblFooterInfo";
             lblFooterInfo.Padding = new Padding(8);
             lblFooterInfo.Size = new Size(669, 114);
             lblFooterInfo.TabIndex = 15;
-            lblFooterInfo.Text = "Keys: C D E F G A B, sharps Q W V T U | Octave: [-] / [+] | Overlapping keys glide | Knobs & steps: wheel or drag up/down (left or right button)\r\nSteps: lanes NOTE / GATE / ACCENT / SLIDE / OCT choose what the 16 buttons edit. Drums: pick KICK / SNARE / HAT / CLAP, 2 = play it, 3 = ● REC on/off (hold 3 = clear that drum).\r\nLoops: 1 = note loop (REC → PLAY → DUB, hold 1 s = clear), 5 = mic loop (same), Ctrl+Z = undo last pass. Loops start on the next bar and live in Pattern A / B.";
+            lblFooterInfo.Text = Core.UiText.KeysHoverHint;
 
             // Invisible legacy controls for backward compatibility
             btnSoundShapingToggle.Visible = false;
@@ -1046,7 +1046,7 @@
             MaximizeBox = false;
             Name = "KeyPlayerForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Acid Bass Groovebox";
+            Text = Core.UiText.AcidBassGroovebox;
             FormClosing += KeyPlayerForm_FormClosing;
             KeyDown += KeyPlayerForm_KeyDown;
             KeyUp += KeyPlayerForm_KeyUp;

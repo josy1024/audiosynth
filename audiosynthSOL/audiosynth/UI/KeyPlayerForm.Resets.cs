@@ -84,7 +84,7 @@ namespace audiosynth
             undoHistory.SetNextLabel("Reset BASS");
             synthEngine.Sequencer.ClearPattern(synthEngine.Sequencer.CurrentPatternChoice);
             UpdateAllStepButtons();
-            lblStatusBar.Text = "BASS pattern cleared — ↶ brings it back.";
+            lblStatusBar.Text = Core.UiText.BassPatternClearedBrings;
         }
 
         private void ResetHighTrack()
@@ -92,7 +92,7 @@ namespace audiosynth
             undoHistory.SetNextLabel("Reset HIGH");
             synthEngine.Groovebox.High.Line = null;
             SelectTrack(high: true);
-            lblStatusBar.Text = "HIGH line cleared — ↶ brings it back.";
+            lblStatusBar.Text = Core.UiText.HighLineClearedBrings;
         }
 
         private void ResetDrumTrack()
@@ -101,7 +101,7 @@ namespace audiosynth
             SimplePanel.ResetDrums(synthEngine.Drums);
             MarkDrumPatternCustom();
             ShowDrumTrack();
-            lblStatusBar.Text = "All drums cleared — ↶ brings them back.";
+            lblStatusBar.Text = Core.UiText.AllDrumsClearedBrings;
         }
     }
 }

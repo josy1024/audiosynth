@@ -30,7 +30,7 @@ namespace audiosynth
             btnSwingGrid = new Label
             {
                 Location = new Point(100, 174), Size = new Size(52, 16), Cursor = Cursors.Hand,
-                TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
             };
             btnSwingGrid.Click += (_, _) => SetSwingEighths(!synthEngine.Sequencer.SwingEighths);
             grpAcid.Controls.Add(btnSwingGrid);
@@ -46,7 +46,7 @@ namespace audiosynth
             var b = new Button
             {
                 Location = location, Size = size, FlatStyle = FlatStyle.Flat, TabStop = false,
-                Font = new Font("Segoe UI", 8F, FontStyle.Bold), ForeColor = Color.White, BackColor = UiColors.ButtonOff,
+                Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold), ForeColor = Color.White, BackColor = UiColors.ButtonOff,
             };
             b.FlatAppearance.BorderSize = 0;
             return b;

@@ -22,9 +22,9 @@ namespace audiosynth
 
         private void BuildUndoButtons(int x)
         {
-            btnUndo = TopBarButton("↶", x, 44, GlobalUndo, "Undo (Ctrl+Z). Right-click: list of steps.");
+            btnUndo = TopBarButton("↶", x, 44, GlobalUndo, Core.UiText.UndoTip);
             btnRedo = TopBarButton("↷", x + 48, 44, GlobalRedo, "Redo (Ctrl+Y)");
-            btnUndo.Font = btnRedo.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+            btnUndo.Font = btnRedo.Font = new Font("Segoe UI", UiFonts.Title, FontStyle.Bold);
             btnUndo.MouseUp += (_, e) => { if (e.Button == MouseButtons.Right) ShowUndoList(); };
             UpdateUndoButtons();
         }
@@ -80,7 +80,7 @@ namespace audiosynth
             btnRedo.Enabled = undoHistory.CanRedo;
             keyTips.SetToolTip(btnUndo, steps.Count > 0
                 ? $"Undo: {steps[0].Label} (Ctrl+Z). Right-click: list of steps."
-                : "Nothing to undo yet.");
+                : Core.UiText.NothingToUndo);
         }
 
         private void GlobalUndo()
@@ -127,7 +127,8 @@ namespace audiosynth
         {
             var steps = undoHistory.Steps;
             if (steps.Count == 0 || learnRun != null) return;
-            var menu = new ContextMenuStrip();
+            var menu = new ContextMenuStrip { ShowImageMargin = false };
+            UiTheme.Apply(menu);
             for (int i = 0; i < Math.Min(steps.Count, 30); i++)
             {
                 var count = i + 1;

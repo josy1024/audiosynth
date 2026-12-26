@@ -27,11 +27,11 @@ namespace audiosynth
         private void BuildAudioPickers()
         {
             // Header, under Reset Audio (window coordinates after the style bar moved everything 58 px down).
-            cboOutput = new ComboBox
+            cboOutput = new PickBox
             {
                 Location = new Point(860, 136), Size = new Size(160, 21),
                 DropDownStyle = ComboBoxStyle.DropDownList, DropDownWidth = 320, TabStop = false,
-                Font = new Font("Segoe UI", 8F),
+                Font = new Font("Segoe UI", UiFonts.Small),
             };
             cboOutput.DropDown += (_, _) => FillOutputPicker();
             cboOutput.SelectionChangeCommitted += (_, _) =>
@@ -45,10 +45,10 @@ namespace audiosynth
                 UiText.OutputTip);
 
             // MIC LOOP, under the Monitor / Karaoke row (D74), full width.
-            cboMonitor = new ComboBox
+            cboMonitor = new PickBox
             {
                 Location = new Point(8, 210), DropDownStyle = ComboBoxStyle.DropDownList,
-                DropDownWidth = 320, TabStop = false, Font = new Font("Segoe UI", 8F),
+                DropDownWidth = 320, TabStop = false, Font = new Font("Segoe UI", UiFonts.Small),
             };
             cboMonitor.Width = grpMic.ClientSize.Width - cboMonitor.Left - 6;
             cboMonitor.DropDown += (_, _) => FillMonitorPicker();

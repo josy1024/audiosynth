@@ -45,8 +45,8 @@ namespace audiosynth
 
         private static string KeyLayoutHint(KeyboardLayout layout) =>
             layout == KeyboardLayout.PianoRow
-                ? "A S D F G H J K L Ö Ä = C D E F G A B C D E F, sharps W E T Z U O P Ü"
-                : "C D E F G A B, sharps Q W V T U";
+                ? Core.UiText.KeysPianoRow
+                : Core.UiText.KeysNoteNames;
 
         private void UpdateKeyLayoutButton()
         {
@@ -66,9 +66,9 @@ namespace audiosynth
                 Location = location,
                 Size = size,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                 ForeColor = Color.White,
-                BackColor = Color.FromArgb(70, 75, 85),
+                BackColor = UiColors.ButtonOff,
                 TabStop = false
             };
             btnKeyLayout.FlatAppearance.BorderSize = 0;
@@ -79,7 +79,7 @@ namespace audiosynth
 
         private string HelpText =>
             $"Play ({KeyLayoutName(keyLayout)}, switch with ⌨): {KeyLayoutHint(keyLayout)} · octave [-] / [+] · " +
-            "Tab / Shift+Tab = next / previous waveform · overlapping keys glide.\r\n\r\n" + HelpTextRest;
+            Core.UiText.TabShiftTabNext + HelpTextRest;
 
         /// <summary>Tab never reaches KeyDown (WinForms uses it for focus), so the waveform keys are caught here.</summary>
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)

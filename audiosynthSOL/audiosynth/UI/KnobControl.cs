@@ -78,7 +78,7 @@ namespace audiosynth
         public string Title
         {
             get => title;
-            set { title = value; Invalidate(); }
+            set { title = value; AccessibleName = value; Invalidate(); }
         }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -143,6 +143,15 @@ namespace audiosynth
             InitializeComponent();
             DoubleBuffered = true;
             Size = new Size(76, 88);
+            AccessibleRole = AccessibleRole.Slider;
+        }
+
+        protected override AccessibleObject CreateAccessibilityInstance() => new KnobAccessibility(this);
+
+        /// <summary>A screen reader reads the title and the value as shown.</summary>
+        private sealed class KnobAccessibility(KnobControl knob) : ControlAccessibleObject(knob)
+        {
+            public override string? Value { get => knob.ValueText; set { } }
         }
 
         private string FormatValueText()
@@ -331,9 +340,9 @@ namespace audiosynth
             if (w <= 0 || h <= 0) return;
 
             // 1. Draw Title Text
-            Color titleColor = isBypassed ? Color.FromArgb(140, 146, 156) : Color.FromArgb(55, 65, 80);
+            Color titleColor = isBypassed ? UiColors.TextQuiet : UiColors.Text;
             using (var titleBrush = new SolidBrush(titleColor))
-            using (var titleFont = UiScaler.PaintFont("Segoe UI", 7.0f, FontStyle.Bold))
+            using (var titleFont = UiScaler.PaintFont("Segoe UI", UiFonts.Small, FontStyle.Bold))
             {
                 var sf = new StringFormat { Alignment = StringAlignment.Center };
                 g.DrawString(title, titleFont, titleBrush, w * 0.5f, TitleTop, sf);
@@ -353,7 +362,7 @@ namespace audiosynth
             var arcRect = new RectangleF(knobX - RingGap, knobY - RingGap, knobDiameter + 2 * RingGap, knobDiameter + 2 * RingGap);
 
             // 2. Background Track Arc
-            using (var trackPen = new Pen(Color.FromArgb(42, 48, 56), 3.0f))
+            using (var trackPen = new Pen(UiColors.Border, 3.0f))
             {
                 trackPen.StartCap = LineCap.Round;
                 trackPen.EndCap = LineCap.Round;
@@ -429,7 +438,7 @@ namespace audiosynth
                 using (var dotBrush = new SolidBrush(Color.FromArgb(220, 60, 60)))
                     g.FillEllipse(dotBrush, dot);
                 using (var offBrush = new SolidBrush(Color.FromArgb(225, 85, 85)))
-                using (var offFont = UiScaler.PaintFont("Segoe UI", 6f, FontStyle.Bold))
+                using (var offFont = UiScaler.PaintFont("Segoe UI", UiFonts.Small, FontStyle.Bold))
                 {
                     var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
                     g.DrawString("OFF", offFont, offBrush, centerX, centerY + knobDiameter * 0.24f, sf);
@@ -439,9 +448,9 @@ namespace audiosynth
             // 6. Value text at bottom (dimmed when bypassed: the value stays visible)
             string valText = FormatValueText();
 
-            Color valColor = isBypassed ? Color.FromArgb(130, 136, 146) : Color.FromArgb(25, 32, 45);
+            Color valColor = isBypassed ? UiColors.TextQuiet : UiColors.Text;
             using (var valBrush = new SolidBrush(valColor))
-            using (var valFont = UiScaler.PaintFont("Segoe UI", 7.5f, FontStyle.Bold))
+            using (var valFont = UiScaler.PaintFont("Segoe UI", UiFonts.Small, FontStyle.Bold))
             {
                 var sf = new StringFormat { Alignment = StringAlignment.Center };
                 g.DrawString(valText, valFont, valBrush, w * 0.5f, h - 16, sf);

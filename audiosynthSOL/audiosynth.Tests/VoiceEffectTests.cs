@@ -61,20 +61,12 @@ public class VoiceEffectTests
     }
 
     [Fact]
-    public void Picker_cycles_through_all_six_voices_and_starts_on_normal()
+    public void Picker_lists_all_six_voices_and_starts_on_normal()
     {
         var box = new MasterGrooveboxProvider(Rate);
         Assert.Equal(VoiceEffect.Normal, box.VoiceEffect); // D75: default Normal, never saved
 
-        var seen = new List<string>();
-        var effect = VoiceEffect.Normal;
-        for (int i = 0; i < All.Length; i++)
-        {
-            seen.Add(VoiceEffects.Name(effect));
-            effect = VoiceEffects.Next(effect);
-        }
-        Assert.Equal(new[] { "Normal", "Hall", "Echo", "Robot", "Monster", "Mouse" }, seen);
-        Assert.Equal(VoiceEffect.Normal, effect); // Mouse wraps back to Normal
+        Assert.Equal(new[] { "Normal", "Hall", "Echo", "Robot", "Monster", "Mouse" }, Enum.GetValues<VoiceEffect>().Select(VoiceEffects.Name));
     }
 
     [Fact]

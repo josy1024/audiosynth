@@ -192,6 +192,22 @@ buttons and knobs did not, so labels overlapped and the window was cut off.
   sound now applies at once, like ◀ ▶ (D34); one ↶ step brings the old sound back. ADVANCED keeps the
   card with A/B, Apply and Back. Listening in (right-click, hold) is unchanged.
 
+- **D114. Design makeover** (josy 2026-12-26, "YESS" to the three open questions in DESIGN.md, then "implement all
+  design recommends", #181). ADVANCED is dark like SIMPLE. The greys have names in `UiColors`: Window, Panel, Button
+  (`ButtonOff`), Border, Beat, plus Go, Stop and three text colours; `UiTheme` gives them to the plain Windows
+  controls. Text on a colour is white or dark, whichever is readable (`UiColors.TextOn`, contrast 4.5 or more).
+  Five text sizes in `UiFonts`: 8, 9.5, 11, 13, 16 pt; only the letters inside drawn pictures keep their own.
+  Track, lane and drum buttons are 24 px high.
+- **D115. One look for all lists** (same request). Every closed list is a `PickBox`, every menu a `PickMenu` look: dark, a
+  green dot on the current entry.
+- **D116. One Play / Stop** (same request, finishes D30). Both views show ▶ Play in green, and ⏹ Stop in red while the
+  loop runs. SIMPLE used to show "▶ / ⏸" all the time, but it never paused.
+- **D117. Names for screen readers** (same request). Knobs say title and value; buttons with only a sign and lists have
+  a name. Not tried with a real screen reader yet.
+
+- **D118. A click on Kit or Voice opens the list** (josy 2026-12-26, "Ja, Liste öffnen", replaces the left click of
+  D79). In both views; ▾ on the button says so. Right-click does the same. The kit arrows ◀ ▶ in ADVANCED still step.
+
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug
 - [ ] App starts, fits 1280×752 including the title bar

@@ -86,14 +86,14 @@ Four short experiments, about 3 minutes each, for Simple and Advanced:
 
 **You learn:** how to pick a sound, start and stop it, and undo anything. **Time:** 5 minutes.
 
-1. Click **Styles** (top left). The popup "Was willst du spielen?" shows 16 picture cards on two
+1. Click **Styles** (top left). The popup "What do you want to play?" shows 16 picture cards on two
    pages.
 2. **Listen in:** right-click a card, or hold it for half a second. It plays right away and the
    popup stays open. Try three cards.
 3. **Click** a card: in **Simple** it plays at once, ↶ takes it back. In **Advanced** it is a
    preview first: **A/B** compares it with what you had, **Apply** keeps
    it, **Back** returns exactly to before.
-4. **Play / Stop** is the big green button (START SEQUENCER). It starts bass, drums, HIGH and
+4. **Play / Stop** is the big green button. It is red and says Stop while the loop plays. It starts bass, drums, HIGH and
    chords together.
 5. Switch between **Simple** (big steps, Tempo, Sound, Volume) and **Advanced** (everything).
    In Simple, **◀ ▶** next to the Simple button jump to the previous / next style.

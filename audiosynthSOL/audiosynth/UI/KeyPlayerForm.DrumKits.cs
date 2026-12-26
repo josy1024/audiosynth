@@ -22,7 +22,7 @@ namespace audiosynth
             var caption = new Label
             {
                 Text = "KIT", Location = new Point(12, 144), AutoSize = true,
-                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                 ForeColor = UiColors.Drums,
             };
             var prev = KitArrow("◀", new Point(48, 138), -1);
@@ -30,8 +30,8 @@ namespace audiosynth
             {
                 Location = new Point(80, 138), Size = new Size(197, 28),
                 TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                ForeColor = Color.White, BackColor = Color.FromArgb(36, 40, 48),
+                Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold),
+                ForeColor = Color.White, BackColor = UiColors.Panel,
             };
             var next = KitArrow("▶", new Point(281, 138), +1);
             grpBackingFx.Controls.AddRange(new Control[] { caption, prev, lblDrumKitName, next });
@@ -41,13 +41,15 @@ namespace audiosynth
                 Location = SimplePanel.KitBounds.Location, Size = SimplePanel.KitBounds.Size,
                 TextImageRelation = TextImageRelation.ImageBeforeText,
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White,
-                BackColor = Color.FromArgb(52, 64, 96),
-                Font = new Font("Segoe UI", 16F, FontStyle.Bold), TabStop = false,
+                BackColor = UiColors.ButtonOff,
+                Font = new Font("Segoe UI", UiFonts.Big, FontStyle.Bold), TabStop = false,
             };
             btnSimpleKit.FlatAppearance.BorderSize = 0;
-            btnSimpleKit.Click += (_, _) => SetDrumKit(DrumKits.Step(synthEngine.Drums.Kit.Id, +1));
             pnlSimple.Controls.Add(btnSimpleKit);
-            foreach (var control in new Control[] { btnSimpleKit, prev, lblDrumKitName, next }) // D79
+            PickMenu.OpensOnClick(btnSimpleKit, ShowKitMenu); // D118
+            PickMenu.OpensOnClick(lblDrumKitName, ShowKitMenu);
+            lblDrumKitName.Cursor = Cursors.Hand;
+            foreach (var control in new Control[] { prev, next }) // D79: the arrows step
                 control.MouseUp += (_, e) => { if (e.Button == MouseButtons.Right) ShowKitMenu(control); };
 
             RefreshDrumKitUi();
@@ -58,16 +60,17 @@ namespace audiosynth
             var b = new Button
             {
                 Text = text, Location = location, Size = new Size(28, 28),
+                AccessibleName = direction < 0 ? UiText.KitPrevious : UiText.KitNext,
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White,
-                BackColor = Color.FromArgb(52, 64, 96),
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold), TabStop = false,
+                BackColor = UiColors.ButtonOff,
+                Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold), TabStop = false,
             };
             b.FlatAppearance.BorderSize = 0;
             b.Click += (_, _) => SetDrumKit(DrumKits.Step(synthEngine.Drums.Kit.Id, direction));
             return b;
         }
 
-        /// <summary>D79: right-click on the kit (SIMPLE button, ADVANCED name or arrows) picks one directly.</summary>
+        /// <summary>D118: a click on the kit (SIMPLE button, ADVANCED name) opens the list; on the arrows a right-click (D79).</summary>
         private void ShowKitMenu(Control anchor)
         {
             var current = synthEngine.Drums.Kit.Id;
@@ -89,14 +92,14 @@ namespace audiosynth
         {
             if (lblDrumKitName == null) return; // before BuildDrumKitControls
             var kit = synthEngine.Drums.Kit;
-            lblDrumKitName.Text = kit.Name;
-            btnSimpleKit.Text = $"{kit.Name} ▶";
+            lblDrumKitName.Text = $"{kit.Name} ▾";
+            btnSimpleKit.Text = $"{kit.Name} ▾";
             // D46: a picture a 4-year-old knows (drum, elephant, lemon, teddy, robot).
             var oldPicture = btnSimpleKit.Image;
             btnSimpleKit.Image = SimplePictures.Kit(SimplePanel.KitPicture(kit.Id), UiScaler.Px(72));
             oldPicture?.Dispose();
             keyTips.SetToolTip(lblDrumKitName, kit.Description + " " + UiText.PickKitHint);
-            keyTips.SetToolTip(btnSimpleKit, kit.Description + " " + UiText.NextKitHint);
+            keyTips.SetToolTip(btnSimpleKit, kit.Description + " " + UiText.PickKitHint);
         }
     }
 }

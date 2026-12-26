@@ -44,7 +44,7 @@ namespace audiosynth
             {
                 Location = new Point(0, 0),
                 Size = new Size(ClientSize.Width, 54),
-                BackColor = Color.FromArgb(28, 32, 40),
+                BackColor = UiColors.Panel,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
             };
             Controls.Add(pnlStyleBar);
@@ -54,17 +54,17 @@ namespace audiosynth
             {
                 Text = "🎵 Styles", Location = new Point(8, 8), Size = new Size(110, 38),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                BackColor = Color.FromArgb(38, 92, 64),
-                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                BackColor = UiColors.Go,
+                Font = new Font("Segoe UI", UiFonts.Button, FontStyle.Bold),
             };
             btnStyles.Click += (_, _) => ShowStylePopup();
             keyTips.SetToolTip(btnStyles, UiText.StyleHint(simple: false));
             pnlStyleBar.Controls.Add(btnStyles);
 
             // D22: one save system in the top bar: Styles · Save · Open · Import · Export · ↶ ↷ (D24).
-            TopBarButton("💾 Save", 126, 92, SaveOwnUi, "Save the complete sound as an own recipe (📂 Open → Own).");
-            TopBarButton("📂 Open", 224, 92, ShowOpenPopup, "Open a built-in or own sound, or start empty.");
-            TopBarButton("⬇ Import", 322, 92, ImportRecipeUi, "Import a recipe or preset JSON from a file or the clipboard into Own.");
+            TopBarButton("💾 Save", 126, 92, SaveOwnUi, Core.UiText.SaveCompleteSoundAs);
+            TopBarButton("📂 Open", 224, 92, ShowOpenPopup, Core.UiText.OpenBuiltOrOwn);
+            TopBarButton("⬇ Import", 322, 92, ImportRecipeUi, Core.UiText.ImportRecipeOrPreset);
             BuildExportButton(TopBarButton("⬆ Export", 420, 92, ExportClicked, UiText.ExportTip));
 
             BuildUndoButtons(518);
@@ -85,7 +85,7 @@ namespace audiosynth
             lblPreviewText = new Label
             {
                 Location = new Point(12, 6), Size = new Size(pnlPreviewCard.Width - 190, 86),
-                ForeColor = Color.White, Font = new Font("Segoe UI", 9.5F),
+                ForeColor = Color.White, Font = new Font("Segoe UI", UiFonts.Normal),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
             };
             pnlPreviewCard.Controls.Add(lblPreviewText);
@@ -136,8 +136,8 @@ namespace audiosynth
             var b = new Button
             {
                 Text = text, Size = new Size(150, 28), FlatStyle = FlatStyle.Flat,
-                ForeColor = Color.White, BackColor = Color.FromArgb(38, 92, 64),
-                Font = new Font("Segoe UI", 10F, FontStyle.Bold), TabStop = false,
+                ForeColor = Color.White, BackColor = UiColors.Go,
+                Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold), TabStop = false,
                 Location = new Point(pnlPreviewCard.Width - 166, top),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
             };
@@ -159,22 +159,22 @@ namespace audiosynth
             }
             using var form = new Form
             {
-                Text = "Was willst du spielen?",
+                Text = UiText.StylesTitle,
                 Size = new Size(1080, 700),
                 StartPosition = FormStartPosition.CenterParent,
-                BackColor = Color.FromArgb(20, 25, 34),
+                BackColor = UiColors.Window,
             };
             var title = new Label
             {
-                Text = "Was willst du spielen?", Location = new Point(24, 16), AutoSize = true,
-                ForeColor = Color.White, Font = new Font("Segoe UI", 22F, FontStyle.Bold),
+                Text = UiText.StylesTitle, Location = new Point(24, 16), AutoSize = true,
+                ForeColor = Color.White, Font = new Font("Segoe UI", UiFonts.Big, FontStyle.Bold),
             };
             form.Controls.Add(title);
             // D33: right-click or hold = listen in, the popup stays open.
             form.Controls.Add(new Label
             {
-                Text = "Rechtsklick oder gedrückt halten = reinhören", Location = new Point(560, 30), AutoSize = true,
-                ForeColor = Color.FromArgb(159, 179, 200), Font = new Font("Segoe UI", 11F),
+                Text = UiText.StylesHint, Location = new Point(560, 30), AutoSize = true,
+                ForeColor = UiColors.TextQuiet, Font = new Font("Segoe UI", UiFonts.Button),
             });
             Button? listening = null;
             var holdTimer = new System.Windows.Forms.Timer { Interval = HoldClick.HoldMs };
@@ -199,15 +199,15 @@ namespace audiosynth
             var lblPage = new Label
             {
                 AutoSize = false, Location = new Point(120, 606), Size = new Size(640, 32),
-                TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.FromArgb(159, 179, 200),
-                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter, ForeColor = UiColors.TextQuiet,
+                Font = new Font("Segoe UI", UiFonts.Title, FontStyle.Bold),
             };
             foreach (var nav in new[] { btnPrev, btnNext })
             {
                 nav.FlatStyle = FlatStyle.Flat;
                 nav.ForeColor = Color.White;
-                nav.BackColor = Color.FromArgb(52, 64, 96);
-                nav.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+                nav.BackColor = UiColors.ButtonOff;
+                nav.Font = new Font("Segoe UI", UiFonts.Big, FontStyle.Bold);
                 nav.TabStop = false;
                 nav.FlatAppearance.BorderSize = 0;
                 nav.Visible = pageCount > 1;
@@ -221,7 +221,7 @@ namespace audiosynth
             {
                 Text = UiText.NewRecipes, Location = new Point(770, 596), Size = new Size(170, 48),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                BackColor = Color.FromArgb(38, 92, 64), Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                BackColor = UiColors.Go, Font = new Font("Segoe UI", UiFonts.Button, FontStyle.Bold),
             };
             reload.FlatAppearance.BorderSize = 0;
             var reopen = false;
@@ -252,16 +252,17 @@ namespace audiosynth
                     {
                         Text = StyleBarPanel.CardText(entry.Recipe.Title, entry.Recipe.Music?.Bpm, entry.SourceLabel),
                         Location = StyleBarPanel.CardLocation(slot),
-                        Size = new Size(196, 156),
+                        Size = new Size(196, 164),
                         FlatStyle = FlatStyle.Flat,
                         ForeColor = Color.White,
                         BackColor = StyleBarPanel.CardColor(entry.Recipe.Intent.Audience),
-                        Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                        Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold),
                         TabStop = false,
                     };
                     card.FlatAppearance.BorderSize = 0;
                     card.Image = StyleCardImage(entry.Id);
-                    card.TextImageRelation = TextImageRelation.ImageAboveText;
+                    card.ImageAlign = ContentAlignment.TopCenter; // picture on top, both text lines free below it
+                    card.TextAlign = ContentAlignment.BottomCenter;
                     var hold = new HoldClick();
                     card.MouseDown += (_, e) =>
                     {
@@ -284,7 +285,7 @@ namespace audiosynth
                         form.Close();
                         PickStyle(entry);
                     };
-                    keyTips.SetToolTip(card, "Click = choose · right-click or hold = listen in");
+                    keyTips.SetToolTip(card, Core.UiText.ClickChooseRightClick);
                     cards.Add(card);
                     form.Controls.Add(card);
                     if (popupScaled) UiScaler.Apply(card);
@@ -495,13 +496,13 @@ namespace audiosynth
                 {
                     if (new System.IO.FileInfo(dlg.FileName).Length > RecipeLibrary.MaxFileBytes)
                     {
-                        MessageBox.Show(this, "File too large (max. 256 KB).", "Import failed");
+                        MessageBox.Show(this, Core.UiText.FileTooLargeMax, "Import failed");
                         return;
                     }
                     json = System.IO.File.ReadAllText(dlg.FileName);
                 }
                 else if (Clipboard.ContainsText() && MessageBox.Show(this,
-                    "Import the JSON from the clipboard?", "Import",
+                    Core.UiText.ImportJsonFromClipboard, "Import",
                     MessageBoxButtons.YesNo) == DialogResult.Yes)
                     json = Clipboard.GetText();
             }
@@ -552,9 +553,9 @@ namespace audiosynth
         private void SaveOwnUi()
         {
             SyncStateFromKnobs(); // #28 save what you hear
-            var title = PromptText("Name of your sound:", "My loop");
+            var title = PromptText(Core.UiText.NameYourSound, "My loop");
             if (string.IsNullOrWhiteSpace(title)) return;
-            var explanation = PromptText("What does it do? (short explanation)", "My own loop.");
+            var explanation = PromptText(Core.UiText.WhatDoesItDo, "My own loop.");
             RecipeImportResult result;
             try
             {

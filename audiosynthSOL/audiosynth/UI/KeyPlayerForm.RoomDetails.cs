@@ -27,7 +27,7 @@ namespace audiosynth
             pnlRoomDetails = new Panel
             {
                 Size = new Size(4 * 68 + 12, 92), Visible = false,
-                BackColor = Color.FromArgb(236, 240, 246), BorderStyle = BorderStyle.FixedSingle,
+                BackColor = UiColors.Panel, BorderStyle = BorderStyle.FixedSingle,
             };
             KnobControl Mini(string title, int slot, float min, float max, float value, string format, string tip)
             {
@@ -40,10 +40,10 @@ namespace audiosynth
                 pnlRoomDetails.Controls.Add(k);
                 return k;
             }
-            knobRoomSize = Mini("SIZE", 0, 0f, 100f, (float)Core.Reverb.DefaultSize, "{0:F0}%", "Room size: small room … big hall.");
-            knobRoomDecay = Mini("DECAY", 1, 0f, 100f, (float)Core.Reverb.DefaultDecay, "{0:F0}%", "How long the room rings.");
-            knobRoomMix = Mini("MIX", 2, 0f, 100f, knobRoom.Value, "{0:F0}%", "How much room you hear (the ROOM knob).");
-            knobRoomPredelay = Mini("PRE-DLY", 3, 0f, (float)Core.Reverb.MaxPredelayMs, 0f, "{0:F0} ms", "A short gap before the room starts.");
+            knobRoomSize = Mini("SIZE", 0, 0f, 100f, (float)Core.Reverb.DefaultSize, "{0:F0}%", Core.UiText.RoomSizeSmallRoom);
+            knobRoomDecay = Mini("DECAY", 1, 0f, 100f, (float)Core.Reverb.DefaultDecay, "{0:F0}%", Core.UiText.HowLongRoomRings);
+            knobRoomMix = Mini("MIX", 2, 0f, 100f, knobRoom.Value, "{0:F0}%", Core.UiText.HowMuchRoomYou);
+            knobRoomPredelay = Mini("PRE-DLY", 3, 0f, (float)Core.Reverb.MaxPredelayMs, 0f, "{0:F0} ms", Core.UiText.ShortGapBeforeRoom);
             knobRoomSize.ValueChanged += (_, _) => ApplyRoomDetails();
             knobRoomDecay.ValueChanged += (_, _) => ApplyRoomDetails();
             knobRoomPredelay.ValueChanged += (_, _) => ApplyRoomDetails();

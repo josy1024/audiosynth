@@ -107,6 +107,10 @@ namespace audiosynth
             : (Control)(typeof(KeyPlayerForm).GetField(id, BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(this)
                 ?? throw new InvalidOperationException($"no control {id}"));
 
+        /// <summary>The name the search uses for a control, also read by screen readers (D117).</summary>
+        private string? ControlLabel(Control control) =>
+            PaletteEntries.FirstOrDefault(e => SettingEntries.All(s => s.Id != e.Id) && PaletteControl(e.Id) == control)?.Label;
+
         private string PlaceName(Control control)
         {
             if (pnlVox.Contains(control)) return UiText.PalettePlaceHigh;

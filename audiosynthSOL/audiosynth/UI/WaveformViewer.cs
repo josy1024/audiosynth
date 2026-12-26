@@ -154,7 +154,7 @@ namespace audiosynth
 
             // Small header tag
             using (var textBrush = new SolidBrush(Color.FromArgb(180, 220, 255)))
-            using (var font = UiScaler.PaintFont("Segoe UI", 7.5f, FontStyle.Bold))
+            using (var font = UiScaler.PaintFont("Segoe UI", UiFonts.Small, FontStyle.Bold))
             {
                 g.DrawString("OSCILLOSCOPE (~10 WAVES)", font, textBrush, 6, 4);
             }

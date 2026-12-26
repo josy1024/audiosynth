@@ -74,7 +74,7 @@ public sealed class StyleBarPanelTests
         Assert.Equal("Mine\r\n · Own", StyleBarPanel.CardText("Mine", null, "Own"));
         Assert.NotEqual(StyleBarPanel.CardColor("kids"), StyleBarPanel.CardColor("beginner"));
         Assert.Equal(StyleBarPanel.CardColor("pro"), StyleBarPanel.CardColor("beginner"));
-        Assert.Equal("Seite 2 von 3", StyleBarPanel.PageLabel(1, 3));
+        Assert.Equal("Page 2 of 3", StyleBarPanel.PageLabel(1, 3));
         Assert.Equal("A / B: B", StyleBarPanel.AbLabel(true));
     }
 
