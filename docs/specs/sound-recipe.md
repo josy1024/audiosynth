@@ -379,3 +379,7 @@ not sound fully like their name yet. That count is the phase-2 build order.
   E-Piano on the offbeats, kit stays Acid. Wald am Morgen: E-Piano instead of the pad, held.
   Weltraum Schweben: new quiet E-Piano seventh chords, held. Unchanged: Kirschblüten keeps its soft
   pad; loud, fast or acid styles have no use for an E-Piano.
+- **D110. Drums 6 dB louder in every style** (josy 2026-12-26, #171). Measured, they sat about 5 to
+  16 dB below the music. Most styles now have `drumsDb` -5 (was -11), Downhill and Roboter -3 (-9),
+  Nachtcafé -7 (-13), Katzen-Jazzclub -8 (-14), Kirschblüten -12 (-18). In a shipped style the drums
+  are never mixed below the bass (`StyleDrumLevelTests`). Own sounds keep their value.

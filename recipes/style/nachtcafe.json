@@ -286,7 +286,7 @@
   },
   "mixer": {
     "bassDb": -8,
-    "drumsDb": -13,
+    "drumsDb": -7,
     "chordsDb": -20,
     "masterDb": -8
   },
