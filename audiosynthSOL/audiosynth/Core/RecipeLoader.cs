@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -17,6 +18,9 @@ namespace audiosynth.Core
     public static class RecipeLoader
     {
         public const int SupportedVersion = 1;
+
+        /// <summary>Longest title; a longer one is cut, so an older own sound still loads.</summary>
+        public const int MaxTitleLength = 80;
 
         private static readonly string[] KnownRequires =
         {
@@ -58,10 +62,15 @@ namespace audiosynth.Core
             var warnings = new List<string>();
             var errors = new List<string>();
 
+            // Here and not only in the file dialog: clipboard and download come this way too. The library
+            // skips a bigger file, so importing one would lose the sound.
+            if (Encoding.UTF8.GetByteCount(json) > RecipeLibrary.MaxFileBytes)
+                return Fail(warnings, UiText.FileTooBig);
+
             JsonDocument document;
             try
             {
-                document = JsonDocument.Parse(json);
+                document = JsonDocument.Parse(json, new JsonDocumentOptions { AllowDuplicateProperties = false });
             }
             catch (JsonException ex)
             {
@@ -79,9 +88,9 @@ namespace audiosynth.Core
                     errors.Add($"{sourceName}: recipeVersion {version} is not supported (this app reads version {SupportedVersion})");
 
                 var id = RequiredString(root, "id", errors);
-                if (id != null && !Regex.IsMatch(id, "^[a-z0-9][a-z0-9-]{2,63}$"))
+                if (id != null && !Regex.IsMatch(id, @"^[a-z0-9][a-z0-9-]{2,63}\z"))
                     errors.Add($"{sourceName}: id '{id}' must be lowercase letters, digits and dashes");
-                var title = RequiredString(root, "title", errors);
+                var title = CleanTitle(RequiredString(root, "title", errors), errors);
 
                 var intent = ParseIntent(root, errors);
                 var explanation = ParseExplanation(root, errors);
@@ -387,6 +396,18 @@ namespace audiosynth.Core
         }
 
         // ---- helpers -------------------------------------------------------
+
+        /// <summary>One visible line: line breaks, control and direction marks out, cut to <see cref="MaxTitleLength"/>.</summary>
+        private static string? CleanTitle(string? title, List<string> errors)
+        {
+            if (title == null) return null;
+            var clean = Regex.Replace(title, @"[\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2069]+", " ").Trim();
+            if (clean.Length > MaxTitleLength)
+                clean = clean[..(char.IsHighSurrogate(clean[MaxTitleLength - 1]) ? MaxTitleLength - 1 : MaxTitleLength)].Trim();
+            if (clean.Length > 0) return clean;
+            errors.Add("title: missing or empty");
+            return null;
+        }
 
         private static bool Section(JsonElement root, string name, List<string> errors, out JsonElement element)
         {
