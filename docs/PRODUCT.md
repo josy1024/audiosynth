@@ -27,9 +27,17 @@ Click, play, understand why it grooves: a loop-first acid groovebox for kids and
 | Make it yours | recipes, own grooves, mic loop, karaoke, song as WAV | saving the mic loops with the sound (#55) |
 | Play deeper | HIGH track, E-Piano, ECHO, METAL, NATURAL | MIDI keyboard, second LFO, pattern banks |
 
-## The strategy one can read from it
-Since v0.6.0 much of the work goes into the first two rows: SIMPLE, sing along, learnings. The next planned release (v0.11.0, modulation and
-FX) goes into the last one. Both are good, but they serve different people and share the same window.
+## The strategy (D109, josy 2026-12-26)
+New work has to serve one of these four, in this order:
+
+| Focus | Already here | Next gap |
+|---|---|---|
+| **1. Understand** | four learnings, 16 lessons, explained recipes | missions in the app (V5), the kids test |
+| **2. Usability** | one undo, pictures, `>_` search, two views | contrast, small buttons, hidden right-clicks ([DESIGN.md](DESIGN.md)) |
+| **3. Functions that mesh** | one state for both views, one list of values, a style sets sound, kit and background | mic loops are not saved with the sound (#55); learnings and lessons are apart |
+| **4. Sharing** | Export and Import as JSON, import from the clipboard, song as WAV | no way to copy a sound **to** the clipboard |
+
+More depth (second LFO, mod matrix, pattern banks) waits until it helps one of the four. That moves the planned v0.11.0 behind them.
 
 ## How we would notice that it works
 Nothing is measured, and nothing should be tracked. So it takes watching:
@@ -40,6 +48,5 @@ Nothing is measured, and nothing should be tracked. So it takes watching:
 These three are a proposal; no one has tried them yet.
 
 ## Open questions
-1. **What comes first: understand or play deeper?** *Recommendation: understand. Do the kids test before v0.11.0; it shows what is really missing.*
-2. **Which age?** Nothing in the repo names one. *Recommendation: decide after the kids test.*
-3. **German or English?** The app is English (D26), the style names and recipe texts are German. *Recommendation: a German text set for SIMPLE first.*
+1. **Which age?** Nothing in the repo names one. *Recommendation: decide after the kids test.*
+2. **German or English?** The app is English (D26), the style names and recipe texts are German. *Recommendation: a German text set for SIMPLE first.*

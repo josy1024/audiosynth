@@ -39,6 +39,29 @@ A crash log is never sent. Whoever shares one should read it first.
 - The mic monitor only plays on a headset. KARAOKE may use the speakers; there a guard turns feedback down.
 - **There is no volume cap for kids.** It was removed on 2026-12-20 (D43). MASTER and the volume of the computer decide how loud it gets.
 
+## Shared sounds: checked with hostile files (2026-12-26)
+C# checks every array access, so a classic buffer overflow is not possible here. What counts is size, content and file names.
+
+| Tried | Result |
+|---|---|
+| id with a path (`../../evil`) | refused |
+| 5,000 nested lists, `1e999`, 20,000 steps | refused or clamped |
+| lists of the wrong length in the full sound | ignored |
+| over 256 KB from the clipboard | **reported as imported, then missing**; fixed in #168 |
+| title of 200 KB or with line breaks | accepted; fixed in #168 |
+| huge file in the style download | read whole before the check; fixed in #168 |
+| what an exported sound gives away | sound values and its name; no device names, no paths |
+
+## Baseline: small steps, sorted by use
+
+| Step | Effort | State |
+|---|---|---|
+| Same limits on every way in | done | PR #168 |
+| Private reporting on GitHub | one switch | open |
+| Dependabot alerts | one switch | open |
+| SHA256 next to each release | a few lines in `release.yml` | open |
+| Signed release | costs money or a sponsor programme | later |
+
 ## What is missing
 - **The release zip has no checksum and no signature.** Windows may warn at the first start, and nobody can check the download.
 - **Downloaded styles have no checksum.** They come from `main` over HTTPS. Harm is limited, because recipes are only data.
