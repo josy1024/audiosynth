@@ -308,6 +308,191 @@
       ],
       "type": "object"
     },
+    "effect": {
+      "additionalProperties": false,
+      "description": "D113: what the Effect slider in SIMPLE changes. Values use registry addresses and units; middle of the slider = the style as it is. Without this block: room, echo and drum length.",
+      "properties": {
+        "less": {
+          "additionalProperties": false,
+          "description": "Left end.",
+          "properties": {
+            "transport.swing": {
+              "type": "number"
+            },
+            "bass.filter.resonance": {
+              "type": "number"
+            },
+            "bass.drive": {
+              "type": "number"
+            },
+            "bass.accent": {
+              "type": "number"
+            },
+            "bass.slideMs": {
+              "type": "number"
+            },
+            "bass.fm.amount": {
+              "type": "number"
+            },
+            "bass.sub.mix": {
+              "type": "number"
+            },
+            "bass.amp.decay": {
+              "type": "number"
+            },
+            "bass.filterEnv.decay": {
+              "type": "number"
+            },
+            "bass.filterEnv.amount": {
+              "type": "number"
+            },
+            "drums.tune": {
+              "type": "number"
+            },
+            "drums.decay": {
+              "type": "number"
+            },
+            "fx.reverb.amount": {
+              "type": "number"
+            },
+            "fx.reverb.size": {
+              "type": "number"
+            },
+            "fx.delay.amount": {
+              "type": "number"
+            },
+            "fx.delay.time": {
+              "type": "number"
+            },
+            "fx.noise.amount": {
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "middle": {
+          "additionalProperties": false,
+          "description": "Only in own sounds: the values in the middle, when they differ from the sound.",
+          "properties": {
+            "transport.swing": {
+              "type": "number"
+            },
+            "bass.filter.resonance": {
+              "type": "number"
+            },
+            "bass.drive": {
+              "type": "number"
+            },
+            "bass.accent": {
+              "type": "number"
+            },
+            "bass.slideMs": {
+              "type": "number"
+            },
+            "bass.fm.amount": {
+              "type": "number"
+            },
+            "bass.sub.mix": {
+              "type": "number"
+            },
+            "bass.amp.decay": {
+              "type": "number"
+            },
+            "bass.filterEnv.decay": {
+              "type": "number"
+            },
+            "bass.filterEnv.amount": {
+              "type": "number"
+            },
+            "drums.tune": {
+              "type": "number"
+            },
+            "drums.decay": {
+              "type": "number"
+            },
+            "fx.reverb.amount": {
+              "type": "number"
+            },
+            "fx.reverb.size": {
+              "type": "number"
+            },
+            "fx.delay.amount": {
+              "type": "number"
+            },
+            "fx.delay.time": {
+              "type": "number"
+            },
+            "fx.noise.amount": {
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "more": {
+          "additionalProperties": false,
+          "description": "Right end. fx.delay.time holds for the whole slider.",
+          "properties": {
+            "transport.swing": {
+              "type": "number"
+            },
+            "bass.filter.resonance": {
+              "type": "number"
+            },
+            "bass.drive": {
+              "type": "number"
+            },
+            "bass.accent": {
+              "type": "number"
+            },
+            "bass.slideMs": {
+              "type": "number"
+            },
+            "bass.fm.amount": {
+              "type": "number"
+            },
+            "bass.sub.mix": {
+              "type": "number"
+            },
+            "bass.amp.decay": {
+              "type": "number"
+            },
+            "bass.filterEnv.decay": {
+              "type": "number"
+            },
+            "bass.filterEnv.amount": {
+              "type": "number"
+            },
+            "drums.tune": {
+              "type": "number"
+            },
+            "drums.decay": {
+              "type": "number"
+            },
+            "fx.reverb.amount": {
+              "type": "number"
+            },
+            "fx.reverb.size": {
+              "type": "number"
+            },
+            "fx.delay.amount": {
+              "type": "number"
+            },
+            "fx.delay.time": {
+              "type": "number"
+            },
+            "fx.noise.amount": {
+              "type": "number"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "less",
+        "more"
+      ],
+      "type": "object"
+    },
     "explanation": {
       "additionalProperties": false,
       "properties": {

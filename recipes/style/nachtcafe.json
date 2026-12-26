@@ -290,6 +290,10 @@
     "chordsDb": -8,
     "masterDb": -8
   },
+  "effect": {
+    "less": { "drums.decay": 50, "fx.reverb.amount": 0 },
+    "more": { "drums.decay": 150, "fx.reverb.amount": 70, "fx.delay.amount": 45, "fx.delay.time": 4 }
+  },
   "backdrop": {
     "kind": "bubbles",
     "colors": [

@@ -247,6 +247,10 @@
     "drumsDb": -4,
     "masterDb": -12
   },
+  "effect": {
+    "less": { "bass.fm.amount": 10, "fx.delay.amount": 0, "fx.reverb.amount": 5 },
+    "more": { "bass.fm.amount": 70, "fx.delay.amount": 85, "fx.reverb.amount": 65 }
+  },
   "backdrop": {
     "kind": "sparks",
     "colors": ["#ffd25a", "#ff6a5a", "#8fd0ff"],

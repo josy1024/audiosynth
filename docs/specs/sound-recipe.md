@@ -398,3 +398,16 @@ not sound fully like their name yet. That count is the phase-2 build order.
   Disco Funk, Kirschblüten, Wald and Weltraum, 14 dB in Nachtzug and Katzen-Jazzclub, whose HIGH is
   sung at full strength and longer. Feuerwerk is less shrill, Roboter less driven. Classic Acid,
   Fahrrad-Flitzer and Unterwasser keep their parameters.
+- **D113. The Effect slider changes the music in every style** (josy 2026-12-26, #179: "der effekt soll auf alle
+  fälle änderungen am ton oder drums bewirken"). It only set the microphone voice strength (D77) and was silent in all
+  16 styles. Optional recipe block, values by registry address:
+  `"effect": { "less": { "drums.decay": 50 }, "more": { "drums.decay": 165, "fx.reverb.amount": 50 } }`.
+  - **Positions:** 0 to 10. 5 = the style as it is, 0 = `less`, 10 = `more`, straight lines between. The position is read
+    back from the current values, so ↶, A/B and loading move the slider.
+  - **Not allowed:** tempo, volumes and cutoff, they have their own sliders. Only values every style sets, so nothing
+    stays behind in the next style (`StyleEffect.Allowed`). `fx.delay.time` holds for the whole slider.
+  - **No block, or a broken one:** default effect with room, echo and drum length. A wrong value warns, the style loads.
+  - **Own sounds** keep the block and add `middle`, so a sound saved at the right end opens there and can go back.
+  - **Voice:** moving the slider also sets the strength 1 to 5 of a picked voice (middle = 3); right-click on Voice still picks it directly.
+  - **Noise:** a style with drums but no noise lane now sets the noise to 0.
+  *Mapping per style by Claude, measured, not yet heard by josy.*

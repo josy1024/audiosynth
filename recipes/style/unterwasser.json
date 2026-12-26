@@ -232,6 +232,10 @@
     "drumsDb": -5,
     "masterDb": -12
   },
+  "effect": {
+    "less": { "bass.sub.mix": 0, "fx.reverb.amount": 0, "drums.decay": 50 },
+    "more": { "bass.sub.mix": 60, "fx.reverb.amount": 80, "fx.delay.amount": 65, "fx.delay.time": 6, "drums.decay": 160 }
+  },
   "backdrop": {
     "kind": "bubbles",
     "colors": ["#78c8ff", "#3c9ad2"],

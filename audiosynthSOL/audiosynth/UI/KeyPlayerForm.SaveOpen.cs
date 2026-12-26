@@ -225,7 +225,7 @@ namespace audiosynth
             try
             {
                 var json = RecipeImport.BuildOwnJson(title, "Exported from AudioSynth.", grooveboxState,
-                    enginePatterns: CurrentEnginePatterns(), fullState: CaptureCurrentPreset(title), backdrop: CurrentBackdrop());
+                    enginePatterns: CurrentEnginePatterns(), fullState: CaptureCurrentPreset(title), backdrop: CurrentBackdrop(), effect: CurrentEffect());
                 PresetManager.WriteAtomic(dlg.FileName, json);
                 lblStatusBar.Text = $"Exported: {dlg.FileName}";
                 SetSoundName(title);

@@ -99,9 +99,9 @@ namespace audiosynth.Core
         public static RecipeImportResult SaveOwn(string title, string explanation,
             GrooveboxState state, string ownFolder, string audience = "beginner",
             PatternState? enginePatterns = null, IEnumerable<string>? takenIds = null,
-            GrooveboxPreset? fullState = null, JsonElement? backdrop = null)
+            GrooveboxPreset? fullState = null, JsonElement? backdrop = null, JsonNode? effect = null)
         {
-            var json = BuildOwnJson(title, explanation, state, audience, enginePatterns, fullState, backdrop);
+            var json = BuildOwnJson(title, explanation, state, audience, enginePatterns, fullState, backdrop, effect);
             return ImportJson(json, ownFolder, takenIds);
         }
 
@@ -109,7 +109,7 @@ namespace audiosynth.Core
         /// with <paramref name="fullState"/>, the complete sound (D22). Used by Save and Export.</summary>
         public static string BuildOwnJson(string title, string explanation,
             GrooveboxState state, string audience = "beginner",
-            PatternState? enginePatterns = null, GrooveboxPreset? fullState = null, JsonElement? backdrop = null)
+            PatternState? enginePatterns = null, GrooveboxPreset? fullState = null, JsonElement? backdrop = null, JsonNode? effect = null)
         {
             var id = Slugify(title);
             var p = enginePatterns ?? state.Patterns; // #28: save what you hear
@@ -177,6 +177,7 @@ namespace audiosynth.Core
                 ["requires"] = new[] { "acidCore", "drums" },
             };
             if (fullState != null) recipe["state"] = StateNode(fullState);
+            if (effect != null) recipe["effect"] = effect; // D113
             // D53: 💾 Save keeps the style's background.
             if (backdrop is { ValueKind: JsonValueKind.Object } b) recipe["backdrop"] = JsonNode.Parse(b.GetRawText());
             return JsonSerializer.Serialize(recipe, new JsonSerializerOptions { WriteIndented = true });

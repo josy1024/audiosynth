@@ -324,6 +324,10 @@
     "chordsDb": -10,
     "masterDb": -12
   },
+  "effect": {
+    "less": { "transport.swing": 54, "drums.decay": 50, "fx.reverb.amount": 0 },
+    "more": { "transport.swing": 72, "drums.decay": 150, "fx.reverb.amount": 65 }
+  },
   "backdrop": {
     "kind": "dots",
     "colors": [

@@ -99,6 +99,7 @@ Facts from the code that matter here:
   recording. Hall, Echo and Robot scale their amount; Monster = 2 / 3 / 4 / 5 / 7 semitones down, Mouse =
   3 / 5 / 7 / 9 / 12 up. Normal has no effect. Runtime only, like the voice. *Reading of "Effekt steuert die Stärke
   vom karaoke modus?!" by Claude (not the KARAOKE loudness, that is MIC VOL), josy agreed 2026-12-23.*
+  *Since D113 (sound-recipe.md) the slider also changes the style's music, and touches the voice only while one is picked.*
 - **D78: SIMPLE sliders in two rows:** Tempo | Volume, then Sound | Effect.
 - **D79: Right-click opens a menu for direct selection** on the Voice button (voices, plus strength 1 to 5) and on
   the drum kit, both in SIMPLE and ADVANCED, with one shared menu (`PickMenu`). Left click still steps to the next one.
