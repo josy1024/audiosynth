@@ -16,8 +16,8 @@ kids and two for beginners), then three labs.
   double-click puts a knob back to its default. Messed up a lane or a track? Hold its button above
   the steps for a second to empty it and start again.
 
-> Feature guides: [HIGH track](../guides/high-track.md) · Style list: [recipes/style/INDEX.md](../../recipes/style/INDEX.md) ·
-> Overview: [README](../../README.md) · What changed: [CHANGELOG](../../CHANGELOG.md)
+> Feature guides: [HIGH track](../guides/high-track.md) · Style list: [recipes/style/INDEX.md](https://github.com/josy1024/audiosynth/blob/main/recipes/style/INDEX.md) ·
+> Overview: [README](https://github.com/josy1024/audiosynth/blob/main/README.md) · What changed: [CHANGELOG](https://github.com/josy1024/audiosynth/blob/main/CHANGELOG.md)
 
 ---
 
@@ -65,7 +65,7 @@ graph TD
 | Drums and feel | [10](#lesson-10), [15](#lesson-15), [Drum lab](#lesson-drums) | [ui-cleanup spec](../specs/ui-cleanup.md) D25, D40 |
 | Chords and harmony | [4](#lesson-04), [11](#lesson-11), [14](#lesson-14), [16](#lesson-16) | [HIGH guide §7](../guides/high-track.md#7-harmony), [sound-recipe spec](../specs/sound-recipe.md) D87, D88 |
 | Loops | [Loop lab](#lesson-loops) | [loop-pedal spec](../specs/loop-pedal.md) |
-| Recipes, saving, sharing | [Save and share lab](#lesson-share) | [sound-recipe spec](../specs/sound-recipe.md), [schema](../../recipes/sound-recipe.schema.json) |
+| Recipes, saving, sharing | [Save and share lab](#lesson-share) | [sound-recipe spec](../specs/sound-recipe.md), [schema](https://github.com/josy1024/audiosynth/blob/main/recipes/sound-recipe.schema.json) |
 
 ---
 
@@ -110,7 +110,7 @@ changes are never lost: undo keeps 100 steps.
 <a id="lesson-01"></a>
 ## Lesson 1 — Regenbogen Hüpfen: steps, notes, octaves
 
-**Style:** Regenbogen Hüpfen · kids · 118 BPM · [recipe](../../recipes/style/regenbogen-huepfen.json)
+**Style:** Regenbogen Hüpfen · kids · 118 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/regenbogen-huepfen.json)
 **You learn:** a loop is 16 steps; each step can hold a note; notes can jump an octave.
 
 **Listen:** the bass hops between low and high, claps on the even beats, lots of air between short
@@ -140,7 +140,7 @@ jumps always fit.
 <a id="lesson-02"></a>
 ## Lesson 2 — Dino Stampfen: root, rests, accent
 
-**Style:** Dino Stampfen · kids · 82 BPM · [recipe](../../recipes/style/dino-stampfen.json)
+**Style:** Dino Stampfen · kids · 82 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/dino-stampfen.json)
 **You learn:** the root note, why rests matter, what an accent does.
 
 **Listen:** deep, slow, heavy. Kick and bass stomp together; short dark notes; pauses between.
@@ -166,7 +166,7 @@ in box 4 sets how much).
 <a id="lesson-03"></a>
 ## Lesson 3 — Regen auf Blechdach: noise and your first HIGH steps
 
-**Style:** Regen auf Blechdach · kids · 96 BPM · [recipe](../../recipes/style/regen-auf-blechdach.json)
+**Style:** Regen auf Blechdach · kids · 96 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/regen-auf-blechdach.json)
 **You learn:** noise can be nature; a second voice can play drops.
 
 **Listen:** rain noise like a roof, single hats as drops, high short "plings" like drops in a
@@ -194,7 +194,7 @@ it sounds. The drops here use a plain sine tone, the purest sound there is.
 <a id="lesson-04"></a>
 ## Lesson 4 — Wald am Morgen: two voices and the Vox knobs
 
-**Style:** Wald am Morgen · kids · 92 BPM · [recipe](../../recipes/style/wald-morgen.json)
+**Style:** Wald am Morgen · kids · 92 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/wald-morgen.json)
 **You learn:** two melodies at once; a voice has a vowel; harmony.
 
 **Listen:** short bird chirps over a calm, warm bass; quiet wind; E-Piano chords like sunlight.
@@ -220,7 +220,7 @@ A third and a fifth on top of a note make a chord.
 <a id="lesson-05"></a>
 ## Lesson 5 — Kirschblätter im Wind: attack, release, room
 
-**Style:** Kirschblätter im Wind · kids · 72 BPM · [recipe](../../recipes/style/cherry-blossom-wind.json)
+**Style:** Kirschblätter im Wind · kids · 72 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/cherry-blossom-wind.json)
 **You learn:** how a note starts and ends (envelope); room.
 
 **Listen:** slow, soft and airy, much space between the notes; filtered noise as wind.
@@ -244,7 +244,7 @@ the gap before the first one, which makes the room feel bigger.
 <a id="lesson-06"></a>
 ## Lesson 6 — Unterwasser: filter, chorus, slide
 
-**Style:** Unterwasser · kids · 76 BPM · [recipe](../../recipes/style/unterwasser.json)
+**Style:** Unterwasser · kids · 76 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/unterwasser.json)
 **You learn:** the filter makes a sound dull or bright; chorus makes it swim; slides glide.
 
 **Listen:** everything round and far away, as heard through water; few drums like a distant heart.
@@ -266,7 +266,7 @@ chorus plays the sound twice, slightly detuned, which makes it wide and wobbly.
 <a id="lesson-07"></a>
 ## Lesson 7 — Weltraum Schweben: echo and long notes
 
-**Style:** Weltraum Schweben · kids · 84 BPM · [recipe](../../recipes/style/weltraum-schweben.json)
+**Style:** Weltraum Schweben · kids · 84 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/weltraum-schweben.json)
 **You learn:** echo in time with the music; long notes; recording a HIGH loop.
 
 **Listen:** slow notes, lots of echo, stars as short high plings, quiet E-Piano chords, a single heartbeat drum.
@@ -290,7 +290,7 @@ beat (here 3/8, a dotted quarter note), the repeats land on the grid and become 
 <a id="lesson-08"></a>
 ## Lesson 8 — Feuerwerk: accents as events, METAL
 
-**Style:** Feuerwerk · kids · 124 BPM · [recipe](../../recipes/style/feuerwerk.json)
+**Style:** Feuerwerk · kids · 124 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/feuerwerk.json)
 **You learn:** accents tell a story; a metallic tone.
 
 **Listen:** bright notes rise like rockets, accents bang, metal crackle as sparks.
@@ -313,7 +313,7 @@ event. METAL uses FM: one wave wobbles the pitch of another very fast, which cre
 <a id="lesson-09"></a>
 ## Lesson 9 — Roboter aus Eisen: timbre, resonance, drive
 
-**Style:** Roboter aus Eisen · beginner · 112 BPM · [recipe](../../recipes/style/robot-iron.json)
+**Style:** Roboter aus Eisen · beginner · 112 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/robot-iron.json)
 **You learn:** the colour of a sound (timbre): waveform, resonance, drive, FM.
 
 **Listen:** angular, hard and metallic, but danceable; almost no swing.
@@ -336,7 +336,7 @@ square = hollow, saw = bright and buzzy.
 <a id="lesson-10"></a>
 ## Lesson 10 — Nachtzug: drum patterns and NATURAL
 
-**Style:** Nachtzug · beginner · 108 BPM · [recipe](../../recipes/style/nachtzug.json)
+**Style:** Nachtzug · beginner · 108 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/nachtzug.json)
 **You learn:** rhythm from patterns; editing drums; making drums human.
 
 **Listen:** a jazz cymbal rattles like wheels on rails, a dark steady bass, an E-Piano between the
@@ -362,7 +362,7 @@ every time.
 <a id="lesson-11"></a>
 ## Lesson 11 — Disco Funk: swing, offbeat, chords
 
-**Style:** Disco Funk · beginner · 116 BPM · [recipe](../../recipes/style/disco-funk.json)
+**Style:** Disco Funk · beginner · 116 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/disco-funk.json)
 **You learn:** groove from swing and offbeats; chords under a bass.
 
 **Listen:** octave bass, offbeat hats, claps, an E-Piano on the offbeats and chorus for the disco shine.
@@ -386,7 +386,7 @@ changing background.
 <a id="lesson-12"></a>
 ## Lesson 12 — Classic Acid: accent, slide, cutoff
 
-**Style:** Classic Acid · beginner · 132 BPM · [recipe](../../recipes/style/classic-acid.json)
+**Style:** Classic Acid · beginner · 132 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/classic-acid.json)
 **You learn:** the sound this groovebox is built for.
 
 **Listen:** minor key, a saw with high resonance, accents open the filter, slides glide, drive
@@ -410,7 +410,7 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 <a id="lesson-13"></a>
 ## Lesson 13 — Fahrrad-Flitzer: fast, but easy to count
 
-**Style:** Fahrrad-Flitzer · kids · 160 BPM · [recipe](../../recipes/style/fahrrad-flitzer.json)
+**Style:** Fahrrad-Flitzer · kids · 160 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/fahrrad-flitzer.json)
 **You learn:** a fast beat can feel calm when the snare counts for you.
 
 **Listen:** boom on the 1, tak on 2 and 4, hats like spinning spokes, a short bicycle bell on top.
@@ -432,7 +432,7 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 <a id="lesson-14"></a>
 ## Lesson 14 — Katzen-Jazzclub: swing and a walking bass
 
-**Style:** Katzen-Jazzclub · kids · 92 BPM · [recipe](../../recipes/style/katzen-jazzclub.json)
+**Style:** Katzen-Jazzclub · kids · 92 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/katzen-jazzclub.json)
 **You learn:** swing is long-short; a bass can go for a walk; E-Piano chords.
 
 **Listen:** the bass takes one step per beat, the cymbal goes ding, ding-ga-ding, a cat sings doo-bee on top.
@@ -454,7 +454,7 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 <a id="lesson-15"></a>
 ## Lesson 15 — Downhill: Drum and Bass
 
-**Style:** Downhill · beginner · 174 BPM · [recipe](../../recipes/style/downhill.json)
+**Style:** Downhill · beginner · 174 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/downhill.json)
 **You learn:** the two-step beat; half-time feeling; a rolling bass.
 
 **Listen:** very fast hats, the kick on the 1 and just after the 3, the snare calm on 2 and 4, a deep bass that slides.
@@ -477,7 +477,7 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 <a id="lesson-16"></a>
 ## Lesson 16 — Nachtcafé: jazz chords and the leading note
 
-**Style:** Nachtcafé · beginner · 118 BPM · [recipe](../../recipes/style/nachtcafe.json)
+**Style:** Nachtcafé · beginner · 118 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/nachtcafe.json)
 **You learn:** seventh chords; chord rhythm; one note that wants to go home.
 
 **Listen:** walking bass, ride cymbal, a soft snare on 2 and 4, an E-Piano that plays long-short.
@@ -541,10 +541,10 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 3. **⬆ Export**: a JSON file you can give to a friend. **⬇ Import**: take theirs (file or
    clipboard).
 4. Open an exported file in a text editor: you will find your tempo, notes and an explanation, in
-   the same format as the [style recipes](../../recipes/style/). Change a number, import it again.
+   the same format as the [style recipes](https://github.com/josy1024/audiosynth/tree/main/recipes/style). Change a number, import it again.
 5. **↻ New recipes** in the style popup downloads new styles when you ask for it.
 
-**Deeper:** [sound-recipe spec](../specs/sound-recipe.md), [recipe schema](../../recipes/sound-recipe.schema.json),
+**Deeper:** [sound-recipe spec](../specs/sound-recipe.md), [recipe schema](https://github.com/josy1024/audiosynth/blob/main/recipes/sound-recipe.schema.json),
 [how missing features fall back](../sound-recipe-fallbacks.md).
 
 ---
