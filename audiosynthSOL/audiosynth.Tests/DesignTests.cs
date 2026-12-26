@@ -127,6 +127,17 @@ public sealed class DesignTests
     });
 
     [Fact]
+    public void Closed_list_is_24_pixels_high() => OnUiThread(() =>
+    {
+        // WCAG 2.2 asks for 24 px; the lists were 22 (#183)
+        using var form = new Form();
+        var list = new PickBox { Font = new Font("Segoe UI", UiFonts.Small), Size = new Size(105, 21) };
+        form.Controls.Add(list);
+        _ = form.Handle;
+        Assert.InRange(list.Height, 24, 26);
+    });
+
+    [Fact]
     public void Knob_tells_a_screen_reader_its_title_and_value() => OnUiThread(() =>
     {
         using var knob = new KnobControl { Title = "ROOM", Maximum = 100, Value = 30, ValueFormat = "{0:F0}%", CanBypass = true };

@@ -110,7 +110,7 @@ namespace audiosynth
             cboDrumPattern.Size = new Size(155, 21);
             var save = new Button
             {
-                Text = "💾 Save", Location = new Point(255, 23), Size = new Size(58, 23),
+                Text = "💾 Save", Location = new Point(255, 23), Size = new Size(58, 24),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
                 BackColor = UiColors.ButtonOff, // white text needs a dark button
                 Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),

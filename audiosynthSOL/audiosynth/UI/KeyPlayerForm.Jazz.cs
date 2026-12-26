@@ -20,16 +20,15 @@ namespace audiosynth
         {
             cboChordProg.Size = new Size(112, 21);
             cboChordProg.DropDownWidth = 172; // the open list shows the long names
-            btnChordSound = SmallButton(new Point(180, 293), new Size(58, 21));
+            btnChordSound = SmallButton(new Point(180, 288), new Size(58, 24));
             btnChordSound.Click += (_, _) => SetChordSound(synthEngine.Chords.Sound == ChordSound.Pad ? ChordSound.EPiano : ChordSound.Pad);
             btnChordSound.MouseUp += (_, e) => { if (e.Button == MouseButtons.Right) ShowChordMenu(); };
             grpBackingFx.Controls.Add(btnChordSound);
             keyTips.SetToolTip(btnChordSound, UiText.ChordSoundTip);
 
-            // A Label: a Button this flat (16 px) cuts its text off.
             btnSwingGrid = new Label
             {
-                Location = new Point(100, 174), Size = new Size(52, 16), Cursor = Cursors.Hand,
+                Location = new Point(100, 172), Size = new Size(52, 24), Cursor = Cursors.Hand,
                 TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
             };
             btnSwingGrid.Click += (_, _) => SetSwingEighths(!synthEngine.Sequencer.SwingEighths);

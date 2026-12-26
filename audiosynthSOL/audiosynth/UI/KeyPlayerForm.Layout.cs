@@ -87,12 +87,12 @@ namespace audiosynth
             spectrumViewer.Height -= up;
             foreach (var c in new Control[] { lblStatusBar, grpSynth, grpSequencer, grpBackingFx })
                 c.Top -= up;
-            grpAcid.Location = new Point(1026, 10);   // 10 … 202: BPM moved to the mixer (#63)
-            grpAcid.Height = 192;
+            grpAcid.Location = new Point(1026, 10);   // 10 … 209: BPM moved to the mixer (#63), 24 px for the swing button (#183)
+            grpAcid.Height = 199;
             // Closer rows leave room for the 1/16 | 1/8 button under the SWING value (D89).
             knobAccent.Top = knobSlide.Top = 16;
             knobDrive.Top = knobSwing.Top = 95;
-            grpMic.Location = new Point(1026, 204);   // 204 … 520 (height set below)
+            grpMic.Location = new Point(1026, 210);   // 210 … 523 (height set below)
 
             grpMixer = new GroupBox
             {
@@ -186,11 +186,11 @@ namespace audiosynth
             keyTips.SetToolTip(btnNoiseType, Core.UiText.NoiseTypeClickCycles);
             foreach (Control c in grpBackingFx.Controls)
             {
-                if (c is Label l && l.Text == Core.UiText.ChordProgression) { l.Text = "Chords:"; l.Location = new Point(10, 296); }
+                if (c is Label l && l.Text == Core.UiText.ChordProgression) { l.Text = "Chords:"; l.Location = new Point(10, 291); }
             }
             // D35: "Chords:" and the list share one line (left of the NOISE type button),
             // so the ECHO / METAL row fits below them under CHORUS WET and ROOM.
-            cboChordProg.Location = new Point(64, 293);
+            cboChordProg.Location = new Point(64, 288);
             BuildJazzControls(); // narrows the list for the Pad / E-Piano button (D87)
             knobEcho = new KnobControl { Location = new Point(8, 316), Size = new Size(76, 80),
                 Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "ECHO",
@@ -224,12 +224,12 @@ namespace audiosynth
             // D69: the mic tile is full width (picture + big + small word), the rest moves down
             // into the free room below; the window size does not change.
             knobMicFeedback.Location = new Point(88, 68);
-            chkMicFollow.Location = new Point(8, 166);
-            chkMicMonitor.Location = new Point(8, 188);
-            chkKaraoke.Location = new Point(86, 188); // D74: next to Monitor
-            grpMic.Size = new Size(170, 316);
-            btnMicExport.Location = new Point(8, 258); // monitor picker 210, voice picker 234 (D74, D75)
-            grpMic.Height = 316; // 204 … 520: the room ACID gave up (#63), free for more mic loops (#55)
+            chkMicFollow.Location = new Point(8, 162);
+            chkMicMonitor.Location = new Point(8, 185);
+            chkKaraoke.Location = new Point(86, 185); // D74: next to Monitor
+            grpMic.Size = new Size(170, 313);
+            btnMicExport.Location = new Point(8, 260); // monitor picker 210, voice picker 235 (D74, D75)
+            grpMic.Height = 313; // 210 … 523: the room ACID gave up (#63), free for more mic loops (#55)
 
             // --- 6. Key hints ---
             keyTips.SetToolTip(btnLoop, Core.UiText.NoteLoopKey1);

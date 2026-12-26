@@ -6,7 +6,7 @@
 ## The guide in one picture
 ![Design guide: colours, building blocks, proposals and usability check](images/design-guide.svg)
 
-Proposals A to E in it are decided and built (D114 to D118 in [ui-cleanup.md](specs/ui-cleanup.md)), C only partly (see small buttons below); "today" in the picture is the look before.
+Proposals A to E in it are decided and built (D114 to D118 in [ui-cleanup.md](specs/ui-cleanup.md)); "today" in the picture is the look before.
 
 ## Principles
 1. **One sound, two views.** SIMPLE and ADVANCED show the same loop. Switching loses nothing (D45).  
@@ -59,11 +59,11 @@ Text on a colour comes from `UiColors.TextOn`: white or dark, whichever reaches 
 ## Before a UI change
 - Ask josy first: layout, colours, names, key bindings ([AGENTS.md](../AGENTS.md)).
 - Look at it at 100 % and 150 %.
+- Anything to click is at least 24 px high (WCAG 2.2).
 - Take a colour from `UiColors`; a new meaning gets a new name there.
 
 ## What is not in order yet
 Counted in `UI/` and `Core/` on 2026-12-26, after the makeover.
-- **Small buttons:** some in ADVANCED are still under 24 px, for example the chord sound (21) and the swing grid (16).
 - **Colours:** still 242 different fixed colour values, 191 of them used once. Most belong to the drawn pictures and backgrounds.
 - **Texts:** messages with values in them are still in the window code instead of `UiText`.
 - **Screen readers:** knobs, lists and buttons with only a sign have names (D117); nobody has tried it with a real one.
@@ -72,5 +72,5 @@ Counted in `UI/` and `Core/` on 2026-12-26, after the makeover.
 All by josy, 2026-12-26.
 1. **Name the greys and blues?** Yes, together with the dark theme (D114).
 2. **Fewer font sizes?** Yes, five (D114).
-3. **Which proposals from the picture get built?** All (D114); C is not finished, see small buttons above.
+3. **Which proposals from the picture get built?** All (D114).
 4. **Do SIMPLE and ADVANCED match, and all dropdowns?** See the table above (D115, D116, D118).

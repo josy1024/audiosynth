@@ -197,7 +197,7 @@ buttons and knobs did not, so labels overlapped and the window was cut off.
   (`ButtonOff`), Border, Beat, plus Go, Stop and three text colours; `UiTheme` gives them to the plain Windows
   controls. Text on a colour is white or dark, whichever is readable (`UiColors.TextOn`, contrast 4.5 or more).
   Five text sizes in `UiFonts`: 8, 9.5, 11, 13, 16 pt; only the letters inside drawn pictures keep their own.
-  Track, lane and drum buttons are 24 px high.
+  Every button, list and checkbox in ADVANCED is at least 24 px high (#183).
 - **D115. One look for all lists** (same request). Every closed list is a `PickBox`, every menu a `PickMenu` look: dark, a
   green dot on the current entry.
 - **D116. One Play / Stop** (same request, finishes D30). Both views show ▶ Play in green, and ⏹ Stop in red while the

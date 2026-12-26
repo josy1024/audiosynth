@@ -196,11 +196,11 @@
             // 
             // chkAntiAliasing
             // 
-            chkAntiAliasing.AutoSize = true;
+            chkAntiAliasing.AutoSize = false;
             chkAntiAliasing.Font = new Font("Segoe UI", UiFonts.Small);
             chkAntiAliasing.Location = new Point(685, 78);
             chkAntiAliasing.Name = "chkAntiAliasing";
-            chkAntiAliasing.Size = new Size(157, 17);
+            chkAntiAliasing.Size = new Size(157, 24);
             chkAntiAliasing.TabIndex = 5;
             chkAntiAliasing.TabStop = false;
             chkAntiAliasing.Text = Core.UiText.AntiAliasedPolyblep;
@@ -463,14 +463,14 @@
             cboSub2Wave.TabStop = false;
             cboSub2Wave.SelectedIndexChanged += cboSub2Wave_SelectedIndexChanged;
 
-            chkFilter24dB.AutoSize = true;
+            chkFilter24dB.AutoSize = false;
             chkFilter24dB.Checked = true;
             chkFilter24dB.CheckState = CheckState.Checked;
             chkFilter24dB.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             chkFilter24dB.ForeColor = Color.FromArgb(180, 90, 20);
-            chkFilter24dB.Location = new Point(236, 200);
+            chkFilter24dB.Location = new Point(236, 198);
             chkFilter24dB.Name = "chkFilter24dB";
-            chkFilter24dB.Size = new Size(80, 17);
+            chkFilter24dB.Size = new Size(82, 24);
             chkFilter24dB.TabIndex = 10;
             chkFilter24dB.TabStop = false;
             chkFilter24dB.Text = "24dB LPF";
@@ -607,23 +607,23 @@
             btnSeqPlayStop.Click += btnSeqPlayStop_Click;
 
             // Pattern Selection
-            rbPatternA.AutoSize = true;
+            rbPatternA.AutoSize = false;
             rbPatternA.Checked = true;
             rbPatternA.Font = new Font("Segoe UI", UiFonts.Small);
-            rbPatternA.Location = new Point(18, 58);
+            rbPatternA.Location = new Point(18, 56);
             rbPatternA.Name = "rbPatternA";
-            rbPatternA.Size = new Size(155, 19);
+            rbPatternA.Size = new Size(155, 24);
             rbPatternA.TabIndex = 2;
             rbPatternA.TabStop = false;
             rbPatternA.Text = "Pattern A";
             rbPatternA.UseVisualStyleBackColor = true;
             rbPatternA.CheckedChanged += rbPattern_CheckedChanged;
 
-            rbPatternB.AutoSize = true;
+            rbPatternB.AutoSize = false;
             rbPatternB.Font = new Font("Segoe UI", UiFonts.Small);
-            rbPatternB.Location = new Point(180, 58);
+            rbPatternB.Location = new Point(180, 56);
             rbPatternB.Name = "rbPatternB";
-            rbPatternB.Size = new Size(140, 19);
+            rbPatternB.Size = new Size(140, 24);
             rbPatternB.TabIndex = 3;
             rbPatternB.TabStop = false;
             rbPatternB.Text = "Pattern B";
@@ -808,7 +808,7 @@
             cboDrumPattern.DropDownStyle = ComboBoxStyle.DropDownList;
             cboDrumPattern.Font = new Font("Segoe UI", UiFonts.Small);
             cboDrumPattern.FormattingEnabled = true;
-            cboDrumPattern.Location = new Point(96, 24);
+            cboDrumPattern.Location = new Point(96, 23);
             cboDrumPattern.Name = "cboDrumPattern";
             cboDrumPattern.Size = new Size(217, 21);
             cboDrumPattern.TabIndex = 1;
