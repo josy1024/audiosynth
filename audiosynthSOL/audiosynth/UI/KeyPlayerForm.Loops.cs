@@ -133,14 +133,14 @@ namespace audiosynth
             // so Export and Length moved down into the free room (group height unchanged).
             grpMic.Controls.Add(new Label
             {
-                Text = "Length", Location = new Point(8, 290), Size = new Size(72, 18),
+                Text = "Length", Location = new Point(8, 289), Size = new Size(72, 18),
                 Font = new Font("Segoe UI", UiFonts.Small), ForeColor = grpSynth.ForeColor,
             });
             cboMicBars = new PickBox
             {
                 Font = new Font("Segoe UI", UiFonts.Small),
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Location = new Point(86, 288),
+                Location = new Point(86, 286),
                 Size = new Size(76, 21),
                 TabStop = false
             };
@@ -169,16 +169,16 @@ namespace audiosynth
             {
                 Text = "Follow slot",
                 Checked = true,
-                Location = new Point(8, 166),
-                Size = new Size(154, 18),
+                Location = new Point(8, 162),
+                Size = new Size(154, 24),
                 Font = new Font("Segoe UI", UiFonts.Small),
                 TabStop = false
             };
             chkMicMonitor = new CheckBox
             {
                 Text = "Monitor",
-                Location = new Point(8, 188),
-                Size = new Size(76, 18),
+                Location = new Point(8, 185),
+                Size = new Size(76, 24),
                 Font = new Font("Segoe UI", UiFonts.Small),
                 TabStop = false
             };
@@ -186,8 +186,8 @@ namespace audiosynth
             chkKaraoke = new CheckBox
             {
                 Text = "Karaoke",
-                Location = new Point(86, 188),
-                Size = new Size(80, 18),
+                Location = new Point(86, 185),
+                Size = new Size(80, 24),
                 Font = new Font("Segoe UI", UiFonts.Small),
                 TabStop = false
             };
@@ -205,8 +205,8 @@ namespace audiosynth
                 Text = Core.UiText.VoiceNormal,
                 Image = VoiceImage(Core.VoiceEffect.Normal, UiScaler.Px(18)),
                 TextImageRelation = TextImageRelation.ImageBeforeText,
-                Location = new Point(8, 234),
-                Size = new Size(154, 22),
+                Location = new Point(8, 235),
+                Size = new Size(154, 24),
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                 ForeColor = Color.White,
@@ -221,8 +221,8 @@ namespace audiosynth
             btnMicExport = new Button
             {
                 Text = Core.UiText.ExportVoice,
-                Location = new Point(8, 258),
-                Size = new Size(154, 26),
+                Location = new Point(8, 260),
+                Size = new Size(154, 24),
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                 ForeColor = Color.White,

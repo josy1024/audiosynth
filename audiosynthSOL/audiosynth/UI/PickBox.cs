@@ -12,6 +12,9 @@ namespace audiosynth
     {
         private const int DotColumn = 16;
 
+        /// <summary>Entry height at 100 %: Windows adds 6 px, so the closed list is 24 px high (#183).</summary>
+        private const int EntryHeight = 18;
+
         public PickBox()
         {
             DropDownStyle = ComboBoxStyle.DropDownList;
@@ -26,7 +29,7 @@ namespace audiosynth
         protected override void OnFontChanged(EventArgs e)
         {
             base.OnFontChanged(e);
-            ItemHeight = Math.Max(1, Font.Height + 1);
+            ItemHeight = Math.Max(Font.Height + 1, UiScaler.Px(EntryHeight));
         }
 
         protected override void OnSelectedIndexChanged(EventArgs e)
