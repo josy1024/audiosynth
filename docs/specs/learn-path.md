@@ -133,8 +133,10 @@ which D43 removed: that gets corrected.
 - One place builds every link from a page name and the Windows display language
   (`CultureInfo.CurrentUICulture`).
 - **English:** straight to `https://github.com/josy1024/audiosynth/blob/main/docs/learning/<page>.md`.
-- **Other languages:** the same page through Google Translate,
-  `https://github-com.translate.goog/josy1024/audiosynth/blob/main/docs/learning/<page>.md?_x_tr_sl=en&_x_tr_tl=<language>&_x_tr_hl=<language>`.
+- **Other languages:** the same page from GitHub Pages through Google Translate,
+  `https://josy1024-github-io.translate.goog/audiosynth/learning/<page>.html?_x_tr_sl=en&_x_tr_tl=<language>&_x_tr_hl=<language>`.
+  Not from github.com, which sometimes blocks Google's servers (josy 2026-12-26, #176). GitHub Pages serves `docs/` of `main`,
+  so links in the lessons and guides to files outside `docs/` are full GitHub addresses.
   Chinese needs the region (`zh-CN`, `zh-TW`), all others the two-letter code.
 - **Online help** in the menu opens LearningSynth the same way. Its tooltip says that the page is
   translated by Google.

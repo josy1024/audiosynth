@@ -9,7 +9,7 @@ it always fits. Instead of Vox, HIGH can also play an **E-Piano** (section 6).
 > [3 Regen auf Blechdach](../learning/LearningSynth.md#lesson-03), [4 Wald am Morgen](../learning/LearningSynth.md#lesson-04),
 > [7 Weltraum Schweben](../learning/LearningSynth.md#lesson-07) and [Loop lab](../learning/LearningSynth.md#lesson-loops).
 > Decisions behind it: [loop-pedal spec](../specs/loop-pedal.md) D18, D19, D25, D26, D38, D39.
-> Released in v0.5.0 (voice) and v0.5.1 (track, knobs, loop), see [CHANGELOG](../../CHANGELOG.md).
+> Released in v0.5.0 (voice) and v0.5.1 (track, knobs, loop), see [CHANGELOG](https://github.com/josy1024/audiosynth/blob/main/CHANGELOG.md).
 
 Everything on this page works in the **Advanced** view.
 
@@ -224,4 +224,4 @@ The HIGH line, the Vox knobs, HARMONY and VOX VOL are part of the sound:
 
 ---
 
-Back to the lessons: [docs/learning/LearningSynth.md](../learning/LearningSynth.md) · Overview: [README](../../README.md)
+Back to the lessons: [docs/learning/LearningSynth.md](../learning/LearningSynth.md) · Overview: [README](https://github.com/josy1024/audiosynth/blob/main/README.md)

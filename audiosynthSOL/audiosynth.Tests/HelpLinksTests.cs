@@ -28,7 +28,7 @@ public sealed class HelpLinksTests
     [InlineData("zh-CN", "zh-CN")]
     [InlineData("nb-NO", "no")]
     public void Other_languages_open_the_translated_page(string culture, string language) =>
-        Assert.Equal($"https://github-com.translate.goog{Page}?_x_tr_sl=en&_x_tr_tl={language}&_x_tr_hl={language}",
+        Assert.Equal($"https://josy1024-github-io.translate.goog/audiosynth/learning/LearningSynth.html?_x_tr_sl=en&_x_tr_tl={language}&_x_tr_hl={language}",
             HelpLinks.For(HelpLinks.Overview, CultureInfo.GetCultureInfo(culture)));
 
     [Fact]
@@ -44,6 +44,26 @@ public sealed class HelpLinksTests
                 .Where(m => !Exists(file, m.Groups[1].Value, m.Groups[2].Value))
                 .Select(m => $"{Path.GetFileName(file)}: {m.Value}"));
         Assert.Empty(broken);
+    }
+
+    /// <summary>The web page only holds docs/ (#176): links to other files of the repo need the full GitHub address.</summary>
+    [Fact]
+    public void Links_out_of_docs_are_full_addresses_to_existing_files()
+    {
+        string docs = Path.GetDirectoryName(LearningFolder())!, root = Path.GetDirectoryName(docs)!;
+        var files = new[] { "learning", "guides" }.SelectMany(d => Directory.GetFiles(Path.Combine(docs, d), "*.md"));
+        var wrong = files.SelectMany(file => Regex.Matches(File.ReadAllText(file), @"\]\(([^)#\s]+)(?:#[^)\s]+)?\)")
+            .Select(m => m.Groups[1].Value)
+            .Where(link => !WorksOnTheWeb(file, link))
+            .Select(link => $"{Path.GetFileName(file)}: {link}"));
+        Assert.Empty(wrong);
+
+        bool WorksOnTheWeb(string file, string link)
+        {
+            var own = Regex.Match(link, "^https://github.com/josy1024/audiosynth/(?:blob|tree)/main/(.+)$");
+            if (own.Success) return Path.Exists(Path.Combine(root, own.Groups[1].Value));
+            return link.Contains("://") || Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, link)).StartsWith(docs + Path.DirectorySeparatorChar);
+        }
     }
 
     private static bool Exists(string from, string target, string anchor)
