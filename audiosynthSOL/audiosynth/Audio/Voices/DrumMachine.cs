@@ -192,6 +192,17 @@ namespace audiosynth
         // 4 instruments x 16 steps PO-32 editable grid
         private readonly bool[,] stepGrid = new bool[4, 16];
 
+        /// <summary>D111: strength of the hit on each step, 1 = full. Steps switched on by hand are full.</summary>
+        private readonly double[,] stepLevel = FullLevels();
+        public const double MinStepLevel = 0.05;
+
+        private static double[,] FullLevels()
+        {
+            var levels = new double[4, 16];
+            for (int r = 0; r < 4; r++) for (int s = 0; s < 16; s++) levels[r, s] = 1.0;
+            return levels;
+        }
+
         /// <summary>D25: the hi-hat on this step plays open. Default = steps 3/7/11/15 (the sound before 0.4).</summary>
         private readonly bool[] openHat = DefaultOpenHats();
 
@@ -272,6 +283,7 @@ namespace audiosynth
         public void LoadPatternPreset(DrumPatternType preset)
         {
             Array.Clear(stepGrid, 0, stepGrid.Length);
+            ImportLevels(null);
             Array.Copy(DefaultOpenHats(), openHat, 16);
             if (LoadNewGroove(preset)) return;
             for (int s = 0; s < 16; s++)
@@ -370,6 +382,7 @@ namespace audiosynth
         public void SetStep(DrumInstrument inst, int step, bool active)
         {
             if (step < 0 || step >= 16) return;
+            if (!stepGrid[(int)inst, step]) stepLevel[(int)inst, step] = 1.0;
             stepGrid[(int)inst, step] = active;
             _pattern = DrumPatternType.Custom;
         }
@@ -377,6 +390,7 @@ namespace audiosynth
         public void ToggleStep(DrumInstrument inst, int step)
         {
             if (step < 0 || step >= 16) return;
+            stepLevel[(int)inst, step] = 1.0;
             stepGrid[(int)inst, step] = !stepGrid[(int)inst, step];
             _pattern = DrumPatternType.Custom;
         }
@@ -389,11 +403,50 @@ namespace audiosynth
             return lane;
         }
 
-        public void ImportLane(DrumInstrument inst, bool[]? lane)
+        /// <summary>Steps of one instrument; without <paramref name="levels"/> every hit is full (D111).</summary>
+        public void ImportLane(DrumInstrument inst, bool[]? lane, IReadOnlyList<double>? levels = null)
         {
             if (lane is not { Length: 16 }) return;
-            for (int s = 0; s < 16; s++) stepGrid[(int)inst, s] = lane[s];
+            for (int s = 0; s < 16; s++)
+            {
+                stepLevel[(int)inst, s] = levels is { Count: 16 } ? SafeLevel(levels[s]) : 1.0;
+                stepGrid[(int)inst, s] = lane[s];
+            }
         }
+
+        public double GetLevel(DrumInstrument inst, int step) => step is >= 0 and < 16 ? stepLevel[(int)inst, step] : 1.0;
+
+        /// <summary>The 16 hit strengths of one instrument (copy).</summary>
+        public double[] ExportLaneLevels(DrumInstrument inst)
+        {
+            var levels = new double[16];
+            for (int s = 0; s < 16; s++) levels[s] = stepLevel[(int)inst, s];
+            return levels;
+        }
+
+        /// <summary>All 64 hit strengths (D111), or null when every hit is full, like in sounds saved before.</summary>
+        public double[]? ExportLevels()
+        {
+            var flat = new double[4 * 16];
+            bool quiet = false;
+            for (int r = 0; r < 4; r++)
+                for (int s = 0; s < 16; s++)
+                {
+                    flat[r * 16 + s] = stepGrid[r, s] ? stepLevel[r, s] : 1.0;
+                    quiet |= flat[r * 16 + s] < 1.0;
+                }
+            return quiet ? flat : null;
+        }
+
+        /// <summary>After <see cref="ImportGridFlat"/>; null = every hit full.</summary>
+        public void ImportLevels(double[]? flat)
+        {
+            for (int r = 0; r < 4; r++)
+                for (int s = 0; s < 16; s++)
+                    stepLevel[r, s] = flat is { Length: 64 } ? SafeLevel(flat[r * 16 + s]) : 1.0;
+        }
+
+        private static double SafeLevel(double level) => double.IsFinite(level) ? Math.Clamp(level, MinStepLevel, 1.0) : 1.0;
 
         /// <summary>Empty one instrument's 16 steps (hold key 3).</summary>
         public void ClearLane(DrumInstrument inst)
@@ -422,6 +475,7 @@ namespace audiosynth
         public void ImportGridFlat(bool[] flat)
         {
             if (flat == null || flat.Length != 64) return;
+            ImportLevels(null); // the caller brings the strengths, if there are any
             for (int r = 0; r < 4; r++)
                 for (int c = 0; c < 16; c++)
                     stepGrid[r, c] = flat[r * 16 + c];
@@ -448,10 +502,10 @@ namespace audiosynth
             if (a <= 0.0)
             {
                 // Natural 0: hits land on the grid, exactly as before D28.
-                if (stepGrid[(int)DrumInstrument.Kick, s]) TriggerKick();
-                if (stepGrid[(int)DrumInstrument.Snare, s]) TriggerSnare();
-                if (stepGrid[(int)DrumInstrument.HiHat, s]) TriggerHat(isOpen: openHat[s]);
-                if (stepGrid[(int)DrumInstrument.Clap, s]) TriggerClap();
+                if (stepGrid[(int)DrumInstrument.Kick, s]) TriggerKick(stepLevel[(int)DrumInstrument.Kick, s]);
+                if (stepGrid[(int)DrumInstrument.Snare, s]) TriggerSnare(stepLevel[(int)DrumInstrument.Snare, s]);
+                if (stepGrid[(int)DrumInstrument.HiHat, s]) TriggerHat(openHat[s], stepLevel[(int)DrumInstrument.HiHat, s]);
+                if (stepGrid[(int)DrumInstrument.Clap, s]) TriggerClap(stepLevel[(int)DrumInstrument.Clap, s]);
                 return;
             }
             // Feel (D28): each hit waits its deterministic delay (see NaturalDrums).
@@ -461,7 +515,7 @@ namespace audiosynth
             for (int inst = 0; inst < 4; inst++)
             {
                 double velocity;
-                if (stepGrid[inst, s]) velocity = NaturalDrums.AccentGain(s, a);
+                if (stepGrid[inst, s]) velocity = NaturalDrums.AccentGain(s, a) * stepLevel[inst, s];
                 else if (NaturalDrums.Ghost(inst, s, a) && LaneHasHits(inst)) velocity = NaturalDrums.GhostVelocity;
                 else continue;
                 int delay = (int)Math.Round(NaturalDrums.FeelDelayMs(inst, s, a) * sampleRate / 1000.0);
@@ -523,7 +577,7 @@ namespace audiosynth
             kickPhase = 0.0;
             kickCurrentFreq = kit.Kit.KickStartHz; // pitch sweep start
             kickAmp = Variation() * velocity;
-            kickClickAmp = 1.0;
+            kickClickAmp = Math.Min(1.0, velocity); // a quiet kick has a quiet click (D111)
             if (a > 0.0)
             {
                 // D28: ±1.5 % pitch and ±5 % decay per hit, a short hold before the decay, a pitched click.

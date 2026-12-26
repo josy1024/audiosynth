@@ -190,14 +190,14 @@
   },
   "voices": {
     "bass": {
-      "waveform": "square",
-      "cutoffHz": 520,
+      "waveform": "triangle",
+      "cutoffHz": 800,
       "resonance": 0.25,
-      "drive": 0.25,
-      "subAmount": 0.85,
+      "drive": 0,
+      "subAmount": 0.35,
       "accentAmount": 0.6,
       "slideMs": 60,
-      "filterEnvAmount": 0.4,
+      "filterEnvAmount": 0.2,
       "amp": {
         "attackMs": 3,
         "decayMs": 300,
@@ -230,7 +230,7 @@
     }
   },
   "mixer": {
-    "bassDb": -9,
+    "bassDb": -8,
     "drumsDb": -5,
     "masterDb": -12
   },

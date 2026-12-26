@@ -189,7 +189,7 @@ namespace audiosynth.Core
             switch (key)
             {
                 case "Bpm": return "Tempo";
-                case "DrumGridFlat": return "Drum steps";
+                case "DrumGridFlat": case "DrumLevels": return "Drum steps";
                 case "MasterVol": return "Master";
                 case "DrumKit": return "Drum kit";
             }

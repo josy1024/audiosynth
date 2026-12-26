@@ -188,12 +188,12 @@
       "mode": "deepSeventhPad",
       "sound": "epiano",
       "rhythm": "offbeats",
-      "volumeDb": -22
+      "volumeDb": -8
     },
     "noise": {
       "enabled": true,
       "type": "air",
-      "amount": 0.2,
+      "amount": 0.1,
       "filterHz": 700,
       "movement": 0.5,
       "volumeDb": -28
@@ -202,13 +202,13 @@
   "voices": {
     "bass": {
       "waveform": "saw",
-      "cutoffHz": 900,
-      "resonance": 0.35,
-      "drive": 0.2,
+      "cutoffHz": 420,
+      "resonance": 0.15,
+      "drive": 0,
       "subAmount": 0.45,
       "accentAmount": 0.4,
       "slideMs": 45,
-      "filterEnvAmount": 0.4,
+      "filterEnvAmount": 0.2,
       "amp": {
         "attackMs": 3,
         "decayMs": 240,
@@ -242,7 +242,7 @@
   },
   "mixer": {
     "bassDb": -9,
-    "drumsDb": -5,
+    "drumsDb": -6,
     "masterDb": -8
   },
   "backdrop": {

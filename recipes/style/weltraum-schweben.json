@@ -241,7 +241,7 @@
       "enabled": true,
       "mode": "deepSeventhPad",
       "sound": "epiano",
-      "volumeDb": -24
+      "volumeDb": -13
     }
   },
   "voices": {

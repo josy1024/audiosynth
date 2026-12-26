@@ -240,7 +240,7 @@
       "mode": "deepSeventhPad",
       "sound": "epiano",
       "rhythm": "charleston",
-      "volumeDb": -20
+      "volumeDb": -8
     }
   },
   "voices": {
@@ -285,9 +285,9 @@
     }
   },
   "mixer": {
-    "bassDb": -8,
-    "drumsDb": -7,
-    "chordsDb": -20,
+    "bassDb": -7,
+    "drumsDb": -6,
+    "chordsDb": -8,
     "masterDb": -8
   },
   "backdrop": {

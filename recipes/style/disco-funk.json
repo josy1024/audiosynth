@@ -188,7 +188,7 @@
       "mode": "acidFifths",
       "sound": "epiano",
       "rhythm": "offbeats",
-      "volumeDb": -20
+      "volumeDb": -11
     }
   },
   "voices": {
@@ -196,7 +196,7 @@
       "waveform": "saw",
       "cutoffHz": 1600,
       "resonance": 0.45,
-      "drive": 0.18,
+      "drive": 0.1,
       "subAmount": 0.35,
       "accentAmount": 0.5,
       "slideMs": 40,

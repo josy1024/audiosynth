@@ -402,7 +402,10 @@ namespace audiosynth
             undoHistory.SetNextLabel("Surprise");
             synthEngine.Sequencer.ImportPattern(synthEngine.Sequencer.CurrentPatternChoice, result.Bass);
             var lanes = new[] { DrumInstrument.Kick, DrumInstrument.Snare, DrumInstrument.HiHat, DrumInstrument.Clap };
-            for (int l = 0; l < 4; l++) synthEngine.Drums.ImportLane(lanes[l], result.Drums[l]);
+            var styleLevels = StyleBarPanel.DrumLevels(simpleStyleEntry?.Recipe.Lanes?.Drums);
+            for (int l = 0; l < 4; l++)
+                synthEngine.Drums.ImportLane(lanes[l], result.Drums[l], SurpriseGroove.LevelsFor(input.Drums[l],
+                    styleLevels[l] is { Length: 16 } own ? own : synthEngine.Drums.ExportLaneLevels(lanes[l]))); // D111
             UpdateAllStepButtons();
             RefreshSimpleSteps(force: true);
             lblStatusBar.Text = "Surprise! A new variation. ↶ takes it back.";

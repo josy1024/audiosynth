@@ -85,6 +85,7 @@ namespace audiosynth
             if (item.Own != null)
             {
                 synthEngine.Drums.ImportGridFlat(item.Own.Grid); // Pattern = Custom
+                synthEngine.Drums.ImportLevels(item.Own.Levels);
                 synthEngine.Drums.ImportOpenHats(item.Own.OpenHat);
                 lblStatusBar.Text = $"Groove \"{item.Own.Name}\" loaded.";
             }
@@ -127,7 +128,7 @@ namespace audiosynth
             try
             {
                 var saved = GrooveLibrary.Save(GrooveLibrary.DefaultFolder(), name,
-                    synthEngine.Drums.ExportGridFlat(), synthEngine.Drums.ExportOpenHats());
+                    synthEngine.Drums.ExportGridFlat(), synthEngine.Drums.ExportOpenHats(), synthEngine.Drums.ExportLevels());
                 PopulateDrumPatternComboBox();
                 bool wasApplying = isApplyingPreset;
                 isApplyingPreset = true; // the steps are already playing

@@ -116,7 +116,7 @@ namespace audiosynth
             nameof(GrooveboxPreset.PatternBGates), nameof(GrooveboxPreset.PatternBAccents),
             nameof(GrooveboxPreset.PatternBSlides), nameof(GrooveboxPreset.PatternBOctaves),
             nameof(GrooveboxPreset.DrumsEnabled), nameof(GrooveboxPreset.DrumMasterBypassed),
-            nameof(GrooveboxPreset.DrumPattern), nameof(GrooveboxPreset.DrumGridFlat), nameof(GrooveboxPreset.DrumOpenHat),
+            nameof(GrooveboxPreset.DrumPattern), nameof(GrooveboxPreset.DrumGridFlat), nameof(GrooveboxPreset.DrumLevels), nameof(GrooveboxPreset.DrumOpenHat),
             nameof(GrooveboxPreset.DrumKit), nameof(GrooveboxPreset.HighVox), nameof(GrooveboxPreset.ChorusEnabled),
             nameof(GrooveboxPreset.ChorusWetBypassed), nameof(GrooveboxPreset.ChordsEnabled),
         };

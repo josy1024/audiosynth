@@ -15,8 +15,8 @@ namespace audiosynth.Core
         /// <summary>D58: picking a style turns Chords on, unless the style switches its chords lane off.</summary>
         public static bool StyleWantsChords(SoundRecipe recipe) => recipe.Lanes?.Chords?.Enabled != false;
 
-        /// <summary>D66: a fresh start and every style set NATURAL here ("klingt meist besser").</summary>
-        public const float StyleNatural = 10f;
+        /// <summary>D66: a fresh start and every style set NATURAL here (20 % since D112) ("klingt meist besser").</summary>
+        public const float StyleNatural = 20f;
 
         /// <summary>Amount knobs whose right-click (bypass) means "off": the snapshot stores 0 for them.</summary>
         public static IReadOnlySet<string> AmountAddresses { get; } = new HashSet<string>(StringComparer.Ordinal)
@@ -97,13 +97,23 @@ namespace audiosynth.Core
         /// <summary>A recipe drum lane (velocities) as on/off steps; quiet ghost notes from 0.05 stay audible (#18).</summary>
         public static bool[] DrumSteps(IReadOnlyList<double> lane) => lane.Select(v => v >= 0.05).ToArray();
 
+        /// <summary>D111: hit strengths per lane (kick, snare, hat, clap; null = no such lane). The style's loudest
+        /// hit is full, the others relative to it: how loud the drums are is the mixer's job.</summary>
+        public static double[]?[] DrumLevels(RecipeDrums? lanes)
+        {
+            var all = new[] { lanes?.Kick, lanes?.Snare, lanes?.Hat, lanes?.Clap };
+            double loudest = all.Where(l => l != null).SelectMany(l => l!).DefaultIfEmpty(0).Max();
+            return all.Select(l => l?.Select(v => v >= 0.05 ? v / loudest : 1.0).ToArray()).ToArray();
+        }
+
         /// <summary>A recipe's drum lanes into the drum machine; missing lanes stay as they are.
         /// A hat lane brings the normal open hats, not the ones that were there before (#150).</summary>
         public static void ApplyDrumLanes(DrumMachine drums, RecipeDrums lanes)
         {
+            var levels = DrumLevels(lanes);
             void Lane(DrumInstrument instrument, IReadOnlyList<double>? lane)
             {
-                if (lane != null) drums.ImportLane(instrument, DrumSteps(lane));
+                if (lane != null) drums.ImportLane(instrument, DrumSteps(lane), levels[(int)instrument]);
             }
             Lane(DrumInstrument.Kick, lanes.Kick);
             Lane(DrumInstrument.Snare, lanes.Snare);

@@ -112,7 +112,7 @@
       ]
     },
     "drums": {
-      "kit": "standard",
+      "kit": "sanft",
       "enabled": true,
       "kick": [
         0.7,
@@ -234,7 +234,7 @@
   },
   "mixer": {
     "bassDb": -9,
-    "drumsDb": -5,
+    "drumsDb": -4,
     "masterDb": -12
   },
   "backdrop": {

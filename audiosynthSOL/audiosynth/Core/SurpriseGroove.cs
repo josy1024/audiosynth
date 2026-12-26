@@ -48,6 +48,14 @@ namespace audiosynth.Core
             return notes.Distinct().OrderBy(n => n).ToArray();
         }
 
+        /// <summary>D111: strengths for a varied lane: a style hit keeps its own, a new hit is as quiet as the
+        /// style's quietest hit in this lane, so it does not stick out.</summary>
+        public static double[] LevelsFor(bool[] styleLane, IReadOnlyList<double> styleLevels)
+        {
+            double quietest = Enumerable.Range(0, 16).Where(s => styleLane[s]).Select(s => styleLevels[s]).DefaultIfEmpty(1.0).Min();
+            return Enumerable.Range(0, 16).Select(s => styleLane[s] ? styleLevels[s] : quietest).ToArray();
+        }
+
         private static void VaryBass(SequencerStep[] bass, int[] notes, Random random)
         {
             int changes = random.Next(2, 5); // 2 – 4

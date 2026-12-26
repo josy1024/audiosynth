@@ -9,7 +9,7 @@ using System.Text.Json.Nodes;
 namespace audiosynth.Core
 {
     /// <summary>An own drum groove: the 4×16 grid (kick, snare, hat, clap) and the open hats.</summary>
-    public sealed record OwnGroove(string Name, bool[] Grid, bool[] OpenHat, string Path);
+    public sealed record OwnGroove(string Name, bool[] Grid, bool[] OpenHat, string Path, double[]? Levels = null);
 
     /// <summary>
     /// Own drum grooves (docs/specs/ui-cleanup.md D25, #47): one small JSON file per groove in
@@ -65,10 +65,11 @@ namespace audiosynth.Core
                     if (r == (int)DrumInstrument.HiHat) open[s] = c == 'o';
                 }
             }
-            return new OwnGroove(name, grid, open, path);
+            var levels = root["levels"].Deserialize<double[]>(); // D111; missing = every hit full
+            return new OwnGroove(name, grid, open, path, levels is { Length: 64 } ? levels : null);
         }
 
-        public static string ToJson(string name, bool[] grid, bool[] openHat)
+        public static string ToJson(string name, bool[] grid, bool[] openHat, double[]? levels = null)
         {
             var lanes = new JsonObject();
             for (int r = 0; r < 4; r++)
@@ -82,11 +83,12 @@ namespace audiosynth.Core
                 lanes[LaneNames[r]] = sb.ToString();
             }
             var root = new JsonObject { ["grooveVersion"] = 1, ["name"] = name, ["lanes"] = lanes };
+            if (levels != null) root["levels"] = JsonSerializer.SerializeToNode(levels);
             return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
         }
 
         /// <summary>Save a groove; a name that is already used becomes "Name 2", "Name 3"…</summary>
-        public static OwnGroove Save(string folder, string name, bool[] grid, bool[] openHat)
+        public static OwnGroove Save(string folder, string name, bool[] grid, bool[] openHat, double[]? levels = null)
         {
             if (grid is not { Length: 64 } || openHat is not { Length: 16 }) throw new ArgumentException("grid 64, open hats 16");
             name = name.Trim();
@@ -102,8 +104,8 @@ namespace audiosynth.Core
             var path = System.IO.Path.Combine(folder, stem + ".json");
             for (int n = 2; File.Exists(path); n++) path = System.IO.Path.Combine(folder, $"{stem}-{n}.json");
 
-            PresetManager.WriteAtomic(path, ToJson(unique, grid, openHat));
-            return new OwnGroove(unique, (bool[])grid.Clone(), (bool[])openHat.Clone(), path);
+            PresetManager.WriteAtomic(path, ToJson(unique, grid, openHat, levels));
+            return new OwnGroove(unique, (bool[])grid.Clone(), (bool[])openHat.Clone(), path, levels);
         }
 
         private static string FileStem(string name)
