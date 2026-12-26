@@ -78,7 +78,7 @@ namespace audiosynth.Core
         public const string MicLoopPlaybackVolume = "Mic loop playback volume. KARAOKE live voice follows it too (a little quieter). Right-click = mute.";
         public const string FeedbackHowMuchQuieter = "Feedback: how much quieter older layers get on every + On top pass (0 dB = no fade).";
         public const string MonitorHearMicrophoneOn = "Monitor: hear the microphone on the headset only, never the speakers. KARAOKE switches it off.";
-        public const string VoiceNormal = "Voice: Normal ▸";
+        public const string VoiceNormal = "Voice: Normal ▾";
         public const string MicLoopCleared = "Mic loop cleared";
         public const string NewTakeOldLoop = "New take: the old loop plays until the bar, then RECORDING replaces it. ↶ brings the old take back.";
         public const string MicLoopRecordingPress = "Mic loop is RECORDING — press the mic tile (or 5) first, then export.";

@@ -214,8 +214,7 @@ namespace audiosynth
                 TabStop = false
             };
             btnVoice.FlatAppearance.BorderSize = 0;
-            btnVoice.Click += (_, _) => SetVoiceEffect(Core.VoiceEffects.Next(synthEngine.Groovebox.VoiceEffect));
-            btnVoice.MouseUp += (_, e) => { if (e.Button == MouseButtons.Right) ShowVoiceMenu(btnVoice); };
+            PickMenu.OpensOnClick(btnVoice, ShowVoiceMenu); // D118
             grpMic.Controls.Add(btnVoice);
             keyTips.SetToolTip(btnVoice, Core.UiText.VoiceTip);
 
@@ -353,7 +352,7 @@ namespace audiosynth
             lblStatusBar.Text = Core.UiText.EffectStatus(Core.VoiceEffects.Name(synthEngine.Groovebox.VoiceEffect), level);
         }
 
-        /// <summary>D79: right-click on a Voice button picks the voice and its strength directly.</summary>
+        /// <summary>D118: a click on a Voice button picks the voice and its strength directly.</summary>
         private void ShowVoiceMenu(Control anchor)
         {
             var box = synthEngine.Groovebox;
@@ -375,7 +374,7 @@ namespace audiosynth
             var effect = synthEngine.Groovebox.VoiceEffect;
             if (shownVoice == effect) return;
             shownVoice = effect;
-            btnVoice.Text = $"Voice: {Core.VoiceEffects.Name(effect)} ▸";
+            btnVoice.Text = $"Voice: {Core.VoiceEffects.Name(effect)} ▾";
             btnVoice.Image = VoiceImage(effect, UiScaler.Px(18));
             btnVoice.BackColor = effect == Core.VoiceEffect.Normal
                 ? UiColors.ButtonOff : Color.FromArgb(38, 120, 70);

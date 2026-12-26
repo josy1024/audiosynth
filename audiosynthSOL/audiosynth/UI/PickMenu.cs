@@ -9,8 +9,8 @@ namespace audiosynth
     public sealed record PickEntry(string Text, bool Current, Action Pick, Image? Picture = null, string? Tip = null);
 
     /// <summary>
-    /// Right-click menu for direct selection (D79): the buttons that step to the next voice or drum kit
-    /// also open the whole list. One menu for all of them; an empty entry is a separator line.
+    /// The list behind the Kit and Voice buttons: a click opens it (D118), a right-click too (D79).
+    /// One menu for all of them; an empty entry is a separator line.
     /// </summary>
     public static class PickMenu
     {
@@ -29,6 +29,17 @@ namespace audiosynth
                 menu.Items.Add(item);
             }
             return menu;
+        }
+
+        /// <summary>Left click, right-click and the keyboard open the list of <paramref name="control"/>.</summary>
+        public static void OpensOnClick(Control control, Action<Control> open)
+        {
+            bool button = control is ButtonBase;
+            if (button) control.Click += (_, _) => open(control); // left click or Space / Enter
+            control.MouseUp += (_, e) =>
+            {
+                if (e.Button == MouseButtons.Right || (!button && e.Button == MouseButtons.Left)) open(control);
+            };
         }
 
         /// <summary>Opens below <paramref name="anchor"/>; the menu disposes itself after closing. Pictures stay the caller's.</summary>

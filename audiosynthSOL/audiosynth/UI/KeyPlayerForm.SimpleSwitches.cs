@@ -127,7 +127,7 @@ namespace audiosynth
             var bounds = SimplePanel.VoiceBounds;
             btnSimpleVoice = new Button
             {
-                Text = "Voice\nNormal",
+                Text = "Voice\nNormal ▾",
                 Image = VoiceImage(VoiceEffect.Normal, UiScaler.Px(52)),
                 TextImageRelation = TextImageRelation.ImageBeforeText,
                 Location = bounds.Location, Size = bounds.Size, FlatStyle = FlatStyle.Flat,
@@ -135,8 +135,7 @@ namespace audiosynth
                 Font = new Font("Segoe UI", UiFonts.Title, FontStyle.Bold),
             };
             btnSimpleVoice.FlatAppearance.BorderColor = Color.White;
-            btnSimpleVoice.Click += (_, _) => SetVoiceEffect(VoiceEffects.Next(synthEngine.Groovebox.VoiceEffect));
-            btnSimpleVoice.MouseUp += (_, e) => { if (e.Button == MouseButtons.Right) ShowVoiceMenu(btnSimpleVoice); }; // D79
+            PickMenu.OpensOnClick(btnSimpleVoice, ShowVoiceMenu); // D118
             keyTips.SetToolTip(btnSimpleVoice, UiText.VoiceTip);
             pnlSimple.Controls.Add(btnSimpleVoice);
             RefreshSimpleVoice();
@@ -148,7 +147,7 @@ namespace audiosynth
         {
             if (btnSimpleVoice == null) return;
             var effect = synthEngine.Groovebox.VoiceEffect;
-            string text = $"Voice\n{VoiceEffects.Name(effect)}";
+            string text = $"Voice\n{VoiceEffects.Name(effect)} ▾";
             if (btnSimpleVoice.Text == text) return;
             btnSimpleVoice.Text = text;
             btnSimpleVoice.Image = VoiceImage(effect, UiScaler.Px(52));

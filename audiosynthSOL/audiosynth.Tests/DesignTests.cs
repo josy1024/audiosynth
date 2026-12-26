@@ -105,6 +105,28 @@ public sealed class DesignTests
     });
 
     [Fact]
+    public void Click_and_right_click_open_the_list_exactly_once() => OnUiThread(() =>
+    {
+        // D118: a Label raises Click for both mouse buttons, a Button only for the left one
+        foreach (Control control in new Control[] { new Button(), new Label() })
+        {
+            int opened = 0;
+            PickMenu.OpensOnClick(control, c => { Assert.Same(control, c); opened++; });
+            void Raise(string method, object args) => typeof(Control)
+                .GetMethod(method, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(control, new[] { args });
+            foreach (var mouse in new[] { MouseButtons.Left, MouseButtons.Right })
+            {
+                opened = 0;
+                var args = new MouseEventArgs(mouse, 1, 1, 1, 0);
+                if (control is Label || mouse == MouseButtons.Left) Raise("OnClick", args);
+                Raise("OnMouseUp", args);
+                Assert.True(opened == 1, $"{control.GetType().Name} {mouse}: {opened}");
+            }
+            control.Dispose();
+        }
+    });
+
+    [Fact]
     public void Knob_tells_a_screen_reader_its_title_and_value() => OnUiThread(() =>
     {
         using var knob = new KnobControl { Title = "ROOM", Maximum = 100, Value = 30, ValueFormat = "{0:F0}%", CanBypass = true };

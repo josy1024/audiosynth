@@ -102,7 +102,8 @@ Facts from the code that matter here:
   *Since D113 (sound-recipe.md) the slider also changes the style's music, and touches the voice only while one is picked.*
 - **D78: SIMPLE sliders in two rows:** Tempo | Volume, then Sound | Effect.
 - **D79: Right-click opens a menu for direct selection** on the Voice button (voices, plus strength 1 to 5) and on
-  the drum kit, both in SIMPLE and ADVANCED, with one shared menu (`PickMenu`). Left click still steps to the next one.
+  the drum kit, both in SIMPLE and ADVANCED, with one shared menu (`PickMenu`). Left click still steps to the next one
+  (since D118, ui-cleanup.md: left click opens the menu too).
 - **D80: The ADVANCED mic tile splits too:** `+ On top` | `New` while the loop plays, like SIMPLE (D70). On top
   still runs until the next click there (D71). Key `5` stays `+ On top`.
 - **D81: Knob titles sit above the ring,** they used to run into it. `Monitor` and `Follow slot` are no longer cut off.

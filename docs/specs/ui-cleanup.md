@@ -199,12 +199,14 @@ buttons and knobs did not, so labels overlapped and the window was cut off.
   Five text sizes in `UiFonts`: 8, 9.5, 11, 13, 16 pt; only the letters inside drawn pictures keep their own.
   Track, lane and drum buttons are 24 px high.
 - **D115. One look for all lists** (same request). Every closed list is a `PickBox`, every menu a `PickMenu` look: dark, a
-  green dot on the current entry. What a click does stays as decided in D79. Open: whether a left click on
-  Kit and Voice should open the list too.
+  green dot on the current entry.
 - **D116. One Play / Stop** (same request, finishes D30). Both views show ▶ Play in green, and ⏹ Stop in red while the
   loop runs. SIMPLE used to show "▶ / ⏸" all the time, but it never paused.
 - **D117. Names for screen readers** (same request). Knobs say title and value; buttons with only a sign and lists have
   a name. Not tried with a real screen reader yet.
+
+- **D118. A click on Kit or Voice opens the list** (josy 2026-12-26, "Ja, Liste öffnen", replaces the left click of
+  D79). In both views; ▾ on the button says so. Right-click does the same. The kit arrows ◀ ▶ in ADVANCED still step.
 
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug

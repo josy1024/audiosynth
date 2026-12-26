@@ -45,9 +45,11 @@ namespace audiosynth
                 Font = new Font("Segoe UI", UiFonts.Big, FontStyle.Bold), TabStop = false,
             };
             btnSimpleKit.FlatAppearance.BorderSize = 0;
-            btnSimpleKit.Click += (_, _) => SetDrumKit(DrumKits.Step(synthEngine.Drums.Kit.Id, +1));
             pnlSimple.Controls.Add(btnSimpleKit);
-            foreach (var control in new Control[] { btnSimpleKit, prev, lblDrumKitName, next }) // D79
+            PickMenu.OpensOnClick(btnSimpleKit, ShowKitMenu); // D118
+            PickMenu.OpensOnClick(lblDrumKitName, ShowKitMenu);
+            lblDrumKitName.Cursor = Cursors.Hand;
+            foreach (var control in new Control[] { prev, next }) // D79: the arrows step
                 control.MouseUp += (_, e) => { if (e.Button == MouseButtons.Right) ShowKitMenu(control); };
 
             RefreshDrumKitUi();
@@ -68,7 +70,7 @@ namespace audiosynth
             return b;
         }
 
-        /// <summary>D79: right-click on the kit (SIMPLE button, ADVANCED name or arrows) picks one directly.</summary>
+        /// <summary>D118: a click on the kit (SIMPLE button, ADVANCED name) opens the list; on the arrows a right-click (D79).</summary>
         private void ShowKitMenu(Control anchor)
         {
             var current = synthEngine.Drums.Kit.Id;
@@ -90,14 +92,14 @@ namespace audiosynth
         {
             if (lblDrumKitName == null) return; // before BuildDrumKitControls
             var kit = synthEngine.Drums.Kit;
-            lblDrumKitName.Text = kit.Name;
-            btnSimpleKit.Text = $"{kit.Name} ▶";
+            lblDrumKitName.Text = $"{kit.Name} ▾";
+            btnSimpleKit.Text = $"{kit.Name} ▾";
             // D46: a picture a 4-year-old knows (drum, elephant, lemon, teddy, robot).
             var oldPicture = btnSimpleKit.Image;
             btnSimpleKit.Image = SimplePictures.Kit(SimplePanel.KitPicture(kit.Id), UiScaler.Px(72));
             oldPicture?.Dispose();
             keyTips.SetToolTip(lblDrumKitName, kit.Description + " " + UiText.PickKitHint);
-            keyTips.SetToolTip(btnSimpleKit, kit.Description + " " + UiText.NextKitHint);
+            keyTips.SetToolTip(btnSimpleKit, kit.Description + " " + UiText.PickKitHint);
         }
     }
 }

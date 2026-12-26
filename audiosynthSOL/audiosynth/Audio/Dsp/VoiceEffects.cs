@@ -158,10 +158,6 @@ namespace audiosynth.Core
             _ => "Normal",
         };
 
-        /// <summary>One click on the picker: the next voice, Mouse wraps to Normal.</summary>
-        public static VoiceEffect Next(VoiceEffect effect) =>
-            effect >= VoiceEffect.Mouse ? VoiceEffect.Normal : effect + 1;
-
         /// <summary>One microphone sample through the picked voice.</summary>
         public float Process(float input)
         {

@@ -84,7 +84,7 @@ namespace audiosynth.Core
             "Mic loop: red RECORDING means it records (also on top), amber Ready… counts down and does not record yet, green Playing does not record, grey Sing! is empty. " +
             "While it plays, SIMPLE shows + On top (sing over it, the old take stays, stops after one round) and New (record again, replaces the old take; ↶ brings it back); in ADVANCED, 5 sings on top until you press 5 again. " +
             "KARAOKE (big button in SIMPLE, checkbox next to Monitor in ADVANCED) sends your live voice to the speakers, also while stopped; it is always off at app start and never saved, MIC VOL sets its level, MASTER mute silences it, and a feedback guard turns it down when it starts to howl. Monitor stays headset-only and switches off when KARAOKE goes on. " +
-            "Voice (picture button in SIMPLE, button in the MIC LOOP box in ADVANCED) picks one voice effect per click: Normal, Hall, Echo, Robot, Monster (deep), Mouse (high). Right-click picks a voice directly and sets its strength 1 to 5 (the Effect slider in SIMPLE, 5 = full). The effect is recorded too, so every layer can have its own voice and Export voice contains it; Normal is your plain voice and the start value.\r\n\r\n" +
+            "Voice (picture button in SIMPLE, button in the MIC LOOP box in ADVANCED) opens a list with one click: Normal, Hall, Echo, Robot, Monster (deep), Mouse (high), and the strength 1 to 5 (the Effect slider in SIMPLE, 5 = full). The effect is recorded too, so every layer can have its own voice and Export voice contains it; Normal is your plain voice and the start value.\r\n\r\n" +
             "Mixer: BASS = sequencer bass line, KEYS/MIDI = notes you play live, then drums, chords, VOX VOL (HIGH), mic loop, BPM and master. " +
             "Right-click MASTER = mute everything (red OFF, volume stays), right-click again = sound back. " +
             "NOISE = rain/wind/air/metal bed (button under the knob picks the type); it plays with the transport and fades out on Stop. " +
@@ -161,8 +161,7 @@ namespace audiosynth.Core
         };
 
         // ── Drum kit ──
-        public const string PickKitHint = "Right-click = pick one.";
-        public const string NextKitHint = "Click = next kit, right-click = pick one.";
+        public const string PickKitHint = "Click = pick one.";
 
         // ── Audio output and monitor ──
         public const string WindowsDefaultOutput = "Windows default (follows)";
@@ -186,7 +185,7 @@ namespace audiosynth.Core
             "Karaoke turned down: it was starting to howl. Move the microphone away from the speaker.";
         // ── Voice effects (D75, #128) ──
         public const string VoiceTip =
-            "Voice: click for the next voice — Normal, Hall, Echo, Robot, Monster (deep), Mouse (high). Right-click: pick one directly, with its strength 1 to 5. " +
+            "Voice: click and pick one — Normal, Hall, Echo, Robot, Monster (deep), Mouse (high) — and its strength 1 to 5. " +
             "You hear it with KARAOKE or Monitor, and it is recorded too: every layer can have its own voice, " +
             "and Export voice contains it. Normal is your plain voice.";
         public static string EffectTip(string changes) => $"Effect: middle = the style as it is, left = less, right = more. Here: {changes}. Also sets how strong a picked voice is.";
