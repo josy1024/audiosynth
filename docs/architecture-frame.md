@@ -6,6 +6,8 @@ Entscheidungen Q1–Q6 / D11–D16 stehen in `docs/specs/sound-recipe.md`. Zweck
 Ebenen, Import, Git-Nachladen und eventuell KI/MCP später andocken, ohne
 Umbau und ohne dass die App zur DAW oder zum KI-Feed wird.
 
+Muster und ihr Einsatzbereich: [ArchitectualDesignPatterns.md](ArchitectualDesignPatterns.md).
+
 Kernsatz: Spielen ist der Kern. Alles andere ist Adapter.
 
 ---
