@@ -27,6 +27,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [ ] Hand-test v0.9.0: E-Piano on HIGH and as chords, the four styles that got it (Nachtzug first), piano keys L Ö Ä O P Ü, hold to reset, quieter noise, styles picked in SIMPLE (D87 – D96)
 - [x] Hand-test v0.10.0, learning path and translated help links: tried by josy 2026-12-24, works (D97 – D102)
 - [ ] Hand-test v0.10.0, search: Ctrl+K and the jump into settings editor 0.5.0 (D103 – D107)
+- [x] Hand-test v0.11.0, the new look: Play / Stop, Kit and Voice lists, lists in ADVANCED: tried by josy 2026-12-26, works (D114 – D118)
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
 
@@ -200,8 +201,13 @@ Spec: [docs/specs/learn-path.md](docs/specs/learn-path.md)
 - [x] Stage 3: learnings "Who is playing?" and "Dark and bright"
 - [x] `>_` command palette: find controls and settings with Ctrl+K ([spec](docs/specs/command-palette.md), D103, D104, D107, #159, #161, #163)
 
-### v0.11.0 — Modulation & FX
-*Was planned as v0.9.0, then v0.10.0; those became the jazz and the learning release.*
+### v0.11.0 — One look, better sound (released 2026-12-26)
+- [x] One dark look for SIMPLE and ADVANCED, readable text, one Play / Stop, a click opens the Kit and Voice lists, 24 px buttons (D114 – D118, #181, #183, [DESIGN.md](docs/DESIGN.md))
+- [x] Styles tuned after listening, louder drums that keep their strength, the Effect slider works in every style (D110 – D113, #171, #173, #175, #179)
+- [x] Learning "Build a drop" (D108, #165), translated help from GitHub Pages (#176)
+
+### v0.12.0 — Modulation & FX
+*Was planned as v0.9.0, v0.10.0, then v0.11.0; it waits until it helps the strategy (D109, [PRODUCT.md](docs/PRODUCT.md)).*
 Goal: modular feel without patch cables.
 - [ ] Second LFO, small mod matrix (source → target → amount)
 - [x] Tempo-synced delay: ECHO *(v0.5.1, D35; reverb: ROOM, #65)*
@@ -230,6 +236,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
+- [x] One look, better sound: dark ADVANCED, readable text, lists on click, tuned styles, Effect slider in every style, fourth learning (v0.11.0, 2026-12-26)
 - [x] What happens if …?: learning path with three learnings, Help in both views and in your language, `>_` search for controls and settings (v0.10.0, 2026-12-24)
 - [x] Jazz & E-Piano: E-Piano chords and HIGH, chord rhythms, jazz swing, 19 piano keys, hold to reset, quieter noise (v0.9.0, 2026-12-23)
 - [x] Drums & Export: eight kits with their own character, TUNE and DECAY, song recorded live as WAV (v0.8.0, 2026-12-23)
