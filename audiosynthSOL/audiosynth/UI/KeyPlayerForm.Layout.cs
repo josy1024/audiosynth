@@ -31,7 +31,7 @@ namespace audiosynth
             pnlArrangePresets.Controls.Remove(lblArrange);
             pnlArrangePresets.Controls.Remove(cboArrangement);
             lblArrange.Text = "Chain:";
-            lblArrange.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            lblArrange.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
             lblArrange.Location = new Point(14, 140);
             cboArrangement.Location = new Point(64, 136);
             cboArrangement.Size = new Size(257, 21);
@@ -42,14 +42,14 @@ namespace audiosynth
             pnlArrangePresets.Dispose();
 
             // --- 3. Track switch BASS | DRUMS; the row below shows the lanes or the drum pads ---
-            btnModeBass.Location = new Point(14, 174);
-            btnModeBass.Size = new Size(74, 22);
+            btnModeBass.Location = new Point(14, 171);
+            btnModeBass.Size = new Size(74, 24);
             btnModeBass.Text = "BASS";
             btnTrackDrums = new Button
             {
                 Text = "DRUMS",
-                Location = new Point(90, 174),
-                Size = new Size(74, 22),
+                Location = new Point(90, 171),
+                Size = new Size(74, 24),
                 FlatStyle = FlatStyle.Flat,
                 Font = btnModeBass.Font,
                 ForeColor = Color.White,
@@ -64,17 +64,17 @@ namespace audiosynth
             {
                 Text = "track",
                 AutoSize = true,
-                Font = new Font("Segoe UI", 7.5F),
+                Font = new Font("Segoe UI", UiFonts.Small),
                 ForeColor = Color.FromArgb(110, 120, 135),
-                Location = new Point(170, 178)
+                Location = new Point(170, 176)
             };
             grpSequencer.Controls.Add(trackHint);
 
             int x = 14;
             foreach (var (b, w) in new[] { (btnModeKick, 58), (btnModeSnare, 58), (btnModeHat, 58), (btnModeClap, 58), (btnDrumRecord, 63) })
             {
-                b.Location = new Point(x, 200);
-                b.Size = new Size(w, 22);
+                b.Location = new Point(x, 198);
+                b.Size = new Size(w, 24);
                 x += w + 2;
             }
             btnModeHat.Text = "HAT";
@@ -105,13 +105,13 @@ namespace audiosynth
             Controls.Add(grpMixer);
 
             knobKeysVol = MakeKnob(grpMixer, "KEYS/MIDI", 0f, 100f, 100f, "{0:F0}%", UiColors.Keys,
-                "Keys / MIDI volume: level of the notes you play live. The sequencer bass line (BASS) is not affected. Right-click = mute.",
+                Core.UiText.KeysMidiVolumeLevel,
                 Point.Empty, canBypass: true);
             knobKeysVol.ValueChanged += knobKeysVol_Changed;
             knobKeysVol.BypassChanged += knobKeysVol_Changed;
 
             knobSeqVol.Title = "BASS";
-            knobSeqVol.Description = "Bass line volume (sequencer and note loop). Right-click = mute.";
+            knobSeqVol.Description = Core.UiText.BassVolume;
             knobDrumMasterVol.Title = "DRUMS";
             knobChordVol.Title = "CHORDS";
             knobMicVol.Title = "MIC LOOP";
@@ -145,7 +145,7 @@ namespace audiosynth
             knobRoom = new KnobControl { Location = new Point(86, 206), Size = new Size(76, 80),
                 Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "ROOM",
                 ValueFormat = "{0:F0}%", ArcColor = UiColors.Fx, CanBypass = true,
-                Description = "Room (reverb): more = a bigger space around the whole mix. Right-click: off." };
+                Description = Core.UiText.RoomReverbMoreBigger };
             knobRoom.ValueChanged += (_, _) => ApplyRoom();
             knobRoom.BypassChanged += (_, _) => ApplyRoom();
             grpBackingFx.Controls.Add(knobRoom);
@@ -155,7 +155,7 @@ namespace audiosynth
             knobNatural = new KnobControl { Location = new Point(164, 206), Size = new Size(76, 80),
                 Minimum = 0f, Maximum = 100f, Value = Core.StyleBarPanel.StyleNatural, DefaultValue = Core.StyleBarPanel.StyleNatural, Title = "NATURAL", // D66
                 ValueFormat = "{0:F0}%", ArcColor = UiColors.Drums, CanBypass = true,
-                Description = "Natural drums: 0 = today's sound. More = human Feel timing, real filters, 808 hat, stereo + room, kick ducks the bass. Right-click: off." };
+                Description = Core.UiText.NaturalDrums };
             knobNatural.ValueChanged += (_, _) => ApplyNatural();
             knobNatural.BypassChanged += (_, _) => ApplyNatural();
             grpBackingFx.Controls.Add(knobNatural);
@@ -165,7 +165,7 @@ namespace audiosynth
             knobNoise = new KnobControl { Location = new Point(242, 206), Size = new Size(76, 80),
                 Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "NOISE",
                 ValueFormat = "{0:F0}%", ArcColor = UiColors.Fx, CanBypass = true,
-                Description = "Noise bed: rain, wind, air or metal under the loop. Plays with the transport, fades out on Stop. Right-click: off." };
+                Description = Core.UiText.NoiseBedRainWind };
             knobNoise.ValueChanged += (_, _) => ApplyNoise();
             knobNoise.BypassChanged += (_, _) => ApplyNoise();
             grpBackingFx.Controls.Add(knobNoise);
@@ -173,9 +173,9 @@ namespace audiosynth
             {
                 Text = "Wind",
                 Location = new Point(242, 288),
-                Size = new Size(76, 20),
+                Size = new Size(76, 24),
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                 ForeColor = Color.White,
                 BackColor = UiColors.ButtonOff,
                 TabStop = false
@@ -183,10 +183,10 @@ namespace audiosynth
             btnNoiseType.FlatAppearance.BorderSize = 0;
             btnNoiseType.Click += (_, _) => SetNoiseType((Core.NoiseType)(((int)noiseType + 1) % 4));
             grpBackingFx.Controls.Add(btnNoiseType);
-            keyTips.SetToolTip(btnNoiseType, "Noise type: click cycles Rain / Wind / Air / Metal");
+            keyTips.SetToolTip(btnNoiseType, Core.UiText.NoiseTypeClickCycles);
             foreach (Control c in grpBackingFx.Controls)
             {
-                if (c is Label l && l.Text == "Chord progression:") { l.Text = "Chords:"; l.Location = new Point(10, 296); }
+                if (c is Label l && l.Text == Core.UiText.ChordProgression) { l.Text = "Chords:"; l.Location = new Point(10, 296); }
             }
             // D35: "Chords:" and the list share one line (left of the NOISE type button),
             // so the ECHO / METAL row fits below them under CHORUS WET and ROOM.
@@ -195,14 +195,14 @@ namespace audiosynth
             knobEcho = new KnobControl { Location = new Point(8, 316), Size = new Size(76, 80),
                 Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "ECHO",
                 ValueFormat = "{0:F0}%", ArcColor = UiColors.Fx, CanBypass = true,
-                Description = "Echo: repeats in time with the tempo (the style sets the length, e.g. 3/16). More = louder and more repeats. Right-click: off." };
+                Description = Core.UiText.EchoRepeatsTimeWith };
             knobEcho.ValueChanged += (_, _) => ApplyEcho();
             knobEcho.BypassChanged += (_, _) => ApplyEcho();
             grpBackingFx.Controls.Add(knobEcho);
             knobMetal = new KnobControl { Location = new Point(86, 316), Size = new Size(76, 80),
                 Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "METAL",
                 ValueFormat = "{0:F0}%", ArcColor = UiColors.Fx, CanBypass = true,
-                Description = "Metal: turns the bass into a ringing, bell-like metal tone (FM). 0 = normal bass. Right-click: off." };
+                Description = Core.UiText.MetalTurnsBassInto };
             knobMetal.ValueChanged += (_, _) => ApplyMetal();
             knobMetal.BypassChanged += (_, _) => ApplyMetal();
             grpBackingFx.Controls.Add(knobMetal);
@@ -210,11 +210,11 @@ namespace audiosynth
             knobDrumTune = new KnobControl { Location = new Point(164, 316), Size = new Size(76, 80),
                 Minimum = -12f, Maximum = 12f, Value = 0f, DefaultValue = 0f, Title = "TUNE", SnapToInteger = true,
                 ValueFormat = "{0:+0;-0;0} st", ArcColor = UiColors.Drums,
-                Description = "Tune: the whole drum kit deeper or higher, in semitones. 0 = the kit itself." };
+                Description = Core.UiText.TuneWholeDrumKit };
             knobDrumDecay = new KnobControl { Location = new Point(242, 316), Size = new Size(76, 80),
                 Minimum = 25f, Maximum = 175f, Value = 100f, DefaultValue = 100f, Title = "DECAY",
                 ValueFormat = "{0:F0}%", ArcColor = UiColors.Drums,
-                Description = "Decay: the whole drum kit short and dry, or long and ringing. 100 % = the kit itself." };
+                Description = Core.UiText.DecayWholeDrumKit };
             foreach (var knob in new[] { knobDrumTune, knobDrumDecay })
             {
                 knob.ValueChanged += (_, _) => ApplyDrumVariation();
@@ -232,12 +232,12 @@ namespace audiosynth
             grpMic.Height = 316; // 204 … 520: the room ACID gave up (#63), free for more mic loops (#55)
 
             // --- 6. Key hints ---
-            keyTips.SetToolTip(btnLoop, "Note loop — key 1 (hold 1 s = clear)");
-            keyTips.SetToolTip(btnLoopUndo, "Undo the last loop pass — Ctrl+Z");
-            keyTips.SetToolTip(btnMic, "Mic loop — key 5, hold 1 s = clear. Red RECORDING = it records (also on top, until you press 5 again), amber Ready… = not recording yet, green Playing = not recording, grey Sing! = empty.");
-            keyTips.SetToolTip(btnDrumRecord, "Drum record — key 3 (hold 1 s = clear the selected drum)");
+            keyTips.SetToolTip(btnLoop, Core.UiText.NoteLoopKey1);
+            keyTips.SetToolTip(btnLoopUndo, Core.UiText.UndoLastLoopPass);
+            keyTips.SetToolTip(btnMic, Core.UiText.MicLoopKey5);
+            keyTips.SetToolTip(btnDrumRecord, Core.UiText.DrumRecordKey3);
             foreach (var b in new[] { btnModeKick, btnModeSnare, btnModeHat, btnModeClap })
-                keyTips.SetToolTip(b, "Select this drum — key 2 plays it. Hold 1 s = empty it.");
+                keyTips.SetToolTip(b, Core.UiText.SelectDrumKey2);
 
             // --- 7. One color per sound source ---
             foreach (var k in new[]
@@ -314,7 +314,7 @@ namespace audiosynth
             foreach (Control c in root.Controls)
             {
                 if (c is KnobControl k && string.IsNullOrWhiteSpace(k.Description))
-                    k.Description = k.Title + ": drag or wheel to change. Right-click: off/on.";
+                    k.Description = k.Title + Core.UiText.DragOrWheelChange;
                 if ((c is Button || c is ComboBox || c is CheckBox) && string.IsNullOrWhiteSpace(keyTips.GetToolTip(c)))
                     keyTips.SetToolTip(c, string.IsNullOrWhiteSpace(c.Text) ? c.Name : c.Text);
                 EnsureDescriptionsAndTooltips(c);

@@ -22,7 +22,7 @@ namespace audiosynth
             var caption = new Label
             {
                 Text = "KIT", Location = new Point(12, 144), AutoSize = true,
-                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                 ForeColor = UiColors.Drums,
             };
             var prev = KitArrow("◀", new Point(48, 138), -1);
@@ -30,8 +30,8 @@ namespace audiosynth
             {
                 Location = new Point(80, 138), Size = new Size(197, 28),
                 TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                ForeColor = Color.White, BackColor = Color.FromArgb(36, 40, 48),
+                Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold),
+                ForeColor = Color.White, BackColor = UiColors.Panel,
             };
             var next = KitArrow("▶", new Point(281, 138), +1);
             grpBackingFx.Controls.AddRange(new Control[] { caption, prev, lblDrumKitName, next });
@@ -41,8 +41,8 @@ namespace audiosynth
                 Location = SimplePanel.KitBounds.Location, Size = SimplePanel.KitBounds.Size,
                 TextImageRelation = TextImageRelation.ImageBeforeText,
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White,
-                BackColor = Color.FromArgb(52, 64, 96),
-                Font = new Font("Segoe UI", 16F, FontStyle.Bold), TabStop = false,
+                BackColor = UiColors.ButtonOff,
+                Font = new Font("Segoe UI", UiFonts.Big, FontStyle.Bold), TabStop = false,
             };
             btnSimpleKit.FlatAppearance.BorderSize = 0;
             btnSimpleKit.Click += (_, _) => SetDrumKit(DrumKits.Step(synthEngine.Drums.Kit.Id, +1));
@@ -58,9 +58,10 @@ namespace audiosynth
             var b = new Button
             {
                 Text = text, Location = location, Size = new Size(28, 28),
+                AccessibleName = direction < 0 ? UiText.KitPrevious : UiText.KitNext,
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White,
-                BackColor = Color.FromArgb(52, 64, 96),
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold), TabStop = false,
+                BackColor = UiColors.ButtonOff,
+                Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold), TabStop = false,
             };
             b.FlatAppearance.BorderSize = 0;
             b.Click += (_, _) => SetDrumKit(DrumKits.Step(synthEngine.Drums.Kit.Id, direction));

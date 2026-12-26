@@ -232,7 +232,7 @@ namespace audiosynth
                     g.DrawLine(cutoffPen, cx, 16, cx, h);
                 }
                 using (var tagBrush = new SolidBrush(Color.FromArgb(220, 120, 230, 255)))
-                using (var tagFont = UiScaler.PaintFont("Segoe UI", 6.8f, FontStyle.Bold))
+                using (var tagFont = UiScaler.PaintFont("Segoe UI", UiFonts.Small, FontStyle.Bold))
                 {
                     float tx = Math.Min(cx + 3, w - 58);
                     g.DrawString($"LPF {cutoffMarkerHz:F0}Hz", tagFont, tagBrush, tx, 16);
@@ -241,7 +241,7 @@ namespace audiosynth
 
             // Axis labels
             using (var textBrush = new SolidBrush(Color.FromArgb(160, 180, 200)))
-            using (var font = UiScaler.PaintFont("Segoe UI", 7.5f, FontStyle.Bold))
+            using (var font = UiScaler.PaintFont("Segoe UI", UiFonts.Small, FontStyle.Bold))
             {
                 g.DrawString("SPECTRUM (LOW BASS)", font, textBrush, 6, 4);
                 g.DrawString("HIGHS",               font, textBrush, w - 42, 4);

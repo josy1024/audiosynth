@@ -59,19 +59,19 @@ namespace audiosynth
 
             var acid = Color.FromArgb(255, 200, 40);
             knobAccent = MakeKnob(grpAcid, "ACCENT", 0f, 100f, 50f, "{0:F0}%", acid,
-                "Accent: accented steps play +6 dB louder with this much extra filter envelope; runs of accents get brighter. Right-click = accents off.",
+                Core.UiText.AccentAccentedStepsPlay,
                 new Point(4, 18), canBypass: true);
             knobSlide = MakeKnob(grpAcid, "SLIDE", 10f, 200f, 60f, "{0:F0} ms", acid,
-                "Slide time: how long a slide (or overlapping keys) glides to the next note, the same for any interval.",
+                Core.UiText.SlideTimeHowLong,
                 new Point(88, 18));
             knobDrive = MakeKnob(grpAcid, "DRIVE", 0f, 100f, 0f, "{0:F0}%", Color.OrangeRed,
-                "Drive: saturation before the filter. Changes the colour more than the level. Right-click = off.",
+                Core.UiText.DriveSaturationBeforeFilter,
                 new Point(4, 100), canBypass: true);
             knobSwing = MakeKnob(grpAcid, "SWING", 50f, 75f, 50f, "{0:F0}%", Color.MediumOrchid,
-                "Swing: delays every second 16th, or every second 8th with the button below (50 = straight, 66 = shuffle). Bass, drums and chords follow. Right-click = straight.",
+                Core.UiText.SwingDelaysEverySecond,
                 new Point(88, 100), canBypass: true);
             knobBpm = MakeKnob(grpAcid, "BPM", (float)StepSequencer.MinBpm, (float)StepSequencer.MaxBpm, 125f, "{0:F0}", Color.LimeGreen,
-                "Tempo 60–200 BPM. Wheel or drag up/down, Shift/Ctrl = fine, double-click = 125.",
+                Core.UiText.Tempo60200Bpm,
                 new Point(46, 182), snap: true); // moved into the mixer row by BuildLayout (#63)
             // MASTER VOL lives here now (column 4); the designer creates it
             grpBackingFx.Controls.Remove(knobMasterVol);
@@ -85,7 +85,7 @@ namespace audiosynth
             {
                 Text = "FX",
                 AutoSize = true,
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                 ForeColor = Color.FromArgb(55, 65, 80),
                 Location = new Point(12, 152)
             };
@@ -93,18 +93,18 @@ namespace audiosynth
             grpBackingFx.Controls.Add(lblFx);
 
             knobSeqVol = MakeKnob(grpBackingFx, "SEQ VOL", 0f, 100f, 100f, "{0:F0}%", Color.DeepSkyBlue,
-                "Bass line volume (sequencer and note loop). Live keys use KEYS/MIDI. Right-click = mute.",
+                Core.UiText.BassLineVolumeSequencer,
                 new Point(12, 172), canBypass: true);
             knobChorusDepth.Size = new Size(76, 80);
             knobChordVol = MakeKnob(grpBackingFx, "CHORD VOL", 0f, 100f, 45f, "{0:F0}%", Color.FromArgb(45, 160, 130),
-                "Chord pad volume. Right-click = chords off / on (pick the progression below).",
+                Core.UiText.ChordPadVolumeRight,
                 new Point(164, 172), canBypass: true);
             knobChordVol.IsBypassed = true; // chords start off, like before
             var lblChordProg = new Label
             {
-                Text = "Chord progression:",
+                Text = Core.UiText.ChordProgression,
                 AutoSize = true,
-                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                 Location = new Point(56, 259)
             };
             grpBackingFx.Controls.Add(lblChordProg);
@@ -132,10 +132,10 @@ namespace audiosynth
                 var b = new Button
                 {
                     Text = names[i],
-                    Location = new Point(x, 200),
-                    Size = new Size(widths[i] - 2, 22),
+                    Location = new Point(x, 198),
+                    Size = new Size(widths[i] - 2, 24),
                     FlatStyle = FlatStyle.Flat,
-                    Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
+                    Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                     ForeColor = Color.White,
                     TabStop = false
                 };
@@ -231,7 +231,7 @@ namespace audiosynth
             string marks = selectedLane == StepLane.Note || selectedLane == StepLane.Gate ? StepMarks(step) : "";
             btn.Text = string.IsNullOrEmpty(marks) ? $"{i + 1}\r\n{value}" : $"{i + 1}\r\n{value}\r\n{marks}";
             btn.FlatAppearance.BorderSize = step.Accent ? 2 : 1;
-            btn.FlatAppearance.BorderColor = step.Accent ? AccentColor : Color.FromArgb(70, 80, 95);
+            btn.FlatAppearance.BorderColor = step.Accent ? AccentColor : UiColors.Border;
         }
 
         /// <summary>GATE lane: a bar on the right edge shows the gate length; a slide draws a link to the next step.</summary>

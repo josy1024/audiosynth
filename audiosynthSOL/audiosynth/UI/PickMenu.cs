@@ -20,6 +20,7 @@ namespace audiosynth
             {
                 ShowCheckMargin = true, ShowImageMargin = true, ImageScalingSize = new Size(pictureSize, pictureSize),
             };
+            UiTheme.Apply(menu);
             foreach (var entry in entries)
             {
                 if (entry == null) { menu.Items.Add(new ToolStripSeparator()); continue; }

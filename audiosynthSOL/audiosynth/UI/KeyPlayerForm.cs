@@ -84,6 +84,8 @@ namespace audiosynth
             BuildPolish();
             BuildHighTrack();
             BuildLearning();
+            UiTheme.Apply(this); // D114
+            UiTheme.NameControls(this, keyTips.GetToolTip, ControlLabel);
             UiScaler.Apply(this); // D67: everything above is laid out at 100 %
             ClickFlash.Attach(this);
             ApplyAcidKnobsToEngine();
@@ -152,7 +154,7 @@ namespace audiosynth
         private void PopulateChordProgComboBox()
         {
             cboChordProg.Items.Clear();
-            cboChordProg.Items.Add("Minor Pad (i-VI-III-VII)");
+            cboChordProg.Items.Add(Core.UiText.MinorPadIVi);
             cboChordProg.Items.Add("Acid Fifths");
             cboChordProg.Items.Add("Deep 7th Pad");
             cboChordProg.Items.Add("Octave Unison");
@@ -162,9 +164,9 @@ namespace audiosynth
         private void PopulateArrangementComboBox()
         {
             cboArrangement.Items.Clear();
-            cboArrangement.Items.Add("Manual (No Chain)");
+            cboArrangement.Items.Add(Core.UiText.ManualNoChain);
             cboArrangement.Items.Add("Chain: A -> B");
-            cboArrangement.Items.Add("Chain: A -> A -> B -> B");
+            cboArrangement.Items.Add(Core.UiText.ChainAabb);
             cboArrangement.Items.Add("12-Bar (Root -> 4th -> 5th)");
             cboArrangement.SelectedIndex = 0;
         }
@@ -185,14 +187,14 @@ namespace audiosynth
                     Name = $"btnStep_{i}",
                     Size = new Size(colWidth - 2, rowHeight - 4),
                     Location = new Point(4 + (col * colWidth), 5 + (row * rowHeight)),
-                    Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
+                    Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                     FlatStyle = FlatStyle.Flat,
                     TabStop = false,
                     Tag = index
                 };
                 btn.FlatAppearance.BorderSize = 1;
                 btn.Paint += StepButton_Paint;
-                btn.FlatAppearance.BorderColor = Color.FromArgb(70, 80, 95);
+                btn.FlatAppearance.BorderColor = UiColors.Border;
 
                 btn.MouseDown += (s, e) =>
                 {
@@ -268,21 +270,21 @@ namespace audiosynth
                 bool open = hitActive && selectedDrumInst == DrumInstrument.HiHat && synthEngine.Drums.IsOpenHat(i);
                 btn.Text = !hitActive ? $"{i + 1}\r\n·" : open ? $"{i + 1}\r\nO" : $"{i + 1}\r\n●"; // O = open hat (D25)
                 btn.FlatAppearance.BorderSize = 1;
-                btn.FlatAppearance.BorderColor = Color.FromArgb(70, 80, 95);
+                btn.FlatAppearance.BorderColor = UiColors.Border;
 
                 if (isPlayingCursor)
                 {
-                    btn.BackColor = Color.FromArgb(80, 255, 120);
+                    btn.BackColor = UiColors.Playing;
                     btn.ForeColor = Color.Black;
                 }
                 else if (hitActive)
                 {
                     btn.BackColor = GetSelectedDrumColor();
-                    btn.ForeColor = Color.White;
+                    btn.ForeColor = UiColors.TextOn(btn.BackColor);
                 }
                 else
                 {
-                    btn.BackColor = (i % 4 == 0) ? Color.FromArgb(50, 56, 65) : Color.FromArgb(36, 40, 48);
+                    btn.BackColor = (i % 4 == 0) ? UiColors.Beat : UiColors.Panel;
                     btn.ForeColor = Color.Gray;
                 }
                 return;
@@ -296,17 +298,17 @@ namespace audiosynth
 
             if (isPlayingCursor)
             {
-                btn.BackColor = Color.FromArgb(80, 255, 120); // Bright Neon Lime
+                btn.BackColor = UiColors.Playing; // Bright Neon Lime
                 btn.ForeColor = Color.Black;
             }
             else if (isActive)
             {
                 btn.BackColor = (i % 4 == 0) ? UiColors.BassStep : UiColors.BassStepBeat;
-                btn.ForeColor = Color.White;
+                btn.ForeColor = UiColors.TextOn(btn.BackColor);
             }
             else
             {
-                btn.BackColor = (i % 4 == 0) ? Color.FromArgb(50, 56, 65) : Color.FromArgb(36, 40, 48);
+                btn.BackColor = (i % 4 == 0) ? UiColors.Beat : UiColors.Panel;
                 btn.ForeColor = Color.Gray;
             }
         }
@@ -320,6 +322,7 @@ namespace audiosynth
         /// </summary>
         private void UpdateSequencerUiFromEngine()
         {
+            ShowPlayState();
             int version = synthEngine.Sequencer.ArrangementVersion;
             if (version != lastArrangementVersion)
             {
@@ -539,8 +542,7 @@ namespace audiosynth
             heldKeys.Clear();
             textBoxHistory.Text = string.Empty;
             ClearStepHighlights();
-            btnSeqPlayStop.Text = "▶ START SEQUENCER";
-            btnSeqPlayStop.BackColor = Color.ForestGreen;
+            ShowPlayState();
             ResetSequencerUiCache();
             lastBassLoopState = (LoopState)(-1);
             lastMicLoopState = (LoopState)(-1);
@@ -672,16 +674,16 @@ namespace audiosynth
             bool isShaping = synthEngine.BassVoice.SoundShapingEnabled;
             if (isShaping)
             {
-                btnSoundShapingToggle.Text = "⚡ SOUND SHAPING: ON (Filter & Sub)";
+                btnSoundShapingToggle.Text = Core.UiText.SoundShapingOnFilter;
                 btnSoundShapingToggle.BackColor = Color.FromArgb(30, 140, 60); // Vibrant Green
-                labelWaveTypeMode.Text = "Mode: Shaped Sound (Resonant LPF Active)";
+                labelWaveTypeMode.Text = Core.UiText.ModeShapedSoundResonant;
                 grpSynth.Text = "1. Bass Sound";
             }
             else
             {
-                btnSoundShapingToggle.Text = "⚪ SOUND SHAPING: BYPASSED (Pure Wave)";
-                btnSoundShapingToggle.BackColor = Color.FromArgb(70, 75, 85); // Dim Slate Gray
-                labelWaveTypeMode.Text = "Mode: Pure Raw Wave (Filter & Sub Bypassed)";
+                btnSoundShapingToggle.Text = Core.UiText.SoundShapingBypassedPure;
+                btnSoundShapingToggle.BackColor = UiColors.ButtonOff; // Dim Slate Gray
+                labelWaveTypeMode.Text = Core.UiText.ModePureRawWave;
                 grpSynth.Text = "1. Bass Sound (pure wave, filter off)";
             }
         }
@@ -807,7 +809,7 @@ namespace audiosynth
             float amp = Math.Clamp(synthEngine.BassVoice.CurrentAmpEnvLevel, 0f, 1f);
             double cutoff = synthEngine.BassVoice.CurrentModulatedCutoff;
 
-            using var lblFont = UiScaler.PaintFont("Segoe UI", 7f, FontStyle.Bold);
+            using var lblFont = UiScaler.PaintFont("Segoe UI", UiFonts.Small, FontStyle.Bold);
             using var lblBrush = new SolidBrush(Color.FromArgb(185, 195, 210));
             using var trackBrush = new SolidBrush(Color.FromArgb(32, 38, 48));
             using var fltBrush = new SolidBrush(Color.FromArgb(245, 155, 45));
@@ -868,21 +870,41 @@ namespace audiosynth
         // GROUP 2: SEQUENCER EVENT HANDLERS
         // =============================================================
 
+        /// <summary>One of several choices is on: bass orange with dark text; the others are plain buttons.</summary>
+        private static void ShowChoice(Button button, bool on)
+        {
+            button.BackColor = on ? UiColors.Bass : UiColors.ButtonOff;
+            button.ForeColor = UiColors.TextOn(button.BackColor);
+        }
+
         private void btnSeqPlayStop_Click(object sender, EventArgs e)
         {
             if (synthEngine.Sequencer.IsRunning)
             {
                 synthEngine.Sequencer.Stop();
                 synthEngine.Chords.ReleaseAll();
-                btnSeqPlayStop.Text = "▶ START SEQUENCER";
-                btnSeqPlayStop.BackColor = Color.ForestGreen;
                 ClearStepHighlights();
             }
             else
             {
                 synthEngine.Sequencer.Start();
-                btnSeqPlayStop.Text = "⏹ STOP SEQUENCER";
-                btnSeqPlayStop.BackColor = Color.Crimson;
+            }
+            ShowPlayState();
+        }
+
+        private bool? shownRunning;
+
+        /// <summary>Both views show the same Play / Stop (D116).</summary>
+        private void ShowPlayState()
+        {
+            bool running = synthEngine.Sequencer.IsRunning;
+            if (shownRunning == running) return;
+            shownRunning = running;
+            var (text, back) = Core.PlayButton.Look(running);
+            foreach (var button in new[] { btnSeqPlayStop, btnSimplePlay })
+            {
+                button.Text = text;
+                button.BackColor = back;
             }
         }
 
@@ -925,8 +947,8 @@ namespace audiosynth
             UpdateStepModeButtonColors();
             UpdateLaneButtonColors();
             lblStatusBar.Text = isDrumRecording
-                ? "PO-32 REC ARMED — Click KICK/SNARE/HAT/CLAP or press Space while playing to punch live hits!"
-                : "PO-32 REC OFF — Click any step button (1-16) to toggle hits.";
+                ? Core.UiText.DrumRecordOn
+                : Core.UiText.DrumRecordOff;
         }
 
         private void PunchLiveDrumHit(DrumInstrument inst)
@@ -970,9 +992,9 @@ namespace audiosynth
             isApplyingPreset = false;
 
             int st = synthEngine.Sequencer.TranspositionSemitones;
-            btnTransposeRoot.BackColor = st == 0 ? Color.LightSkyBlue : Color.WhiteSmoke;
-            btnTransposeFourth.BackColor = st == 5 ? Color.LightSkyBlue : Color.WhiteSmoke;
-            btnTransposeFifth.BackColor = st == 7 ? Color.LightSkyBlue : Color.WhiteSmoke;
+            ShowChoice(btnTransposeRoot, st == 0);
+            ShowChoice(btnTransposeFourth, st == 5);
+            ShowChoice(btnTransposeFifth, st == 7);
 
             UpdateAllStepButtons();
         }
@@ -994,25 +1016,25 @@ namespace audiosynth
         private void btnTransposeRoot_Click(object sender, EventArgs e)
         {
             synthEngine.Sequencer.TranspositionSemitones = 0;
-            btnTransposeRoot.BackColor = Color.LightSkyBlue;
-            btnTransposeFourth.BackColor = Color.WhiteSmoke;
-            btnTransposeFifth.BackColor = Color.WhiteSmoke;
+            ShowChoice(btnTransposeRoot, true);
+            ShowChoice(btnTransposeFourth, false);
+            ShowChoice(btnTransposeFifth, false);
         }
 
         private void btnTransposeFourth_Click(object sender, EventArgs e)
         {
             synthEngine.Sequencer.TranspositionSemitones = 5; // 4th
-            btnTransposeRoot.BackColor = Color.WhiteSmoke;
-            btnTransposeFourth.BackColor = Color.LightSkyBlue;
-            btnTransposeFifth.BackColor = Color.WhiteSmoke;
+            ShowChoice(btnTransposeRoot, false);
+            ShowChoice(btnTransposeFourth, true);
+            ShowChoice(btnTransposeFifth, false);
         }
 
         private void btnTransposeFifth_Click(object sender, EventArgs e)
         {
             synthEngine.Sequencer.TranspositionSemitones = 7; // 5th
-            btnTransposeRoot.BackColor = Color.WhiteSmoke;
-            btnTransposeFourth.BackColor = Color.WhiteSmoke;
-            btnTransposeFifth.BackColor = Color.LightSkyBlue;
+            ShowChoice(btnTransposeRoot, false);
+            ShowChoice(btnTransposeFourth, false);
+            ShowChoice(btnTransposeFifth, true);
         }
 
         // =============================================================

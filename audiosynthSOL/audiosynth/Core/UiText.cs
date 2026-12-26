@@ -4,13 +4,27 @@ namespace audiosynth.Core
     /// App texts that were German before 0.4 (docs/specs/ui-cleanup.md D26: English UI, one place).
     /// Style and recipe texts (titles, explanations, kids notes) stay German: they are content.
     /// </summary>
-    public static class UiText
+    public static partial class UiText
     {
         // ── Crash (Program.OnCrash, app-settings 17) ──
         public const string CrashHeadline = "AudioSynth had an error and will close.";
         public const string CrashSaved = "Your session is saved and comes back at the next start.";
         public const string CrashNotSaved = "The session could not be saved.";
         public static string CrashReport(string log) => $"Report: {log}";
+
+        // ── Play / Stop, the same in both views (D30, D116) ──
+        public const string Play = "▶ Play";
+        public const string Stop = "⏹ Stop";
+
+        // ── Names only a screen reader says (D117) ──
+        public static string StepName(int number, bool on) => $"Step {number}, {(on ? PaletteOn : PaletteOff)}";
+        public const string KitPrevious = "Previous drum kit";
+        public const string KitNext = "Next drum kit";
+        public const string LearnClose = "Close the learning";
+
+        // ── Style popup ──
+        public const string StylesTitle = "What do you want to play?";
+        public const string StylesHint = "Right-click or hold = listen in";
 
         // ── "? Help" menu (learn-path D98, D102) ──
         public const string Help = "? Help";

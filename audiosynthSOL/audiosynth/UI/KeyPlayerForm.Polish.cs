@@ -32,13 +32,14 @@ namespace audiosynth
                 if (lblStatusBar.Text != lastHoverText) statusHistory.Add(lblStatusBar.Text, DateTime.Now);
             };
             lblStatusBar.Click += (_, _) => ShowStatusHistory();
-            keyTips.SetToolTip(lblStatusBar, "Click or F3: the last messages");
+            keyTips.SetToolTip(lblStatusBar, Core.UiText.ClickOrF3Last);
             UpdateTitle();
         }
 
         private void ShowStatusHistory()
         {
             var menu = new ContextMenuStrip { ShowImageMargin = false };
+            UiTheme.Apply(menu);
             var entries = statusHistory.Entries;
             if (entries.Count == 0) menu.Items.Add(UiText.NoMessagesYet).Enabled = false;
             foreach (var entry in entries)

@@ -47,7 +47,7 @@ namespace audiosynth.Core
         /// picked track's colour when on, lighter grey on a beat.</summary>
         public static (Color back, Color fore, string text) StepLook(bool active, bool playhead, SimpleTrack track, int index) => (
             playhead ? PlayheadColor : active ? TrackColor(track) : IsBeat(index) ? InactiveBeatColor : InactiveColor,
-            playhead ? Color.Black : Color.White,
+            playhead ? Color.Black : UiColors.TextOn(active ? TrackColor(track) : InactiveColor),
             active ? "●" : "○");
 
         // ---------------- bouncing steps (D50) ----------------

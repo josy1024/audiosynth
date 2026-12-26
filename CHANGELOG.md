@@ -11,6 +11,8 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ### Changed
 
+- **One look for SIMPLE and ADVANCED (D114 – D116, #181):** ADVANCED is dark now too. Text on coloured steps and buttons is dark where white was hard to read, and muted knobs stay readable. Play is the same button in both views: green ▶ Play, red ⏹ Stop while the loop runs. All lists and menus look alike, with a green dot on the current entry. The style window speaks English and its card names are no longer cut.
+- **Names for screen readers (D117, #181):** knobs tell their title and value, buttons with only a sign have a name.
 - **The Effect slider works in every style (D113, #179):** in SIMPLE it did nothing unless you sang with a voice effect. Now the middle is the style as it is, and left and right change what fits the style: Dino's drums get short and high or long and deep, Acid whistles more, Nachtcafé moves into a bigger room. It still sets the strength of a picked voice. Your own sounds keep the effect of their style.
 - **No leftover noise (#179):** ten styles kept the wind or rain of the style before. Now a style without noise is quiet.
 - **Better sounding styles (D112, #175):** Regenbogen has a soft kick instead of a laser, Dino, Nachtzug and Downhill are clean instead of distorted, chords can be heard in all styles that have them, and the cat in Katzen-Jazzclub sings louder. The noise is halved in every style, and styles and a fresh start play with NATURAL 20 %. Your own saved sounds do not change.

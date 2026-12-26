@@ -33,18 +33,18 @@ namespace audiosynth
             // --- Track switch BASS | HIGH | DRUMS (D19) ---
             btnTrackHigh = new Button
             {
-                Text = "HIGH", Location = new Point(90, 174), Size = new Size(74, 22),
+                Text = "HIGH", Location = new Point(90, 171), Size = new Size(74, 24),
                 FlatStyle = FlatStyle.Flat, Font = btnModeBass.Font, ForeColor = Color.White,
                 BackColor = UiColors.ButtonOff, TabStop = false,
             };
             btnTrackHigh.FlatAppearance.BorderSize = 0;
             HoldToReset(btnTrackHigh, () => SelectTrack(high: true), ResetHighTrack); // D93
             grpSequencer.Controls.Add(btnTrackHigh);
-            keyTips.SetToolTip(btnTrackHigh, "HIGH track: the steps, live keys and loop 1 go to the HIGH voice (Vox or E-Piano). Hold 1 s = empty the HIGH line.");
+            keyTips.SetToolTip(btnTrackHigh, Core.UiText.HighTrackStepsLive);
             BuildTrackResets();
-            btnTrackDrums.Location = new Point(166, 174);
+            btnTrackDrums.Location = new Point(166, 171);
             foreach (Control c in grpSequencer.Controls)
-                if (c is Label l && l.Text == "track") l.Location = new Point(246, 178);
+                if (c is Label l && l.Text == "track") l.Location = new Point(246, 176);
 
             // --- Box 1 becomes "1. HIGH Vox" (D26) ---
             pnlVox = new Panel
@@ -65,15 +65,15 @@ namespace audiosynth
                 return k;
             }
             var d = VoxSettings.Default;
-            knobVoxVowel = Vox("VOWEL", 0, 0, 0f, 100f, d.Vowel * 100, "{0:F0}%", "Vowel: A … E … I … O … U.");
-            knobVoxVibrato = Vox("VIBRATO", 1, 0, 0f, 100f, d.Vibrato * 100, "{0:F0}%", "Vibrato: how much the voice wobbles; on the E-Piano the loudness (tremolo).");
-            knobVoxBright = Vox("BRIGHTNESS", 2, 0, 0f, 100f, d.Brightness * 100, "{0:F0}%", "Brightness: soft … bright, a little breath on top.");
-            knobVoxAttack = Vox("ATTACK", 0, 1, 1f, 1000f, d.AttackMs, "{0:F0} ms", "Attack: how slowly each note swells in.");
-            knobVoxRelease = Vox("RELEASE", 1, 1, 5f, 2000f, d.ReleaseMs, "{0:F0} ms", "Release: how long a note fades after it ends.");
+            knobVoxVowel = Vox("VOWEL", 0, 0, 0f, 100f, d.Vowel * 100, "{0:F0}%", Core.UiText.Vowel);
+            knobVoxVibrato = Vox("VIBRATO", 1, 0, 0f, 100f, d.Vibrato * 100, "{0:F0}%", Core.UiText.VibratoHowMuchVoice);
+            knobVoxBright = Vox("BRIGHTNESS", 2, 0, 0f, 100f, d.Brightness * 100, "{0:F0}%", Core.UiText.BrightnessSoftBrightLittle);
+            knobVoxAttack = Vox("ATTACK", 0, 1, 1f, 1000f, d.AttackMs, "{0:F0} ms", Core.UiText.AttackHowSlowlyEach);
+            knobVoxRelease = Vox("RELEASE", 1, 1, 5f, 2000f, d.ReleaseMs, "{0:F0} ms", Core.UiText.ReleaseHowLongNote);
             btnVoxHarmony = new Button
             {
                 Location = new Point(8 + 2 * 80, 8 + 88 + 24), Size = new Size(76, 30),
-                FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                 ForeColor = Color.White, BackColor = UiColors.High, TabStop = false,
             };
             btnVoxHarmony.FlatAppearance.BorderSize = 0;
@@ -87,16 +87,16 @@ namespace audiosynth
             pnlVox.Controls.Add(new Label
             {
                 Text = "HARMONY", Location = new Point(8 + 2 * 80, 8 + 88 + 6), Size = new Size(76, 16),
-                TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                 ForeColor = grpSynth.ForeColor,
             });
-            keyTips.SetToolTip(btnVoxHarmony, "Harmony: Unison / +3rd / +5th / Triad (1-3-5); the third follows the key.");
+            keyTips.SetToolTip(btnVoxHarmony, Core.UiText.HarmonyUnison3rd5th);
 
             // --- Sound of the HIGH track: Vox | E-Piano (D91) ---
             pnlVox.Controls.Add(new Label
             {
                 Text = "SOUND", Location = new Point(8, 196), Size = new Size(76, 28),
-                TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                 ForeColor = grpSynth.ForeColor,
             });
             btnHighVox = SmallButton(new Point(88, 196), new Size(76, 28));
@@ -114,7 +114,7 @@ namespace audiosynth
 
             // --- VOX VOL in the mixer (D26): after CHORDS, the strip 4 px tighter so eight fit ---
             knobVoxVol = MakeKnob(grpMixer, "VOX VOL", 0f, 100f, 50f, "{0:F0}%", UiColors.High,
-                "HIGH volume (Vox or E-Piano). Right-click = mute.", Point.Empty, canBypass: true);
+                Core.UiText.HighVolumeVoxOr, Point.Empty, canBypass: true);
             knobVoxVol.ValueChanged += (_, _) => ApplyVoxVol();
             knobVoxVol.BypassChanged += (_, _) => ApplyVoxVol();
             var strip = new[] { knobSeqVol, knobKeysVol, knobDrumMasterVol, knobChordVol, knobVoxVol, knobMicVol, knobBpm, knobMasterVol };
@@ -196,10 +196,10 @@ namespace audiosynth
             btn.Text = $"{i + 1}\r\n{value}";
             bool accent = s.Active && HighLineEdit.IsAccent(s);
             btn.FlatAppearance.BorderSize = accent ? 2 : 1;
-            btn.FlatAppearance.BorderColor = accent ? AccentColor : Color.FromArgb(70, 80, 95);
+            btn.FlatAppearance.BorderColor = accent ? AccentColor : UiColors.Border;
             if (isPlayingCursor) { btn.BackColor = UiColors.Playing; btn.ForeColor = Color.Black; }
-            else if (s.Active) { btn.BackColor = i % 4 == 0 ? UiColors.High : UiColors.HighBeat; btn.ForeColor = Color.White; }
-            else { btn.BackColor = i % 4 == 0 ? Color.FromArgb(50, 56, 65) : Color.FromArgb(36, 40, 48); btn.ForeColor = Color.Gray; }
+            else if (s.Active) { btn.BackColor = i % 4 == 0 ? UiColors.High : UiColors.HighBeat; btn.ForeColor = UiColors.TextOn(btn.BackColor); }
+            else { btn.BackColor = i % 4 == 0 ? UiColors.Beat : UiColors.Panel; btn.ForeColor = Color.Gray; }
         }
 
 

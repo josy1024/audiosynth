@@ -48,12 +48,12 @@ namespace audiosynth
             {
                 Text = SimplePanel.ToggleText(false), Location = new Point(ClientSize.Width - 220, 8),
                 Size = new Size(212, 38), FlatStyle = FlatStyle.Flat,
-                ForeColor = Color.White, BackColor = Color.FromArgb(38, 92, 64),
-                Font = new Font("Segoe UI", 10F, FontStyle.Bold), TabStop = false,
+                ForeColor = Color.White, BackColor = UiColors.Go,
+                Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold), TabStop = false,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
             };
             btnSimpleToggle.Click += (_, _) => SetSimpleMode(!simpleMode);
-            keyTips.SetToolTip(btnSimpleToggle, "Switch between SIMPLE and ADVANCED (F2).");
+            keyTips.SetToolTip(btnSimpleToggle, Core.UiText.SwitchBetweenSimpleAdvanced);
             pnlStyleBar.Controls.Add(btnSimpleToggle);
 
             // D34: ◀ ▶ apply the previous / next style, only in SIMPLE, left of SIMPLE (the window edge is right of ADVANCED).
@@ -64,19 +64,19 @@ namespace audiosynth
             {
                 Location = new Point(0, 58),
                 Size = new Size(ClientSize.Width, ClientSize.Height - 58),
-                BackColor = Color.FromArgb(20, 25, 34),
+                BackColor = UiColors.Window,
                 Visible = false,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom,
             };
             btnSimplePlay = new Button
             {
-                Text = "▶ / ⏸", Location = new Point(40, 12), Size = new Size(130, 84),
+                Text = UiText.Play, Location = new Point(40, 12), Size = new Size(130, 84),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White,
-                BackColor = Color.FromArgb(38, 92, 64),
-                Font = new Font("Segoe UI", 18F, FontStyle.Bold), TabStop = false,
+                BackColor = UiColors.Go,
+                Font = new Font("Segoe UI", UiFonts.Big, FontStyle.Bold), TabStop = false,
             };
             btnSimplePlay.Click += (_, _) => btnSeqPlayStop.PerformClick();
-            keyTips.SetToolTip(btnSimplePlay, "Play / stop the loop.");
+            keyTips.SetToolTip(btnSimplePlay, Core.UiText.PlayStopLoop);
             pnlSimple.Controls.Add(btnSimplePlay);
             BuildSimpleStyleCard();
             BuildSimpleTrackTabs();
@@ -87,7 +87,7 @@ namespace audiosynth
                 pnlSimple.Controls.Add(new Label
                 {
                     Text = beat.ToString(), Location = SimplePanel.BeatLabelLocation(beat), AutoSize = true,
-                    ForeColor = Color.FromArgb(159, 179, 200), Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                    ForeColor = UiColors.TextQuiet, Font = new Font("Segoe UI", UiFonts.Button, FontStyle.Bold),
                 });
 
             for (var i = 0; i < 16; i++)
@@ -98,7 +98,7 @@ namespace audiosynth
                     Location = SimplePanel.StepLocation(i),
                     Size = new Size(SimplePanel.StepSize, SimplePanel.StepSize), FlatStyle = FlatStyle.Flat,
                     ForeColor = Color.White, TabStop = false,
-                    Font = new Font("Segoe UI", 16F, FontStyle.Bold),
+                    Font = new Font("Segoe UI", UiFonts.Big, FontStyle.Bold),
                 };
                 simpleSteps[i].FlatAppearance.BorderColor = SimplePanel.IsBeat(i) ? BeatBorder : Color.White;
                 simpleSteps[i].FlatAppearance.BorderSize = SimplePanel.IsBeat(i) ? 3 : 1;
@@ -148,7 +148,7 @@ namespace audiosynth
             FormClosed += (_, _) => { refresh.Stop(); refresh.Dispose(); };
         }
 
-        private static readonly Color BeatBorder = Color.FromArgb(159, 179, 200);
+        private static readonly Color BeatBorder = UiColors.TextQuiet;
 
         /// <summary>Reset Drums / Clear All (#113): right of the grid, away from Play, no
         /// confirm dialog — one ↶ step brings the patterns back (D24). The sequencer keeps
@@ -164,7 +164,7 @@ namespace audiosynth
                     MarkDrumPatternCustom();
                     RefreshSimpleSteps(force: true);
                     UpdateAllStepButtons();
-                    lblStatusBar.Text = "Drums cleared — ↶ brings them back.";
+                    lblStatusBar.Text = Core.UiText.DrumsClearedBringsThem;
                 }));
             pnlSimple.Controls.Add(SimpleActionButton(
                 SimplePanel.ClearAllText, SimplePanel.ClearAllLocation, SimplePanel.ClearAllTip,
@@ -175,7 +175,7 @@ namespace audiosynth
                     MarkDrumPatternCustom();
                     RefreshSimpleSteps(force: true);
                     UpdateAllStepButtons();
-                    lblStatusBar.Text = "Bass, HIGH and drums cleared — ↶ brings them back.";
+                    lblStatusBar.Text = Core.UiText.BassHighDrumsCleared;
                 }));
         }
 
@@ -185,7 +185,7 @@ namespace audiosynth
             {
                 Text = text, Location = location, Size = SimplePanel.ActionSize,
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = back,
-                Font = new Font("Segoe UI", 12F, FontStyle.Bold), TabStop = false,
+                Font = new Font("Segoe UI", UiFonts.Button, FontStyle.Bold), TabStop = false,
             };
             b.Click += (_, _) => click();
             keyTips.SetToolTip(b, tip);
@@ -207,13 +207,13 @@ namespace audiosynth
             var lbl = new Label
             {
                 Text = label, Location = layout.Label, AutoSize = true,
-                ForeColor = Color.White, Font = new Font("Segoe UI", 16F, FontStyle.Bold),
+                ForeColor = Color.White, Font = new Font("Segoe UI", UiFonts.Big, FontStyle.Bold),
             };
             pnlSimple.Controls.Add(lbl);
             var trk = new TrackBar
             {
                 Location = layout.Track.Location, Size = layout.Track.Size,
-                Minimum = min, Maximum = max, Value = Math.Clamp(value, min, max),
+                Minimum = min, Maximum = max, Value = Math.Clamp(value, min, max), AccessibleName = label,
                 TickStyle = TickStyle.None,
             };
             trk.ValueChanged += (_, _) => { if (!syncingSimple) apply(trk.Value); };
@@ -281,6 +281,8 @@ namespace audiosynth
                 if (step.BackColor != back) step.BackColor = back;
                 if (step.ForeColor != fore) step.ForeColor = fore;
                 if (step.Text != text) step.Text = text;
+                var said = UiText.StepName(i + 1, on);
+                if (step.AccessibleName != said) step.AccessibleName = said;
                 if (step.FlatAppearance.BorderColor != border) step.FlatAppearance.BorderColor = border;
                 if (step.FlatAppearance.BorderSize != borderSize) step.FlatAppearance.BorderSize = borderSize;
             }
@@ -296,13 +298,13 @@ namespace audiosynth
             var b = new Button
             {
                 Text = text, Location = new Point(x, 8), Size = new Size(44, 38), FlatStyle = FlatStyle.Flat,
-                ForeColor = Color.White, BackColor = Color.FromArgb(38, 92, 64),
-                Font = new Font("Segoe UI", 12F, FontStyle.Bold), TabStop = false, Visible = false,
+                ForeColor = Color.White, BackColor = UiColors.Go,
+                Font = new Font("Segoe UI", UiFonts.Button, FontStyle.Bold), TabStop = false, Visible = false,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
             };
             b.FlatAppearance.BorderSize = 0;
             b.Click += (_, _) => ApplyNeighbourStyle(direction);
-            keyTips.SetToolTip(b, direction < 0 ? "Previous style (↶ undoes it)" : "Next style (↶ undoes it)");
+            keyTips.SetToolTip(b, direction < 0 ? Core.UiText.PreviousStyleUndoes : Core.UiText.NextStyleUndoes);
             pnlStyleBar.Controls.Add(b);
             return b;
         }
@@ -346,7 +348,7 @@ namespace audiosynth
             if (pnlPreviewCard.Visible) pnlPreviewCard.BringToFront();
             btnSimpleToggle.Text = SimplePanel.ToggleText(simple);
             btnSimpleToggle.BackColor = simple
-                ? Color.FromArgb(52, 64, 96) : Color.FromArgb(38, 92, 64);
+                ? UiColors.ButtonOff : UiColors.Go;
             if (simple) RefreshSimpleStyleCard();
             LearnViewChanged(); // same step, card and holes for the other view
         }
@@ -365,7 +367,7 @@ namespace audiosynth
                     Location = SimplePanel.TrackRowSlot(SimplePanel.TabSlot(track)).Location,
                     Size = SimplePanel.TrackRowSlot(SimplePanel.TabSlot(track)).Size,
                     FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                    Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+                    Font = new Font("Segoe UI", UiFonts.Title, FontStyle.Bold),
                 };
                 tab.Click += (_, _) => { SelectSimpleTrack(track); PlaySimpleTrackSound(track); };
                 keyTips.SetToolTip(tab, $"The big steps play the {SimplePanel.TrackName(track).ToLowerInvariant()}.");
@@ -382,11 +384,11 @@ namespace audiosynth
                 Location = SimplePanel.TrackRowSlot(SimplePanel.SurpriseSlot).Location,
                 Size = SimplePanel.TrackRowSlot(SimplePanel.SurpriseSlot).Size,
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                BackColor = Color.FromArgb(120, 70, 160), Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+                BackColor = Color.FromArgb(120, 70, 160), Font = new Font("Segoe UI", UiFonts.Title, FontStyle.Bold),
             };
             dice.FlatAppearance.BorderColor = Color.White;
             dice.Click += (_, _) => SurpriseSimple();
-            keyTips.SetToolTip(dice, "A new variation of this style's groove (bass and drums). ↶ takes it back.");
+            keyTips.SetToolTip(dice, Core.UiText.SurpriseTip);
             pnlSimple.Controls.Add(dice);
             BuildSimpleSwitches();
             BuildSimpleMicLoop();
@@ -407,7 +409,7 @@ namespace audiosynth
                     styleLevels[l] is { Length: 16 } own ? own : synthEngine.Drums.ExportLaneLevels(lanes[l]))); // D111
             UpdateAllStepButtons();
             RefreshSimpleSteps(force: true);
-            lblStatusBar.Text = "Surprise! A new variation. ↶ takes it back.";
+            lblStatusBar.Text = Core.UiText.SurpriseNewVariationTakes;
         }
 
         /// <summary>The style's original groove (D51), so clicks never drift; without a style the current one.</summary>
@@ -667,12 +669,12 @@ namespace audiosynth
             lblSimpleStyleTitle = new Label
             {
                 Location = new Point(168, 6), Size = new Size(224, 32), ForeColor = Color.White,
-                Font = new Font("Segoe UI", 16F, FontStyle.Bold), AutoEllipsis = true,
+                Font = new Font("Segoe UI", UiFonts.Big, FontStyle.Bold), AutoEllipsis = true,
             };
             lblSimpleStyleLine = new Label
             {
                 Location = new Point(168, 40), Size = new Size(224, 42), ForeColor = Color.FromArgb(200, 215, 230),
-                Font = new Font("Segoe UI", 10.5F), AutoEllipsis = true,
+                Font = new Font("Segoe UI", UiFonts.Button), AutoEllipsis = true,
             };
             pnlSimpleStyle.Controls.AddRange(new Control[] { picSimpleStyle, lblSimpleStyleTitle, lblSimpleStyleLine });
             foreach (Control c in new Control[] { pnlSimpleStyle, picSimpleStyle, lblSimpleStyleTitle, lblSimpleStyleLine })
@@ -682,7 +684,7 @@ namespace audiosynth
                     if (e.Button == MouseButtons.Left) ShowStylePopup();
                     else if (e.Button == MouseButtons.Right) ToggleAnimation(); // D54
                 };
-                keyTips.SetToolTip(c, "Click = pick a style. Right-click = background animation on / off.");
+                keyTips.SetToolTip(c, Core.UiText.ClickPickStyleRight);
             }
             pnlSimple.Controls.Add(pnlSimpleStyle);
         }
@@ -702,7 +704,7 @@ namespace audiosynth
             lblSimpleStyleTitle.Text = entry?.Recipe.Title ?? "Pick a style";
             lblSimpleStyleLine.Text = entry != null
                 ? SimplePanel.StyleCardLine(entry.Recipe.Explanation.Summary)
-                : "Click here and choose what you want to play.";
+                : Core.UiText.ClickHereChooseWhat;
         }
     }
 }

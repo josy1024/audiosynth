@@ -25,7 +25,7 @@ namespace audiosynth
             {
                 Text = text, Location = new Point(x, 8), Size = new Size(width, 38),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold),
             };
             b.Click += (_, _) => onClick();
             keyTips.SetToolTip(b, tip);
@@ -100,18 +100,18 @@ namespace audiosynth
                 StartPosition = FormStartPosition.CenterParent,
                 FormBorderStyle = FormBorderStyle.FixedDialog,
                 MaximizeBox = false, MinimizeBox = false, ShowInTaskbar = false,
-                BackColor = Color.FromArgb(20, 25, 34),
+                BackColor = UiColors.Window,
             };
 
             Label Heading(string text, int x) => new()
             {
                 Text = text, Location = new Point(x, 14), AutoSize = true, ForeColor = Color.White,
-                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Title, FontStyle.Bold),
             };
             Button Item(string text, Color back) => new()
             {
                 Text = text, Size = new Size(330, 40), FlatStyle = FlatStyle.Flat, ForeColor = Color.White,
-                BackColor = back, Font = new Font("Segoe UI", 11F, FontStyle.Bold), TabStop = false,
+                BackColor = back, Font = new Font("Segoe UI", UiFonts.Button, FontStyle.Bold), TabStop = false,
                 TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0, 0, 0, 6),
             };
             FlowLayoutPanel Column(int x) => new()
@@ -127,7 +127,7 @@ namespace audiosynth
             form.Controls.Add(builtIn);
             form.Controls.Add(ownList);
 
-            var empty = Item("✎ Empty — start fresh", Color.FromArgb(70, 70, 82));
+            var empty = Item(Core.UiText.EmptyStartFresh, Color.FromArgb(70, 70, 82));
             empty.Click += (_, _) => { form.Close(); OpenEmpty(); };
             builtIn.Controls.Add(empty);
             for (int i = 0; i < FactorySoundCount; i++)
@@ -141,8 +141,8 @@ namespace audiosynth
             if (own.Count == 0)
                 ownList.Controls.Add(new Label
                 {
-                    Text = "Nothing saved yet.\r\n💾 Save or ⬇ Import puts sounds here.",
-                    AutoSize = true, ForeColor = Color.FromArgb(159, 179, 200), Font = new Font("Segoe UI", 10F),
+                    Text = Core.UiText.NothingSavedYetSave,
+                    AutoSize = true, ForeColor = UiColors.TextQuiet, Font = new Font("Segoe UI", UiFonts.Normal),
                 });
             foreach (var entry in own)
             {
@@ -154,16 +154,16 @@ namespace audiosynth
             var folder = new Button
             {
                 Text = "📁 Open folder", Location = new Point(392, 466), Size = new Size(160, 40),
-                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = Color.FromArgb(52, 64, 96),
-                Font = new Font("Segoe UI", 10F, FontStyle.Bold), TabStop = false,
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = UiColors.ButtonOff,
+                Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold), TabStop = false,
             };
             folder.Click += (_, _) => OpenOwnFolder();
             form.Controls.Add(folder);
             var close = new Button
             {
                 Text = "Close", Location = new Point(620, 466), Size = new Size(120, 40), DialogResult = DialogResult.Cancel,
-                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = Color.FromArgb(52, 64, 96),
-                Font = new Font("Segoe UI", 10F, FontStyle.Bold), TabStop = false,
+                FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = UiColors.ButtonOff,
+                Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold), TabStop = false,
             };
             form.Controls.Add(close);
             form.CancelButton = close;
@@ -190,7 +190,7 @@ namespace audiosynth
             if (recipeApplier.PreviewActive) RevertPreviewUi();
             SaveHistoryBefore("Empty");
             OwnStart();
-            lblStatusBar.Text = "Empty: pattern and drums cleared, the sound stays.";
+            lblStatusBar.Text = Core.UiText.EmptyPatternDrumsCleared;
             SetSoundName(null);
         }
 
@@ -213,7 +213,7 @@ namespace audiosynth
         private void ExportSoundUi()
         {
             SyncStateFromKnobs();
-            var title = PromptText("Name of the sound:", "My sound");
+            var title = PromptText(Core.UiText.NameSound, "My sound");
             if (string.IsNullOrWhiteSpace(title)) return;
             using var dlg = new SaveFileDialog
             {
@@ -224,7 +224,7 @@ namespace audiosynth
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
             try
             {
-                var json = RecipeImport.BuildOwnJson(title, "Exported from AudioSynth.", grooveboxState,
+                var json = RecipeImport.BuildOwnJson(title, Core.UiText.ExportedFromAudiosynth, grooveboxState,
                     enginePatterns: CurrentEnginePatterns(), fullState: CaptureCurrentPreset(title), backdrop: CurrentBackdrop(), effect: CurrentEffect());
                 PresetManager.WriteAtomic(dlg.FileName, json);
                 lblStatusBar.Text = $"Exported: {dlg.FileName}";

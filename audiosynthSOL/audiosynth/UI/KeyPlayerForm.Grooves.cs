@@ -21,7 +21,7 @@ namespace audiosynth
 
         private static readonly (string Text, DrumPatternType Type)[] BuiltInGrooves =
         {
-            ("House (4-on-Floor)", DrumPatternType.House),
+            (Core.UiText.House4OnFloor, DrumPatternType.House),
             ("Acid / Electro", DrumPatternType.AcidElectro),
             ("Breakbeat", DrumPatternType.Breakbeat),
             ("Half-Time", DrumPatternType.HalfTime),
@@ -54,7 +54,7 @@ namespace audiosynth
             if (keep?.Own != null) SelectOwnGroove(keep.Own.Path);
             else SelectGroove(keep?.Type ?? DrumPatternType.House);
             isApplyingPreset = wasApplying;
-            if (problems.Count > 0) lblStatusBar.Text = "Some grooves could not be read: " + string.Join("; ", problems.Take(2));
+            if (problems.Count > 0) lblStatusBar.Text = Core.UiText.SomeGroovesCouldNot + string.Join("; ", problems.Take(2));
         }
 
         /// <summary>Show a built-in groove (or Custom) in the list without loading it again.</summary>
@@ -112,18 +112,18 @@ namespace audiosynth
             {
                 Text = "💾 Save", Location = new Point(255, 23), Size = new Size(58, 23),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                BackColor = Color.FromArgb(70, 75, 85), // white text needs a dark button
-                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                BackColor = UiColors.ButtonOff, // white text needs a dark button
+                Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
             };
-            save.FlatAppearance.BorderColor = Color.FromArgb(70, 80, 95);
+            save.FlatAppearance.BorderColor = UiColors.Border;
             save.Click += (_, _) => SaveGrooveUi();
-            keyTips.SetToolTip(save, "Save the drum steps as your own groove (in %APPDATA%\\AudioSynth\\grooves).");
+            keyTips.SetToolTip(save, Core.UiText.SaveDrumStepsAs);
             grpBackingFx.Controls.Add(save);
         }
 
         private void SaveGrooveUi()
         {
-            var name = PromptText("Name of your groove:", "My groove");
+            var name = PromptText(Core.UiText.NameGroove, "My groove");
             if (string.IsNullOrWhiteSpace(name)) return;
             try
             {
@@ -138,7 +138,7 @@ namespace audiosynth
             }
             catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or ArgumentException)
             {
-                lblStatusBar.Text = "Groove not saved: " + ex.Message;
+                lblStatusBar.Text = Core.UiText.GrooveNotSaved + ex.Message;
             }
         }
 

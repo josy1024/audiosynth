@@ -32,7 +32,7 @@ namespace audiosynth
                 TextImageRelation = TextImageRelation.ImageAboveText,
                 Location = rect.Location, Size = rect.Size,
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
-                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold),
             };
             b.FlatAppearance.BorderColor = Color.White;
             b.Click += (_, _) => { click(); RefreshSimpleSwitches(); };
@@ -61,7 +61,7 @@ namespace audiosynth
                 if (learnRun == null) knobSeqVol.Value = knobVoxVol.Value = SimplePanel.SwitchOnVolume;
                 if (learnRun == null && !knobChordVol.IsBypassed) knobChordVol.Value = SimplePanel.SwitchOnVolume;
             }
-            lblStatusBar.Text = MusicOn ? "Music on" : "Music off (bass, chords, HIGH)";
+            lblStatusBar.Text = MusicOn ? "Music on" : Core.UiText.MusicOffBassChords;
         }
 
         /// <summary>D60: Drums switches the drum machine, like right-click on DRUM VOL.</summary>
@@ -104,7 +104,7 @@ namespace audiosynth
                 TextImageRelation = TextImageRelation.ImageAboveText,
                 Location = bounds.Location, Size = bounds.Size, FlatStyle = FlatStyle.Flat,
                 ForeColor = Color.White, BackColor = SimplePanel.SwitchBack(false), TabStop = false,
-                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Title, FontStyle.Bold),
             };
             btnSimpleKaraoke.FlatAppearance.BorderColor = Color.White;
             btnSimpleKaraoke.Click += (_, _) => SetKaraoke(!synthEngine.Groovebox.Karaoke);
@@ -132,7 +132,7 @@ namespace audiosynth
                 TextImageRelation = TextImageRelation.ImageBeforeText,
                 Location = bounds.Location, Size = bounds.Size, FlatStyle = FlatStyle.Flat,
                 ForeColor = Color.White, BackColor = SimplePanel.SwitchBack(false), TabStop = false,
-                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Title, FontStyle.Bold),
             };
             btnSimpleVoice.FlatAppearance.BorderColor = Color.White;
             btnSimpleVoice.Click += (_, _) => SetVoiceEffect(VoiceEffects.Next(synthEngine.Groovebox.VoiceEffect));
@@ -218,12 +218,12 @@ namespace audiosynth
             var bounds = SimplePanel.MicLoopBounds;
             btnSimpleMic = new Button
             {
-                Text = "Sing!\nclick = record",
+                Text = Core.UiText.SingClickRecord,
                 Image = SimplePictures.MicState(MicPicture.Microphone, UiScaler.Px(40)),
                 TextImageRelation = TextImageRelation.ImageAboveText,
                 Location = bounds.Location, Size = bounds.Size, FlatStyle = FlatStyle.Flat,
                 ForeColor = Color.White, BackColor = Core.LoopPanel.MicEmptyColor, TabStop = false,
-                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Button, FontStyle.Bold),
             };
             btnSimpleMic.FlatAppearance.BorderColor = Color.White;
             btnSimpleMic.Paint += MicTile_Paint; // D69: progress bar + level dot while recording

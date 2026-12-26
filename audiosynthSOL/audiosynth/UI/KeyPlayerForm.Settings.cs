@@ -37,7 +37,7 @@ namespace audiosynth
             if (session != null)
             {
                 ApplyPreset(session.State);
-                loaded = afterCrash ? "Restored after a crash" : "Last session restored";
+                loaded = afterCrash ? Core.UiText.RestoredAfterCrash : Core.UiText.LastSessionRestored;
                 soundName = session.SoundName;
                 soundChangedForced = session.SoundChanged;
                 cleanPending = true;
@@ -157,11 +157,11 @@ namespace audiosynth
             var warnings = LoadSettings();
             var newAudio = EffectiveAudioOptions();
 
-            string message = "Settings reloaded";
+            string message = Core.UiText.SettingsReloaded;
             if (newAudio != oldAudio)
             {
                 ResetAudio(newAudio);
-                message = "Settings reloaded — audio output restarted";
+                message = Core.UiText.SettingsReloadedAudioOutput;
             }
             if (monitorChoice == null) synthEngine.SetMonitorDevice(settings.Audio.MonitorDeviceName ?? "");
             FillOutputPicker();
@@ -183,7 +183,7 @@ namespace audiosynth
             EnsureUserSettingsWatcher();
             if (!File.Exists(settingsPaths.DescriptorFile))
             {
-                OpenUserSettingsFile("appsettings.editor.json is missing next to the exe — opened appsettings.local.json.");
+                OpenUserSettingsFile(Core.UiText.AppsettingsEditorJsonMissing);
                 return;
             }
 
@@ -198,8 +198,8 @@ namespace audiosynth
                 case EditorPlanKind.NeedsRuntime:
                     if (MessageBox.Show(this,
                             $"{plan.Reason}\n\nIt is free from Microsoft and installed once (may need IT / admin rights).\n\n" +
-                            "Open the download page now? Until then the settings open in the text editor.",
-                            "AudioSynth: Settings", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                            Core.UiText.OpenDownloadPageNow,
+                            Core.UiText.AudiosynthSettings, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
                         OpenUrl(ConfigEditorTool.RuntimeDownloadUrl);
                     OpenUserSettingsFile(plan.Reason!);
                     return;
@@ -214,10 +214,10 @@ namespace audiosynth
                             (plan.Reason != null ? plan.Reason + "\n\n" : "") +
                             $"The settings have their own editor (json-config-editor {tool.Version}, about 1 MB).\n\n" +
                             $"Download it from GitHub now? It is checked (SHA256), stored in {shared} and checked again before every start.\n" +
-                            "No = open the settings in the text editor.",
-                            "AudioSynth: Download settings editor?", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                            Core.UiText.NoOpenSettingsText,
+                            Core.UiText.AudiosynthDownloadSettingsEditor, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                     {
-                        OpenUserSettingsFile("Settings editor not downloaded — opened appsettings.local.json.");
+                        OpenUserSettingsFile(Core.UiText.SettingsEditorNotDownloaded);
                         return;
                     }
                     editorBusy = true;
@@ -256,7 +256,7 @@ namespace audiosynth
                         ? $"Settings editor started from {Path.GetDirectoryName(exe)} ({failed.Count} other place blocked) — changes apply when it saves."
                         : search != null ? UiText.PaletteSettingShown(target!.Label)
                         : target != null ? UiText.PaletteSettingOpened(target.Label, target.SectionLabel, target.Advanced)
-                        : "Settings editor opened — changes apply when it saves.";
+                        : Core.UiText.SettingsEditorOpenedChanges;
                     return;
                 }
                 catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)

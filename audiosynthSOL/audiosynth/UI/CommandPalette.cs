@@ -17,8 +17,8 @@ namespace audiosynth
     {
         public const int WidthAt100 = 600;
         private const int FieldHeight = 48, LineHeight = 38, Edge = 1;
-        private static readonly Color Back = Color.FromArgb(28, 32, 40), Chosen = Color.FromArgb(52, 72, 110),
-            Border = Color.FromArgb(110, 122, 145), Quiet = Color.FromArgb(159, 179, 200);
+        private static readonly Color Back = UiColors.Panel, Chosen = Color.FromArgb(52, 72, 110),
+            Border = Color.FromArgb(110, 122, 145), Quiet = UiColors.TextQuiet;
 
         private readonly Func<string, IReadOnlyList<PaletteLine>> search;
         private readonly TextBox field = new();
@@ -45,7 +45,7 @@ namespace audiosynth
             field.BorderStyle = BorderStyle.None;
             field.BackColor = Back;
             field.ForeColor = Color.White;
-            field.Font = UiScaler.PaintFont("Segoe UI", 14F * UiScaler.Factor);
+            field.Font = UiScaler.PaintFont("Segoe UI", UiFonts.Title * UiScaler.Factor);
             field.PlaceholderText = UiText.PalettePlaceholder;
             field.AccessibleName = UiText.PalettePlaceholder;
             field.TextChanged += (_, _) => Fill();
@@ -56,7 +56,7 @@ namespace audiosynth
             list.IntegralHeight = false;
             list.ItemHeight = UiScaler.Px(LineHeight);
             list.TabStop = false;
-            list.Font = UiScaler.PaintFont("Segoe UI", 11F * UiScaler.Factor);
+            list.Font = UiScaler.PaintFont("Segoe UI", UiFonts.Button * UiScaler.Factor);
             list.DrawItem += DrawLine;
             list.MouseMove += (_, e) => { int i = list.IndexFromPoint(e.Location); if (i >= 0 && i != list.SelectedIndex) list.SelectedIndex = i; };
             list.MouseClick += (_, e) => { if (list.IndexFromPoint(e.Location) >= 0) OpenSelected(); };

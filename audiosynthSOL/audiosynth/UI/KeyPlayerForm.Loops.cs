@@ -69,7 +69,7 @@ namespace audiosynth
                 Location = new Point(208, 20),
                 Size = new Size(70, 30),
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                 ForeColor = Color.White,
                 TabStop = false
             };
@@ -83,9 +83,9 @@ namespace audiosynth
                 Location = new Point(282, 20),
                 Size = new Size(39, 30),
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Button, FontStyle.Bold),
                 ForeColor = Color.White,
-                BackColor = Color.FromArgb(70, 75, 85),
+                BackColor = UiColors.ButtonOff,
                 TabStop = false
             };
             btnLoopUndo.FlatAppearance.BorderSize = 0;
@@ -109,11 +109,11 @@ namespace audiosynth
 
             btnMic = new Button
             {
-                Text = "Sing!\nclick = record",
+                Text = Core.UiText.SingClickRecord,
                 Location = Core.LoopPanel.MicTileBounds.Location,
                 Size = Core.LoopPanel.MicTileBounds.Size,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold),
                 ForeColor = Color.White,
                 TextImageRelation = TextImageRelation.ImageBeforeText,
                 TabStop = false
@@ -134,10 +134,11 @@ namespace audiosynth
             grpMic.Controls.Add(new Label
             {
                 Text = "Length", Location = new Point(8, 290), Size = new Size(72, 18),
-                Font = new Font("Segoe UI", 8.5F), ForeColor = grpSynth.ForeColor,
+                Font = new Font("Segoe UI", UiFonts.Small), ForeColor = grpSynth.ForeColor,
             });
-            cboMicBars = new ComboBox
+            cboMicBars = new PickBox
             {
+                Font = new Font("Segoe UI", UiFonts.Small),
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Location = new Point(86, 288),
                 Size = new Size(76, 21),
@@ -149,11 +150,11 @@ namespace audiosynth
 
             var mic = Color.FromArgb(240, 90, 120);
             knobMicGain = MakeKnob(grpMic, "MIC GAIN", -12f, 48f, DefaultMicGainDb, "{0:+0;-0;0} dB", mic,
-                "Microphone input gain. Speak and turn it up until the meter reaches the yellow mark; red = too loud.", new Point(4, 68));
+                Core.UiText.MicrophoneInputGainSpeak, new Point(4, 68));
             knobMicVol = MakeKnob(grpMic, "MIC VOL", 0f, 200f, 100f, "{0:F0}%", mic,
-                "Mic loop playback volume. KARAOKE live voice follows it too (a little quieter). Right-click = mute.", new Point(88, 68), canBypass: true);
+                Core.UiText.MicLoopPlaybackVolume, new Point(88, 68), canBypass: true);
             knobMicFeedback = MakeKnob(grpMic, "FEEDBACK", -12f, 0f, -1f, "{0:F1} dB", mic,
-                "Feedback: how much quieter older layers get on every + On top pass (0 dB = no fade).", new Point(88, 68));
+                Core.UiText.FeedbackHowMuchQuieter, new Point(88, 68));
 
             pnlMicMeter = new DoubleBufferedPanel
             {
@@ -170,7 +171,7 @@ namespace audiosynth
                 Checked = true,
                 Location = new Point(8, 166),
                 Size = new Size(154, 18),
-                Font = new Font("Segoe UI", 8F),
+                Font = new Font("Segoe UI", UiFonts.Small),
                 TabStop = false
             };
             chkMicMonitor = new CheckBox
@@ -178,7 +179,7 @@ namespace audiosynth
                 Text = "Monitor",
                 Location = new Point(8, 188),
                 Size = new Size(76, 18),
-                Font = new Font("Segoe UI", 8F),
+                Font = new Font("Segoe UI", UiFonts.Small),
                 TabStop = false
             };
             // D74: KARAOKE checkbox next to Monitor. Always off at app start, never saved (D73).
@@ -187,29 +188,29 @@ namespace audiosynth
                 Text = "Karaoke",
                 Location = new Point(86, 188),
                 Size = new Size(80, 18),
-                Font = new Font("Segoe UI", 8F),
+                Font = new Font("Segoe UI", UiFonts.Small),
                 TabStop = false
             };
             grpMic.Controls.Add(chkMicFollow);
             grpMic.Controls.Add(chkMicMonitor);
             grpMic.Controls.Add(chkKaraoke);
             keyTips.SetToolTip(chkMicMonitor,
-                "Monitor: hear the microphone on the headset only, never the speakers. KARAOKE switches it off.");
+                Core.UiText.MonitorHearMicrophoneOn);
             keyTips.SetToolTip(chkKaraoke, Core.UiText.KaraokeTip);
 
             // D75: the voice picker in ADVANCED, under the monitor picker; click
             // cycles Normal → Hall → Echo → Robot → Monster → Mouse, picture + name.
             btnVoice = new Button
             {
-                Text = "Voice: Normal ▸",
+                Text = Core.UiText.VoiceNormal,
                 Image = VoiceImage(Core.VoiceEffect.Normal, UiScaler.Px(18)),
                 TextImageRelation = TextImageRelation.ImageBeforeText,
                 Location = new Point(8, 234),
                 Size = new Size(154, 22),
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                 ForeColor = Color.White,
-                BackColor = Color.FromArgb(70, 75, 85),
+                BackColor = UiColors.ButtonOff,
                 TabStop = false
             };
             btnVoice.FlatAppearance.BorderSize = 0;
@@ -224,9 +225,9 @@ namespace audiosynth
                 Location = new Point(8, 258),
                 Size = new Size(154, 26),
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold),
                 ForeColor = Color.White,
-                BackColor = Color.FromArgb(70, 75, 85),
+                BackColor = UiColors.ButtonOff,
                 TabStop = false
             };
             btnMicExport.FlatAppearance.BorderSize = 0;
@@ -377,7 +378,7 @@ namespace audiosynth
             btnVoice.Text = $"Voice: {Core.VoiceEffects.Name(effect)} ▸";
             btnVoice.Image = VoiceImage(effect, UiScaler.Px(18));
             btnVoice.BackColor = effect == Core.VoiceEffect.Normal
-                ? Color.FromArgb(70, 75, 85) : Color.FromArgb(38, 120, 70);
+                ? UiColors.ButtonOff : Color.FromArgb(38, 120, 70);
             RefreshSimpleVoice();
         }
 
@@ -482,7 +483,7 @@ namespace audiosynth
             if (target == LoopTarget.MicLoop)
             {
                 var micState = synthEngine.Groovebox.CurrentMicLoop.State;
-                if (kind == LoopCommandKind.Clear) RecordMicLoopStep("Mic loop cleared", command);
+                if (kind == LoopCommandKind.Clear) RecordMicLoopStep(Core.UiText.MicLoopCleared, command);
                 else if (kind == LoopCommandKind.Replace) RecordMicLoopStep("New mic take", command);
                 else if (micState is LoopState.Empty or LoopState.Playing) RecordMicLoopStep("Mic loop pass", command);
             }
@@ -496,7 +497,7 @@ namespace audiosynth
             }
             else if (kind == LoopCommandKind.Replace)
             {
-                lblStatusBar.Text = "New take: the old loop plays until the bar, then RECORDING replaces it. ↶ brings the old take back.";
+                lblStatusBar.Text = Core.UiText.NewTakeOldLoop;
             }
         }
 
@@ -759,13 +760,13 @@ namespace audiosynth
             var loop = synthEngine.Groovebox.CurrentMicLoop;
             if (loop.IsRecording)
             {
-                lblStatusBar.Text = "Mic loop is RECORDING — press the mic tile (or 5) first, then export.";
+                lblStatusBar.Text = Core.UiText.MicLoopRecordingPress;
                 return;
             }
             var samples = loop.ExportSamples();
             if (samples.Length == 0)
             {
-                lblStatusBar.Text = "This slot has no mic loop yet — Sing! Click the mic tile (or press 5) to record.";
+                lblStatusBar.Text = Core.UiText.SlotIsEmpty;
                 return;
             }
 
@@ -773,7 +774,7 @@ namespace audiosynth
             using var dlg = new SaveFileDialog
             {
                 Filter = "WAV audio (*.wav)|*.wav",
-                Title = "Export mic loop",
+                Title = Core.UiText.ExportMicLoop,
                 FileName = $"mic_loop_{slot}.wav"
             };
             if (dlg.ShowDialog() != DialogResult.OK) return;

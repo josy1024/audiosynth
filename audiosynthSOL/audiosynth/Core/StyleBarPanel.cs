@@ -69,7 +69,7 @@ namespace audiosynth.Core
         public static Color CardColor(string audience) =>
             audience == "kids" ? Color.FromArgb(30, 77, 51) : Color.FromArgb(38, 54, 92);
 
-        public static string PageLabel(int page, int pageCount) => $"Seite {page + 1} von {pageCount}";
+        public static string PageLabel(int page, int pageCount) => $"Page {page + 1} of {pageCount}";
 
         // ---------------- preview card ----------------
 
