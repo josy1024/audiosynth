@@ -13,7 +13,13 @@ namespace audiosynth.Core
             "https://raw.githubusercontent.com/josy1024/audiosynth/main/recipes/style/";
 
         public sealed record Result(int Downloaded, IReadOnlyList<string> Skipped, string? Error);
-        private static readonly HttpClient Shared = new() { Timeout = TimeSpan.FromSeconds(30) };
+        private static readonly HttpClient Shared = NewClient(new HttpClientHandler());
+
+        /// <summary>Stops reading at the size limit instead of checking a file that is already in memory.</summary>
+        internal static HttpClient NewClient(HttpMessageHandler handler) => new(handler)
+        {
+            Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = RecipeLibrary.MaxFileBytes,
+        };
         public static IReadOnlyList<string> RecipeFiles(string index) =>
             System.Text.RegularExpressions.Regex.Matches(index, @"([a-z0-9][a-z0-9\-]*\.json)")
                 .Select(m => m.Groups[1].Value).Distinct().ToList();
@@ -27,7 +33,7 @@ namespace audiosynth.Core
             try
             {
                 var index = await http.GetStringAsync(IndexUrl, ct);
-                var files = RecipeFiles(index);
+                var files = RecipeFiles(index).Take(RecipeLibrary.MaxFilesPerSource).ToList();
                 Directory.CreateDirectory(cacheFolder);
                 var ok = 0;
                 var done = 0;
@@ -37,10 +43,9 @@ namespace audiosynth.Core
                     try
                     {
                         var json = await http.GetStringAsync(BaseUrl + file, ct);
-                        if (json.Length > 256 * 1024) { skipped.Add(file); continue; }
                         var check = RecipeLoader.Load(json);
                         if (!check.Success) { skipped.Add(file); continue; }
-                        await File.WriteAllTextAsync(Path.Combine(cacheFolder, file), json, ct);
+                        PresetManager.WriteAtomic(Path.Combine(cacheFolder, file), json);
                         ok++;
                     }
                     catch (OperationCanceledException) { throw; }

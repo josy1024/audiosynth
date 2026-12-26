@@ -45,7 +45,10 @@ namespace audiosynth.Core
                     CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true,
                 })!.AsObject();
                 var oldTitle = recipe.Title;
-                var title = $"{oldTitle} {n}";
+                var number = $" {n}"; // the number has to survive the title limit
+                var stem = oldTitle.Length + number.Length > RecipeLoader.MaxTitleLength
+                    ? oldTitle[..(RecipeLoader.MaxTitleLength - number.Length)].TrimEnd() : oldTitle;
+                var title = stem + number;
                 node["id"] = id;
                 node["title"] = title;
                 json = node.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
@@ -56,7 +59,7 @@ namespace audiosynth.Core
                 warnings.Add(UiText.AlreadyExisted(oldTitle, title));
             }
             var path = Path.Combine(ownFolder, recipe.Id + ".json");
-            File.WriteAllText(path, json, Encoding.UTF8);
+            PresetManager.WriteAtomic(path, json);
             return new RecipeImportResult(true, path, recipe, warnings, loaded.Errors);
         }
 
@@ -218,7 +221,8 @@ namespace audiosynth.Core
             catch (JsonException) { return null; }
             if (root == null) return null;
             bool Has(string key) => root.Any(kv => string.Equals(kv.Key, key, StringComparison.OrdinalIgnoreCase));
-            if (Has("recipeVersion") || !Has("presetVersion")) return null;
+            try { if (Has("recipeVersion") || !Has("presetVersion")) return null; }
+            catch (ArgumentException) { return null; } // a key twice: the recipe loader says so
 
             GrooveboxPreset preset;
             try
