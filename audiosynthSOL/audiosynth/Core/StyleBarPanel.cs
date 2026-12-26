@@ -15,8 +15,8 @@ namespace audiosynth.Core
         /// <summary>D58: picking a style turns Chords on, unless the style switches its chords lane off.</summary>
         public static bool StyleWantsChords(SoundRecipe recipe) => recipe.Lanes?.Chords?.Enabled != false;
 
-        /// <summary>D66: a fresh start and every style set NATURAL here ("klingt meist besser").</summary>
-        public const float StyleNatural = 10f;
+        /// <summary>D66: a fresh start and every style set NATURAL here (20 % since D112) ("klingt meist besser").</summary>
+        public const float StyleNatural = 20f;
 
         /// <summary>Amount knobs whose right-click (bypass) means "off": the snapshot stores 0 for them.</summary>
         public static IReadOnlySet<string> AmountAddresses { get; } = new HashSet<string>(StringComparer.Ordinal)

@@ -171,9 +171,9 @@ public sealed class KidsAlwaysHearTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "recipes", "style"))) dir = dir.Parent;
         var recipe = RecipeLoader.LoadFile(Path.Combine(dir!.FullName, "recipes", "style", "regen-auf-blechdach.json")).Recipe!;
-        Assert.Equal(0.1, recipe.Lanes!.Noise!.Amount);
+        Assert.Equal(0.05, recipe.Lanes!.Noise!.Amount);
     }
 
     [Fact]
-    public void Natural_starts_at_ten_percent() => Assert.Equal(10f, StyleBarPanel.StyleNatural);
+    public void Natural_starts_at_twenty_percent() => Assert.Equal(20f, StyleBarPanel.StyleNatural);
 }

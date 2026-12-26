@@ -245,12 +245,12 @@
       "enabled": true,
       "mode": "minorPad",
       "sound": "epiano",
-      "volumeDb": -24
+      "volumeDb": -13
     },
     "noise": {
       "enabled": true,
       "type": "wind",
-      "amount": 0.16,
+      "amount": 0.08,
       "filterHz": 900,
       "movement": 0.65,
       "volumeDb": -30

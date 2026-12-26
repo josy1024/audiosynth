@@ -11,6 +11,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ### Changed
 
+- **Better sounding styles (D112, #175):** Regenbogen has a soft kick instead of a laser, Dino, Nachtzug and Downhill are clean instead of distorted, chords can be heard in all styles that have them, and the cat in Katzen-Jazzclub sings louder. The noise is halved in every style, and styles and a fresh start play with NATURAL 20 %. Your own saved sounds do not change.
 - **Drums with feeling (D111, #173):** a style now plays its quiet drum hits quieter, before every hit was equally loud. The loudest hit stays full, and a step you click is full. Saving, sharing, ↶ and Surprise keep it; your saved sounds play as before.
 - **Louder drums in every style (D110, #171):** the drums of all 16 styles play 6 dB louder, they were buried under the bass. Your own saved sounds keep their level.
 

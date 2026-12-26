@@ -191,13 +191,13 @@
   "voices": {
     "bass": {
       "waveform": "saw",
-      "cutoffHz": 520,
-      "resonance": 0.25,
-      "drive": 0.3,
-      "subAmount": 0.6,
+      "cutoffHz": 300,
+      "resonance": 0.15,
+      "drive": 0,
+      "subAmount": 0.45,
       "accentAmount": 0.4,
       "slideMs": 70,
-      "filterEnvAmount": 0.35,
+      "filterEnvAmount": 0.2,
       "amp": {
         "attackMs": 2,
         "decayMs": 300,
@@ -230,8 +230,8 @@
     }
   },
   "mixer": {
-    "bassDb": -8,
-    "drumsDb": -3,
+    "bassDb": -9,
+    "drumsDb": -6,
     "masterDb": -8
   },
   "backdrop": {

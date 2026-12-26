@@ -191,7 +191,7 @@
     "noise": {
       "enabled": true,
       "type": "metal",
-      "amount": 0.14,
+      "amount": 0.07,
       "filterHz": 6500,
       "movement": 0.6,
       "volumeDb": -26
@@ -200,13 +200,13 @@
   "voices": {
     "bass": {
       "waveform": "fm",
-      "cutoffHz": 3400,
-      "resonance": 0.4,
-      "drive": 0.15,
+      "cutoffHz": 1500,
+      "resonance": 0.2,
+      "drive": 0.05,
       "subAmount": 0.1,
       "accentAmount": 0.7,
       "slideMs": 35,
-      "filterEnvAmount": 0.4,
+      "filterEnvAmount": 0.12,
       "amp": {
         "attackMs": 2,
         "decayMs": 200,
@@ -243,8 +243,8 @@
     }
   },
   "mixer": {
-    "bassDb": -9,
-    "drumsDb": -5,
+    "bassDb": -13,
+    "drumsDb": -4,
     "masterDb": -12
   },
   "backdrop": {

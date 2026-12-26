@@ -390,3 +390,11 @@ not sound fully like their name yet. That count is the phase-2 build order.
   lose the 6 dB again. A step switched on by hand is full, a new hit from Surprise is as quiet as the
   quietest one in its lane. Saved as `DrumLevels` (own grooves: `levels`), only when a hit is not full;
   sounds without it play as before. The step buttons do not show the strength.
+- **D112. Styles tuned after listening** (josy 2026-12-26, #175). Noise halved again (after D94):
+  Kirschblüten 14 %, Nachtzug 10, Wald 8, Feuerwerk 7, Roboter 6, Regen 5. NATURAL starts at 20 %
+  instead of 10 (changes D66). Regenbogen plays the Soft kit: under its high bass the Standard kick
+  stood alone and its falling pitch sounded like a laser. Dino, Nachtzug and Downhill have no DRIVE,
+  a darker filter and less filter envelope; Dino's bass is a triangle. Chords are 9 to 12 dB louder in Nachtcafé,
+  Disco Funk, Kirschblüten, Wald and Weltraum, 14 dB in Nachtzug and Katzen-Jazzclub, whose HIGH is
+  sung at full strength and longer. Feuerwerk is less shrill, Roboter less driven. Classic Acid,
+  Fahrrad-Flitzer and Unterwasser keep their parameters.

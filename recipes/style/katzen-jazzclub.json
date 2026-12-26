@@ -128,6 +128,7 @@
           "note": null
         },
         {
+          "velocity": 1.0,
           "note": 15,
           "gate": 0.25
         },
@@ -135,6 +136,7 @@
           "note": null
         },
         {
+          "velocity": 1.0,
           "note": 12,
           "gate": 0.3
         },
@@ -154,6 +156,7 @@
           "note": null
         },
         {
+          "velocity": 1.0,
           "note": 10,
           "gate": 0.3
         },
@@ -243,7 +246,7 @@
       "mode": "deepSeventhPad",
       "sound": "epiano",
       "rhythm": "charleston",
-      "volumeDb": -24
+      "volumeDb": -10
     }
   },
   "voices": {
@@ -280,8 +283,8 @@
       "filterEnvAmount": 0.4,
       "amp": {
         "attackMs": 10,
-        "decayMs": 180,
-        "sustain": 0.1,
+        "decayMs": 320,
+        "sustain": 0.35,
         "releaseMs": 200
       },
       "filterEnv": {
@@ -318,7 +321,7 @@
   "mixer": {
     "bassDb": -9,
     "drumsDb": -8,
-    "chordsDb": -24,
+    "chordsDb": -10,
     "masterDb": -12
   },
   "backdrop": {
