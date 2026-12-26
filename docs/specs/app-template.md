@@ -1,6 +1,6 @@
 # Spec: App template, the reusable parts of AudioSynth
 
-- **Status:** `grilling` (Claude's draft of 2026-12-24, josy asked for it; the [open questions](#open-questions) are not decided)
+- **Status:** `grilling` (Claude's draft of 2026-12-24, josy asked for it; paused: no first app yet, josy 2026-12-26; the other [open questions](#open-questions) are not decided)
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** none, this becomes its own repository
 
@@ -63,8 +63,8 @@ AGENTS.md  CHANGELOG.md  .github/workflows/
 ## Open questions
 Claude recommends the first option each time.
 
-1. **Which app is first?** The template is only proven by a real second app. *Recommendation: name one before stage 2; without
-   one, stop after stage 1.*
+1. **Which app is first?** The template is only proven by a real second app. **Answer (josy, 2026-12-26): none yet.** Nothing is built
+   until josy names one or asks for stage 1.
 2. **WinForms or WPF?** *Recommendation: WinForms, the parts exist and are tested. json-config-editor is WPF, so WPF would mean writing
    the palette and the scaling anew.*
 3. **How is it started?** a) GitHub template repository, "Use this template", then a script renames the app. b) a `dotnet new` template.
