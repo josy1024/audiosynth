@@ -231,7 +231,7 @@
   },
   "mixer": {
     "bassDb": -8,
-    "drumsDb": -9,
+    "drumsDb": -3,
     "masterDb": -8
   },
   "backdrop": {

@@ -9,6 +9,10 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 - **Build a drop (D108, #165):** a fourth learning in ? Help, in SIMPLE and ADVANCED: let the drums wait, let the sound slowly turn bright, then bring everything back at once.
 
+### Changed
+
+- **Louder drums in every style (D110, #171):** the drums of all 16 styles play 6 dB louder, they were buried under the bass. Your own saved sounds keep their level.
+
 ### Fixed
 
 - **Shared sounds are checked the same way everywhere (#167):** a sound over 256 KB from the clipboard was reported as imported and then missing; now the app says it is too big. Titles are one line of at most 80 characters, and the style download stops at the size limit.
