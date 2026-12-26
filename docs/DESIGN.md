@@ -1,20 +1,35 @@
 # Design
 
-- **Status:** draft by Claude, 2026-12-26. Describes what the app does today; the [open questions](#open-questions) are josy's.
+- **Status:** by Claude, 2026-12-26, updated after the makeover (#181). Describes what the app does today.
 - **Goes with:** [PRODUCT.md](PRODUCT.md) · decisions in [ui-cleanup.md](specs/ui-cleanup.md) · code in [ArchitectualDesignPatterns.md](ArchitectualDesignPatterns.md)
 
 ## The guide in one picture
 ![Design guide: colours, building blocks, proposals and usability check](images/design-guide.svg)
 
-Proposals A to E in it are not decided.
+Proposals A to E in it are decided and built (D114 to D118 in [ui-cleanup.md](specs/ui-cleanup.md)), C only partly (see small buttons below); "today" in the picture is the look before.
 
 ## Principles
-1. **One sound, two views.** SIMPLE and ADVANCED show the same loop. Switching loses nothing (D45).
+1. **One sound, two views.** SIMPLE and ADVANCED show the same loop. Switching loses nothing (D45).  
 2. **Pictures before words** in SIMPLE: whale, drums, bell, hands; snail and rabbit for the tempo (D44, D46, D47).
 3. **Every click answers** with a sound, a light or a line in the status bar (D59).
 4. **Every step back is one click.** One undo for everything (D24).
 5. **Say what is going on.** The mic says whether it waits, records or plays, in words and in colour.
 6. **Everything fits without scrolling:** 1280×752 with the title bar; the window scales as a whole (D67).
+
+## SIMPLE and ADVANCED side by side
+| What | SIMPLE | ADVANCED |
+|---|---|---|
+| Background, text, borders | dark | the same (D114) |
+| Play | green ▶ Play, red ⏹ Stop while the loop runs | the same button (D116) |
+| Lists and menus | dark, green dot on the current entry | the same (D115) |
+| Kit, Voice | a click opens the list (D118) | the same; the arrows ◀ ▶ next to the kit step |
+| Drum colours | one colour per drum, so children can tell them apart | all drums red |
+| Beat numbers 1 to 4 | above the steps | none |
+| HIGH track | not shown | BASS, HIGH, DRUMS switch |
+
+Neither view has a clock or a position display; the playing step lights up light green in both.
+
+**Not a list:** a click on the chord sound (Pad, E-Piano), the noise type and the swing grid goes to the next value.
 
 ## Colour: one per sound source
 Defined in `audiosynthSOL/audiosynth/UI/UiColors.cs`, used for knobs, steps and mixer alike.
@@ -32,9 +47,14 @@ Defined in `audiosynthSOL/audiosynth/UI/UiColors.cs`, used for knobs, steps and 
 
 States of the mic loop: grey = empty, amber = get ready, red = recording, green = playing (`Core/LoopPanel.cs`).
 
+Greys and text colours have names too (D114): `Window`, `Panel`, `ButtonOff`, `Border`, `Beat`, `Go`, `Stop`,
+`Text`, `TextQuiet`, `TextDark`. `UiTheme` gives them to the plain Windows controls.
+Text on a colour comes from `UiColors.TextOn`: white or dark, whichever reaches a contrast of 4.5.
+
 ## Text
-- All app texts are English and belong in `Core/UiText.cs` (D26). Short, plain words.
-- Font: Segoe UI, mostly 8 to 11 pt.
+- App texts are English and belong in `Core/UiText.cs` or `Core/UiText.Window.cs` (D26). Short, plain words.
+- Font: Segoe UI in five sizes from `UiFonts`: small 8, normal 9.5, button 11, title 13, big 16 pt.
+- A closed list is a `PickBox`, a menu a `PickMenu`.
 
 ## Before a UI change
 - Ask josy first: layout, colours, names, key bindings ([AGENTS.md](../AGENTS.md)).
@@ -42,18 +62,15 @@ States of the mic loop: grey = empty, amber = get ready, red = recording, green 
 - Take a colour from `UiColors`; a new meaning gets a new name there.
 
 ## What is not in order yet
-Counted in `UI/` and `Core/` on 2026-12-26.
-- **Contrast:** white text on the source colours reaches 1.3 to 3.9; the WCAG standard asks for 4.5. Dark text reaches it on all of them.
-- **Muted knobs:** title and value have 2.7 and 3.1 on the window background.
-- **Small buttons:** the track and drum buttons in ADVANCED are 22 px high, WCAG 2.2 asks for 24.
-- **Colours:** 258 different fixed colour values, 199 of them used once. Part of that is the drawn pictures and backgrounds, which is fine;
-  the greys and blues of buttons and borders should get names.
-- **Font sizes:** 19 different ones, some only a quarter point apart.
-- **Texts:** some are still in the window code instead of `UiText`.
-- **Screen readers:** only one control sets its own accessible name. Drawn pictures and knobs may stay silent; nobody has tested it.
-- **Dark theme:** not consistent yet (roadmap v0.4.0).
+Counted in `UI/` and `Core/` on 2026-12-26, after the makeover.
+- **Small buttons:** some in ADVANCED are still under 24 px, for example the chord sound (21) and the swing grid (16).
+- **Colours:** still 242 different fixed colour values, 191 of them used once. Most belong to the drawn pictures and backgrounds.
+- **Texts:** messages with values in them are still in the window code instead of `UiText`.
+- **Screen readers:** knobs, lists and buttons with only a sign have names (D117); nobody has tried it with a real one.
 
-## Open questions
-1. **Name the greys and blues?** *Recommendation: yes, together with the dark theme, not on its own.*
-2. **Fewer font sizes?** *Recommendation: five: small, normal, button, title, big.*
-3. **Which proposals from the picture get built?** *Recommendation: A (dark text on coloured steps) and B (readable muted knobs) first.*
+## Answered questions
+All by josy, 2026-12-26.
+1. **Name the greys and blues?** Yes, together with the dark theme (D114).
+2. **Fewer font sizes?** Yes, five (D114).
+3. **Which proposals from the picture get built?** All (D114); C is not finished, see small buttons above.
+4. **Do SIMPLE and ADVANCED match, and all dropdowns?** See the table above (D115, D116, D118).
