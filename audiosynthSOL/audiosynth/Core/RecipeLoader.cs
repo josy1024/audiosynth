@@ -102,6 +102,7 @@ namespace audiosynth.Core
                 var fx = ParseFx(root, warnings);
                 var mixer = ParseMixer(root, warnings);
                 var requires = ParseRequires(root, errors);
+                StyleEffect.Parse(root, warnings); // D113
                 BackdropSpec.Parse(root, warnings); // D53: an unknown value warns, the style still loads
                 // D22: own recipes may carry the complete sound; read by RecipeImport.FullState.
                 if (root.TryGetProperty("state", out var fullState) && fullState.ValueKind != JsonValueKind.Object)

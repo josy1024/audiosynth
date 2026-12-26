@@ -243,6 +243,10 @@
     "drumsDb": -5,
     "masterDb": -8
   },
+  "effect": {
+    "less": { "bass.filter.resonance": 1.5, "bass.filterEnv.amount": 0.5, "bass.drive": 0, "fx.delay.amount": 0, "drums.decay": 50 },
+    "more": { "bass.filter.resonance": 13, "bass.filterEnv.amount": 6.5, "fx.delay.amount": 90, "fx.reverb.amount": 50, "drums.tune": 4, "drums.decay": 160 }
+  },
   "backdrop": {
     "kind": "wave",
     "colors": ["#c8f03c"],

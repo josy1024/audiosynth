@@ -187,6 +187,8 @@ namespace audiosynth.Core
                         warnings.Add($"Noise type '{noise.Type}' is unknown; the noise lane stays off.");
                 }
             }
+            // A whole style without a noise lane is quiet: the wind of the last style must not blow on (#179).
+            else if (r.Lanes?.Drums != null) changes[DefaultParameters.NoiseAmount] = 0;
 
             // D17 + preserve: master volume never comes from a recipe.
             changes.Remove("mixer.masterVolume");

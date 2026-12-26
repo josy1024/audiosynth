@@ -234,6 +234,10 @@
     "drumsDb": -5,
     "masterDb": -12
   },
+  "effect": {
+    "less": { "drums.tune": 5, "drums.decay": 50, "fx.reverb.amount": 0 },
+    "more": { "drums.tune": -5, "drums.decay": 165, "fx.reverb.amount": 50 }
+  },
   "backdrop": {
     "kind": "circles",
     "colors": ["#5aa046", "#8c6a3c"],

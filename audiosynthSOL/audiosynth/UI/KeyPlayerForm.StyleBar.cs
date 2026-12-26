@@ -560,7 +560,7 @@ namespace audiosynth
             {
                 result = RecipeImport.SaveOwn(title, explanation, grooveboxState,
                     RecipeFolders.Default().OwnFolder, enginePatterns: CurrentEnginePatterns(),
-                    takenIds: TakenRecipeIds(), fullState: CaptureCurrentPreset(title), backdrop: CurrentBackdrop());
+                    takenIds: TakenRecipeIds(), fullState: CaptureCurrentPreset(title), backdrop: CurrentBackdrop(), effect: CurrentEffect());
             }
             catch (Exception ex) { result = new RecipeImportResult(false, null, null, Array.Empty<string>(), new[] { ex.Message }); }
             var renamed = result.Warnings.FirstOrDefault(w => w.Contains(UiText.AlreadyExistedMarker));

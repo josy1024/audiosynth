@@ -237,6 +237,10 @@
     "drumsDb": -4,
     "masterDb": -12
   },
+  "effect": {
+    "less": { "drums.tune": -4, "drums.decay": 50, "fx.reverb.amount": 0 },
+    "more": { "drums.tune": 5, "fx.delay.amount": 60, "fx.delay.time": 3, "fx.reverb.amount": 45 }
+  },
   "backdrop": {
     "kind": "bands",
     "colors": ["#ff8a8a", "#ffd27a", "#8ad6ff"],

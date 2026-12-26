@@ -113,12 +113,11 @@ namespace audiosynth
                 v => { knobCutoff.Value = (float)Core.SimpleScale.ToHz(v); }, "sound").Track;
             (trkSimpleVolume, lblSimpleVolume) = SimpleSlider(UiText.Volume, 0, 100, (int)knobMasterVol.Value,
                 v => { knobMasterVol.Value = v; }, "volume");
-            // D77: strength of the picked voice, 1 to 5
-            trkSimpleEffect = SimpleSlider(UiText.Effect, Core.VoiceEffects.MinLevel, Core.VoiceEffects.MaxLevel,
-                synthEngine.Groovebox.VoiceLevel, SetVoiceLevel, "effect").Track;
+            // D113: changes the style's sound or drums, and the strength of a picked voice (D77)
+            trkSimpleEffect = SimpleSlider(UiText.Effect, 0, StyleEffect.Max, StyleEffect.Middle, SetStyleEffect, "effect").Track;
             trkSimpleEffect.TickStyle = TickStyle.BottomRight;
             trkSimpleEffect.LargeChange = 1;
-            keyTips.SetToolTip(trkSimpleEffect, UiText.EffectTip);
+            LoadStyleEffect(null);
             // Right-click Volume (slider or label) = mute everything, same flag as MASTER (josy 2026-12-19)
             void ToggleMasterMute(object? s, MouseEventArgs e)
             {
@@ -232,7 +231,7 @@ namespace audiosynth
                 SetIfDifferent(trkSimpleTempo, knobBpm.Value);
                 SetIfDifferent(trkSimpleKlang, Core.SimpleScale.ToPosition(knobCutoff.Value));
                 SetIfDifferent(trkSimpleVolume, knobMasterVol.Value);
-                SetIfDifferent(trkSimpleEffect, synthEngine.Groovebox.VoiceLevel);
+                SetIfDifferent(trkSimpleEffect, styleEffect.Position(ReadParameterFromUi));
             }
             finally { syncingSimple = false; }
         }
@@ -429,6 +428,37 @@ namespace audiosynth
         }
 
         // ---------------- D52 – D54: background ----------------
+
+        private StyleEffect styleEffect = null!; // D113: what the Effect slider changes in the style on the card
+
+        private void LoadStyleEffect(RecipeLibraryEntry? entry)
+        {
+            styleEffect = StyleEffectOf(entry);
+            keyTips.SetToolTip(trkSimpleEffect, UiText.EffectTip(styleEffect.Describe()));
+        }
+
+        /// <summary>The middle of the slider is the style as saved: its complete sound (own sounds) or its plan.</summary>
+        private StyleEffect StyleEffectOf(RecipeLibraryEntry? entry)
+        {
+            if (entry == null) return StyleEffect.For(null, a => parameterRegistry.Get(a).Default);
+            var full = RecipeImport.FullState(entry.Recipe);
+            var plan = recipeApplier.Plan(RecipeResolver.Resolve(entry.Recipe)).ParameterChanges;
+            return StyleEffect.For(entry.Recipe.Raw, a => full != null ? PresetParameters.Read(full, parameterRegistry.Get(a))
+                : plan.TryGetValue(a, out double value) ? value : parameterRegistry.Get(a).Default);
+        }
+
+        private void SetStyleEffect(int position)
+        {
+            undoHistory.SetNextLabel(UiText.Effect);
+            parameterWriter.Apply(styleEffect.Values(position));
+            if (synthEngine.Groovebox.VoiceEffect != VoiceEffect.Normal)
+                synthEngine.Groovebox.VoiceLevel = StyleEffect.VoiceLevel(position);
+            lblStatusBar.Text = UiText.EffectMoved(position - StyleEffect.Middle);
+        }
+
+        /// <summary>D113: 💾 Save and ⬆ Export keep what the Effect slider does.</summary>
+        private System.Text.Json.Nodes.JsonNode? CurrentEffect() =>
+            FindStyleEntry(currentStyleId) is { } entry ? StyleEffectOf(entry).ToJson() : null;
 
         /// <summary>D53: the applied style's backdrop block, kept by 💾 Save and ⬆ Export; null = none.</summary>
         private System.Text.Json.JsonElement? CurrentBackdrop()
@@ -665,6 +695,7 @@ namespace audiosynth
             var entry = FindStyleEntry(currentStyleId);
             simpleStyleEntry = entry;
             SetBackdropFor(entry);
+            LoadStyleEffect(entry);
             var old = picSimpleStyle.Image;
             picSimpleStyle.Image = StyleCardImage(entry?.Id ?? "");
             old?.Dispose(); // #28 GDI

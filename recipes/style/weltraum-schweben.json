@@ -318,6 +318,10 @@
     "drumsDb": -5,
     "masterDb": -12
   },
+  "effect": {
+    "less": { "fx.reverb.amount": 0, "fx.delay.amount": 0, "drums.decay": 50, "bass.sub.mix": 0 },
+    "more": { "fx.reverb.amount": 85, "fx.delay.amount": 100, "drums.tune": -5, "drums.decay": 170, "bass.sub.mix": 70, "bass.filterEnv.amount": 5 }
+  },
   "backdrop": {
     "kind": "stars",
     "colors": ["#ffffff", "#b8c8ff"],

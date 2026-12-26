@@ -308,6 +308,10 @@
     "drumsDb": -5,
     "masterDb": -12
   },
+  "effect": {
+    "less": { "drums.tune": -3, "drums.decay": 50, "fx.reverb.amount": 0 },
+    "more": { "drums.tune": 4, "fx.delay.amount": 60, "fx.delay.time": 3, "fx.reverb.amount": 45 }
+  },
   "backdrop": {
     "kind": "wheels",
     "colors": ["#ff8fc8", "#d2e6ff"],

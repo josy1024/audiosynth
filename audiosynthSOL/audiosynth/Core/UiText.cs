@@ -175,7 +175,8 @@ namespace audiosynth.Core
             "Voice: click for the next voice — Normal, Hall, Echo, Robot, Monster (deep), Mouse (high). Right-click: pick one directly, with its strength 1 to 5. " +
             "You hear it with KARAOKE or Monitor, and it is recorded too: every layer can have its own voice, " +
             "and Export voice contains it. Normal is your plain voice.";
-        public const string EffectTip = "Effect: how strong the voice effect is, 1 (a little) to 5 (full). Normal has no effect.";
+        public static string EffectTip(string changes) => $"Effect: middle = the style as it is, left = less, right = more. Here: {changes}. Also sets how strong a picked voice is.";
+        public static string EffectMoved(int offset) => offset == 0 ? "Effect: the style as it is" : $"Effect {(offset > 0 ? "+" : "−")}{System.Math.Abs(offset)}";
         public static string EffectLevel(int level) => $"Effect {level}";
         public static string EffectStatus(string voice, int level) => $"Voice: {voice}, effect {level} of 5";
         public static string VoiceStatus(string name) =>
