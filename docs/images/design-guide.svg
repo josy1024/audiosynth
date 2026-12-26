@@ -1,0 +1,306 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1775" width="1200" height="1775" font-family="'Segoe UI', Arial, sans-serif" role="img" aria-label="AudioSynth design guide: colours, building blocks, proposals and usability check"><rect width="1200" height="1775" fill="#f5f7fa"/><text x="40" y="56" font-size="32" fill="#1f2630" font-weight="700" text-anchor="start">AudioSynth design guide</text>
+<text x="40" y="82" font-size="15" fill="#55606f" font-weight="400" text-anchor="start">What is already here, and what should be better. Values read from the code on 2026-12-26; proposals are marked and not decided.</text>
+<rect x="40" y="106" width="34" height="34" fill="#1f2630" stroke="none" stroke-width="1" rx="6"/>
+<text x="57" y="130" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<text x="86" y="130" font-size="22" fill="#1f2630" font-weight="700" text-anchor="start">Colour: one per sound source</text>
+<text x="86" y="152" font-size="14" fill="#55606f" font-weight="400" text-anchor="start">Already here (UiColors.cs). The numbers are the contrast of white and of dark text on it; normal text needs 4.5.</text>
+<rect x="40" y="170" width="131" height="86" fill="rgb(240,140,40)" stroke="none" stroke-width="1" rx="6"/>
+<text x="50" y="198" font-size="16" fill="rgb(255,255,255)" font-weight="700" text-anchor="start">white 2.5</text>
+<text x="161" y="198" font-size="13" fill="rgb(255,255,255)" font-weight="700" text-anchor="end">low</text>
+<text x="50" y="226" font-size="16" fill="rgb(20,22,28)" font-weight="700" text-anchor="start">dark 7.3</text>
+<text x="161" y="226" font-size="13" fill="rgb(20,22,28)" font-weight="700" text-anchor="end">ok</text>
+<text x="40" y="276" font-size="14" fill="#1f2630" font-weight="700" text-anchor="start">Bass</text>
+<text x="40" y="293" font-size="12.5" fill="#55606f" font-weight="400" text-anchor="start">240, 140, 40</text>
+<rect x="181" y="170" width="131" height="86" fill="rgb(245,155,45)" stroke="none" stroke-width="1" rx="6"/>
+<text x="191" y="198" font-size="16" fill="rgb(255,255,255)" font-weight="700" text-anchor="start">white 2.2</text>
+<text x="302" y="198" font-size="13" fill="rgb(255,255,255)" font-weight="700" text-anchor="end">low</text>
+<text x="191" y="226" font-size="16" fill="rgb(20,22,28)" font-weight="700" text-anchor="start">dark 8.3</text>
+<text x="302" y="226" font-size="13" fill="rgb(20,22,28)" font-weight="700" text-anchor="end">ok</text>
+<text x="181" y="276" font-size="14" fill="#1f2630" font-weight="700" text-anchor="start">Bass step</text>
+<text x="181" y="293" font-size="12.5" fill="#55606f" font-weight="400" text-anchor="start">245, 155, 45</text>
+<rect x="322" y="170" width="131" height="86" fill="rgb(240,190,30)" stroke="none" stroke-width="1" rx="6"/>
+<text x="332" y="198" font-size="16" fill="rgb(255,255,255)" font-weight="700" text-anchor="start">white 1.7</text>
+<text x="443" y="198" font-size="13" fill="rgb(255,255,255)" font-weight="700" text-anchor="end">low</text>
+<text x="332" y="226" font-size="16" fill="rgb(20,22,28)" font-weight="700" text-anchor="start">dark 10.4</text>
+<text x="443" y="226" font-size="13" fill="rgb(20,22,28)" font-weight="700" text-anchor="end">ok</text>
+<text x="322" y="276" font-size="14" fill="#1f2630" font-weight="700" text-anchor="start">Acid</text>
+<text x="322" y="293" font-size="12.5" fill="#55606f" font-weight="400" text-anchor="start">240, 190, 30</text>
+<rect x="463" y="170" width="131" height="86" fill="rgb(226,75,74)" stroke="none" stroke-width="1" rx="6"/>
+<text x="473" y="198" font-size="16" fill="rgb(255,255,255)" font-weight="700" text-anchor="start">white 3.9</text>
+<text x="584" y="198" font-size="13" fill="rgb(255,255,255)" font-weight="700" text-anchor="end">low</text>
+<text x="473" y="226" font-size="16" fill="rgb(20,22,28)" font-weight="700" text-anchor="start">dark 4.6</text>
+<text x="584" y="226" font-size="13" fill="rgb(20,22,28)" font-weight="700" text-anchor="end">ok</text>
+<text x="463" y="276" font-size="14" fill="#1f2630" font-weight="700" text-anchor="start">Drums</text>
+<text x="463" y="293" font-size="12.5" fill="#55606f" font-weight="400" text-anchor="start">226, 75, 74</text>
+<rect x="604" y="170" width="131" height="86" fill="rgb(29,158,117)" stroke="none" stroke-width="1" rx="6"/>
+<text x="614" y="198" font-size="16" fill="rgb(255,255,255)" font-weight="700" text-anchor="start">white 3.4</text>
+<text x="725" y="198" font-size="13" fill="rgb(255,255,255)" font-weight="700" text-anchor="end">low</text>
+<text x="614" y="226" font-size="16" fill="rgb(20,22,28)" font-weight="700" text-anchor="start">dark 5.3</text>
+<text x="725" y="226" font-size="13" fill="rgb(20,22,28)" font-weight="700" text-anchor="end">ok</text>
+<text x="604" y="276" font-size="14" fill="#1f2630" font-weight="700" text-anchor="start">Chords, keys</text>
+<text x="604" y="293" font-size="12.5" fill="#55606f" font-weight="400" text-anchor="start">29, 158, 117</text>
+<rect x="745" y="170" width="131" height="86" fill="rgb(127,119,221)" stroke="none" stroke-width="1" rx="6"/>
+<text x="755" y="198" font-size="16" fill="rgb(255,255,255)" font-weight="700" text-anchor="start">white 3.8</text>
+<text x="866" y="198" font-size="13" fill="rgb(255,255,255)" font-weight="700" text-anchor="end">low</text>
+<text x="755" y="226" font-size="16" fill="rgb(20,22,28)" font-weight="700" text-anchor="start">dark 4.8</text>
+<text x="866" y="226" font-size="13" fill="rgb(20,22,28)" font-weight="700" text-anchor="end">ok</text>
+<text x="745" y="276" font-size="14" fill="#1f2630" font-weight="700" text-anchor="start">HIGH, effects</text>
+<text x="745" y="293" font-size="12.5" fill="#55606f" font-weight="400" text-anchor="start">127, 119, 221</text>
+<rect x="886" y="170" width="131" height="86" fill="rgb(212,83,126)" stroke="none" stroke-width="1" rx="6"/>
+<text x="896" y="198" font-size="16" fill="rgb(255,255,255)" font-weight="700" text-anchor="start">white 3.9</text>
+<text x="1007" y="198" font-size="13" fill="rgb(255,255,255)" font-weight="700" text-anchor="end">low</text>
+<text x="896" y="226" font-size="16" fill="rgb(20,22,28)" font-weight="700" text-anchor="start">dark 4.6</text>
+<text x="1007" y="226" font-size="13" fill="rgb(20,22,28)" font-weight="700" text-anchor="end">ok</text>
+<text x="886" y="276" font-size="14" fill="#1f2630" font-weight="700" text-anchor="start">Mic</text>
+<text x="886" y="293" font-size="12.5" fill="#55606f" font-weight="400" text-anchor="start">212, 83, 126</text>
+<rect x="1027" y="170" width="131" height="86" fill="rgb(80,255,120)" stroke="none" stroke-width="1" rx="6"/>
+<text x="1037" y="198" font-size="16" fill="rgb(255,255,255)" font-weight="700" text-anchor="start">white 1.3</text>
+<text x="1148" y="198" font-size="13" fill="rgb(255,255,255)" font-weight="700" text-anchor="end">low</text>
+<text x="1037" y="226" font-size="16" fill="rgb(20,22,28)" font-weight="700" text-anchor="start">dark 13.7</text>
+<text x="1148" y="226" font-size="13" fill="rgb(20,22,28)" font-weight="700" text-anchor="end">ok</text>
+<text x="1027" y="276" font-size="14" fill="#1f2630" font-weight="700" text-anchor="start">Playing</text>
+<text x="1027" y="293" font-size="12.5" fill="#55606f" font-weight="400" text-anchor="start">80, 255, 120</text>
+<text x="40" y="322" font-size="15" fill="#1f2630" font-weight="700" text-anchor="start">Reading it: dark text works on every source colour, white text on none of them.</text>
+<rect x="40" y="351" width="34" height="34" fill="#1f2630" stroke="none" stroke-width="1" rx="6"/>
+<text x="57" y="375" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<text x="86" y="375" font-size="22" fill="#1f2630" font-weight="700" text-anchor="start">Building blocks</text>
+<text x="86" y="397" font-size="14" fill="#55606f" font-weight="400" text-anchor="start">Already here: knobs in ADVANCED, the big steps in SIMPLE, the mic loop in both.</text>
+<rect x="40" y="413" width="360" height="150" fill="rgb(240,240,240)" stroke="#cfd5dd" stroke-width="1" rx="6"/>
+<path d="M80.9 504.1A27 27 0 1 1 119.1 504.1" fill="none" stroke="#2a3038" stroke-width="4"/>
+<path d="M80.9 504.1A27 27 0 0 1 106.3 458.7" fill="none" stroke="rgb(240,140,40)" stroke-width="4"/>
+<circle cx="100" cy="485" r="21" fill="#20242c" stroke="#4b5564"/>
+<path d="M101.9 477.2L104.2 467.5" stroke="#fff" stroke-width="2.5"/>
+<text x="100" y="450" font-size="12.5" fill="rgb(55,65,80)" font-weight="700" text-anchor="middle">CUTOFF</text>
+<text x="100" y="527" font-size="12.5" fill="rgb(25,32,45)" font-weight="700" text-anchor="middle">2.2 kHz</text>
+<path d="M170.9 504.1A27 27 0 1 1 209.1 504.1" fill="none" stroke="#2a3038" stroke-width="4"/>
+<path d="M170.9 504.1A27 27 0 1 1 216.6 489.6" fill="none" stroke="rgb(226,75,74)" stroke-width="4"/>
+<circle cx="190" cy="485" r="21" fill="#20242c" stroke="#4b5564"/>
+<path d="M197.9 486.4L207.7 488.1" stroke="#fff" stroke-width="2.5"/>
+<text x="190" y="450" font-size="12.5" fill="rgb(55,65,80)" font-weight="700" text-anchor="middle">KICK</text>
+<text x="190" y="527" font-size="12.5" fill="rgb(25,32,45)" font-weight="700" text-anchor="middle">87 %</text>
+<path d="M260.9 504.1A27 27 0 1 1 299.1 504.1" fill="none" stroke="#2a3038" stroke-width="4"/>
+<path d="M260.9 504.1A27 27 0 1 1 306.9 487.1" fill="none" stroke="rgb(105,80,80)" stroke-width="4"/>
+<circle cx="280" cy="485" r="21" fill="#1c1e23" stroke="#4b5564"/>
+<path d="M288.0 485.6L297.9 486.4" stroke="#787d87" stroke-width="2.5"/>
+<text x="280" y="500" font-size="9.5" fill="rgb(225,85,85)" font-weight="700" text-anchor="middle">OFF</text>
+<circle cx="302" cy="465" r="4.5" fill="rgb(220,60,60)"/>
+<text x="280" y="450" font-size="12.5" fill="rgb(140,146,156)" font-weight="700" text-anchor="middle">CLAP</text>
+<text x="280" y="527" font-size="12.5" fill="rgb(130,136,146)" font-weight="700" text-anchor="middle">85 %</text>
+<text x="318" y="471" font-size="12.5" fill="#55606f" font-weight="400" text-anchor="start">Ring = value</text>
+<text x="318" y="489" font-size="12.5" fill="#55606f" font-weight="400" text-anchor="start">Colour =</text>
+<text x="318" y="505" font-size="12.5" fill="#55606f" font-weight="400" text-anchor="start">sound source</text>
+<rect x="420" y="413" width="380" height="150" fill="rgb(20,25,34)" stroke="none" stroke-width="1" rx="6"/>
+<rect x="440" y="433" width="74" height="74" fill="rgb(214,120,30)" stroke="#e8edf3" stroke-width="1" rx="0"/>
+<circle cx="477" cy="470" r="7" fill="#fff" stroke="#fff" stroke-width="2"/>
+<text x="477" y="531" font-size="13.5" fill="#c8d2df" font-weight="700" text-anchor="middle">on</text>
+<rect x="528" y="433" width="74" height="74" fill="rgb(42,48,60)" stroke="#e8edf3" stroke-width="1" rx="0"/>
+<circle cx="565" cy="470" r="7" fill="none" stroke="#fff" stroke-width="2"/>
+<text x="565" y="531" font-size="13.5" fill="#c8d2df" font-weight="700" text-anchor="middle">off</text>
+<rect x="616" y="433" width="74" height="74" fill="rgb(80,255,120)" stroke="#e8edf3" stroke-width="1" rx="0"/>
+<circle cx="653" cy="470" r="7" fill="#000" stroke="#000" stroke-width="2"/>
+<text x="653" y="531" font-size="13.5" fill="#c8d2df" font-weight="700" text-anchor="middle">playing</text>
+<rect x="704" y="433" width="74" height="74" fill="rgb(58,66,84)" stroke="rgb(159,179,200)" stroke-width="3" rx="0"/>
+<circle cx="741" cy="470" r="7" fill="none" stroke="#fff" stroke-width="2"/>
+<text x="741" y="531" font-size="13.5" fill="#c8d2df" font-weight="700" text-anchor="middle">beat</text>
+<text x="440" y="552" font-size="12.5" fill="#9fb3c8" font-weight="400" text-anchor="start">Full or empty dot: readable without seeing the colour.</text>
+<rect x="820" y="413" width="170" height="32" fill="rgb(70,75,85)" stroke="#46505f" stroke-width="1" rx="0"/>
+<text x="905.0" y="434.04" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">Sing!</text>
+<text x="1004" y="434" font-size="14" fill="#55606f" font-weight="400" text-anchor="start">empty</text>
+<rect x="820" y="451" width="170" height="32" fill="rgb(210,150,0)" stroke="#46505f" stroke-width="1" rx="0"/>
+<text x="905.0" y="472.04" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">Ready …</text>
+<text x="1004" y="472" font-size="14" fill="#55606f" font-weight="400" text-anchor="start">armed</text>
+<rect x="820" y="489" width="170" height="32" fill="rgb(220,20,60)" stroke="#46505f" stroke-width="1" rx="0"/>
+<text x="905.0" y="510.04" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">RECORDING</text>
+<text x="1004" y="510" font-size="14" fill="#55606f" font-weight="400" text-anchor="start">recording</text>
+<rect x="820" y="527" width="170" height="32" fill="rgb(34,139,34)" stroke="#46505f" stroke-width="1" rx="0"/>
+<text x="905.0" y="548.04" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">Playing</text>
+<text x="1004" y="548" font-size="14" fill="#55606f" font-weight="400" text-anchor="start">playing</text>
+<text x="820" y="577" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">Mic loop: word and colour together.</text>
+<rect x="40" y="616" width="34" height="34" fill="#1f2630" stroke="none" stroke-width="1" rx="6"/>
+<text x="57" y="640" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<text x="86" y="640" font-size="22" fill="#1f2630" font-weight="700" text-anchor="start">What should be better</text>
+<text x="86" y="662" font-size="14" fill="#55606f" font-weight="400" text-anchor="start">Proposals, sorted by how much they help. Left as it is, right how it could be.</text>
+<rect x="40" y="680" width="1120" height="118" fill="#fff" stroke="#d9dee6" stroke-width="1" rx="8"/>
+<text x="60" y="712" font-size="17" fill="#1f2630" font-weight="700" text-anchor="start">A  Dark text on coloured steps</text>
+<text x="60" y="736" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">White on orange is hard to read, above all</text>
+<text x="60" y="755" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">on a bright screen. Standard: at least 4.5.</text>
+<rect x="520" y="693" width="55.0" height="21" fill="#ffe3cf" stroke="none" stroke-width="1" rx="10"/>
+<text x="547.5" y="708" font-size="12.5" fill="#7a3300" font-weight="700" text-anchor="middle">today</text>
+<rect x="850" y="693" width="77.2" height="21" fill="#d9f2e2" stroke="none" stroke-width="1" rx="10"/>
+<text x="888.6" y="708" font-size="12.5" fill="#14532d" font-weight="700" text-anchor="middle">proposal</text>
+<rect x="520" y="722" width="58" height="58" fill="rgb(245,155,45)" stroke="none" stroke-width="1" rx="0"/>
+<text x="549" y="747" font-size="15" fill="rgb(255,255,255)" font-weight="700" text-anchor="middle">1</text>
+<text x="549" y="767" font-size="15" fill="rgb(255,255,255)" font-weight="700" text-anchor="middle">A1</text>
+<rect x="586" y="722" width="58" height="58" fill="rgb(215,130,35)" stroke="none" stroke-width="1" rx="0"/>
+<text x="615" y="747" font-size="15" fill="rgb(255,255,255)" font-weight="700" text-anchor="middle">2</text>
+<text x="615" y="767" font-size="15" fill="rgb(255,255,255)" font-weight="700" text-anchor="middle">E2</text>
+<rect x="652" y="722" width="58" height="58" fill="rgb(215,130,35)" stroke="none" stroke-width="1" rx="0"/>
+<text x="681" y="747" font-size="15" fill="rgb(255,255,255)" font-weight="700" text-anchor="middle">3</text>
+<text x="681" y="767" font-size="15" fill="rgb(255,255,255)" font-weight="700" text-anchor="middle">F#2</text>
+<text x="728" y="756" font-size="14" fill="#7a3300" font-weight="700" text-anchor="start">2.2 to 3.0</text>
+<rect x="850" y="722" width="58" height="58" fill="rgb(245,155,45)" stroke="none" stroke-width="1" rx="0"/>
+<text x="879" y="747" font-size="15" fill="rgb(20,22,28)" font-weight="700" text-anchor="middle">1</text>
+<text x="879" y="767" font-size="15" fill="rgb(20,22,28)" font-weight="700" text-anchor="middle">A1</text>
+<rect x="916" y="722" width="58" height="58" fill="rgb(215,130,35)" stroke="none" stroke-width="1" rx="0"/>
+<text x="945" y="747" font-size="15" fill="rgb(20,22,28)" font-weight="700" text-anchor="middle">2</text>
+<text x="945" y="767" font-size="15" fill="rgb(20,22,28)" font-weight="700" text-anchor="middle">E2</text>
+<rect x="982" y="722" width="58" height="58" fill="rgb(215,130,35)" stroke="none" stroke-width="1" rx="0"/>
+<text x="1011" y="747" font-size="15" fill="rgb(20,22,28)" font-weight="700" text-anchor="middle">3</text>
+<text x="1011" y="767" font-size="15" fill="rgb(20,22,28)" font-weight="700" text-anchor="middle">F#2</text>
+<text x="1058" y="756" font-size="14" fill="#14532d" font-weight="700" text-anchor="start">6.1 to 8.3</text>
+<rect x="40" y="808" width="1120" height="118" fill="#fff" stroke="#d9dee6" stroke-width="1" rx="8"/>
+<text x="60" y="840" font-size="17" fill="#1f2630" font-weight="700" text-anchor="start">B  Switched off, but readable</text>
+<text x="60" y="864" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">The value of a muted knob still counts,</text>
+<text x="60" y="883" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">so it should not fade away. The red OFF</text>
+<text x="60" y="902" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">already says that it is off.</text>
+<rect x="520" y="821" width="55.0" height="21" fill="#ffe3cf" stroke="none" stroke-width="1" rx="10"/>
+<text x="547.5" y="836" font-size="12.5" fill="#7a3300" font-weight="700" text-anchor="middle">today</text>
+<rect x="850" y="821" width="77.2" height="21" fill="#d9f2e2" stroke="none" stroke-width="1" rx="10"/>
+<text x="888.6" y="836" font-size="12.5" fill="#14532d" font-weight="700" text-anchor="middle">proposal</text>
+<rect x="520" y="848" width="290" height="70" fill="rgb(240,240,240)" stroke="none" stroke-width="1" rx="0"/>
+<text x="534" y="876" font-size="15" fill="rgb(140,146,156)" font-weight="700" text-anchor="start">CLAP</text>
+<text x="534" y="900" font-size="15" fill="rgb(130,136,146)" font-weight="700" text-anchor="start">85 %</text>
+<text x="620" y="888" font-size="14" fill="#7a3300" font-weight="700" text-anchor="start">2.7 and 3.1</text>
+<rect x="850" y="848" width="290" height="70" fill="rgb(240,240,240)" stroke="none" stroke-width="1" rx="0"/>
+<text x="864" y="876" font-size="15" fill="rgb(95,102,114)" font-weight="700" text-anchor="start">CLAP</text>
+<text x="864" y="900" font-size="15" fill="rgb(95,102,114)" font-weight="700" text-anchor="start">85 %</text>
+<text x="950" y="888" font-size="14" fill="#14532d" font-weight="700" text-anchor="start">5.1, still quieter than on</text>
+<rect x="40" y="936" width="1120" height="118" fill="#fff" stroke="#d9dee6" stroke-width="1" rx="8"/>
+<text x="60" y="968" font-size="17" fill="#1f2630" font-weight="700" text-anchor="start">C  Bigger small buttons</text>
+<text x="60" y="992" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">Standard: 24 × 24 px at least. For small</text>
+<text x="60" y="1011" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">hands 44 is the usual advice; SIMPLE steps</text>
+<text x="60" y="1030" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">are far bigger already.</text>
+<rect x="520" y="949" width="55.0" height="21" fill="#ffe3cf" stroke="none" stroke-width="1" rx="10"/>
+<text x="547.5" y="964" font-size="12.5" fill="#7a3300" font-weight="700" text-anchor="middle">today</text>
+<rect x="850" y="949" width="77.2" height="21" fill="#d9f2e2" stroke="none" stroke-width="1" rx="10"/>
+<text x="888.6" y="964" font-size="12.5" fill="#14532d" font-weight="700" text-anchor="middle">proposal</text>
+<rect x="520" y="994" width="58" height="22" fill="rgb(55,60,70)" stroke="#46505f" stroke-width="1" rx="0"/>
+<text x="549.0" y="1008.96" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">KICK</text>
+<rect x="580" y="994" width="58" height="22" fill="rgb(55,60,70)" stroke="#46505f" stroke-width="1" rx="0"/>
+<text x="609.0" y="1008.96" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">SNARE</text>
+<text x="650" y="1010" font-size="14" fill="#7a3300" font-weight="700" text-anchor="start">22 px high</text>
+<rect x="850" y="988" width="56" height="30" fill="rgb(55,60,70)" stroke="#46505f" stroke-width="1" rx="0"/>
+<text x="878.0" y="1007.68" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">KICK</text>
+<rect x="912" y="988" width="64" height="30" fill="rgb(55,60,70)" stroke="#46505f" stroke-width="1" rx="0"/>
+<text x="944.0" y="1007.68" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">SNARE</text>
+<text x="992" y="1008" font-size="14" fill="#14532d" font-weight="700" text-anchor="start">24+, SIMPLE 44+</text>
+<rect x="40" y="1064" width="1120" height="118" fill="#fff" stroke="#d9dee6" stroke-width="1" rx="8"/>
+<text x="60" y="1096" font-size="17" fill="#1f2630" font-weight="700" text-anchor="start">D  Five text sizes</text>
+<text x="60" y="1120" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">Fewer sizes look calmer, and it is clear at</text>
+<text x="60" y="1139" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">once what is a title and what is a note.</text>
+<rect x="520" y="1077" width="55.0" height="21" fill="#ffe3cf" stroke="none" stroke-width="1" rx="10"/>
+<text x="547.5" y="1092" font-size="12.5" fill="#7a3300" font-weight="700" text-anchor="middle">today</text>
+<rect x="850" y="1077" width="77.2" height="21" fill="#d9f2e2" stroke="none" stroke-width="1" rx="10"/>
+<text x="888.6" y="1092" font-size="12.5" fill="#14532d" font-weight="700" text-anchor="middle">proposal</text>
+<text x="520" y="1140" font-size="12.325" fill="#1f2630" font-weight="600" text-anchor="start">a</text>
+<text x="532.0625" y="1140" font-size="12.75" fill="#1f2630" font-weight="600" text-anchor="start">a</text>
+<text x="544.4375" y="1140" font-size="13.6" fill="#1f2630" font-weight="600" text-anchor="start">a</text>
+<text x="557.4375" y="1140" font-size="14.025" fill="#1f2630" font-weight="600" text-anchor="start">a</text>
+<text x="570.75" y="1140" font-size="14.45" fill="#1f2630" font-weight="600" text-anchor="start">a</text>
+<text x="584.375" y="1140" font-size="15.299999999999999" fill="#1f2630" font-weight="600" text-anchor="start">a</text>
+<text x="598.625" y="1140" font-size="16.15" fill="#1f2630" font-weight="600" text-anchor="start">a</text>
+<text x="613.5" y="1140" font-size="17.0" fill="#1f2630" font-weight="600" text-anchor="start">a</text>
+<text x="629.0" y="1140" font-size="17.849999999999998" fill="#1f2630" font-weight="600" text-anchor="start">a</text>
+<text x="645.125" y="1140" font-size="18.7" fill="#1f2630" font-weight="600" text-anchor="start">a</text>
+<text x="661.875" y="1140" font-size="20.4" fill="#1f2630" font-weight="600" text-anchor="start">a</text>
+<text x="679.875" y="1140" font-size="21.25" fill="#1f2630" font-weight="600" text-anchor="start">a</text>
+<text x="698.5" y="1140" font-size="22.099999999999998" fill="#1f2630" font-weight="600" text-anchor="start">a</text>
+<text x="520" y="1168" font-size="14" fill="#7a3300" font-weight="700" text-anchor="start">19 sizes, some a quarter point apart</text>
+<text x="850" y="1140" font-size="11.6" fill="#1f2630" font-weight="600" text-anchor="start">small</text>
+<text x="896.4" y="1140" font-size="13.775" fill="#1f2630" font-weight="600" text-anchor="start">normal</text>
+<text x="957.42" y="1140" font-size="15.95" fill="#1f2630" font-weight="600" text-anchor="start">button</text>
+<text x="1026.1799999999998" y="1140" font-size="18.849999999999998" fill="#1f2630" font-weight="600" text-anchor="start">title</text>
+<text x="1094.08" y="1140" font-size="23.2" fill="#1f2630" font-weight="600" text-anchor="start">big</text>
+<text x="850" y="1168" font-size="14" fill="#14532d" font-weight="700" text-anchor="start">5 sizes: 8, 9.5, 11, 13, 16 pt</text>
+<rect x="40" y="1192" width="1120" height="118" fill="#fff" stroke="#d9dee6" stroke-width="1" rx="8"/>
+<text x="60" y="1224" font-size="17" fill="#1f2630" font-weight="700" text-anchor="start">E  Names for the greys</text>
+<text x="60" y="1248" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">The source colours have names, buttons and</text>
+<text x="60" y="1267" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">borders do not. With five names the dark</text>
+<text x="60" y="1286" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">theme becomes one change in one place.</text>
+<rect x="520" y="1205" width="55.0" height="21" fill="#ffe3cf" stroke="none" stroke-width="1" rx="10"/>
+<text x="547.5" y="1220" font-size="12.5" fill="#7a3300" font-weight="700" text-anchor="middle">today</text>
+<rect x="850" y="1205" width="77.2" height="21" fill="#d9f2e2" stroke="none" stroke-width="1" rx="10"/>
+<text x="888.6" y="1220" font-size="12.5" fill="#14532d" font-weight="700" text-anchor="middle">proposal</text>
+<rect x="520.0" y="1236" width="15.125" height="32" fill="rgb(70,75,85)" stroke="none" stroke-width="1" rx="0"/>
+<rect x="538.125" y="1236" width="15.125" height="32" fill="rgb(52,64,96)" stroke="none" stroke-width="1" rx="0"/>
+<rect x="556.25" y="1236" width="15.125" height="32" fill="rgb(70,80,95)" stroke="none" stroke-width="1" rx="0"/>
+<rect x="574.375" y="1236" width="15.125" height="32" fill="rgb(55,60,70)" stroke="none" stroke-width="1" rx="0"/>
+<rect x="592.5" y="1236" width="15.125" height="32" fill="rgb(60,60,60)" stroke="none" stroke-width="1" rx="0"/>
+<rect x="610.625" y="1236" width="15.125" height="32" fill="rgb(36,40,48)" stroke="none" stroke-width="1" rx="0"/>
+<rect x="628.75" y="1236" width="15.125" height="32" fill="rgb(20,25,34)" stroke="none" stroke-width="1" rx="0"/>
+<rect x="646.875" y="1236" width="15.125" height="32" fill="rgb(50,56,65)" stroke="none" stroke-width="1" rx="0"/>
+<rect x="665.0" y="1236" width="15.125" height="32" fill="rgb(55,65,80)" stroke="none" stroke-width="1" rx="0"/>
+<rect x="683.125" y="1236" width="15.125" height="32" fill="rgb(32,40,56)" stroke="none" stroke-width="1" rx="0"/>
+<rect x="701.25" y="1236" width="15.125" height="32" fill="rgb(32,38,48)" stroke="none" stroke-width="1" rx="0"/>
+<rect x="719.375" y="1236" width="15.125" height="32" fill="rgb(28,32,40)" stroke="none" stroke-width="1" rx="0"/>
+<rect x="737.5" y="1236" width="15.125" height="32" fill="rgb(25,25,30)" stroke="none" stroke-width="1" rx="0"/>
+<rect x="755.625" y="1236" width="15.125" height="32" fill="rgb(20,20,25)" stroke="none" stroke-width="1" rx="0"/>
+<rect x="773.75" y="1236" width="15.125" height="32" fill="rgb(70,78,96)" stroke="none" stroke-width="1" rx="0"/>
+<rect x="791.875" y="1236" width="15.125" height="32" fill="rgb(60,64,72)" stroke="none" stroke-width="1" rx="0"/>
+<text x="520" y="1292" font-size="14" fill="#7a3300" font-weight="700" text-anchor="start">a part of the greys in use</text>
+<rect x="850.0" y="1236" width="55.0" height="32" fill="rgb(20,25,34)" stroke="none" stroke-width="1" rx="0"/>
+<text x="877.5" y="1257" font-size="11.5" fill="#fff" font-weight="700" text-anchor="middle">Window</text>
+<rect x="908.0" y="1236" width="55.0" height="32" fill="rgb(36,40,48)" stroke="none" stroke-width="1" rx="0"/>
+<text x="935.5" y="1257" font-size="11.5" fill="#fff" font-weight="700" text-anchor="middle">Panel</text>
+<rect x="966.0" y="1236" width="55.0" height="32" fill="rgb(55,60,70)" stroke="none" stroke-width="1" rx="0"/>
+<text x="993.5" y="1257" font-size="11.5" fill="#fff" font-weight="700" text-anchor="middle">Button</text>
+<rect x="1024.0" y="1236" width="55.0" height="32" fill="rgb(70,80,95)" stroke="none" stroke-width="1" rx="0"/>
+<text x="1051.5" y="1257" font-size="11.5" fill="#fff" font-weight="700" text-anchor="middle">Border</text>
+<rect x="1082.0" y="1236" width="55.0" height="32" fill="rgb(159,179,200)" stroke="none" stroke-width="1" rx="0"/>
+<text x="1109.5" y="1257" font-size="11.5" fill="#14161c" font-weight="700" text-anchor="middle">Beat</text>
+<text x="850" y="1292" font-size="14" fill="#14532d" font-weight="700" text-anchor="start">all five are in the app already</text>
+<rect x="40" y="1346" width="34" height="34" fill="#1f2630" stroke="none" stroke-width="1" rx="6"/>
+<text x="57" y="1370" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">4</text>
+<text x="86" y="1370" font-size="22" fill="#1f2630" font-weight="700" text-anchor="start">Usability check</text>
+<text x="86" y="1392" font-size="14" fill="#55606f" font-weight="400" text-anchor="start">The ten common rules by Jakob Nielsen, judged from code and screenshots. No test with users yet.</text>
+<rect x="40" y="1410" width="555" height="54" fill="#fff" stroke="#d9dee6" stroke-width="1" rx="8"/>
+<rect x="54" y="1427" width="47.6" height="21" fill="#d9f2e2" stroke="none" stroke-width="1" rx="10"/>
+<text x="77.8" y="1442" font-size="12.5" fill="#14532d" font-weight="700" text-anchor="middle">good</text>
+<text x="122" y="1433" font-size="15" fill="#1f2630" font-weight="700" text-anchor="start">Shows what is going on</text>
+<text x="122" y="1452" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">playing step, mic states, status bar</text>
+<rect x="605" y="1410" width="555" height="54" fill="#fff" stroke="#d9dee6" stroke-width="1" rx="8"/>
+<rect x="619" y="1427" width="47.6" height="21" fill="#d9f2e2" stroke="none" stroke-width="1" rx="10"/>
+<text x="642.8" y="1442" font-size="12.5" fill="#14532d" font-weight="700" text-anchor="middle">good</text>
+<text x="687" y="1433" font-size="15" fill="#1f2630" font-weight="700" text-anchor="start">Speaks the player&#x27;s language</text>
+<text x="687" y="1452" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">snail and rabbit, &quot;What happens if …?&quot;</text>
+<rect x="40" y="1472" width="555" height="54" fill="#fff" stroke="#d9dee6" stroke-width="1" rx="8"/>
+<rect x="54" y="1489" width="47.6" height="21" fill="#d9f2e2" stroke="none" stroke-width="1" rx="10"/>
+<text x="77.8" y="1504" font-size="12.5" fill="#14532d" font-weight="700" text-anchor="middle">good</text>
+<text x="122" y="1495" font-size="15" fill="#1f2630" font-weight="700" text-anchor="start">Easy way back</text>
+<text x="122" y="1514" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">one undo, long press resets, Back in the preview</text>
+<rect x="605" y="1472" width="555" height="54" fill="#fff" stroke="#d9dee6" stroke-width="1" rx="8"/>
+<rect x="619" y="1489" width="47.6" height="21" fill="#ffe3cf" stroke="none" stroke-width="1" rx="10"/>
+<text x="642.8" y="1504" font-size="12.5" fill="#7a3300" font-weight="700" text-anchor="middle">open</text>
+<text x="687" y="1495" font-size="15" fill="#1f2630" font-weight="700" text-anchor="start">Consistent</text>
+<text x="687" y="1514" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">source colours yes; greys, text sizes, dark theme no</text>
+<rect x="40" y="1534" width="555" height="54" fill="#fff" stroke="#d9dee6" stroke-width="1" rx="8"/>
+<rect x="54" y="1551" width="47.6" height="21" fill="#d9f2e2" stroke="none" stroke-width="1" rx="10"/>
+<text x="77.8" y="1566" font-size="12.5" fill="#14532d" font-weight="700" text-anchor="middle">good</text>
+<text x="122" y="1557" font-size="15" fill="#1f2630" font-weight="700" text-anchor="start">Prevents mistakes</text>
+<text x="122" y="1576" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">autosave, own sounds are never overwritten</text>
+<rect x="605" y="1534" width="555" height="54" fill="#fff" stroke="#d9dee6" stroke-width="1" rx="8"/>
+<rect x="619" y="1551" width="47.6" height="21" fill="#ffe3cf" stroke="none" stroke-width="1" rx="10"/>
+<text x="642.8" y="1566" font-size="12.5" fill="#7a3300" font-weight="700" text-anchor="middle">open</text>
+<text x="687" y="1557" font-size="15" fill="#1f2630" font-weight="700" text-anchor="start">See it instead of remembering it</text>
+<text x="687" y="1576" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">right-click and long press are invisible</text>
+<rect x="40" y="1596" width="555" height="54" fill="#fff" stroke="#d9dee6" stroke-width="1" rx="8"/>
+<rect x="54" y="1613" width="47.6" height="21" fill="#d9f2e2" stroke="none" stroke-width="1" rx="10"/>
+<text x="77.8" y="1628" font-size="12.5" fill="#14532d" font-weight="700" text-anchor="middle">good</text>
+<text x="122" y="1619" font-size="15" fill="#1f2630" font-weight="700" text-anchor="start">Shortcuts for those who know</text>
+<text x="122" y="1638" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">F1, F2, Ctrl+K, piano keys</text>
+<rect x="605" y="1596" width="555" height="54" fill="#fff" stroke="#d9dee6" stroke-width="1" rx="8"/>
+<rect x="619" y="1613" width="47.6" height="21" fill="#ffe3cf" stroke="none" stroke-width="1" rx="10"/>
+<text x="642.8" y="1628" font-size="12.5" fill="#7a3300" font-weight="700" text-anchor="middle">open</text>
+<text x="687" y="1619" font-size="15" fill="#1f2630" font-weight="700" text-anchor="start">Only what is needed</text>
+<text x="687" y="1638" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">SIMPLE yes; ADVANCED shows everything at once</text>
+<rect x="40" y="1658" width="555" height="54" fill="#fff" stroke="#d9dee6" stroke-width="1" rx="8"/>
+<rect x="54" y="1675" width="47.6" height="21" fill="#d9f2e2" stroke="none" stroke-width="1" rx="10"/>
+<text x="77.8" y="1690" font-size="12.5" fill="#14532d" font-weight="700" text-anchor="middle">good</text>
+<text x="122" y="1681" font-size="15" fill="#1f2630" font-weight="700" text-anchor="start">Errors in plain words</text>
+<text x="122" y="1700" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">the app says what is wrong and what it does instead</text>
+<rect x="605" y="1658" width="555" height="54" fill="#fff" stroke="#d9dee6" stroke-width="1" rx="8"/>
+<rect x="619" y="1675" width="47.6" height="21" fill="#d9f2e2" stroke="none" stroke-width="1" rx="10"/>
+<text x="642.8" y="1690" font-size="12.5" fill="#14532d" font-weight="700" text-anchor="middle">good</text>
+<text x="687" y="1681" font-size="15" fill="#1f2630" font-weight="700" text-anchor="start">Help where you are</text>
+<text x="687" y="1700" font-size="13.5" fill="#55606f" font-weight="400" text-anchor="start">learnings, &gt;_ search, ? Help</text>
+<text x="40" y="1742" font-size="15" fill="#1f2630" font-weight="700" text-anchor="start">Next step: A and B are small and help everyone. C to E belong together with the dark theme. The three open rules need the kids test first.</text></svg>
