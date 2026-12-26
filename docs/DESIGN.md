@@ -3,6 +3,11 @@
 - **Status:** draft by Claude, 2026-12-26. Describes what the app does today; the [open questions](#open-questions) are josy's.
 - **Goes with:** [PRODUCT.md](PRODUCT.md) · decisions in [ui-cleanup.md](specs/ui-cleanup.md) · code in [ArchitectualDesignPatterns.md](ArchitectualDesignPatterns.md)
 
+## The guide in one picture
+![Design guide: colours, building blocks, proposals and usability check](images/design-guide.svg)
+
+Proposals A to E in it are not decided.
+
 ## Principles
 1. **One sound, two views.** SIMPLE and ADVANCED show the same loop. Switching loses nothing (D45).
 2. **Pictures before words** in SIMPLE: whale, drums, bell, hands; snail and rabbit for the tempo (D44, D46, D47).
@@ -38,6 +43,9 @@ States of the mic loop: grey = empty, amber = get ready, red = recording, green 
 
 ## What is not in order yet
 Counted in `UI/` and `Core/` on 2026-12-26.
+- **Contrast:** white text on the source colours reaches 1.3 to 3.9; the WCAG standard asks for 4.5. Dark text reaches it on all of them.
+- **Muted knobs:** title and value have 2.7 and 3.1 on the window background.
+- **Small buttons:** the track and drum buttons in ADVANCED are 22 px high, WCAG 2.2 asks for 24.
 - **Colours:** 258 different fixed colour values, 199 of them used once. Part of that is the drawn pictures and backgrounds, which is fine;
   the greys and blues of buttons and borders should get names.
 - **Font sizes:** 19 different ones, some only a quarter point apart.
@@ -48,4 +56,4 @@ Counted in `UI/` and `Core/` on 2026-12-26.
 ## Open questions
 1. **Name the greys and blues?** *Recommendation: yes, together with the dark theme, not on its own.*
 2. **Fewer font sizes?** *Recommendation: five: small, normal, button, title, big.*
-3. **Is colour ever the only sign?** Mic states have words too; steps and tracks need a look. *Recommendation: check it with the kids test.*
+3. **Which proposals from the picture get built?** *Recommendation: A (dark text on coloured steps) and B (readable muted knobs) first.*
