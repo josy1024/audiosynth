@@ -21,7 +21,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 
 ## features
 
-* 16 style recipes incl. DnB Downhill and Fahrrad-Flitzer (D49) and the jazz styles Katzen-Jazzclub and Nachtcafé (D56) with picture cards (kids first, then beginner), preview with A/B, Apply / Back, plain-language explanation and try-next tips; a kids recipe caps the master level
+* 16 style recipes incl. DnB Downhill and Fahrrad-Flitzer (D49) and the jazz styles Katzen-Jazzclub and Nachtcafé (D56) with picture cards (kids first, then beginner), preview with A/B, Apply / Back, plain-language explanation and try-next tips
 * Simple / Advanced views over the same loop and state (one button or F2): Simple is big steps plus Tempo, Sound, Volume; Advanced is the full groovebox
 * SIMPLE for kids: track pictures (whale = Bass, drums, bell, hands) that play their sound on click, beats numbered 1 · 2 · 3 · 4, a style card with ◀ ▶, kit and slider pictures, Music and Drums switches, 🎲 Surprise, Reset Drums / Clear All, steps that light up as they play and a moving background for every style
 * acid bass sequencer: 16 steps, accent, slide, gate, octave, swing (16ths or jazz 8ths), drive, resonant filter, pattern A/B, arrangement chains
@@ -66,6 +66,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 
 * [docs/learning/LearningSynth.md](docs/learning/LearningSynth.md) - four first experiments, then 16 step-by-step lessons, one per style, plus loop, drum and recipe labs
 * [docs/guides/high-track.md](docs/guides/high-track.md) - how to use the HIGH track, feature by feature
+* [docs/PRODUCT.md](docs/PRODUCT.md) · [docs/DESIGN.md](docs/DESIGN.md) · [docs/SECURITY.md](docs/SECURITY.md) - for whom, how it looks, what it does with your data (drafts)
 * [CHANGELOG.md](CHANGELOG.md)
 * [ROADMAP.md](ROADMAP.md)
 * [RELEASING.md](RELEASING.md)
