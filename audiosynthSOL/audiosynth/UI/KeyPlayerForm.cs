@@ -592,6 +592,7 @@ namespace audiosynth
             synthEngine.Drums.IsEnabled = s.DrumsEnabled;
             synthEngine.Drums.Pattern = (DrumPatternType)s.DrumPattern;
             if (s.DrumGridFlat != null) synthEngine.Drums.ImportGridFlat(s.DrumGridFlat);
+            synthEngine.Drums.ImportLevels(s.DrumLevels);
             synthEngine.Drums.ImportOpenHats(s.DrumOpenHat);
             synthEngine.Drums.Kit = Core.DrumKits.OrDefault(s.DrumKit);
             RefreshDrumKitUi();
@@ -1054,6 +1055,7 @@ namespace audiosynth
                 DrumPattern = (int)synthEngine.Drums.Pattern,
                 DrumMasterBypassed = knobDrumMasterVol.IsBypassed,
                 DrumGridFlat = synthEngine.Drums.ExportGridFlat(),
+                DrumLevels = synthEngine.Drums.ExportLevels(),
                 DrumOpenHat = synthEngine.Drums.ExportOpenHats(),
                 DrumKit = synthEngine.Drums.Kit.Id,
                 HighVox = Core.HighVoxMapping.ToPreset(synthEngine.Groovebox.High.Line, synthEngine.Groovebox.High.Settings),
@@ -1106,6 +1108,7 @@ namespace audiosynth
                 SelectGroove(grooveType);
                 synthEngine.Drums.Pattern = grooveType;
                 if (p.DrumGridFlat != null) synthEngine.Drums.ImportGridFlat(p.DrumGridFlat);
+                synthEngine.Drums.ImportLevels(p.DrumLevels);
                 synthEngine.Drums.ImportOpenHats(p.DrumOpenHat);
                 SetDrumKit(Core.DrumKits.OrDefault(p.DrumKit));
                 SetHighVox(Core.HighVoxMapping.FromPreset(p.HighVox));

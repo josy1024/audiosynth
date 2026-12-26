@@ -25,7 +25,7 @@ namespace audiosynth
         private ResolvedRecipe? previewResolved;
         private bool previewIsB;
         private SequencerStep[]? enginePatternBefore;
-        private (bool[] Grid, bool[] OpenHats)? engineDrumsBefore;
+        private (bool[] Grid, double[]? Levels, bool[] OpenHats)? engineDrumsBefore;
         private double engineRootBefore;
         private string? presetBeforePreview;
 
@@ -344,7 +344,7 @@ namespace audiosynth
                 CaptureCurrentPreset("Vor Style"), PresetManager.JsonOptions);
             SyncStateFromKnobs();
             enginePatternBefore = synthEngine.Sequencer.ExportPattern(synthEngine.Sequencer.CurrentPatternChoice);
-            engineDrumsBefore = (synthEngine.Drums.ExportGridFlat(), synthEngine.Drums.ExportOpenHats());
+            engineDrumsBefore = (synthEngine.Drums.ExportGridFlat(), synthEngine.Drums.ExportLevels(), synthEngine.Drums.ExportOpenHats());
             engineKitBefore = synthEngine.Drums.Kit;
             engineHighBefore = (synthEngine.Groovebox.High.Line, synthEngine.Groovebox.High.Settings);
             engineRootBefore = synthEngine.Sequencer.BaseRootFrequency;
@@ -436,6 +436,7 @@ namespace audiosynth
             if (engineDrumsBefore is { } drums)
             {
                 synthEngine.Drums.ImportGridFlat(drums.Grid);
+                synthEngine.Drums.ImportLevels(drums.Levels);
                 synthEngine.Drums.ImportOpenHats(drums.OpenHats);
             }
             if (engineKitBefore != null) SetDrumKit(engineKitBefore); // Zurück also restores the kit (D21)

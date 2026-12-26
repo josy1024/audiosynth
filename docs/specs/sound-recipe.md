@@ -383,3 +383,10 @@ not sound fully like their name yet. That count is the phase-2 build order.
   16 dB below the music. Most styles now have `drumsDb` -5 (was -11), Downhill and Roboter -3 (-9),
   Nachtcafé -7 (-13), Katzen-Jazzclub -8 (-14), Kirschblüten -12 (-18). In a shipped style the drums
   are never mixed below the bass (`StyleDrumLevelTests`). Own sounds keep their value.
+- **D111. The strength of a drum hit is heard** (josy 2026-12-26: "Ja, mach weiter", #173). The numbers in
+  a recipe's drum lanes were only on or off. Now the loudest hit of a style plays full and the others
+  relative to it (0.7 next to 1.0 is 3 dB quieter); the loudness of the drums stays with `drumsDb`
+  (D110). Relative instead of absolute is the agent's pick: Katzen-Jazzclub hits at 0.6 only and would
+  lose the 6 dB again. A step switched on by hand is full, a new hit from Surprise is as quiet as the
+  quietest one in its lane. Saved as `DrumLevels` (own grooves: `levels`), only when a hit is not full;
+  sounds without it play as before. The step buttons do not show the strength.

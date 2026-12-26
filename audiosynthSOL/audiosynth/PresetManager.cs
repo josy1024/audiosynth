@@ -99,6 +99,8 @@ namespace audiosynth
         public float ClapVol { get; set; } = 85f;
         public bool ClapBypassed { get; set; } = false;
         public bool[]? DrumGridFlat { get; set; }
+        /// <summary>D111: 64 hit strengths (0.05 to 1); null (older sounds) = every hit full.</summary>
+        public double[]? DrumLevels { get; set; }
         /// <summary>D25: 16 open-hat flags; null (older presets) = steps 3/7/11/15.</summary>
         public bool[]? DrumOpenHat { get; set; }
         /// <summary>Drum kit id (D21); null or unknown = "standard" (presets before the kits).</summary>
@@ -432,6 +434,7 @@ namespace audiosynth
 
             p.DrumPattern = Math.Clamp(p.DrumPattern, 0, (int)DrumPatterns.Last);
             p.DrumGridFlat = Length(p.DrumGridFlat, 64);
+            p.DrumLevels = Length(p.DrumLevels, 64); // the drum machine clamps each one
             p.DrumOpenHat = Length(p.DrumOpenHat, 16);
             p.DrumKit = Core.DrumKits.Find(p.DrumKit)?.Id; // unknown → null = "standard"
             return p;

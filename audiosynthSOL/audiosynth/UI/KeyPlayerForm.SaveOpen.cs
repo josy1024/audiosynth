@@ -66,7 +66,8 @@ namespace audiosynth
         {
             var enginePattern = synthEngine.Sequencer.ExportPattern(synthEngine.Sequencer.CurrentPatternChoice);
             var grid = synthEngine.Drums.ExportGridFlat();
-            double[] Lane(int offset) => Enumerable.Range(0, 16).Select(i => grid[offset + i] ? 0.9 : 0.0).ToArray();
+            var levels = synthEngine.Drums.ExportLevels();
+            double[] Lane(int offset) => Enumerable.Range(0, 16).Select(i => !grid[offset + i] ? 0.0 : levels?[offset + i] ?? 1.0).ToArray();
             return new PatternState(
                 new RecipeStepLane(true, enginePattern.Select(s => new RecipeStep(
                     s.Active ? s.NoteOffset : null, s.GateLength, s.Accent, s.Slide, 0.8)).ToList()),

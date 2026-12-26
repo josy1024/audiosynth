@@ -45,6 +45,7 @@ namespace audiosynth
         private readonly LoopSwitch micSwitch = new();
         private readonly LoopSwitch drumSwitch = new();
         private bool[]? drumLaneUndo;
+        private double[]? drumLaneUndoLevels;
         private DrumInstrument drumLaneUndoInst;
         private bool lastUndoIsDrumLane;
         private LoopTarget lastLoopTarget = LoopTarget.BassLoop;
@@ -510,6 +511,7 @@ namespace audiosynth
         {
             var inst = selectedDrumInst;
             drumLaneUndo = synthEngine.Drums.ExportLane(inst);
+            drumLaneUndoLevels = synthEngine.Drums.ExportLaneLevels(inst);
             drumLaneUndoInst = inst;
             lastUndoIsDrumLane = true;
             synthEngine.Drums.ClearLane(inst);
@@ -530,7 +532,7 @@ namespace audiosynth
         {
             if (lastUndoIsDrumLane && drumLaneUndo != null)
             {
-                synthEngine.Drums.ImportLane(drumLaneUndoInst, drumLaneUndo);
+                synthEngine.Drums.ImportLane(drumLaneUndoInst, drumLaneUndo, drumLaneUndoLevels);
                 drumLaneUndo = null;
                 lastUndoIsDrumLane = false;
                 MarkDrumPatternCustom();
