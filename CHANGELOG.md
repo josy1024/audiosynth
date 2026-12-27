@@ -5,6 +5,10 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Changed
+
+- **REC records on top (D124):** the first REC of the note loop (key `1`, BASS and HIGH) no longer empties the pattern. Only the steps you play are replaced, the rest stays. To start empty, hold `1` for 1 s; `Ctrl+Z` / `↶` takes back either one.
+
 ## [v0.12.0] — Light look
 
 ### Added

@@ -46,11 +46,13 @@ public class NoteLoopTests
     private static double Hz(int semisFromA1) => 55.0 * Math.Pow(2, semisFromA1 / 12.0);
 
     [Fact]
-    public void Rec_while_stopped_starts_on_step_one_and_clears_the_pattern()
+    public void Rec_while_stopped_starts_on_step_one_and_keeps_the_pattern()
     {
         var r = new Rig();
+        var before = r.Box.Sequencer.ExportPattern(SequencerPatternChoice.PatternA);
+        Assert.Contains(before, s => s.Active);
         r.StartRecording();
-        Assert.All(Enumerable.Range(0, 16), i => Assert.False(r.Step(i).Active));
+        Assert.Equal(before, r.Box.Sequencer.ExportPattern(SequencerPatternChoice.PatternA));
         Assert.Equal(0, r.Box.Sequencer.CurrentStepIndex);
     }
 
@@ -63,10 +65,25 @@ public class NoteLoopTests
         r.Cmd(LoopCommandKind.Toggle);
         r.Run(1);
         Assert.Equal(LoopState.ArmedRec, r.Box.BassLoop.State);
-        Assert.True(r.Step(0).Active); // still the old pattern
         r.Run(Step * 11);
         Assert.Equal(LoopState.Recording, r.Box.BassLoop.State);
-        Assert.False(r.Step(0).Active);
+    }
+
+    [Fact]
+    public void First_rec_replaces_only_played_steps_and_undo_brings_them_back() // D124
+    {
+        var r = new Rig();
+        var before = r.Box.Sequencer.ExportPattern(SequencerPatternChoice.PatternA);
+        r.StartRecording();
+        r.Run(Step * 4 - 1);
+        r.Down(Keys.C, Hz(10)); r.Run(500); r.Up(Keys.C); r.Run(1);
+        r.Cmd(LoopCommandKind.Toggle); r.Run(1);
+
+        Assert.Equal(10, r.Step(4).NoteOffset);
+        Assert.All(Enumerable.Range(0, 16).Where(i => i != 4), i => Assert.Equal(before[i], r.Step(i)));
+
+        r.Cmd(LoopCommandKind.Undo); r.Run(1);
+        Assert.Equal(before, r.Box.Sequencer.ExportPattern(SequencerPatternChoice.PatternA));
     }
 
     [Theory]
