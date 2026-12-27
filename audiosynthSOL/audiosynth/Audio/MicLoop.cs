@@ -138,12 +138,21 @@ namespace audiosynth
         /// <summary>Clear, and let the snapshot belong to <paramref name="command"/>.</summary>
         public void Clear(LoopCommand command)
         {
+            if (!hasContent) { Clear(); return; }
             Clear();
             undoOwner = command;
         }
 
+        /// <summary>Nothing recorded: only stop waiting. The snapshot may still hold the take of the
+        /// clear before, a second one must not overwrite it (D121).</summary>
         public override void Clear()
         {
+            if (!hasContent)
+            {
+                State = LoopState.Empty;
+                armedBy = null;
+                return;
+            }
             base.Clear();
             armedBy = null;
             undoOwner = null;
