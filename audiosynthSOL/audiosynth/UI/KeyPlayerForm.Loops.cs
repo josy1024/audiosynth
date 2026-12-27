@@ -91,6 +91,7 @@ namespace audiosynth
             btnLoopUndo.FlatAppearance.BorderSize = 0;
             btnLoopUndo.Click += (_, _) => GlobalUndo(); // one undo (D24)
             grpSequencer.Controls.Add(btnLoopUndo);
+            BuildSurpriseButton();
 
             BuildMicControls();
         }

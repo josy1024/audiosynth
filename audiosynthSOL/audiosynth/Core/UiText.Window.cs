@@ -117,6 +117,8 @@ namespace audiosynth.Core
         public const string PreviousStyleUndoes = "Previous style (↶ undoes it)";
         public const string NextStyleUndoes = "Next style (↶ undoes it)";
         public const string SurpriseTip = "A new variation of this style's groove (bass and drums). ↶ takes it back.";
+        public const string SurprisePatternTip = "Vary the bass line of the selected pattern. The other pattern, HIGH and the drums stay. ↶ takes it back.";
+        public static string SurprisePatternDone(string pattern) => $"Surprise! Pattern {pattern} has a new bass line. ↶ takes it back.";
         public const string SurpriseNewVariationTakes = "Surprise! A new variation. ↶ takes it back.";
         public const string ClickPickStyleRight = "Click = pick a style. Right-click = background animation on / off.";
         public const string ClickHereChooseWhat = "Click here and choose what you want to play.";

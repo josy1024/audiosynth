@@ -90,7 +90,7 @@ Four short experiments, about 3 minutes each, for Simple and Advanced:
 
 **You learn:** how to pick a sound, start and stop it, and undo anything. **Time:** 5 minutes.
 
-1. Click **Styles** (top right). The popup "What do you want to play?" shows 16 picture cards on two
+1. Click **Styles** (top right). The popup "What do you want to play?" shows 18 picture cards on two
    pages.
 2. **Listen in:** right-click a card, or hold it for half a second. It plays right away and the
    popup stays open. Try three cards.
@@ -404,6 +404,10 @@ makes it dirty, four kicks carry everything.
 4. Add and remove **SLIDE** steps; **SLIDE** knob for the glide time.
 5. **ENV DEPTH**, **FLT DECAY** (box 1): how far and how long each note opens the filter.
 6. **Pattern B**: a second line; **Chain** dropdown: A and B take turns.
+7. What happens if you press **Surprise** next to Pattern B? Two to four bass steps change, Pattern A
+   stays. Press it again until B answers A, then set **Chain** so they take turns. **↶** takes a
+   surprise back. Compare: which steps changed, and why does it still fit? The new notes come from the
+   same scale, and step 1 stays.
 
 **Why it works:** acid = one resonant filter moving all the time: by your hand (cutoff), by each
 note (envelope) and by accents. Slides tie notes so the filter keeps singing between them.
