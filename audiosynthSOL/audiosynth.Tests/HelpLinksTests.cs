@@ -31,8 +31,17 @@ public sealed class HelpLinksTests
         Assert.Equal($"https://josy1024-github-io.translate.goog/audiosynth/learning/LearningSynth.html?_x_tr_sl=en&_x_tr_tl={language}&_x_tr_hl={language}",
             HelpLinks.For(HelpLinks.Overview, CultureInfo.GetCultureInfo(culture)));
 
+    [Theory]
+    [InlineData(HelpLinks.Overview)]
+    [InlineData(HelpLinks.Keys)]
+    public void The_linked_page_exists(string page) => Assert.True(File.Exists(Path.Combine(LearningFolder(), page)));
+
     [Fact]
-    public void The_linked_page_exists() => Assert.True(File.Exists(Path.Combine(LearningFolder(), HelpLinks.Overview)));
+    public void The_key_page_opens_in_the_windows_language_too()
+    {
+        Assert.Equal("https://github.com/josy1024/audiosynth/blob/main/docs/learning/keys.md", HelpLinks.For(HelpLinks.Keys, CultureInfo.GetCultureInfo("en-US")));
+        Assert.StartsWith("https://josy1024-github-io.translate.goog/audiosynth/learning/keys.html?", HelpLinks.For(HelpLinks.Keys, CultureInfo.GetCultureInfo("de-AT")));
+    }
 
     /// <summary>Every link between the learning pages leads to a file, and to a section that is there.</summary>
     [Fact]

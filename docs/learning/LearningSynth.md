@@ -16,7 +16,7 @@ kids and two for beginners), then three labs.
   double-click puts a knob back to its default. Messed up a lane or a track? Hold its button above
   the steps for a second to empty it and start again.
 
-> Feature guides: [HIGH track](../guides/high-track.md) · Style list: [recipes/style/INDEX.md](https://github.com/josy1024/audiosynth/blob/main/recipes/style/INDEX.md) ·
+> All keys on one page: [Keys and mouse](keys.md) · Feature guides: [HIGH track](../guides/high-track.md) · Style list: [recipes/style/INDEX.md](https://github.com/josy1024/audiosynth/blob/main/recipes/style/INDEX.md) ·
 > Overview: [README](https://github.com/josy1024/audiosynth/blob/main/README.md) · What changed: [CHANGELOG](https://github.com/josy1024/audiosynth/blob/main/CHANGELOG.md)
 
 ---
@@ -509,7 +509,7 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
    W E T Z U O P Ü. Notes snap to the nearest step; how long you hold is the note length.
 3. **Mic loop:** press **5** (needs a microphone). Sing, clap or knock for the chosen bars
    (**2 bars** dropdown). **MIC GAIN** for the level, **FEEDBACK** for how much quieter older layers get on every DUB (0 dB = no fade).
-   **Export voice…** saves it. The whole song: `⬆ Export` in the top bar → Song (WAV).
+   **Clear** throws the recording away, ↶ brings it back. **Export voice…** saves it. The whole song: `⬆ Export` in the top bar → Song (WAV).
 4. While a loop records, **↶** takes back the last pass.
 
 **Deeper:** [loop-pedal spec](../specs/loop-pedal.md), [HIGH guide §5](../guides/high-track.md#5-the-high-loop).

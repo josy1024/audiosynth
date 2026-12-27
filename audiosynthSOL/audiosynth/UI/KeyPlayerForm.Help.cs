@@ -19,7 +19,9 @@ namespace audiosynth
             var entries = new List<PickEntry?>(LearnMenuEntries())
             {
                 null,
-                new(UiText.KeysHelpTitle, false, ShowKeysHelp),
+                new(UiText.KeysHelpTitle, false, () => OpenUrl(HelpLinks.For(HelpLinks.Keys, language)), // D122
+                    Tip: translated ? UiText.KeysOnlineTranslatedTip : UiText.KeysOnlineTip),
+                new(UiText.KeysOffline, false, ShowKeysHelp, Tip: UiText.KeysOfflineTip),
                 null,
                 new(UiText.OnlineHelp, false, () => OpenUrl(HelpLinks.For(HelpLinks.Overview, language)),
                     Tip: translated ? UiText.OnlineHelpTranslatedTip : UiText.OnlineHelpTip),

@@ -207,6 +207,7 @@ public sealed class SimplePanelTests
         foreach (var k in new[] { "drum", "elephant", "lemon", "teddy", "robot" }) HasColour(SimplePictures.Kit(k, 72));
         foreach (var p in Enum.GetValues<SimplePicture>()) HasColour(SimplePictures.Slider(p, 44));
         foreach (var p in Enum.GetValues<MicPicture>()) HasColour(SimplePictures.MicState(p, 40));
+        HasColour(SimplePictures.Bin(24));
     }
 
     // ── D70: the mic tile splits while playing ─────────────────────────────
@@ -222,9 +223,30 @@ public sealed class SimplePanelTests
         Assert.Equal(tile.Left, onTop.Left);
         Assert.Equal(tile.Right, @new.Right);
         Assert.Equal(tile.Top, onTop.Top);
-        Assert.Equal(tile.Bottom, @new.Bottom);
+        Assert.Equal(onTop.Size, @new.Size);
         Assert.Equal("+ On top", SimplePanel.MicOnTopText);
         Assert.Equal("New", SimplePanel.MicNewText);
+    }
+
+    /// <summary>D121: Clear sits under + On top and New, inside the tile, over its full width.</summary>
+    [Fact]
+    public void Clear_sits_under_on_top_and_new_inside_the_tile()
+    {
+        var (tile, clear) = (SimplePanel.MicLoopBounds, SimplePanel.MicClearBounds);
+        Assert.True(tile.Contains(clear), "Clear leaves the tile (window would grow)");
+        Assert.True(clear.Top > SimplePanel.MicOnTopBounds.Bottom && clear.Top > SimplePanel.MicNewBounds.Bottom);
+        Assert.Equal((tile.Left, tile.Right, tile.Bottom), (clear.Left, clear.Right, clear.Bottom));
+        Assert.True(clear.Height >= 24);
+        Assert.Contains("↶", SimplePanel.MicClearTip);
+    }
+
+    [Fact]
+    public void Advanced_clear_is_inside_the_mic_box_and_big_enough()
+    {
+        var clear = LoopPanel.MicClearBounds;
+        Assert.True(clear.Height >= 24);
+        Assert.Equal(LoopPanel.MicTileBounds.Right, clear.Right);
+        Assert.False(clear.IntersectsWith(LoopPanel.MicFollowBounds));
     }
 
     [Fact]

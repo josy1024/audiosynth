@@ -108,6 +108,14 @@ Facts from the code that matter here:
   still runs until the next click there (D71). Key `5` stays `+ On top`.
 - **D81: Knob titles sit above the ring,** they used to run into it. `Monitor` and `Follow slot` are no longer cut off.
 
+### Package 5: clear with one click (josy, 2026-12-27)
+
+- **D121: A visible Clear button.** josy: "add microfon clear/reset knopf (clear recorded)". Until now only holding the
+  tile or key 5 for 1 s cleared the loop. SIMPLE: `Clear` with a waste bin under `+ On top` and `New`, only while the
+  loop plays, inside the same tile. ADVANCED: `Clear` next to `Follow slot`, grey while there is nothing to clear.
+  Grey and not red, because red means recording (D68). One click, no question: `↶` brings the take back. The hold stays.
+  A clear on an empty loop keeps the older take for `↶`. *Place, name and picture are Claude's proposal, josy has not seen them yet.*
+
 ## Behavior & Design
 
 ### Audio / Engine

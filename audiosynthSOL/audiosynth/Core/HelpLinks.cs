@@ -14,6 +14,9 @@ namespace audiosynth.Core
         /// <summary>Overview of all lessons in docs/learning.</summary>
         public const string Overview = "LearningSynth.md";
 
+        /// <summary>Every key and mouse trick on one page (D122).</summary>
+        public const string Keys = "keys.md";
+
         private const string Folder = "/josy1024/audiosynth/blob/main/docs/learning/";
 
         private const string PagesFolder = "/audiosynth/learning/";

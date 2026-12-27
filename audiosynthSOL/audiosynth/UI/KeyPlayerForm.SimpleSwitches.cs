@@ -211,6 +211,7 @@ namespace audiosynth
         private Button? btnSimpleMic;
         private Button? btnSimpleMicOnTop;
         private Button? btnSimpleMicNew;
+        private Button? btnSimpleMicClear;
 
         private void BuildSimpleMicLoop()
         {
@@ -233,9 +234,28 @@ namespace audiosynth
             // D70: while playing, the tile splits. Green like Playing, because it is playing
             // and not recording; + On top keeps the take, New replaces it (↶ brings it back).
             btnSimpleMicOnTop = MicSplitButton(pnlSimple, SimplePanel.MicOnTopText, SimplePanel.MicOnTopBounds,
-                MicPicture.MicrophonePlus, 36, 11F, SimplePanel.MicOnTopTip, LoopCommandKind.Toggle);
+                MicPicture.MicrophonePlus, 30, 11F, SimplePanel.MicOnTopTip, LoopCommandKind.Toggle);
             btnSimpleMicNew = MicSplitButton(pnlSimple, SimplePanel.MicNewText, SimplePanel.MicNewBounds,
-                MicPicture.Microphone, 36, 11F, SimplePanel.MicNewTip, LoopCommandKind.Replace);
+                MicPicture.Microphone, 30, 11F, SimplePanel.MicNewTip, LoopCommandKind.Replace);
+            btnSimpleMicClear = MicClearButton(pnlSimple, SimplePanel.MicClearBounds, 22, UiFonts.Button);
+            btnSimpleMicClear.Visible = false; // with + On top and New
+        }
+
+        /// <summary>D121: Clear with one click, in SIMPLE and ADVANCED. Grey, because red means recording (D68).</summary>
+        private Button MicClearButton(Control parent, Rectangle bounds, int pictureSize, float fontSize)
+        {
+            var b = new Button
+            {
+                Text = SimplePanel.MicClearText, Image = SimplePictures.Bin(UiScaler.Px(pictureSize)),
+                TextImageRelation = TextImageRelation.ImageBeforeText,
+                Location = bounds.Location, Size = bounds.Size, FlatStyle = FlatStyle.Flat,
+                ForeColor = Color.White, BackColor = UiColors.ButtonOff, TabStop = false,
+                Font = new Font("Segoe UI", fontSize, FontStyle.Bold),
+            };
+            b.Click += (_, _) => SendLoopCommand(LoopTarget.MicLoop, LoopCommandKind.Clear);
+            keyTips.SetToolTip(b, SimplePanel.MicClearTip);
+            parent.Controls.Add(b);
+            return b;
         }
 
         private Button MicSplitButton(Control parent, string text, Rectangle bounds, MicPicture picture,

@@ -69,7 +69,7 @@ namespace audiosynth.Core
         public const string DecayWholeDrumKit = "Decay: the whole drum kit short and dry, or long and ringing. 100 % = the kit itself.";
         public const string NoteLoopKey1 = "Note loop — key 1 (hold 1 s = clear)";
         public const string UndoLastLoopPass = "Undo the last loop pass — Ctrl+Z";
-        public const string MicLoopKey5 = "Mic loop — key 5, hold 1 s = clear. Red RECORDING = it records (also on top, until you press 5 again), amber Ready… = not recording yet, green Playing = not recording, grey Sing! = empty.";
+        public const string MicLoopKey5 = "Mic loop — key 5, hold 1 s = clear (or the Clear button). Red RECORDING = it records (also on top, until you press 5 again), amber Ready… = not recording yet, green Playing = not recording, grey Sing! = empty.";
         public const string DrumRecordKey3 = "Drum record — key 3 (hold 1 s = clear the selected drum)";
         public const string SelectDrumKey2 = "Select this drum — key 2 plays it. Hold 1 s = empty it.";
         public const string DragOrWheelChange = ": drag or wheel to change. Right-click: off/on.";

@@ -108,6 +108,10 @@ namespace audiosynth.Core
         public static readonly System.Drawing.Rectangle MicOnTopBounds = new(8, 18, 75, 46);
         public static readonly System.Drawing.Rectangle MicNewBounds = new(87, 18, 75, 46);
 
+        /// <summary>D121: Follow slot and Clear share a row under the meter; the tile above has no room left.</summary>
+        public static readonly System.Drawing.Rectangle MicFollowBounds = new(8, 162, 84, 24);
+        public static readonly System.Drawing.Rectangle MicClearBounds = new(94, 161, 68, 24);
+
         /// <summary>Beats left until step 1 of the next bar, for the armed countdown:
         /// 4 on beat 1 down to 1 on beat 4, never 0 or 5. Stopped (step −1) shows 4.</summary>
         public static int MicCountdown(int activeStep)
@@ -148,8 +152,8 @@ namespace audiosynth.Core
         {
             LoopState.ArmedRec => $"Mic loop {slot}: Ready — not recording yet, recording starts on step 1 of the next bar.",
             LoopState.Recording => $"Mic loop {slot} RECORDING — sing / play now. After {bars} bar{(bars == 1 ? "" : "s")} it plays back by itself.",
-            LoopState.Playing when !simple => $"Mic loop {slot} Playing — not recording. Press 5 to sing on top, hold 5 to clear.",
-            LoopState.Playing => $"Mic loop {slot} Playing — not recording. + On top sings over it, New records again and replaces it, hold 5 to clear.",
+            LoopState.Playing when !simple => $"Mic loop {slot} Playing — not recording. Press 5 to sing on top; Clear (or hold 5) throws it away.",
+            LoopState.Playing => $"Mic loop {slot} Playing — not recording. + On top sings over it, New records again and replaces it, Clear throws it away.",
             LoopState.ArmedDub => $"Mic loop {slot}: Ready — not recording yet, singing on top starts on the next bar…",
             LoopState.Dubbing => $"Mic loop {slot} RECORDING on top — the old take stays under the new one. Press 5 to stop.",
             LoopState.Empty => $"Mic loop {slot} empty — Sing! Click (or press 5) to record.",

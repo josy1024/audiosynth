@@ -5,6 +5,15 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Added
+
+- **Clear button for the mic loop (D121):** one click throws your recording away, ↶ brings it back. In SIMPLE it sits under + On top and New while the recording plays, in ADVANCED under the level meter. Holding the mic button or key 5 for a second still works.
+- **All keys on one page (D122):** ? Help → Keys and help opens a new online page with every key and mouse trick, in your Windows language. The short list inside the app is still there for offline use.
+
+### Fixed
+
+- **Clearing twice keeps ↶ working:** clearing the mic loop again while it was already empty made the recording impossible to bring back.
+
 ## [v0.11.0] — One look, better sound
 
 ### Added

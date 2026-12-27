@@ -14,6 +14,7 @@ namespace audiosynth
         private GroupBox grpMic = null!;
         private Button btnMic = null!;
         private Button btnMicOnTop = null!, btnMicNew = null!; // D80
+        private Button btnMicClear = null!; // D121
         private bool micSplitShown;
         private ComboBox cboMicBars = null!;
         private KnobControl knobMicGain = null!;
@@ -127,6 +128,7 @@ namespace audiosynth
                 Core.MicPicture.MicrophonePlus, 24, 8.5F, Core.SimplePanel.MicOnTopTip, LoopCommandKind.Toggle);
             btnMicNew = MicSplitButton(grpMic, Core.SimplePanel.MicNewText, Core.LoopPanel.MicNewBounds,
                 Core.MicPicture.Microphone, 24, 8.5F, Core.SimplePanel.MicNewTip, LoopCommandKind.Replace);
+            btnMicClear = MicClearButton(grpMic, Core.LoopPanel.MicClearBounds, 14, UiFonts.Small);
 
             // Length of the next fresh take, under Export: the tile above it is full width (D69).
             // D74: Monitor + Karaoke share a row and the monitor picker sits under them,
@@ -169,8 +171,8 @@ namespace audiosynth
             {
                 Text = "Follow slot",
                 Checked = true,
-                Location = new Point(8, 162),
-                Size = new Size(154, 24),
+                Location = Core.LoopPanel.MicFollowBounds.Location,
+                Size = Core.LoopPanel.MicFollowBounds.Size,
                 Font = new Font("Segoe UI", UiFonts.Small),
                 TabStop = false
             };
@@ -482,7 +484,10 @@ namespace audiosynth
             if (target == LoopTarget.MicLoop)
             {
                 var micState = synthEngine.Groovebox.CurrentMicLoop.State;
-                if (kind == LoopCommandKind.Clear) RecordMicLoopStep(Core.UiText.MicLoopCleared, command);
+                if (kind == LoopCommandKind.Clear)
+                {
+                    if (micState != LoopState.Empty) RecordMicLoopStep(Core.UiText.MicLoopCleared, command);
+                }
                 else if (kind == LoopCommandKind.Replace) RecordMicLoopStep("New mic take", command);
                 else if (micState is LoopState.Empty or LoopState.Playing) RecordMicLoopStep("Mic loop pass", command);
             }
@@ -631,6 +636,7 @@ namespace audiosynth
                 if (btnSimpleMic != null) btnSimpleMic.Image = MicTileImage(micSimpleImages, micLook.picture, 40);
             }
             RefreshMicSplit(micState); // D70, D80: + On top / New while playing
+            if (btnMicClear.Enabled != micLoop.HasAudio) btnMicClear.Enabled = micLoop.HasAudio; // D121
 
             // D69: progress bar + level dot while recording, on both tiles.
             bool recording = micLoop.IsRecording;
@@ -704,6 +710,7 @@ namespace audiosynth
             }
             btnSimpleMic.Visible = !split;
             btnSimpleMicOnTop.Visible = btnSimpleMicNew.Visible = split;
+            if (btnSimpleMicClear != null) btnSimpleMicClear.Visible = split;
             btnMic.Visible = !split;
             btnMicOnTop.Visible = btnMicNew.Visible = split;
         }

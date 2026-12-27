@@ -86,6 +86,16 @@ namespace audiosynth
             }
         });
 
+        /// <summary>D121: a waste bin for Clear.</summary>
+        public static Bitmap Bin(int size) => Draw(size, g =>
+        {
+            var white = Color.White;
+            Rect(g, white, 38, 8, 24, 10);
+            Rect(g, white, 14, 18, 72, 11);
+            Poly(g, white, new PointF(22, 35), new PointF(78, 35), new PointF(72, 94), new PointF(28, 94));
+            foreach (int x in new[] { 40, 50, 60 }) Line(g, UiColors.ButtonOff, 5, x, 45, x, 84);
+        });
+
         /// <summary>D74: KARAOKE — a microphone and the speaker it sings through.</summary>
         public static Bitmap Karaoke(int size) => Draw(size, g =>
         {

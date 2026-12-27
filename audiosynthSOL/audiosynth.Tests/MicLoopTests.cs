@@ -239,6 +239,31 @@ public class MicLoopTests
         Assert.Equal(old, loop.ExportSamples());
     }
 
+    /// <summary>D121: a second Clear on the empty loop must not save the empty loop over the take.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // tapped record in between, still waiting for the bar
+    public void Clearing_an_empty_loop_keeps_the_undo_of_the_first_clear(bool armedBetween)
+    {
+        var r = PlayingLoop(bars: 1, value: 0.2f);
+        var loop = r.Box.MicLoopA;
+        var old = loop.ExportSamples();
+        var first = Send(r, LoopCommandKind.Clear);
+        r.Run(256);
+        if (armedBetween) { Send(r, LoopCommandKind.Toggle); r.Run(256); Assert.Equal(LoopState.ArmedRec, loop.State); }
+        var second = Send(r, LoopCommandKind.Clear);
+        r.Run(256);
+        Assert.Equal(LoopState.Empty, loop.State);
+
+        Send(r, LoopCommandKind.Undo, undoOf: second); // it changed nothing, so its ↶ changes nothing
+        r.Run(1);
+        Assert.Equal(LoopState.Empty, loop.State);
+        Send(r, LoopCommandKind.Undo, undoOf: first);
+        r.Run(1);
+        Assert.Equal(LoopState.Playing, loop.State);
+        Assert.Equal(old, loop.ExportSamples());
+    }
+
     [Theory]
     [InlineData(2, 1)]
     [InlineData(1, 2)]

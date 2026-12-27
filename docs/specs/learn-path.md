@@ -54,6 +54,11 @@ All from the interview with josy, 2026-12-24.
   are not decided: "Thick and rough" (SUB 1, DRIVE), "Near and far" (ROOM, ECHO, CHORUS), "Funny drums" (TUNE, DECAY, NATURAL).
   All three are only possible in ADVANCED; the last two also need another place for the card.)*
 
+- **D122. A page with all keys, online** (josy 2026-12-27: "keys and help => go for keys docu! online!"). **Keys and help**
+  in the Help menu opens [keys.md](../learning/keys.md), translated like the lessons (D102). A test compares the page with
+  the reserved keys and the default note keys. The box in the app stays as **Keys and help (offline)**; keeping it is
+  Claude's proposal.
+
 ## The path
 Names are the ones on the screen. Texts are drafts.
 

@@ -224,7 +224,6 @@ namespace audiosynth
             // D69: the mic tile is full width (picture + big + small word), the rest moves down
             // into the free room below; the window size does not change.
             knobMicFeedback.Location = new Point(88, 68);
-            chkMicFollow.Location = new Point(8, 162);
             chkMicMonitor.Location = new Point(8, 185);
             chkKaraoke.Location = new Point(86, 185); // D74: next to Monitor
             grpMic.Size = new Size(170, 313);

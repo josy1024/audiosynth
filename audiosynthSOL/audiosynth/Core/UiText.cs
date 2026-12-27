@@ -30,6 +30,10 @@ namespace audiosynth.Core
         public const string Help = "? Help";
         public const string HelpTip = "What happens if …? Try it out, key list and online help (F1).";
         public const string KeysHelpTitle = "Keys and help";
+        public const string KeysOnlineTip = "Opens the list of all keys in your browser.";
+        public const string KeysOnlineTranslatedTip = "Opens the list of all keys in your browser, translated into your Windows language by Google.";
+        public const string KeysOffline = "Keys and help (offline)";
+        public const string KeysOfflineTip = "The same in short, here in the app. Works without internet.";
         public const string OnlineHelp = "Online help";
         public const string OnlineHelpEnglish = "Online help (English)";
         public const string OnlineHelpTip = "Opens the lessons on GitHub in your browser.";
@@ -83,6 +87,7 @@ namespace audiosynth.Core
             "Loops start on the next bar; the bass loop belongs to Pattern A / B, the HIGH loop is one line for both. " +
             "Mic loop: red RECORDING means it records (also on top), amber Ready… counts down and does not record yet, green Playing does not record, grey Sing! is empty. " +
             "While it plays, SIMPLE shows + On top (sing over it, the old take stays, stops after one round) and New (record again, replaces the old take; ↶ brings it back); in ADVANCED, 5 sings on top until you press 5 again. " +
+            "The Clear button (SIMPLE: while the loop plays, ADVANCED: under the level meter) throws the recording away, like holding 5; ↶ brings it back. " +
             "KARAOKE (big button in SIMPLE, checkbox next to Monitor in ADVANCED) sends your live voice to the speakers, also while stopped; it is always off at app start and never saved, MIC VOL sets its level, MASTER mute silences it, and a feedback guard turns it down when it starts to howl. Monitor stays headset-only and switches off when KARAOKE goes on. " +
             "Voice (picture button in SIMPLE, button in the MIC LOOP box in ADVANCED) opens a list with one click: Normal, Hall, Echo, Robot, Monster (deep), Mouse (high), and the strength 1 to 5 (the Effect slider in SIMPLE, 5 = full). The effect is recorded too, so every layer can have its own voice and Export voice contains it; Normal is your plain voice and the start value.\r\n\r\n" +
             "Mixer: BASS = sequencer bass line, KEYS/MIDI = notes you play live, then drums, chords, VOX VOL (HIGH), mic loop, BPM and master. " +
