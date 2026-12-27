@@ -65,6 +65,7 @@ namespace audiosynth
             {
                 var bounds = RingBounds(control.RectangleToScreen(control.ClientRectangle));
                 window ??= new RingWindow(UiColors.Text, Thickness);
+                window.BackColor = UiColors.Text; // the look may have changed (D123)
                 window.ShowRing(owner, bounds);
                 ticksLeft = DurationMs / TickMs;
                 timer.Start();

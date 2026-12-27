@@ -216,7 +216,12 @@ buttons and knobs did not, so labels overlapped and the window was cut off.
 - **D120. Dark, Light or Windows** (josy 2026-12-27, #186). ⚙ Settings → Window → **Look** (`UserInterface:Theme`), Dark
   stays the default, Windows follows the app mode of Windows. Light covers SIMPLE and ADVANCED, the popups and the
   shapes drifting behind SIMPLE. Knob caps, oscilloscope, spectrum, status bar and level meters stay dark, like the
-  displays of a real device. The look is chosen when the app starts; after a change the status bar says so.
+  displays of a real device.
+
+- **D123. The look changes at once** (josy 2026-12-27). Saving the setting recolours the open window; sound, loops and ↶ go
+  on. `UiTheme.Switch` gives every control the partner colour of the other look, so a new fixed colour must go through
+  `UiColors` (a name or `Adapt`) and a picture with adapted colours through `UiTheme.Picture`. "Like Windows" is read at
+  the start and when the settings are saved.
 
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug

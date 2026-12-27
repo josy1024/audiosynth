@@ -28,6 +28,18 @@ namespace audiosynth
             _ => false,
         };
 
+        /// <summary>D123: change dark and light in all open windows, while everything plays on.</summary>
+        private void SwitchLook(bool light)
+        {
+            if (light == UiColors.Light) return;
+            if (UiColors.ToOtherLook().TryGetValue(exportIdleColor.ToArgb(), out var idle)) exportIdleColor = idle;
+            UiTheme.Switch(light, Application.OpenForms.Cast<Form>().Append(this).Distinct().ToList());
+            ForgetLookPictures();
+            ResetSequencerUiCache();
+            UpdateAllStepButtons();
+            RefreshSimpleSteps(force: true);
+        }
+
         /// <summary>Restore the last session (or the default preset), then octave, window and auto-start.</summary>
         private void ApplyStartupSettings(List<string> warnings)
         {
@@ -172,7 +184,7 @@ namespace audiosynth
                 ResetAudio(newAudio);
                 message = Core.UiText.SettingsReloadedAudioOutput;
             }
-            if (WantsLight(settings) != UiColors.Light) message = Core.UiText.LookFromNextStart;
+            SwitchLook(WantsLight(settings)); // D123
             if (monitorChoice == null) synthEngine.SetMonitorDevice(settings.Audio.MonitorDeviceName ?? "");
             FillOutputPicker();
             FillMonitorPicker();

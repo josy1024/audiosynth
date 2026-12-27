@@ -51,6 +51,8 @@ Greys and text colours have names too (D114): `Window`, `Panel`, `ButtonOff`, `B
 `Text`, `TextQuiet`, `TextDark`. `UiTheme` gives them to the plain Windows controls.
 **Light look (D120):** the named greys and `Text` have a second value. A fixed dark colour goes through `UiColors.Adapt`,
 which turns it light and keeps the hue. For text on the window use `UiColors.Text`, not `Color.White`.
+The look changes while the app runs (D123): never keep an adapted colour in a `static readonly` field, and set a picture
+with adapted colours through `UiTheme.Picture`.
 
 Text on a colour comes from `UiColors.TextOn`: white or dark, whichever reaches a contrast of 4.5.
 

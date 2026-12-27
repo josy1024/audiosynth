@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Windows.Forms;
 using audiosynth.Core;
 using Xunit;
 
@@ -48,6 +50,55 @@ public sealed class LightModeTests : IDisposable
         var area = UiColors.Adapt(Color.FromArgb(r, g, b));
         Assert.True(UiColors.Contrast(UiColors.Text, area) >= UiColors.Readable);
         Assert.True(UiColors.Contrast(UiColors.Adapt(Color.FromArgb(255, 180, 80)), area) >= 3, "title");
+    }
+
+    /// <summary>D123: a window built in one look and switched must look like one built in the other.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Switched_window_looks_like_a_new_one(bool toLight)
+    {
+        UiColors.Light = !toLight;
+        using var switched = SmallWindow();
+        UiTheme.Switch(toLight, new[] { switched });
+        Assert.Equal(toLight, UiColors.Light);
+        using var fresh = SmallWindow();
+        Assert.Equal(Colours(fresh), Colours(switched));
+    }
+
+    [Fact]
+    public void Switching_there_and_back_changes_nothing()
+    {
+        UiColors.Light = false;
+        using var window = SmallWindow();
+        var before = Colours(window);
+        UiTheme.Switch(true, new[] { window });
+        Assert.NotEqual(before, Colours(window));
+        UiTheme.Switch(false, new[] { window });
+        Assert.Equal(before, Colours(window));
+    }
+
+    private static Form SmallWindow()
+    {
+        var form = new Form();
+        var card = new Panel { BackColor = UiColors.Adapt(Color.FromArgb(32, 40, 56)) };
+        card.Controls.Add(new Label { ForeColor = UiColors.Text });
+        card.Controls.Add(new Label { ForeColor = UiColors.TextQuiet });
+        card.Controls.Add(new Label { ForeColor = Color.DarkSlateBlue }); // unreadable on dark
+        card.Controls.Add(new Button { FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = UiColors.Go });
+        card.Controls.Add(new Button { FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = UiColors.ButtonOff });
+        card.Controls.Add(new Button { FlatStyle = FlatStyle.Flat, ForeColor = UiColors.TextOff, BackColor = UiColors.Beat });
+        card.Controls.Add(new PickBox());
+        form.Controls.Add(card);
+        UiTheme.Apply(form);
+        return form;
+    }
+
+    private static List<string> Colours(Control c)
+    {
+        var found = new List<string> { $"{c.GetType().Name} {c.BackColor.ToArgb():X} {c.ForeColor.ToArgb():X} {(c as Button)?.FlatAppearance.BorderColor.ToArgb():X}" };
+        foreach (Control child in c.Controls) found.AddRange(Colours(child));
+        return found;
     }
 
     [Fact]

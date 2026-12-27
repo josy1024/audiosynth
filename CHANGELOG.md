@@ -8,7 +8,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ### Added
 
 - **Clear the mic loop with one click (D121, #189):** while your take plays, a small **Clear** button sits next to + On top and New, in SIMPLE and ADVANCED. ↶ brings the take back, also after a second Clear.
-- **Light look (D120, #186):** ⚙ Settings → Window → Look: Dark, Light or like Windows. It covers SIMPLE, ADVANCED and the backgrounds of the styles. Dark stays the default; close and open the app after a change.
+- **Light look (D120, #186):** ⚙ Settings → Window → Look: Dark, Light or like Windows. It covers SIMPLE, ADVANCED and the backgrounds of the styles. Dark stays the default; the open window changes as soon as you save, while the music plays on (D123).
 
 ### Changed
 
