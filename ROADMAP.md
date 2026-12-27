@@ -49,7 +49,8 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 ### Rock pack (decided 2026-12-27, in progress)
 Spec: [docs/specs/rock-pack.md](docs/specs/rock-pack.md)
 - [x] Garage kit (D125, #197)
-- [ ] Drum DRIVE (D126)
+- [x] Drum DRIVE (D126, #198)
+- [ ] Hand-test: listen to the Garage kit next to Standard and Acid, DRUM DRIVE at 0 / 35 / 70 / 100 %
 - [ ] Two rock styles
 - [ ] LOUD: quiet verse, loud chorus with one press (D127, D128)
 

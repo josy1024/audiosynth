@@ -108,6 +108,9 @@ namespace audiosynth
         /// <summary>TUNE (semitones) and DECAY (%) of the whole kit (D84); defaults = the kit itself.</summary>
         public float DrumTune { get; set; } = 0f;
         public float DrumDecay { get; set; } = 100f;
+        /// <summary>DRUM DRIVE of the whole kit, 0-100 (D126); 0 = off (older presets).</summary>
+        public float DrumDrive { get; set; } = 0f;
+        public bool DrumDriveBypassed { get; set; } = false;
         /// <summary>Natural drums amount 0-100 (D28); 0 = today's sound (older presets).</summary>
         public float NaturalAmount { get; set; } = 0f;
         public bool NaturalBypassed { get; set; } = false;

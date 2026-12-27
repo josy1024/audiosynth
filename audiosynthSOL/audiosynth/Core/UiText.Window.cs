@@ -66,6 +66,7 @@ namespace audiosynth.Core
         public const string MetalTurnsBassInto = "Metal: turns the bass into a ringing, bell-like metal tone (FM). 0 = normal bass. Right-click: off.";
         public const string TuneWholeDrumKit = "Tune: the whole drum kit deeper or higher, in semitones. 0 = the kit itself.";
         public const string DecayWholeDrumKit = "Decay: the whole drum kit short and dry, or long and ringing. 100 % = the kit itself.";
+        public const string DriveWholeDrumKit = "Drum drive: makes the whole drum kit crunchy and rough, like a loud band in a small room. 0 = clean. Right-click: off.";
         public const string NoteLoopKey1 = "Note loop — key 1 (hold 1 s = clear)";
         public const string UndoLastLoopPass = "Undo the last loop pass — Ctrl+Z";
         public const string MicLoopKey5 = "Mic loop — key 5, hold 1 s = clear. Red RECORDING = it records (also on top, until you press 5 again), amber Ready… = not recording yet, green Playing = not recording, grey Sing! = empty.";

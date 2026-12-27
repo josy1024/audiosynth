@@ -127,6 +127,12 @@ namespace audiosynth
 
             BuildKeyLayoutButton(grpMixer, new Point(760, 24), new Size(140, 28)); // right of the knobs
 
+            // D126: crunch for the whole kit; box 3 is full, so it sits right of the Keys button
+            knobDrumDrive = MakeKnob(grpMixer, "DRUM DRIVE", 0f, 100f, 0f, "{0:F0}%", UiColors.Drums,
+                Core.UiText.DriveWholeDrumKit, new Point(916, 18), canBypass: true);
+            knobDrumDrive.ValueChanged += (_, _) => ApplyDrumDrive();
+            knobDrumDrive.BypassChanged += (_, _) => ApplyDrumDrive();
+
             // --- 5. The columns without their volume knobs ---
             int dx = 12;
             foreach (var k in new[] { knobKickVol, knobSnareVol, knobHatVol, knobClapVol })
@@ -271,6 +277,9 @@ namespace audiosynth
             if (synthEngine.Drums.Tune != knobDrumTune.Value) synthEngine.Drums.Tune = knobDrumTune.Value;
             if (synthEngine.Drums.Decay != knobDrumDecay.Value) synthEngine.Drums.Decay = knobDrumDecay.Value;
         }
+        private KnobControl knobDrumDrive = null!;
+        /// <summary>DRUM DRIVE to the drums (D126); bypassed = 0 = the kit without crunch.</summary>
+        private void ApplyDrumDrive() => synthEngine.Drums.Drive = knobDrumDrive.IsBypassed ? 0 : knobDrumDrive.Value;
         /// <summary>METAL knob to the bass voice (D36); bypassed = 0 = today's bass.</summary>
         private void ApplyMetal() => synthEngine.BassVoice.MetalAmount = knobMetal.IsBypassed ? 0f : knobMetal.Value / 100f;
         /// <summary>ECHO knob to the engine (D35); bypassed = 0 = no echo.</summary>

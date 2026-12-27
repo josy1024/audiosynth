@@ -118,6 +118,7 @@ namespace audiosynth.Core
         /// <summary>TUNE and DECAY for the whole drum kit (D84).</summary>
         public const string DrumTune = "drums.tune";
         public const string DrumDecay = "drums.decay";
+        public const string DrumDrive = "drums.drive";
         public const string ChorusMix = "fx.chorus.mix";
         public const string ReverbAmount = "fx.reverb.amount";
         /// <summary>ROOM details (D37).</summary>
@@ -177,6 +178,7 @@ namespace audiosynth.Core
             .Register(new(DrumsVolume, 0, 100, 80, "%", "Trommeln laut", "Drums volume", Capability.Drums, PresetField: nameof(GrooveboxPreset.DrumMasterVol)))
             .Register(new(DrumTune, -12, 12, 0, "st", "Trommeln hoch oder tief", "Drum kit tune", Capability.Drums, PresetField: nameof(GrooveboxPreset.DrumTune)))
             .Register(new(DrumDecay, 25, 175, 100, "%", "Trommeln kurz oder lang", "Drum kit decay", Capability.Drums, PresetField: nameof(GrooveboxPreset.DrumDecay)))
+            .Register(new(DrumDrive, 0, 100, 0, "%", "Trommeln kratzig", "Drum kit drive", Capability.Drums, PresetField: nameof(GrooveboxPreset.DrumDrive)))
             .Register(new(ChordsVolume, 0, 100, 45, "%", "Akkorde laut", "Chords volume", Capability.Chords, PresetField: nameof(GrooveboxPreset.ChordVolume)))
             .Register(new(ChorusMix, 0, 100, 50, "%", "Breiter Klang", "Chorus mix", Capability.Chorus, PresetField: nameof(GrooveboxPreset.ChorusWet)))
             .Register(new(ReverbAmount, 0, 100, 0, "%", "Raum", "Reverb amount", Capability.Reverb, PresetField: nameof(GrooveboxPreset.ReverbAmount)))

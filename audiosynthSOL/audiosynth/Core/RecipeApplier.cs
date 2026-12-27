@@ -118,6 +118,7 @@ namespace audiosynth.Core
             {
                 changes[DefaultParameters.DrumTune] = 0;
                 changes[DefaultParameters.DrumDecay] = 100;
+                changes[DefaultParameters.DrumDrive] = 0; // D126
             }
             if (bass?.SlideMs is { } slide) Set("bass.slideMs", slide, 10, 200, "Slide ms");
 

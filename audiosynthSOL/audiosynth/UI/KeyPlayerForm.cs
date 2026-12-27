@@ -600,6 +600,7 @@ namespace audiosynth
             synthEngine.Drums.Kit = Core.DrumKits.OrDefault(s.DrumKit);
             RefreshDrumKitUi();
             ApplyDrumVariation();
+            ApplyDrumDrive();
             ApplyNatural();
             ApplyRoom();
             ApplyRoomDetails();
@@ -734,6 +735,7 @@ namespace audiosynth
                 case "mixer.drumsVolume": knobDrumMasterVol.Value = (float)value; break;
                 case DefaultParameters.DrumTune: knobDrumTune.Value = (float)value; break;
                 case DefaultParameters.DrumDecay: knobDrumDecay.Value = (float)value; break;
+                case DefaultParameters.DrumDrive: if (value > 0) knobDrumDrive.IsBypassed = false; knobDrumDrive.Value = (float)value; ApplyDrumDrive(); break;
                 case "mixer.chordsVolume": knobChordVol.Value = (float)value; break;
                 // The bass sound and chord progression a style describes (josy 2026-12-20)
                 case DefaultParameters.BassWaveform: if (comboBoxWaveType.Items.Contains((WaveType)(int)Math.Round(value))) comboBoxWaveType.SelectedItem = (WaveType)(int)Math.Round(value); break;
@@ -1144,6 +1146,7 @@ namespace audiosynth
                 ApplyRoom();
                 ApplyEcho();
                 ApplyMetal();
+                ApplyDrumDrive();
                 ApplyNatural();
                 ApplyNoise();
 

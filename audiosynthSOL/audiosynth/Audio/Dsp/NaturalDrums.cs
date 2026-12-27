@@ -73,6 +73,25 @@ namespace audiosynth.Core
             return (x * (1.0 - 0.35 * a) + sat * (0.35 * a)) * (1.0 + 0.04 * a);
         }
 
+        // --- Drum DRIVE (D126) ---------------------------------------------------
+
+        /// <summary>DRUM DRIVE for one knob position: tanh saturation of the whole kit, evened out so it gets
+        /// rougher and not louder. The make-up curve is measured over all kits at the NATURAL start value.</summary>
+        public sealed class DriveShape
+        {
+            private readonly double gain, level, wet;
+
+            /// <param name="amount01">Above 0; at 0 the caller skips the stage, so the sound stays bit-identical.</param>
+            public DriveShape(double amount01)
+            {
+                gain = 1.0 + 5.0 * amount01;
+                level = Math.Pow(10.0, -(7.5 - 10.8 / gain) / 20.0);
+                wet = Math.Min(1.0, 4.0 * amount01); // blends in, so the first percent does not jump
+            }
+
+            public double Process(double x) => x * (1.0 - wet) + Math.Tanh(gain * x) * level * wet;
+        }
+
         // --- Accents and ghost notes (D40: automatic, no new clicks) ---------
         /// <summary>Velocity of a ghost note (quiet in-between hit).</summary>
         public const double GhostVelocity = 0.28;
