@@ -12,6 +12,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ### Changed
 
 - **Settings in both views, Styles on the right (D119, #185):** ⚙ Settings is in the top bar now, also in SIMPLE. Styles moved to the right, in SIMPLE between ◀ and ▶.
+- **Keys and help is an online page (D122, #190):** ? Help → Keys and help opens a page with pictures of both note layouts and tables, in your Windows language. The long text window is gone.
 
 ## [v0.11.0] — One look, better sound
 

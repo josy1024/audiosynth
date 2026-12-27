@@ -75,9 +75,9 @@ public sealed class HelpLinksTests
     }
 
     [Fact]
-    public void The_key_list_names_the_help_key() => Assert.Contains("F1 = Help", UiText.KeysHelp);
+    public void The_key_list_names_the_help_key() => Assert.Contains("F1</kbd> | Help menu", KeysHelpTests.Page);
 
-    private static string LearningFolder()
+    internal static string LearningFolder()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "docs", "learning"))) dir = dir.Parent;

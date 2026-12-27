@@ -57,19 +57,19 @@ C# checks every array access, so a classic buffer overflow is not possible here.
 | Step | Effort | State |
 |---|---|---|
 | Same limits on every way in | done | PR #168 |
-| Private reporting on GitHub | one switch | open |
-| Dependabot alerts | one switch | open |
+| Private reporting on GitHub | done | on since 2026-12-27 (josy) |
+| Dependabot alerts | done | on since 2026-12-27 (josy) |
 | SHA256 next to each release | a few lines in `release.yml` | open |
 | Signed release | costs money or a sponsor programme | later |
+
+## Reporting a problem
+Privately on GitHub: [Report a vulnerability](https://github.com/josy1024/audiosynth/security/advisories/new). Please do not open a public issue for it.
 
 ## What is missing
 - **The release zip has no checksum and no signature.** Windows may warn at the first start, and nobody can check the download.
 - **Downloaded styles have no checksum.** They come from `main` over HTTPS. Harm is limited, because recipes are only data.
-- **No way to report a problem privately.** GitHub's private reporting is off for this repo.
-- **No automatic check** for known holes in packages (NAudio, .NET). GitHub's alerts are off.
+- **Nothing in the root points to the private way in.** A short `SECURITY.md` there is still missing.
 
 ## Open questions
 1. **SHA256 next to each release?** *Recommendation: yes, a few lines in `release.yml`, as json-config-editor already does.*
-2. **Turn on private reporting on GitHub?** *Recommendation: yes. It is a switch in the repo settings; then a short `SECURITY.md` in the root can point to it.*
-3. **Turn on Dependabot alerts?** *Recommendation: yes, costs nothing.*
-4. **Volume cap for kids as an option?** *Recommendation: ask again after the kids test.*
+2. **Volume cap for kids as an option?** *Recommendation: ask again after the kids test.*
