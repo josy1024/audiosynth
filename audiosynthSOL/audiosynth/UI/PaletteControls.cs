@@ -56,6 +56,7 @@ namespace audiosynth
             ("cboSub1Wave", "SUB1 WAVE", new[] { "sub 1 waveform", "Unterton Klangform" }),
             ("cboSub2Wave", "SUB2 WAVE", new[] { "sub 2 waveform", "Zweiter Unterton Klangform" }),
             ("chkAntiAliasing", "ANTI-ALIASING", new[] { "clean waveforms", "Sauberer Klang" }),
+            ("btnSurprise", "SURPRISE", new[] { "dice", "random", "variation", "pattern", "Würfel", "Zufall", "Überraschung" }),
             ("cboArrangement", "CHAIN", new[] { "arrangement", "pattern A B", "12-bar", "Ablauf" }),
             ("btnTransposeRoot", "TRANSPOSE", new[] { "root", "fourth", "fifth", "key", "Tonhöhe", "Grundton" }),
             ("btnOctaveUp", "OCTAVE", new[] { "keyboard octave", "Oktave" }),

@@ -113,6 +113,10 @@ Built in **one PR** (josy).
   pattern**, so clicks never drift away (no style: the current pattern). Per click: bass 2–4
   steps (a note from the scale, or on / off), each drum 1–3 steps. Kept: kick on 1 and snare /
   clap on 2 and 4 when the style has them. One click = one ↶ step.
+- **D132. Surprise in ADVANCED** (josy 2026-12-27). The same dice sits next to Pattern A / B in box 2.
+  There it changes **only the selected pattern**: 2–4 bass steps. The other pattern, HIGH and the drums
+  (one set for A and B) stay. The base is the selected pattern itself, so clicks do not drift; a change
+  by hand, a style or ↶ is the new base. Surprise in SIMPLE stays as in D51.
 - **D52. Background per style, SIMPLE only** (josy 2026-12-20). Drawn in the SIMPLE panel
   itself; the steps stay normal buttons on top, so the background shows in the gaps and margins.
   Subtle: low contrast, at most 40 particles, about 30 frames per second; paused while SIMPLE is
