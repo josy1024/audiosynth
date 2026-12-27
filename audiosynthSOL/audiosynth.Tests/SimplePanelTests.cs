@@ -140,17 +140,17 @@ public sealed class SimplePanelTests
     }
 
     [Fact]
-    public void Advanced_mic_tile_splits_into_two_halves_above_the_knobs()
+    public void Advanced_mic_tile_splits_into_three_parts_above_the_knobs()
     {
-        var (tile, top, fresh) = (LoopPanel.MicTileBounds, LoopPanel.MicOnTopBounds, LoopPanel.MicNewBounds);
-        Assert.False(top.IntersectsWith(fresh));
-        Assert.Equal(tile, System.Drawing.Rectangle.Union(top, fresh));
+        var (tile, top, fresh, clear) = (LoopPanel.MicTileBounds, LoopPanel.MicOnTopBounds, LoopPanel.MicNewBounds, LoopPanel.MicClearBounds);
+        Assert.False(top.IntersectsWith(fresh) || fresh.IntersectsWith(clear));
+        Assert.Equal(tile, System.Drawing.Rectangle.Union(top, clear));
         Assert.True(tile.Bottom < 68); // MIC GAIN
         using var bmp = new System.Drawing.Bitmap(1, 1); // 96 dpi, like the 100 % layout
         using var g = System.Drawing.Graphics.FromImage(bmp);
-        using var font = new System.Drawing.Font("Segoe UI", 8.5f * 96 / 72, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-        foreach (var text in new[] { SimplePanel.MicOnTopText, SimplePanel.MicNewText })
-            Assert.True(g.MeasureString(text, font).Width < top.Width - 4, text);
+        using var font = new System.Drawing.Font("Segoe UI", UiFonts.Small * 96 / 72, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+        foreach (var (text, part) in new[] { (SimplePanel.MicOnTopText, top), (SimplePanel.MicNewText, fresh), (SimplePanel.MicClearText, clear) })
+            Assert.True(g.MeasureString(text, font).Width < part.Width - 4, text);
     }
 
     [Fact]
@@ -220,7 +220,8 @@ public sealed class SimplePanelTests
         Assert.True(tile.Contains(onTop) && tile.Contains(@new), "split leaves the tile (window would grow)");
         Assert.False(onTop.IntersectsWith(@new), "the two buttons overlap");
         Assert.Equal(tile.Left, onTop.Left);
-        Assert.Equal(tile.Right, @new.Right);
+        Assert.False(@new.IntersectsWith(SimplePanel.MicClearBounds));
+        Assert.Equal(tile.Right, SimplePanel.MicClearBounds.Right);
         Assert.Equal(tile.Top, onTop.Top);
         Assert.Equal(tile.Bottom, @new.Bottom);
         Assert.Equal("+ On top", SimplePanel.MicOnTopText);

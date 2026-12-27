@@ -5,6 +5,10 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Added
+
+- **Clear the mic loop with one click (D121, #189):** while your take plays, a small **Clear** button sits next to + On top and New, in SIMPLE and ADVANCED. ↶ brings the take back.
+
 ## [v0.11.0] — One look, better sound
 
 ### Added

@@ -52,7 +52,7 @@ namespace audiosynth.Core
     }
 
     /// <summary>Pictures for the mic states (D69): colour is never the only sign.</summary>
-    public enum MicPicture { Microphone, MicrophoneDot, Speaker, MicrophonePlus }
+    public enum MicPicture { Microphone, MicrophoneDot, Speaker, MicrophonePlus, MicrophoneCross }
 
     /// <summary>Texts, colours and small sums of the loop pedal panel (#95): window-free, so tested.</summary>
     public static class LoopPanel
@@ -102,11 +102,15 @@ namespace audiosynth.Core
                 (MicEmptyColor, "Sing!", "click = record", MicPicture.Microphone)
         };
 
-        /// <summary>D80: the ADVANCED mic tile and its two halves while playing (+ On top | New),
+        /// <summary>D80, D121: the ADVANCED mic tile and its parts while playing (+ On top | New | Clear),
         /// inside the MIC LOOP box, at 100 %.</summary>
         public static readonly System.Drawing.Rectangle MicTileBounds = new(8, 18, 154, 46);
-        public static readonly System.Drawing.Rectangle MicOnTopBounds = new(8, 18, 75, 46);
-        public static readonly System.Drawing.Rectangle MicNewBounds = new(87, 18, 75, 46);
+        public static readonly System.Drawing.Rectangle MicOnTopBounds = new(8, 18, 62, 46);
+        public static readonly System.Drawing.Rectangle MicNewBounds = new(72, 18, 44, 46);
+        public static readonly System.Drawing.Rectangle MicClearBounds = new(118, 18, 44, 46);
+
+        /// <summary>D121: dark red like Reset Drums, so it does not look like the two green recording buttons.</summary>
+        public static readonly System.Drawing.Color MicClearColor = System.Drawing.Color.FromArgb(120, 50, 50);
 
         /// <summary>Beats left until step 1 of the next bar, for the armed countdown:
         /// 4 on beat 1 down to 1 on beat 4, never 0 or 5. Stopped (step −1) shows 4.</summary>

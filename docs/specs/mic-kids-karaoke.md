@@ -106,6 +106,9 @@ Facts from the code that matter here:
   (since D118, ui-cleanup.md: left click opens the menu too).
 - **D80: The ADVANCED mic tile splits too:** `+ On top` | `New` while the loop plays, like SIMPLE (D70). On top
   still runs until the next click there (D71). Key `5` stays `+ On top`.
+- **D121: A visible Clear button** (josy 2026-12-27, #189). While the loop plays, the tile has a third small part:
+  `+ On top` | `New` | `Clear`, in SIMPLE and ADVANCED. One click throws the take away, `↶` brings it back. Holding `5`
+  or the tile for 1 s still does the same.
 - **D81: Knob titles sit above the ring,** they used to run into it. `Monitor` and `Follow slot` are no longer cut off.
 
 ## Behavior & Design
