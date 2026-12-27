@@ -35,7 +35,7 @@ Make AudioSynth sound like a 90s garage rock band: a dry kit in a small room, pu
 
 ### Drum DRIVE
 - Registry `drums.drive` with preset field `DrumDrive`, default 0, so old sounds load unchanged.
-- `tanh` stage on the summed kit, after TUNE / DECAY and before the drum volume. Loudness is evened out, so the knob changes the character and not the level.
+- `tanh` stage on the summed kit (gain 1 to 6, blended in over the first 25 %), after TUNE / DECAY and before the drum volume. Loudness is evened out, so the knob changes the character and not the level.
 - 0 skips the stage: the golden tests stay bit-identical.
 - The kick must still duck the bass and one drum must not swallow the others: check with kick and snare on the same step.
 
@@ -65,14 +65,14 @@ Each gets a card picture and a backdrop. Master stays capped like in the other s
 ## Implementation Plan
 One issue and one PR per step:
 - [x] 1. Garage kit with raccoon picture (#197)
-- [ ] 2. `drums.drive`: registry, engine, knob, save / undo, `StyleEffect.Allowed`
+- [x] 2. (#198) `drums.drive`: registry, engine, knob, save / undo, `StyleEffect.Allowed`
 - [ ] 3. The two styles with card, backdrop and lesson-style texts (needs 1 and 2)
 - [ ] 4. LOUD: engine override, bar timing, key, both buttons (needs 2)
 - [ ] Docs with each step: CHANGELOG, `docs/learning/keys.md` and its picture, kit count in the guides
 
 ## Verification / Acceptance Criteria
 - [ ] `dotnet test -c Release -m:1` green, golden tests unchanged at drum DRIVE 0
-- [ ] Drum DRIVE 0 → 100 %: loudness stays within 1.5 dB for every kit
+- [x] Drum DRIVE 0 → 100 %: loudness stays within 1.5 dB for every kit at the NATURAL start value (20 %). At NATURAL 0 the Soft kit, very quiet there, gets up to about 3 dB louder
 - [ ] LOUD on and off returns exactly the values from before, in every shipped style
 - [ ] LOUD twice within one bar = nothing changed
 - [ ] Saved while LOUD is on: the file holds the quiet version

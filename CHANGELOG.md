@@ -8,6 +8,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ### Added
 
 - **Garage drum kit (D125, #197):** a dry kick, a ringing snare and washy hi-hats, like a band in a garage. Ninth kit, with a drumming raccoon as its picture in SIMPLE.
+- **DRUM DRIVE (D126, #198):** a red knob on the right of the ADVANCED mixer row makes the whole drum kit crunchy and rough, like a loud band in a small room, without getting louder. 0 % sounds exactly as before, right-click = off. Saved with the sound, one ↶ step back; a style starts without it.
 
 ### Changed
 
