@@ -128,6 +128,9 @@ namespace audiosynth.Core
         /// <summary>METAL knob 0-100 (D36) and the FM ratio from the style.</summary>
         public const string BassMetal = "bass.fm.amount";
         public const string BassMetalRatio = "bass.fm.ratio";
+        /// <summary>WOBBLE (D130): LFO on CUTOFF, strength and speed (0 = 1/4, 1 = 1/8, 2 = 1/16).</summary>
+        public const string BassWobble = "bass.wobble.amount";
+        public const string BassWobbleRate = "bass.wobble.rate";
         /// <summary>Echo time in sixteenths (3 = 3/16, D35).</summary>
         public const string DelayTime = "fx.delay.time";
         public const string NoiseAmount = "fx.noise.amount";
@@ -185,6 +188,8 @@ namespace audiosynth.Core
             .Register(new(ReverbPredelay, 0, 100, 0, "ms", "Vorverzögerung", "Room pre-delay", Capability.Reverb, PresetField: nameof(GrooveboxPreset.ReverbPredelayMs)))
             .Register(new(BassMetal, 0, 100, 0, "%", "Metall", "FM metal amount", Capability.FmMetal, PresetField: nameof(GrooveboxPreset.MetalAmount)))
             .Register(new(BassMetalRatio, 0.5, 12, 3.5, "x", "Metall-Farbe", "FM ratio", Capability.FmMetal, PresetField: nameof(GrooveboxPreset.MetalRatio)))
+            .Register(new(BassWobble, 0, 100, 0, "%", "Wackeln", "LFO on cutoff (wobble)", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.WobbleAmount)))
+            .Register(new(BassWobbleRate, 0, 2, 1, "note", "Wackel-Tempo", "LFO speed (1/4, 1/8, 1/16)", Capability.AcidCore, PresetField: nameof(GrooveboxPreset.WobbleRate)))
             .Register(new(DelayAmount, 0, 100, 0, "%", "Echo", "Echo amount", Capability.Delay, PresetField: nameof(GrooveboxPreset.EchoAmount)))
             .Register(new(DelayTime, 0.5, 8, 3, "/16", "Echo-Zeit", "Echo time (sixteenths)", Capability.Delay, PresetField: nameof(GrooveboxPreset.EchoSixteenths)))
             .Register(new(NoiseAmount, 0, 100, 0, "%", "Regen und Wind", "Noise amount", Capability.Noise, PresetField: nameof(GrooveboxPreset.NoiseAmount)))

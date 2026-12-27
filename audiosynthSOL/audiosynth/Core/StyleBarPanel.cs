@@ -25,6 +25,7 @@ namespace audiosynth.Core
             DefaultParameters.ReverbAmount,
             DefaultParameters.DelayAmount,
             DefaultParameters.BassMetal,
+            DefaultParameters.BassWobble,
             DefaultParameters.NoiseAmount,
         };
 

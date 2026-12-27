@@ -429,6 +429,10 @@ namespace audiosynth
                 wasRunning = running;
 
                 if (running) Sequencer.AdvanceSample();
+                // WOBBLE (D130): on the beat of the sequencer, or free at the BPM while it is stopped.
+                BassVoice.Beat = running
+                    ? Sequencer.CurrentStepPosition / 4.0
+                    : (BassVoice.Beat + Math.Clamp(Sequencer.BPM, 30.0, 400.0) / 60.0 / sampleRate) % 4.0;
 
                 // 2. Drums first (stereo, D28), so the kick sidechain gain for
                 // this very sample can duck the bass below. At Natural 0 the

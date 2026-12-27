@@ -137,6 +137,10 @@ namespace audiosynth
         public float MetalAmount { get; set; } = 0f;
         public bool MetalBypassed { get; set; } = false;
         public double MetalRatio { get; set; } = 3.5;
+        /// <summary>WOBBLE 0-100 (D130); 0 in presets from before it. Speed 0 = 1/4, 1 = 1/8, 2 = 1/16.</summary>
+        public float WobbleAmount { get; set; } = 0f;
+        public bool WobbleBypassed { get; set; } = false;
+        public int WobbleRate { get; set; } = 1;
         /// <summary>Noise lane amount 0-100 (Phase 2.2, D29); 0 in older presets.</summary>
         public float NoiseAmount { get; set; } = 0f;
         public bool NoiseBypassed { get; set; } = false;

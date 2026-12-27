@@ -21,6 +21,7 @@ namespace audiosynth
                 [DefaultParameters.ChordsSound] = ("btnChordSound", "CHORD SOUND"),
                 [DefaultParameters.ChordsRhythm] = ("btnChordSound", "CHORD RHYTHM (right-click)"),
                 [DefaultParameters.SwingGrid] = ("btnSwingGrid", "SWING GRID"),
+                [DefaultParameters.BassWobbleRate] = ("btnWobbleRate", "WOBBLE SPEED"),
                 [DefaultParameters.NoiseType] = ("btnNoiseType", "NOISE TYPE"),
             };
 

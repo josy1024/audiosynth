@@ -331,6 +331,7 @@ namespace audiosynth
 
         private void SetSimpleMode(bool simple)
         {
+            if (simple && learnRun is { Learning.InSimple: false }) EndLearning(); // D131: SIMPLE has none of its knobs
             simpleMode = simple;
             btnStylePrev.Visible = btnStyleNext.Visible = simple;
             btnPalette.Visible = !simple; // D103

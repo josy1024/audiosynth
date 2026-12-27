@@ -34,6 +34,7 @@ namespace audiosynth
             [DefaultParameters.ReverbDecay] = "knobRoomDecay",
             [DefaultParameters.ReverbPredelay] = "knobRoomPredelay",
             [DefaultParameters.BassMetal] = "knobMetal",
+            [DefaultParameters.BassWobble] = "knobWobble",
             [DefaultParameters.DelayAmount] = "knobEcho",
             [DefaultParameters.NoiseAmount] = "knobNoise",
             [DefaultParameters.MasterVolume] = "knobMasterVol",
@@ -68,6 +69,7 @@ namespace audiosynth
             DefaultParameters.ChordsRhythm,
             DefaultParameters.SwingGrid,
             DefaultParameters.BassMetalRatio,
+            DefaultParameters.BassWobbleRate,
             DefaultParameters.DelayTime,
             DefaultParameters.NoiseType,
             DefaultParameters.NoiseFilterHz,
@@ -97,6 +99,7 @@ namespace audiosynth
             [nameof(GrooveboxPreset.ReverbBypassed)] = "knobRoom",
             [nameof(GrooveboxPreset.EchoBypassed)] = "knobEcho",
             [nameof(GrooveboxPreset.MetalBypassed)] = "knobMetal",
+            [nameof(GrooveboxPreset.WobbleBypassed)] = "knobWobble",
             [nameof(GrooveboxPreset.NoiseBypassed)] = "knobNoise",
         };
 

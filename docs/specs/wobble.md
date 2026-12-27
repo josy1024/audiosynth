@@ -1,6 +1,6 @@
 # Spec: WOBBLE (LFO on CUTOFF) with its Learning
 
-- **Status:** `ready` for the decisions D129 – D131; the points under "Proposals" need josy's yes before building
+- **Status:** `in-progress` (#201); josy said yes to the proposals on 2026-12-27
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** `v0.13.0`
 - **Builds on:** the learning path in [learn-path.md](learn-path.md), swing and slides in [acid-core.md](acid-core.md)
@@ -27,7 +27,7 @@ All from josy, 2026-12-27.
   *(Why: you hear it at once, and it fits DnB and Acid.)*
 - **D131. ADVANCED only.** SIMPLE gets nothing new.
 
-## Proposals (by Claude, josy decides)
+## Accepted proposals (by Claude, josy 2026-12-27: "Ja, so bauen")
 1. **Name:** the knob is called `WOBBLE`, because you hear what it means. The tooltip names the technical word LFO, and `>_` finds both.
 2. **Place:** box 1, right of AMP REL, close to CUTOFF. The LIVE ENVELOPES picture shrinks to make room (see UI).
 3. **Start of the wave:** open on the beat, then closing. It goes both ways around CUTOFF, at 100 % two octaves up and down.
@@ -54,7 +54,7 @@ All from josy, 2026-12-27.
 |---|---|---|
 | `WOBBLE` knob | 164, 308 | 70 × 80 |
 | Speed button `1/4`, `1/8`, `1/16`, a click goes on to the next | 239, 314 | 72 × 24 |
-| FLT and AMP bars from LIVE ENVELOPES, smaller | 239, 342 | 72 × 40 |
+| FLT and AMP bars from LIVE ENVELOPES, smaller | 239, 344 | 72 × 38 |
 
 - The text "LPF … Hz" in LIVE ENVELOPES goes away; the line in the spectrum shows the same value, and it moves with the wobble.
 - Bass colour like the rest of box 1. No new key.
@@ -82,17 +82,19 @@ speed counts as tried.
 
 ## Implementation Plan
 One issue, one PR: sound, controls and learning land together (D129).
-- [ ] Registry, preset fields, recipe format, `MonoBassVoice`
-- [ ] Knob, speed button, smaller LIVE ENVELOPES, tooltips, `>_` search
-- [ ] Learning path without a SIMPLE side, then the three steps
-- [ ] Learning page, lessons 12 and 15, CHANGELOG, ROADMAP
+- [x] Registry, preset fields, recipe format, `MonoBassVoice`
+- [x] Knob, speed button, smaller LIVE ENVELOPES, tooltips, `>_` search
+- [x] Learning path without a SIMPLE side, then the three steps
+- [x] Learning page, lessons 12 and 15, CHANGELOG, ROADMAP
 
 ## Verification / Acceptance Criteria
-- [ ] Tests green, golden tests unchanged at WOBBLE 0 %
-- [ ] Tests: wave length for all three speeds at 60, 125 and 200 BPM, open on beat 1 after Play, no jump at the bar line, also with SWING
-- [ ] Tests: saved, opened, shared and undone with the same values; a style sets it back to 0
-- [ ] Tests: SIMPLE never reaches the learning, also with Next and when switching views
-- [ ] The wobble is clearly audible with the learning sound; its bass notes may be too short for 1/4. If so, josy decides on another sound
-- [ ] Loudness at WOBBLE 100 % stays close to 0 %, also with high RESONANCE
+- [x] Tests green, golden tests unchanged at WOBBLE 0 %
+- [x] Tests: wave length for all three speeds at 60, 125 and 200 BPM, open on beat 1 after Play, no jump at the bar line, also with SWING
+- [x] Tests: saved, opened, shared and undone with the same values; a style sets it back to 0
+- [x] Tests: SIMPLE never reaches the learning, also with Next and when switching views
+- [ ] The wobble is clearly audible with the learning sound; its bass notes may be too short for 1/4. If so, josy decides on another sound.
+      *Measured with the bass alone at WOBBLE 60 %, how much the tones above 2 kHz go up and down: Disco Funk from 2 to 4 dB (weak,
+      its notes are short and all start on the open filter), Downhill from 8 to 17 dB (clear). Open, josy listens and decides*
+- [x] Loudness at WOBBLE 100 % stays close to 0 %, also with high RESONANCE
 - [ ] Box 1 and the card looked at in 100 % and 150 %, dark and light; window fits 1280×752
 - [ ] josy listens: Downhill and Classic Acid with all three speeds, and walks through the learning

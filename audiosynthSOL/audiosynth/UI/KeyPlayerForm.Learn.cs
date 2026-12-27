@@ -23,14 +23,14 @@ namespace audiosynth
         {
             learnCard = new LearnCard();
             learnCard.BackClicked += () => { if (learnRun?.Back() == true) StartLearnStep(); };
-            learnCard.NextClicked += () => { if (learnRun?.Next() == true) StartLearnStep(); else EndLearning(); };
+            learnCard.NextClicked += () => { if (learnRun?.Next(simpleMode) == true) StartLearnStep(); else EndLearning(); };
             learnCard.MoreClicked += () => { if (learnRun != null) OpenUrl(HelpLinks.For(learnRun.Learning.Page, CultureInfo.CurrentUICulture)); };
             learnCard.CloseClicked += EndLearning;
             Controls.Add(learnCard);
 
             foreach (var address in LearnPath.Controls)
             {
-                var knob = KnobFor(address);
+                if (LearnControl(address) is not KnobControl knob) continue; // WOBBLE SPEED tells it in SetWobbleRate
                 knob.ValueChanged += (_, _) => LearnControlChanged(run => run.Moved(address, knob.Value));
                 knob.BypassChanged += (_, _) => { if (knob.IsBypassed) LearnControlChanged(run => run.SwitchedOff(address)); };
             }
@@ -39,7 +39,7 @@ namespace audiosynth
             Scroll += (_, _) => PlaceLearning();
         }
 
-        private IEnumerable<PickEntry?> LearnMenuEntries() => LearnPath.Learnings.Select(l =>
+        private IEnumerable<PickEntry?> LearnMenuEntries() => LearnPath.Learnings.Where(l => !simpleMode || l.InSimple).Select(l =>
             (PickEntry?)new PickEntry(l.Title, learnRun?.Learning == l, () => StartLearning(l), Tip: UiText.LearnTip));
 
         /// <summary>Something records right now, or waits for the bar to start recording.</summary>
@@ -135,9 +135,8 @@ namespace audiosynth
         {
             foreach (var address in addresses)
             {
-                var knob = KnobFor(address);
-                knob.Value = (float)learnRun!.Start[address];
-                knob.IsBypassed = false; // every step starts with everything on
+                WriteParameterToUi(address, learnRun!.Start[address]);
+                if (LearnControl(address) is KnobControl knob) knob.IsBypassed = false; // every step starts with everything on
             }
             knobMasterVol.IsBypassed = knobVoxVol.IsBypassed = false; // Music in SIMPLE switches HIGH too
             chordsOnBeforeMusicOff = null;
@@ -184,10 +183,14 @@ namespace audiosynth
                 .Select(c => Around(c, 2)).Append(Around(learnCard, 1));
             var framed = learnRun.Step.For(simpleMode).Controls.Select(a => simpleMode
                 ? OnSimple(SimplePanel.LearnControlBounds(a))
-                : Around(KnobFor(a), 2));
+                : Around(LearnControl(a), 2));
             learnOverlay ??= new LearnOverlay(this);
             learnOverlay.Cover(simpleMode ? pnlSimple.BackColor : BackColor, open, framed);
         }
+
+        /// <summary>The control of a step in ADVANCED: a knob, or the speed button of WOBBLE.</summary>
+        private Control LearnControl(string address) =>
+            address == DefaultParameters.BassWobbleRate ? btnWobbleRate : KnobFor(address);
 
         /// <summary>A rectangle of the SIMPLE panel, laid out at 100 %, on the screen.</summary>
         private Rectangle OnSimple(Rectangle at100) => pnlSimple.RectangleToScreen(new Rectangle(
@@ -225,7 +228,7 @@ namespace audiosynth
         private bool HandleLearnKey(Keys keyData)
         {
             if (learnRun == null) return false;
-            bool onSlider = simpleMode && learnRun.Step.Simple.Controls.Any(a => SimpleSliderFor(a) is { } track && track == ActiveControl);
+            bool onSlider = simpleMode && learnRun.Step.For(true).Controls.Any(a => SimpleSliderFor(a) is { } track && track == ActiveControl);
             switch (LearnKeyFor(keyData, keyMap.ContainsKey(keyData & Keys.KeyCode), onSlider))
             {
                 case LearnKey.Pass: return false;

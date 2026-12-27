@@ -70,6 +70,7 @@ namespace audiosynth.Core
         {
             "held" => 0, "charleston" => 1, "offbeats" => 2, "quarters" => 3, _ => null,
         };
+        public static int? WobbleRateOf(string? name) => name switch { "1/4" => 0, "1/8" => 1, "1/16" => 2, _ => null };
         public static int? SwingGrid(string? name) => name switch { "16th" => 0, "8th" => 1, _ => null };
 
         public RecipeApplyPlan? PreviewPlan => previewPlan;
@@ -112,6 +113,9 @@ namespace audiosynth.Core
                     changes["bass.fm.ratio"] = Math.Max(0.5, Math.Min(12, fm.Ratio ?? MonoBassVoice.MetalDefaultRatio));
                 }
                 else changes["bass.fm.amount"] = 0;
+                // WOBBLE (D130): the same, a style without it is still.
+                changes[DefaultParameters.BassWobble] = Math.Clamp((bass.Wobble?.Amount ?? 0) * 100, 0, 100);
+                changes[DefaultParameters.BassWobbleRate] = WobbleRateOf(bass.Wobble?.Rate) ?? 1;
             }
             // D84: a style brings its kit, so the kit plays as it was made.
             if (r.Lanes?.Drums != null)

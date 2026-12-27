@@ -45,6 +45,7 @@ namespace audiosynth
             Core.DefaultParameters.ChordsRhythm => (int)synthEngine.Chords.Rhythm,
             Core.DefaultParameters.SwingGrid => synthEngine.Sequencer.SwingEighths ? 1 : 0,
             Core.DefaultParameters.BassMetalRatio => synthEngine.BassVoice.MetalRatio,
+            Core.DefaultParameters.BassWobbleRate => synthEngine.BassVoice.WobbleRate,
             Core.DefaultParameters.DelayTime => synthEngine.EchoSixteenths,
             Core.DefaultParameters.NoiseType => (int)noiseType,
             Core.DefaultParameters.NoiseFilterHz => noiseFilterHz,
@@ -63,6 +64,7 @@ namespace audiosynth
                 case Core.DefaultParameters.ChordsRhythm: SetChordRhythm((ChordRhythm)(int)Math.Round(value)); break;
                 case Core.DefaultParameters.SwingGrid: SetSwingEighths(value >= 0.5); break;
                 case Core.DefaultParameters.BassMetalRatio: synthEngine.BassVoice.MetalRatio = value; break;
+                case Core.DefaultParameters.BassWobbleRate: SetWobbleRate((int)Math.Round(value)); break;
                 case Core.DefaultParameters.DelayTime: synthEngine.EchoSixteenths = value; break;
                 case Core.DefaultParameters.NoiseType: noiseType = (Core.NoiseType)Math.Clamp((int)Math.Round(value), 0, 3); break;
                 case Core.DefaultParameters.NoiseFilterHz: noiseFilterHz = value; break;

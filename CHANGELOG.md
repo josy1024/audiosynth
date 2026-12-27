@@ -5,6 +5,11 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Added
+
+- **WOBBLE (D130, D131, #201):** in ADVANCED, box 1, a new knob opens and closes the bass filter by itself, in time with the music. The button next to it sets the speed: 1/4, 1/8 or 1/16. It is saved, shared and undone like every knob, and your old sounds play as before. LIVE ENVELOPES got smaller to make room; the cutoff in Hz is still in the spectrum.
+- **Make it wobble (D129, #201):** a fifth learning in ? Help, only in ADVANCED: what happens if the filter moves by itself, faster, and around a dark CUTOFF?
+
 ### Changed
 
 - **REC records on top (D124):** the first REC of the note loop (key `1`, BASS and HIGH) no longer empties the pattern. Only the steps you play are replaced, the rest stays. To start empty, hold `1` for 1 s; `Ctrl+Z` / `↶` takes back either one.
