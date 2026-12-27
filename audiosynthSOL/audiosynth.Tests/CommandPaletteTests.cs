@@ -106,7 +106,7 @@ public sealed class CommandPaletteTests
     }
 
     [Fact]
-    public void The_help_names_the_key() => Assert.Contains("Ctrl+K", UiText.KeysHelp);
+    public void The_help_names_the_key() => Assert.Contains("| find a control or a setting", KeysHelpTests.Page);
 
     // ---------------- settings (D107) ----------------
 

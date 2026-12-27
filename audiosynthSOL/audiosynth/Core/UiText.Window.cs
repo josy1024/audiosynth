@@ -56,7 +56,6 @@ namespace audiosynth.Core
         public const string HighVolumeVoxOr = "HIGH volume (Vox or E-Piano). Right-click = mute.";
         public const string KeysPianoRow = "A S D F G H J K L Ö Ä = C D E F G A B C D E F, sharps W E T Z U O P Ü";
         public const string KeysNoteNames = "C D E F G A B, sharps Q W V T U";
-        public const string TabShiftTabNext = "Tab / Shift+Tab = next / previous waveform · overlapping keys glide.\r\n\r\n";
         public const string KeysMidiVolumeLevel = "Keys / MIDI volume: level of the notes you play live. The sequencer bass line (BASS) is not affected. Right-click = mute.";
         public const string BassVolume = "Bass line volume (sequencer and note loop). Right-click = mute.";
         public const string RoomReverbMoreBigger = "Room (reverb): more = a bigger space around the whole mix. Right-click: off.";

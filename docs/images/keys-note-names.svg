@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 216" width="660" height="216" font-family="Segoe UI, Arial, sans-serif" text-anchor="middle" role="img" aria-label="Note names: which computer key plays which note">
+<rect width="660" height="216" rx="8" fill="#141922"/>
+<rect x="16" y="16" width="58" height="58" rx="6" fill="#f58c28"/>
+<text x="45" y="44" font-size="20" font-weight="700" fill="#14161c">Q</text>
+<text x="45" y="63" font-size="13" fill="#14161c">C#3</text>
+<rect x="79" y="16" width="58" height="58" rx="6" fill="#f58c28"/>
+<text x="108" y="44" font-size="20" font-weight="700" fill="#14161c">W</text>
+<text x="108" y="63" font-size="13" fill="#14161c">D#3</text>
+<rect x="142" y="16" width="58" height="58" rx="6" fill="#f4f6fa"/>
+<text x="171" y="44" font-size="20" font-weight="700" fill="#14161c">E</text>
+<text x="171" y="63" font-size="13" fill="#14161c">E3</text>
+<rect x="205" y="16" width="58" height="58" rx="6" fill="#242830"/>
+<text x="234" y="44" font-size="20" font-weight="700" fill="#6b7a90">R</text>
+<rect x="268" y="16" width="58" height="58" rx="6" fill="#f58c28"/>
+<text x="297" y="44" font-size="20" font-weight="700" fill="#14161c">T</text>
+<text x="297" y="63" font-size="13" fill="#14161c">G#3</text>
+<rect x="331" y="16" width="58" height="58" rx="6" fill="#242830"/>
+<text x="360" y="44" font-size="20" font-weight="700" fill="#6b7a90">Z</text>
+<rect x="394" y="16" width="58" height="58" rx="6" fill="#f58c28"/>
+<text x="423" y="44" font-size="20" font-weight="700" fill="#14161c">U</text>
+<text x="423" y="63" font-size="13" fill="#14161c">A#3</text>
+<rect x="457" y="16" width="58" height="58" rx="6" fill="#242830"/>
+<text x="486" y="44" font-size="20" font-weight="700" fill="#6b7a90">I</text>
+<rect x="520" y="16" width="58" height="58" rx="6" fill="#242830"/>
+<text x="549" y="44" font-size="20" font-weight="700" fill="#6b7a90">O</text>
+<rect x="583" y="16" width="58" height="58" rx="6" fill="#242830"/>
+<text x="612" y="44" font-size="20" font-weight="700" fill="#6b7a90">P</text>
+<rect x="32" y="79" width="58" height="58" rx="6" fill="#f4f6fa"/>
+<text x="61" y="107" font-size="20" font-weight="700" fill="#14161c">A</text>
+<text x="61" y="126" font-size="13" fill="#14161c">A3</text>
+<rect x="95" y="79" width="58" height="58" rx="6" fill="#242830"/>
+<text x="124" y="107" font-size="20" font-weight="700" fill="#6b7a90">S</text>
+<rect x="158" y="79" width="58" height="58" rx="6" fill="#f4f6fa"/>
+<text x="187" y="107" font-size="20" font-weight="700" fill="#14161c">D</text>
+<text x="187" y="126" font-size="13" fill="#14161c">D3</text>
+<rect x="221" y="79" width="58" height="58" rx="6" fill="#f4f6fa"/>
+<text x="250" y="107" font-size="20" font-weight="700" fill="#14161c">F</text>
+<text x="250" y="126" font-size="13" fill="#14161c">F3</text>
+<rect x="284" y="79" width="58" height="58" rx="6" fill="#f4f6fa"/>
+<text x="313" y="107" font-size="20" font-weight="700" fill="#14161c">G</text>
+<text x="313" y="126" font-size="13" fill="#14161c">G3</text>
+<rect x="347" y="79" width="58" height="58" rx="6" fill="#242830"/>
+<text x="376" y="107" font-size="20" font-weight="700" fill="#6b7a90">H</text>
+<rect x="410" y="79" width="58" height="58" rx="6" fill="#242830"/>
+<text x="439" y="107" font-size="20" font-weight="700" fill="#6b7a90">J</text>
+<rect x="473" y="79" width="58" height="58" rx="6" fill="#242830"/>
+<text x="502" y="107" font-size="20" font-weight="700" fill="#6b7a90">K</text>
+<rect x="536" y="79" width="58" height="58" rx="6" fill="#242830"/>
+<text x="565" y="107" font-size="20" font-weight="700" fill="#6b7a90">L</text>
+<rect x="60" y="142" width="58" height="58" rx="6" fill="#242830"/>
+<text x="89" y="170" font-size="20" font-weight="700" fill="#6b7a90">Y</text>
+<rect x="123" y="142" width="58" height="58" rx="6" fill="#242830"/>
+<text x="152" y="170" font-size="20" font-weight="700" fill="#6b7a90">X</text>
+<rect x="186" y="142" width="58" height="58" rx="6" fill="#f4f6fa"/>
+<text x="215" y="170" font-size="20" font-weight="700" fill="#14161c">C</text>
+<text x="215" y="189" font-size="13" fill="#14161c">C3</text>
+<rect x="249" y="142" width="58" height="58" rx="6" fill="#f58c28"/>
+<text x="278" y="170" font-size="20" font-weight="700" fill="#14161c">V</text>
+<text x="278" y="189" font-size="13" fill="#14161c">F#3</text>
+<rect x="312" y="142" width="58" height="58" rx="6" fill="#f4f6fa"/>
+<text x="341" y="170" font-size="20" font-weight="700" fill="#14161c">B</text>
+<text x="341" y="189" font-size="13" fill="#14161c">B3</text>
+<rect x="375" y="142" width="58" height="58" rx="6" fill="#242830"/>
+<text x="404" y="170" font-size="20" font-weight="700" fill="#6b7a90">N</text>
+<rect x="438" y="142" width="58" height="58" rx="6" fill="#242830"/>
+<text x="467" y="170" font-size="20" font-weight="700" fill="#6b7a90">M</text>
+</svg>

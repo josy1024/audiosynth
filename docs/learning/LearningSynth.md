@@ -21,6 +21,8 @@ kids and two for beginners), then three labs.
 
 ---
 
+All keys and mouse actions: [Keys and help](keys.md).
+
 ## The learning tree
 
 ```mermaid

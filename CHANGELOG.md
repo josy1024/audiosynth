@@ -5,6 +5,10 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Changed
+
+- **Keys and help is an online page (D122, #190):** ? Help → Keys and help opens a page with pictures of both note layouts and tables, in your Windows language. The long text window is gone.
+
 ## [v0.11.0] — One look, better sound
 
 ### Added

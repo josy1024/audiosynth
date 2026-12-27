@@ -49,6 +49,9 @@ All from the interview with josy, 2026-12-24.
   bass may already be off; asking "keep it?" at the end.)*
 - **D102. Cards in English, links through a translation service.** The app reads the Windows display
   language and passes it on. *(josy chose English, in line with D26, over German cards.)*
+- **D122. "Keys and help" opens an online page** (josy 2026-12-27, #190, replaces the text window of D98):
+  [docs/learning/keys.md](../learning/keys.md) with a picture for both note layouts and tables, translated like the
+  lessons (D102). Without internet there are only the tooltips. A test compares the page with the default keys.
 - **D108. A fourth learning, "Build a drop", in both views** (#165, after v0.10.0). Drums away, dark to bright, then both
   together, only with controls the path already has. *(josy picked it first out of four proposals. The others need more and
   are not decided: "Thick and rough" (SUB 1, DRIVE), "Near and far" (ROOM, ECHO, CHORUS), "Funny drums" (TUNE, DECAY, NATURAL).
