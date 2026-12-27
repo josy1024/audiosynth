@@ -32,7 +32,7 @@ New work has to serve one of these four, in this order:
 
 | Focus | Already here | Next gap |
 |---|---|---|
-| **1. Understand** | five learnings, 16 lessons, explained recipes | missions in the app (V5), the kids test |
+| **1. Understand** | five learnings, 18 lessons, explained recipes | missions in the app (V5), the kids test |
 | **2. Usability** | one undo, pictures, `>_` search, two views | hidden right-clicks, a test with a screen reader ([DESIGN.md](DESIGN.md)) |
 | **3. Functions that mesh** | one state for both views, one list of values, a style sets sound, kit and background | mic loops are not saved with the sound (#55); learnings and lessons are apart |
 | **4. Sharing** | Export and Import as JSON, import from the clipboard, song as WAV | no way to copy a sound **to** the clipboard |
