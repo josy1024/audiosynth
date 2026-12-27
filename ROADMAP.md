@@ -28,6 +28,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] Hand-test v0.10.0, learning path and translated help links: tried by josy 2026-12-24, works (D97 – D102)
 - [ ] Hand-test v0.10.0, search: Ctrl+K and the jump into settings editor 0.5.0 (D103 – D107)
 - [x] Hand-test v0.11.0, the new look: Play / Stop, Kit and Voice lists, lists in ADVANCED: tried by josy 2026-12-26, works (D114 – D118)
+- [x] Hand-test v0.11.0, learning "Build a drop": tried by josy 2026-12-27, done (D108)
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
 

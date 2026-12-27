@@ -181,6 +181,7 @@ One issue and one PR per stage; each is usable on its own.
 - [ ] App starts, fits 1280×752; overlay and card looked at in 100 % and 150 %
 - [ ] No control of a step and no Play button is covered by the card, in both views
 - [x] By hand: josy tried the path and the translated links, 2026-12-24
+- [x] By hand: josy tried "Build a drop" (D108), 2026-12-27
 - [ ] By hand: with a real child, if possible
 
 ## Accepted with the spec
