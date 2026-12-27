@@ -186,13 +186,15 @@ namespace audiosynth.Core
         /// <summary>D62: the mic loop button, below Clear All, beside the second step row.</summary>
         public static readonly Rectangle MicLoopBounds = new(1004, 334, 166, 100);
 
-        /// <summary>D70: while the mic loop plays, the tile splits into + On top and New,
+        /// <summary>D70, D121: while the mic loop plays, the tile splits into + On top, New and Clear,
         /// side by side inside <see cref="MicLoopBounds"/> (the window itself does not grow).</summary>
-        public static readonly Rectangle MicOnTopBounds = new(1004, 334, 81, 100);
-        public static readonly Rectangle MicNewBounds = new(1089, 334, 81, 100);
+        public static readonly Rectangle MicOnTopBounds = new(1004, 334, 62, 100);
+        public static readonly Rectangle MicNewBounds = new(1070, 334, 48, 100);
+        public static readonly Rectangle MicClearBounds = new(1122, 334, 48, 100);
 
         public const string MicOnTopText = "+ On top";
         public const string MicNewText = "New";
+        public const string MicClearText = "Clear";
 
         /// <summary>The split shows only while playing; every other state is the one tile (D69, D70).</summary>
         public static bool MicTileSplit(LoopState state) => state == LoopState.Playing;
@@ -211,6 +213,7 @@ namespace audiosynth.Core
 
         public const string MicLoopTip = "Sing! Click: record your voice, it plays along in time. Red = RECORDING, amber = Ready (not recording yet), green = Playing. Hold 1 s: clear.";
         public const string MicOnTopTip = "+ On top: sing over your loop, the old take stays. In SIMPLE it stops by itself after one round. Hold 1 s: clear.";
+        public const string MicClearTip = "Clear: throw the recorded take away. ↶ brings it back.";
         public const string MicNewTip = "New: record again and replace the old take. The old loop plays until the bar, then RECORDING starts. ↶ brings the old take back. Hold 1 s: clear.";
 
         /// <summary>Green = on, grey = off (D60).</summary>

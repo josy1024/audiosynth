@@ -211,6 +211,7 @@ namespace audiosynth
         private Button? btnSimpleMic;
         private Button? btnSimpleMicOnTop;
         private Button? btnSimpleMicNew;
+        private Button? btnSimpleMicClear;
 
         private void BuildSimpleMicLoop()
         {
@@ -233,13 +234,31 @@ namespace audiosynth
             // D70: while playing, the tile splits. Green like Playing, because it is playing
             // and not recording; + On top keeps the take, New replaces it (↶ brings it back).
             btnSimpleMicOnTop = MicSplitButton(pnlSimple, SimplePanel.MicOnTopText, SimplePanel.MicOnTopBounds,
-                MicPicture.MicrophonePlus, 36, 11F, SimplePanel.MicOnTopTip, LoopCommandKind.Toggle);
+                MicPicture.MicrophonePlus, 32, UiFonts.Normal, SimplePanel.MicOnTopTip, LoopCommandKind.Toggle);
             btnSimpleMicNew = MicSplitButton(pnlSimple, SimplePanel.MicNewText, SimplePanel.MicNewBounds,
-                MicPicture.Microphone, 36, 11F, SimplePanel.MicNewTip, LoopCommandKind.Replace);
+                MicPicture.Microphone, 32, UiFonts.Normal, SimplePanel.MicNewTip, LoopCommandKind.Replace);
+            btnSimpleMicClear = MicClearButton(pnlSimple, SimplePanel.MicClearBounds, 32, UiFonts.Normal);
+        }
+
+        /// <summary>D121: one click clears the take. The same command as holding 5, so ↶ brings it back.</summary>
+        private Button MicClearButton(Control parent, Rectangle bounds, int pictureSize, float fontSize)
+        {
+            var b = MicTilePart(parent, SimplePanel.MicClearText, bounds, MicPicture.MicrophoneCross, pictureSize, fontSize, SimplePanel.MicClearTip);
+            b.BackColor = Core.LoopPanel.MicClearColor;
+            b.Click += (_, _) => SendLoopCommand(LoopTarget.MicLoop, LoopCommandKind.Clear);
+            return b;
         }
 
         private Button MicSplitButton(Control parent, string text, Rectangle bounds, MicPicture picture,
             int pictureSize, float fontSize, string tip, LoopCommandKind tap)
+        {
+            var b = MicTilePart(parent, text, bounds, picture, pictureSize, fontSize, tip);
+            WireHoldSwitch(b, micSwitch, LoopTarget.MicLoop, tap); // hold 1 s = clear, like the tile
+            return b;
+        }
+
+        private Button MicTilePart(Control parent, string text, Rectangle bounds, MicPicture picture,
+            int pictureSize, float fontSize, string tip)
         {
             var b = new Button
             {
@@ -251,7 +270,6 @@ namespace audiosynth
                 Font = new Font("Segoe UI", fontSize, FontStyle.Bold), Visible = false,
             };
             b.FlatAppearance.BorderColor = Color.White;
-            WireHoldSwitch(b, micSwitch, LoopTarget.MicLoop, tap); // hold 1 s = clear, like the tile
             keyTips.SetToolTip(b, tip);
             parent.Controls.Add(b);
             return b;

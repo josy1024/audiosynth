@@ -60,7 +60,7 @@ namespace audiosynth
         public static Bitmap Mic(int size) => Draw(size, Microphone);
 
         /// <summary>D69: the mic state pictures. Recording carries a red dot, on top a plus,
-        /// playing a speaker, so colour is never the only sign.</summary>
+        /// clear a cross, playing a speaker, so colour is never the only sign.</summary>
         public static Bitmap MicState(MicPicture picture, int size) => Draw(size, g =>
         {
             switch (picture)
@@ -79,6 +79,13 @@ namespace audiosynth
                     Circle(g, Color.FromArgb(38, 150, 70), 78, 20, 13);
                     Line(g, Color.White, 6, 78, 12, 78, 28);
                     Line(g, Color.White, 6, 70, 20, 86, 20);
+                    break;
+                case MicPicture.MicrophoneCross:
+                    Microphone(g);
+                    Circle(g, Color.White, 78, 20, 16);
+                    Circle(g, Color.FromArgb(200, 40, 40), 78, 20, 13);
+                    Line(g, Color.White, 6, 72, 14, 84, 26);
+                    Line(g, Color.White, 6, 84, 14, 72, 26);
                     break;
                 default:
                     Microphone(g);
