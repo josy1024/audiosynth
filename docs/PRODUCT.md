@@ -25,7 +25,7 @@ Click, play, understand why it grooves: a loop-first acid groovebox for kids and
 | Click and play | 16 styles with pictures, SIMPLE, 🎲 Surprise, drum kits | a test with a real child (P1.8) |
 | Understand | "What happens if …?" with four learnings, 16 lessons, `>_` search | missions inside the app (V5) |
 | Make it yours | recipes, own grooves, mic loop, karaoke, song as WAV | saving the mic loops with the sound (#55) |
-| Play deeper | HIGH track, E-Piano, ECHO, METAL, NATURAL | MIDI keyboard, second LFO, pattern banks |
+| Play deeper | HIGH track, E-Piano, ECHO, METAL, NATURAL | MIDI keyboard, LFO on CUTOFF ([WOBBLE](specs/wobble.md)), pattern banks |
 
 ## The strategy (D109, josy 2026-12-26)
 New work has to serve one of these four, in this order:
@@ -38,6 +38,9 @@ New work has to serve one of these four, in this order:
 | **4. Sharing** | Export and Import as JSON, import from the clipboard, song as WAV | no way to copy a sound **to** the clipboard |
 
 More depth (second LFO, mod matrix, pattern banks) waits until it helps one of the four. That moves the planned v0.13.0 (Modulation & FX) behind them.
+Its first part, one LFO on CUTOFF, may start because it comes with its own learning (D129, D130, josy 2026-12-27).
+
+**New features come with their learning** (D129, josy 2026-12-27): one spec, built together.
 
 ## How we would notice that it works
 Nothing is measured, and nothing should be tracked. So it takes watching:
