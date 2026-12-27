@@ -90,7 +90,7 @@ public class DrumDriveTests
     }
 
     [Fact]
-    public void A_style_with_drums_starts_without_drum_drive()
+    public void A_style_sets_its_own_drum_drive_or_none()
     {
         var dir = new System.IO.DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !System.IO.Directory.Exists(System.IO.Path.Combine(dir.FullName, "recipes", "style"))) dir = dir.Parent;
@@ -98,7 +98,8 @@ public class DrumDriveTests
         {
             var state = new GrooveboxState(DefaultParameters.CreateRegistry());
             var plan = new RecipeApplier(state, new ParameterWriter(state, (_, _) => { })).Plan(RecipeResolver.Resolve(RecipeLoader.LoadFile(file).Recipe!));
-            Assert.Equal(0, plan.ParameterChanges[DefaultParameters.DrumDrive]);
+            string id = System.IO.Path.GetFileNameWithoutExtension(file);
+            Assert.Equal(id == "vollgas" ? 35 : id == "garagen-krach" ? 15 : 0, plan.ParameterChanges[DefaultParameters.DrumDrive]);
         }
         Assert.Contains(DefaultParameters.DrumDrive, StyleEffect.Allowed);
     }

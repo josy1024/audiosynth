@@ -70,7 +70,7 @@ public sealed class JazzStylesTests
     }
 
     [Fact]
-    public void The_jazz_styles_sit_last_in_their_group_in_the_style_popup()
+    public void The_jazz_styles_follow_the_older_ones_of_their_group_in_the_style_popup()
     {
         var root = Path.GetDirectoryName(Path.GetDirectoryName(StyleFile("nachtcafe")))!;
         var temp = Path.Combine(Path.GetTempPath(), "audiosynth-jazz-" + Guid.NewGuid().ToString("N"));
@@ -80,7 +80,8 @@ public sealed class JazzStylesTests
             var ids = library.Entries.Select(e => e.Id).ToList();
             int lastKids = ids.FindLastIndex(id => library.Entries.First(e => e.Id == id).Recipe.Intent.Audience == "kids");
             Assert.Equal(lastKids, ids.IndexOf("katzen-jazzclub"));
-            Assert.Equal("nachtcafe", ids.Last(id => library.Entries.First(e => e.Id == id).Recipe.Intent.Audience == "beginner"));
+            var beginner = ids.Where(id => library.Entries.First(e => e.Id == id).Recipe.Intent.Audience == "beginner").ToList();
+            Assert.Equal(new[] { "nachtcafe", "vollgas", "garagen-krach" }, beginner.TakeLast(3)); // only the newer rock pack (#204) follows
         }
         finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
     }

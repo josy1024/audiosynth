@@ -49,9 +49,12 @@ Original patterns and bass lines. Drums, 16 steps (`x` hit, `o` open hat):
 | Hat | `x.x. x.x. x.x. x.x.` | `x.x. x.x. x.x. x.x.`, open with LOUD |
 | Bass | driving 8ths, saw, light DRIVE | few notes, clean; heavy DRIVE with LOUD |
 | Drum DRIVE | 35 % | 15 %, 70 % with LOUD |
-| `effect.more` | drum DRIVE, bass DRIVE, room | drum DRIVE, bass DRIVE, longer drums |
+| `effect.more` | drum DRIVE, bass DRIVE, room, longer drums | drum DRIVE, bass DRIVE, longer drums |
 
-Each gets a card picture and a backdrop. Master stays capped like in the other styles.
+The recipe says so with two optional fields: `lanes.drums.drive` (0 – 1, missing = clean) and
+`lanes.drums.openHat` (16 steps, missing = the normal off-beats, all 0 = closed). Older apps ignore both.
+
+Each gets a card picture, a backdrop and a lesson ([17 and 18](../learning/LearningSynth.md#lesson-17)). Master stays capped like in the other styles.
 
 ### LOUD
 - Uses `StyleEffect` (D113): remember the position, set `Max` at the bar line, set the old position on the way back. `drums.drive` joins `StyleEffect.Allowed`; every style therefore sets it back to its own value or 0.
@@ -66,7 +69,7 @@ Each gets a card picture and a backdrop. Master stays capped like in the other s
 One issue and one PR per step:
 - [x] 1. Garage kit with raccoon picture (#197)
 - [x] 2. (#198) `drums.drive`: registry, engine, knob, save / undo, `StyleEffect.Allowed`
-- [ ] 3. The two styles with card, backdrop and lesson-style texts (needs 1 and 2)
+- [x] 3. (#204) The two styles with card, backdrop and lesson-style texts (needs 1 and 2)
 - [ ] 4. LOUD: engine override, bar timing, key, both buttons (needs 2)
 - [ ] Docs with each step: CHANGELOG, `docs/learning/keys.md` and its picture, kit count in the guides
 

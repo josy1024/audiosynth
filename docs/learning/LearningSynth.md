@@ -2,11 +2,11 @@
 
 *Draufklicken. Spielen. Verstehen, warum es groovt.*
 
-This is a step-by-step course through AudioSynth. Every lesson starts from one of the 16 styles,
+This is a step-by-step course through AudioSynth. Every lesson starts from one of the 18 styles,
 lets you **listen** first, then gives you small things to **try**, explains **why** it sounds that
 way, and ends with a way to **make it yours**. The order follows the style popup: kids styles first
-(lessons 1–8), then the beginner styles (9–12), then the newer fast and jazz styles (13–16, two for
-kids and two for beginners), then three labs.
+(lessons 1–8), then the beginner styles (9–12), then the newer fast, jazz and rock styles (13–18, two for
+kids and four for beginners), then three labs.
 
 * **Kids:** play with a grown-up nearby for the first lessons. Kids styles lock
   the scale, so no note sounds wrong. They do not limit the volume: set **MASTER** (**Volume** in Simple)
@@ -45,6 +45,8 @@ graph TD
     L10 --> L15["15 Downhill: drum and bass, half-time"]
     L11 --> L16["16 Nachtcafé: seventh chords, leading note"]
     L14 --> L16
+    L10 --> L17["17 Vollgas: driving eighths, drum DRIVE"]
+    L17 --> L18["18 Garagen-Krach: quiet verse, loud chorus"]
     L4 --> LL["Loop lab: note loop, HIGH loop, mic loop"]
     L12 --> LL
     L10 --> LD["Drum lab: grooves, kits, REC"]
@@ -63,8 +65,8 @@ graph TD
 | Envelopes (attack, release) | [5](#lesson-05) | [HIGH guide §6](../guides/high-track.md#6-the-vox-knobs-in-box-1) |
 | Filter (cutoff, resonance) | [6](#lesson-06), [9](#lesson-09), [12](#lesson-12) | [acid-core spec](../specs/acid-core.md) |
 | Space (ROOM, ECHO, chorus) | [5](#lesson-05), [6](#lesson-06), [7](#lesson-07) | [sound-recipe spec](../specs/sound-recipe.md) D35, D37 |
-| Timbre (waveform, METAL, drive) | [8](#lesson-08), [9](#lesson-09) | [sound-recipe spec](../specs/sound-recipe.md) D36 |
-| Drums and feel | [10](#lesson-10), [15](#lesson-15), [Drum lab](#lesson-drums) | [ui-cleanup spec](../specs/ui-cleanup.md) D25, D40 |
+| Timbre (waveform, METAL, drive) | [8](#lesson-08), [9](#lesson-09), [17](#lesson-17), [18](#lesson-18) | [sound-recipe spec](../specs/sound-recipe.md) D36 |
+| Drums and feel | [10](#lesson-10), [15](#lesson-15), [17](#lesson-17), [Drum lab](#lesson-drums) | [ui-cleanup spec](../specs/ui-cleanup.md) D25, D40 |
 | Chords and harmony | [4](#lesson-04), [11](#lesson-11), [14](#lesson-14), [16](#lesson-16) | [HIGH guide §7](../guides/high-track.md#7-harmony), [sound-recipe spec](../specs/sound-recipe.md) D87, D88 |
 | Loops | [Loop lab](#lesson-loops) | [loop-pedal spec](../specs/loop-pedal.md) |
 | Recipes, saving, sharing | [Save and share lab](#lesson-share) | [sound-recipe spec](../specs/sound-recipe.md), [schema](https://github.com/josy1024/audiosynth/blob/main/recipes/sound-recipe.schema.json) |
@@ -406,7 +408,7 @@ makes it dirty, four kicks carry everything.
 **Why it works:** acid = one resonant filter moving all the time: by your hand (cutoff), by each
 note (envelope) and by accents. Slides tie notes so the filter keeps singing between them.
 
-**Next:** [Lesson 15](#lesson-15) and [16](#lesson-16), [Loop lab](#lesson-loops), [Save and share lab](#lesson-share).
+**Next:** [Lesson 15](#lesson-15), [16](#lesson-16) and [17](#lesson-17), [Loop lab](#lesson-loops), [Save and share lab](#lesson-share).
 
 ---
 
@@ -495,7 +497,52 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 
 **Make it yours:** record a HIGH loop with the E-Piano (key **1**) and save it as your own café.
 
-**Deeper:** [HIGH guide §4 and §6](../guides/high-track.md#4-playing-high-live-on-the-keys), [jazz idea](../ideas/jazz.md). **Next:** [Loop lab](#lesson-loops).
+**Deeper:** [HIGH guide §4 and §6](../guides/high-track.md#4-playing-high-live-on-the-keys), [jazz idea](../ideas/jazz.md). **Next:** [Lesson 17](#lesson-17) or the [Loop lab](#lesson-loops).
+
+---
+
+<a id="lesson-17"></a>
+## Lesson 17 — Vollgas: a rock band that pushes
+
+**Style:** Vollgas · beginner · 143 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/vollgas.json)
+**You learn:** driving eighth notes; kicks next to the beat; what distortion does to drums.
+
+**Listen:** the bass never stops, the drums are dry and rough, the hats are short and tight.
+
+**Try:**
+1. **BASS**: remove every second note. The band stops pushing. **↶** brings the notes back.
+2. **DRUMS**, **KICK**: the kick plays on steps 1, 7, 9 and 11. Move the one on 7 to 5: now it sits on the beat, tidy and a bit boring.
+3. **DRUM DRIVE** (ADVANCED, bottom right) at 0, 35, 70 and 100: the drums get rougher, but hardly louder. Right-click = off.
+4. **KIT**: Garage → Standard → Garage. Same beat, another room.
+5. In SIMPLE, **Effect** to the right: drums and bass distort together.
+
+**Why it works:** eighth notes without a gap leave no time to rest, so you feel speed. DRIVE squashes the loudest peaks and lifts the quiet rest: you hear more of the ringing after each hit, and your ear takes that for "played hard".
+
+**Make it yours:** write your own bass line, but keep all eight notes. Change only their pitch.
+
+**Next:** [Lesson 18](#lesson-18).
+
+---
+
+<a id="lesson-18"></a>
+## Lesson 18 — Garagen-Krach: quiet verse, loud chorus
+
+**Style:** Garagen-Krach · beginner · 130 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/garagen-krach.json)
+**You learn:** contrast; empty space; the pick-up into the next bar.
+
+**Listen:** four bass notes per bar and a lot of air. A soft extra snare on the very last step.
+
+**Try:**
+1. In SIMPLE, **Effect** to the left for four bars, then all the way to the right: verse and chorus. Only the sound changes, the notes stay the same.
+2. **DRUMS**, **SNARE**: switch off the last step (16). The bar ends, but nothing pulls you into the next one.
+3. **BASS**: fill the empty steps, then do step 1 again. The chorus surprises you less.
+4. Leave **Effect** on the right for a whole minute. Loud all the time is not loud any more.
+
+**Why it works:** your ear compares. A chorus sounds big because the verse before it was small. The rough sound does the work, not the volume.
+
+**Make it yours:** save the verse and the chorus as two sounds of your own (**💾 Save**) and switch between them.
+
+**Next:** [Drum lab](#lesson-drums) or [Save and share lab](#lesson-share).
 
 ---
 
@@ -570,4 +617,6 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 - [ ] hear and set jazz swing, play E-Piano chords (14)
 - [ ] move a kick in a drum and bass beat (15)
 - [ ] hear a leading note and change the chord rhythm (16)
+- [ ] push with eighth notes and rough up the drums (17)
+- [ ] build a quiet verse and a loud chorus (18)
 - [ ] loop bass, HIGH and my voice; save and share my own recipe (labs)
