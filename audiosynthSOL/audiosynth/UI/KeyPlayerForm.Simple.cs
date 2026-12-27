@@ -400,11 +400,12 @@ namespace audiosynth
         /// <summary>D51: vary the style's own groove; one ↶ step.</summary>
         private void SurpriseSimple()
         {
-            var input = SurpriseBase();
+            var choice = synthEngine.Sequencer.CurrentPatternChoice; // once: a chain switches it
+            var input = SurpriseBase(choice);
             var scale = RecipeLoader.ScaleDegrees(simpleStyleEntry?.Recipe.Music?.Scale);
             var result = SurpriseGroove.Vary(input, scale, surpriseRandom);
             undoHistory.SetNextLabel("Surprise");
-            synthEngine.Sequencer.ImportPattern(synthEngine.Sequencer.CurrentPatternChoice, result.Bass);
+            synthEngine.Sequencer.ImportPattern(choice, result.Bass);
             var lanes = new[] { DrumInstrument.Kick, DrumInstrument.Snare, DrumInstrument.HiHat, DrumInstrument.Clap };
             var styleLevels = StyleBarPanel.DrumLevels(simpleStyleEntry?.Recipe.Lanes?.Drums);
             for (int l = 0; l < 4; l++)
@@ -416,15 +417,16 @@ namespace audiosynth
         }
 
         /// <summary>The style's original groove (D51), so clicks never drift; without a style the current one.</summary>
-        private SurpriseInput SurpriseBase()
+        private SurpriseInput SurpriseBase(SequencerPatternChoice choice)
         {
             var lanes = new[] { DrumInstrument.Kick, DrumInstrument.Snare, DrumInstrument.HiHat, DrumInstrument.Clap };
             var current = new SurpriseInput(
-                synthEngine.Sequencer.ExportPattern(synthEngine.Sequencer.CurrentPatternChoice),
+                synthEngine.Sequencer.ExportPattern(choice),
                 lanes.Select(l => synthEngine.Drums.ExportLane(l)).ToArray());
             var recipe = simpleStyleEntry?.Recipe;
             if (recipe?.Lanes is not { } recipeLanes) return current;
-            var bass = recipeLanes.Bass != null ? StyleBarPanel.BassSteps(recipeLanes.Bass) : current.Bass;
+            var line = choice == SequencerPatternChoice.PatternA ? recipeLanes.Bass : recipeLanes.BassB; // D133: B stays B
+            var bass = line != null ? StyleBarPanel.BassSteps(line) : current.Bass;
             var d = recipeLanes.Drums;
             System.Collections.Generic.IReadOnlyList<double>?[] recipeDrums = { d?.Kick, d?.Snare, d?.Hat, d?.Clap };
             var drums = Enumerable.Range(0, 4)

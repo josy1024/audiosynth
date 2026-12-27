@@ -51,7 +51,8 @@ Spec: [docs/specs/rock-pack.md](docs/specs/rock-pack.md)
 - [x] Garage kit (D125, #197)
 - [x] Drum DRIVE (D126, #198)
 - [ ] Hand-test: listen to the Garage kit next to Standard and Acid, DRUM DRIVE at 0 / 35 / 70 / 100 %
-- [ ] Two rock styles
+- [x] Two rock styles, Vollgas and Garagen-Krach (#204)
+- [ ] Hand-test: listen to both rock styles, Effect slider left, middle and right
 - [ ] LOUD: quiet verse, loud chorus with one press (D127, D128)
 
 ## Release Plan

@@ -24,7 +24,7 @@ namespace audiosynth
         private RecipeLibraryEntry? previewEntry;
         private ResolvedRecipe? previewResolved;
         private bool previewIsB;
-        private SequencerStep[]? enginePatternBefore;
+        private StyleBass? engineBassBefore;
         private (bool[] Grid, double[]? Levels, bool[] OpenHats)? engineDrumsBefore;
         private double engineRootBefore;
         private string? presetBeforePreview;
@@ -346,7 +346,7 @@ namespace audiosynth
             presetBeforePreview = System.Text.Json.JsonSerializer.Serialize(
                 CaptureCurrentPreset("Vor Style"), PresetManager.JsonOptions);
             SyncStateFromKnobs();
-            enginePatternBefore = synthEngine.Sequencer.ExportPattern(synthEngine.Sequencer.CurrentPatternChoice);
+            engineBassBefore = StyleBass.Capture(synthEngine.Sequencer);
             engineDrumsBefore = (synthEngine.Drums.ExportGridFlat(), synthEngine.Drums.ExportLevels(), synthEngine.Drums.ExportOpenHats());
             engineKitBefore = synthEngine.Drums.Kit;
             engineHighBefore = (synthEngine.Groovebox.High.Line, synthEngine.Groovebox.High.Settings);
@@ -434,8 +434,7 @@ namespace audiosynth
 
         private void RestoreEngineBefore()
         {
-            if (enginePatternBefore != null)
-                synthEngine.Sequencer.ImportPattern(synthEngine.Sequencer.CurrentPatternChoice, enginePatternBefore);
+            engineBassBefore?.ApplyTo(synthEngine.Sequencer);
             if (engineDrumsBefore is { } drums)
             {
                 synthEngine.Drums.ImportGridFlat(drums.Grid);
@@ -458,8 +457,7 @@ namespace audiosynth
             SetHighVox((HighVoxMapping.LineFromRecipe(p.High), HighVoxMapping.SettingsFromRecipe(p.HighVoice, p.Scale)));
             if (p.RootMidi is { } root)
                 synthEngine.Sequencer.BaseRootFrequency = StyleBarPanel.MidiToHz(root);
-            if (p.Bass != null)
-                synthEngine.Sequencer.ImportPattern(synthEngine.Sequencer.CurrentPatternChoice, StyleBarPanel.BassSteps(p.Bass));
+            StyleBass.From(p.Bass, p.BassB)?.ApplyTo(synthEngine.Sequencer); // D133: A and B
             if (p.Drums != null)
             {
                 StyleBarPanel.ApplyDrumLanes(synthEngine.Drums, p.Drums);

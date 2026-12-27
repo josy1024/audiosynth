@@ -600,7 +600,7 @@
             rbPatternA.Font = new Font("Segoe UI", UiFonts.Small);
             rbPatternA.Location = new Point(18, 56);
             rbPatternA.Name = "rbPatternA";
-            rbPatternA.Size = new Size(155, 24);
+            rbPatternA.Size = new Size(92, 24);
             rbPatternA.TabIndex = 2;
             rbPatternA.TabStop = false;
             rbPatternA.Text = "Pattern A";
@@ -609,9 +609,9 @@
 
             rbPatternB.AutoSize = false;
             rbPatternB.Font = new Font("Segoe UI", UiFonts.Small);
-            rbPatternB.Location = new Point(180, 56);
+            rbPatternB.Location = new Point(112, 56);
             rbPatternB.Name = "rbPatternB";
-            rbPatternB.Size = new Size(140, 24);
+            rbPatternB.Size = new Size(92, 24);
             rbPatternB.TabIndex = 3;
             rbPatternB.TabStop = false;
             rbPatternB.Text = "Pattern B";

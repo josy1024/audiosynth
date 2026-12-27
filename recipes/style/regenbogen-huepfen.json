@@ -111,6 +111,72 @@
         }
       ]
     },
+    "bassB": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.45
+        },
+        {
+          "note": 12,
+          "gate": 0.45
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 9,
+          "gate": 0.45
+        },
+        {
+          "note": 0,
+          "gate": 0.45
+        },
+        {
+          "note": 12,
+          "gate": 0.45
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.45
+        },
+        {
+          "note": 0,
+          "gate": 0.45
+        },
+        {
+          "note": 12,
+          "gate": 0.45
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 4,
+          "gate": 0.45
+        },
+        {
+          "note": 12,
+          "gate": 0.45
+        },
+        {
+          "note": 9,
+          "gate": 0.45
+        },
+        {
+          "note": 7,
+          "gate": 0.45
+        },
+        {
+          "note": 4,
+          "gate": 0.45
+        }
+      ]
+    },
     "drums": {
       "kit": "sanft",
       "enabled": true,

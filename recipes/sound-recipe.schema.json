@@ -365,6 +365,9 @@
             "drums.decay": {
               "type": "number"
             },
+            "drums.drive": {
+              "type": "number"
+            },
             "fx.reverb.amount": {
               "type": "number"
             },
@@ -423,6 +426,9 @@
             "drums.decay": {
               "type": "number"
             },
+            "drums.drive": {
+              "type": "number"
+            },
             "fx.reverb.amount": {
               "type": "number"
             },
@@ -479,6 +485,9 @@
               "type": "number"
             },
             "drums.decay": {
+              "type": "number"
+            },
+            "drums.drive": {
               "type": "number"
             },
             "fx.reverb.amount": {
@@ -636,6 +645,9 @@
         "bass": {
           "$ref": "#/$defs/stepLane"
         },
+        "bassB": {
+          "$ref": "#/$defs/stepLane"
+        },
         "chords": {
           "additionalProperties": false,
           "properties": {
@@ -673,8 +685,16 @@
           "properties": {
             "kit": {
               "description": "Suggested drum kit (D21), applied with the preview; the player can change it any time.",
-              "enum": ["standard", "boom", "acid", "sanft", "metall", "jazz", "eightbit", "trap"],
+              "enum": ["standard", "boom", "acid", "sanft", "metall", "jazz", "eightbit", "trap", "garage"],
               "type": "string"
+            },
+            "drive": {
+              "$ref": "#/$defs/unit",
+              "description": "Drum DRIVE of the whole kit (D126); missing = 0, clean."
+            },
+            "openHat": {
+              "$ref": "#/$defs/velocityLane",
+              "description": "Steps where the hi-hat is open; missing = the normal off-beats, all 0 = closed."
             },
             "clap": {
               "$ref": "#/$defs/velocityLane"

@@ -31,6 +31,14 @@ namespace audiosynth.Core
             return new SurpriseInput(bass, drums);
         }
 
+        /// <summary>Only the bass line (D132): 2 – 4 steps, step 1 stays.</summary>
+        public static SequencerStep[] VaryLine(SequencerStep[] line, IReadOnlyList<int> scale, Random random)
+        {
+            var varied = line.ToArray();
+            VaryBass(varied, NotesToUse(line, scale), random);
+            return varied;
+        }
+
         /// <summary>A step that keeps the groove: kick on 1, snare / clap on 2 and 4 (only when the style has it there).</summary>
         public static bool IsProtected(int lane, int step, bool[] styleLane) =>
             styleLane[step] && ((lane == Kick && step == 0) || ((lane == Snare || lane == Clap) && step is 4 or 12));
@@ -88,6 +96,30 @@ namespace audiosynth.Core
                 lane[step] = !lane[step];
                 done++;
             }
+        }
+    }
+
+    /// <summary>
+    /// 🎲 in ADVANCED (D132): varies the selected pattern and nothing else. The base is that pattern itself, remembered
+    /// per pattern, so clicks never drift away. Any other change (a step, a style, undo) is the new base.
+    /// </summary>
+    public sealed class SurprisePattern
+    {
+        private readonly Random random;
+        private readonly Dictionary<SequencerPatternChoice, (SequencerStep[] Base, SequencerStep[] Result)> last = new();
+
+        public SurprisePattern(Random random) => this.random = random;
+
+        /// <returns>The pattern it changed; the chain may switch A / B at any moment.</returns>
+        public SequencerPatternChoice Apply(StepSequencer sequencer, IReadOnlyList<int> scale)
+        {
+            var choice = sequencer.CurrentPatternChoice;
+            var current = sequencer.ExportPattern(choice);
+            var start = last.TryGetValue(choice, out var l) && l.Result.SequenceEqual(current) ? l.Base : current;
+            var result = SurpriseGroove.VaryLine(start, scale, random);
+            last[choice] = (start, result);
+            sequencer.ImportPattern(choice, result);
+            return choice;
         }
     }
 }

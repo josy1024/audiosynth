@@ -240,6 +240,48 @@ namespace audiosynth
                         foreach (var x in new[] { 182, 190, 198 }) g.DrawBezier(pen, x, 88, x - 5, 80, x + 5, 74, x, 64);
                     break;
                 }
+                case "vollgas": // #204: a red car racing into the evening sun
+                {
+                    Sky(Color.FromArgb(120, 40, 90), Color.FromArgb(255, 170, 70));
+                    Circle(168, 66, 24, Color.FromArgb(255, 225, 120));                                              // low sun
+                    using (var b = new SolidBrush(Color.FromArgb(95, 45, 75)))                                          // hills
+                        g.FillPolygon(b, new[] { new Point(0, 74), new Point(50, 54), new Point(110, 76), new Point(170, 60), new Point(220, 74), new Point(220, 90), new Point(0, 90) });
+                    using (var b = new SolidBrush(Color.FromArgb(48, 46, 58))) g.FillRectangle(b, 0, 82, 220, 36);     // road
+                    for (var x = 8; x < 220; x += 44) Line(x, 111, x + 22, 111, Color.FromArgb(240, 220, 150), 3);
+                    var red = Color.FromArgb(225, 45, 40);
+                    using (var b = new SolidBrush(red))
+                    {
+                        g.FillPolygon(b, new[] { new Point(70, 78), new Point(86, 58), new Point(122, 58), new Point(140, 76) }); // roof
+                        g.FillPolygon(b, new[] { new Point(54, 76), new Point(140, 74), new Point(172, 82), new Point(174, 96), new Point(54, 96) });
+                    }
+                    using (var b = new SolidBrush(Color.FromArgb(190, 230, 250)))                                       // windows
+                    {
+                        g.FillPolygon(b, new[] { new Point(79, 75), new Point(89, 63), new Point(101, 63), new Point(101, 75) });
+                        g.FillPolygon(b, new[] { new Point(106, 75), new Point(106, 63), new Point(120, 63), new Point(131, 75) });
+                    }
+                    foreach (var x in new[] { 78, 150 })
+                    { Circle(x, 96, 12, Color.FromArgb(22, 22, 26)); Circle(x, 96, 5, Color.FromArgb(190, 190, 200)); }
+                    Circle(170, 85, 4, Color.FromArgb(255, 240, 160));                                                  // headlight
+                    using (var b = new SolidBrush(Color.FromArgb(255, 150, 40)))                                        // exhaust flame
+                        g.FillPolygon(b, new[] { new Point(54, 88), new Point(34, 84), new Point(42, 91), new Point(28, 95), new Point(54, 95) });
+                    foreach (var (y, x) in new[] { (62, 22), (72, 6), (82, 12) }) Line(x, y, x + 30, y, Color.FromArgb(255, 230, 190), 2); // speed lines
+                    break;
+                }
+                case "garagen-krach": // #204: the raccoon of the Garage kit practises behind a half open garage door
+                {
+                    Sky(Color.FromArgb(28, 34, 62), Color.FromArgb(62, 70, 105));
+                    using (var b = new SolidBrush(Color.FromArgb(150, 88, 66))) g.FillRectangle(b, 24, 12, 172, 100);  // brick wall
+                    for (var y = 22; y < 112; y += 10) Line(24, y, 196, y, Color.FromArgb(122, 68, 52), 1);
+                    using (var b = new SolidBrush(Color.FromArgb(255, 205, 110))) g.FillRectangle(b, 46, 22, 128, 90); // warm light inside
+                    for (var i = 0; i < 2; i++)                                                                        // rolled up door
+                        using (var b = new SolidBrush(i == 0 ? Color.FromArgb(170, 178, 192) : Color.FromArgb(145, 153, 170))) g.FillRectangle(b, 46, 22 + i * 7, 128, 7);
+                    using (var b = new SolidBrush(Color.FromArgb(70, 74, 92))) g.FillRectangle(b, 0, 110, 220, 8);     // driveway
+                    using (var raccoon = SimplePictures.Kit("raccoon", UiScaler.Px(74))) g.DrawImage(raccoon, 73, 37, 74, 74);
+                    var loud = Color.FromArgb(220, 60, 40);                                                            // noise flying out
+                    Line(62, 60, 52, 54, loud, 4); Line(60, 74, 48, 74, loud, 4); Line(62, 88, 52, 94, loud, 4);
+                    Line(158, 60, 168, 54, loud, 4); Line(160, 74, 172, 74, loud, 4); Line(158, 88, 168, 94, loud, 4);
+                    break;
+                }
                 default:
                     Sky(Color.FromArgb(52, 64, 96), Color.FromArgb(90, 110, 150));
                     using (var font = new Font("Segoe UI", 44F, FontStyle.Bold))

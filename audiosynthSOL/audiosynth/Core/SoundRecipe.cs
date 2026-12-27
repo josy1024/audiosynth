@@ -34,15 +34,18 @@ namespace audiosynth.Core
     public sealed record RecipeStep(int? Note, double? Gate, bool Accent, bool Slide, double? Velocity);
     public sealed record RecipeStepLane(bool? Enabled, IReadOnlyList<RecipeStep> Steps);
     /// <param name="Kit">Suggested drum kit id (D21), e.g. "boom"; null keeps the current kit.</param>
+    /// <param name="Drive">Drum DRIVE 0 – 1 (D126); null = clean.</param>
+    /// <param name="OpenHat">Steps where the hat is open; null = the normal off-beats, all 0 = closed (#204).</param>
     public sealed record RecipeDrums(bool? Enabled, IReadOnlyList<double>? Kick, IReadOnlyList<double>? Snare,
-        IReadOnlyList<double>? Hat, IReadOnlyList<double>? Clap, string? Kit = null);
+        IReadOnlyList<double>? Hat, IReadOnlyList<double>? Clap, string? Kit = null,
+        double? Drive = null, IReadOnlyList<double>? OpenHat = null);
     /// <param name="Sound">"pad" (default) or "epiano" (D87).</param>
     /// <param name="Rhythm">"held" (default), "charleston", "offbeats" or "quarters" (D88).</param>
     public sealed record RecipeChords(bool? Enabled, string? Mode, double? VolumeDb, string? Sound = null, string? Rhythm = null);
     public sealed record RecipeNoise(bool? Enabled, string? Type, double? Amount, double? FilterHz,
         double? Movement, double? VolumeDb);
     public sealed record RecipeLanes(RecipeStepLane? Bass, RecipeStepLane? High, RecipeDrums? Drums,
-        RecipeChords? Chords, RecipeNoise? Noise);
+        RecipeChords? Chords, RecipeNoise? Noise, RecipeStepLane? BassB = null);
 
     public sealed record RecipeEnvelope(double? AttackMs, double? DecayMs, double? Sustain, double? ReleaseMs);
     public sealed record RecipeFm(double? Amount, double? Ratio);

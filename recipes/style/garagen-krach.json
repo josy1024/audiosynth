@@ -1,0 +1,338 @@
+{
+  "recipeVersion": 1,
+  "id": "garagen-krach",
+  "title": "Garagen-Krach",
+  "intent": {
+    "prompt": "Leise Strophe in der Garage, und dann der Krach",
+    "language": "de-AT",
+    "audience": "beginner",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Rock mit 130 BPM: wenige Bass-Töne, trockenes Schlagzeug, viel Platz. Erst mit dem Effekt-Regler wird es laut.",
+    "changes": [
+      "130 BPM, der Bass spielt nur vier Töne im Takt und lässt Luft",
+      "GARAGE-Schlagzeug fast sauber, nur 15 % DRUM DRIVE",
+      "Eine zusätzliche Snare ganz am Ende holt dich zurück auf die 1",
+      "Effekt ganz rechts: Schlagzeug und Bass verzerren, die Trommeln klingen länger"
+    ],
+    "tryNext": [
+      "Effekt-Regler vier Takte links, dann ganz nach rechts: Strophe und Refrain",
+      "Die letzte Snare löschen: der Schwung in die nächste Runde fehlt",
+      "Mehr Bass-Töne setzen: die Strophe wird voller, der Krach überrascht weniger"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": false,
+    "maxMasterDb": -6,
+    "scaleLock": true
+  },
+  "music": {
+    "bpm": 130,
+    "swingPercent": 50,
+    "rootMidi": 41,
+    "scale": "minor"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.9,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.6
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 5,
+          "gate": 0.6
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 3,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "bassB": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 8,
+          "gate": 0.9,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 8,
+          "gate": 0.6
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 10,
+          "gate": 0.6
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 10,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "drums": {
+      "kit": "garage",
+      "drive": 0.15,
+      "enabled": true,
+      "kick": [
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0.6
+      ],
+      "hat": [
+        0.7,
+        0,
+        0.45,
+        0,
+        0.7,
+        0,
+        0.45,
+        0,
+        0.7,
+        0,
+        0.45,
+        0,
+        0.7,
+        0,
+        0.45,
+        0
+      ],
+      "openHat": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "chords": {
+      "enabled": false
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "triangle",
+      "cutoffHz": 700,
+      "resonance": 0.08,
+      "drive": 0,
+      "subAmount": 0.35,
+      "accentAmount": 0.25,
+      "slideMs": 40,
+      "filterEnvAmount": 0.1,
+      "amp": {
+        "attackMs": 3,
+        "decayMs": 350,
+        "sustain": 0.6,
+        "releaseMs": 90
+      },
+      "filterEnv": {
+        "attackMs": 2,
+        "decayMs": 220,
+        "sustain": 0.3,
+        "releaseMs": 90
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": false,
+      "mix": 0
+    },
+    "delay": {
+      "enabled": false,
+      "mix": 0,
+      "time": "3/16",
+      "feedback": 0.3
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.08,
+      "size": 0.25
+    }
+  },
+  "mixer": {
+    "bassDb": -7,
+    "drumsDb": -5,
+    "masterDb": -8
+  },
+  "effect": {
+    "less": {
+      "drums.drive": 0,
+      "drums.decay": 55,
+      "fx.reverb.amount": 0
+    },
+    "more": {
+      "drums.drive": 70,
+      "bass.drive": 85,
+      "drums.decay": 135
+    }
+  },
+  "backdrop": {
+    "kind": "squares",
+    "colors": [
+      "#c86432",
+      "#96a0af"
+    ],
+    "count": 14,
+    "direction": 270,
+    "speed": 0.2,
+    "size": 0.45,
+    "reactsTo": "kick"
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "reverb"
+  ]
+}

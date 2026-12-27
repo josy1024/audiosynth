@@ -107,6 +107,67 @@
         }
       ]
     },
+    "bassB": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 8,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        }
+      ]
+    },
     "drums": {
       "kit": "jazz",
       "enabled": true,

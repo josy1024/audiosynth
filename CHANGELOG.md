@@ -10,12 +10,19 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 - **WOBBLE (D130, D131, #201):** in ADVANCED, box 1, a new knob opens and closes the bass filter by itself, in time with the music. The button next to it sets the speed: 1/4, 1/8 or 1/16. It is saved, shared and undone like every knob, and your old sounds play as before. LIVE ENVELOPES got smaller to make room; the cutoff in Hz is still in the spectrum.
 - **Make it wobble (D129, #201):** a fifth learning in ? Help, only in ADVANCED: what happens if the filter moves by itself, faster, and around a dark CUTOFF?
 - **Garage drum kit (D125, #197):** a dry kick, a ringing snare and washy hi-hats, like a band in a garage. Ninth kit, with a drumming raccoon as its picture in SIMPLE.
-- **DRUM DRIVE (D126, #198):** a red knob on the right of the ADVANCED mixer row makes the whole drum kit crunchy and rough, like a loud band in a small room, without getting louder. 0 % sounds exactly as before, right-click = off. Saved with the sound, one ↶ step back; a style starts without it.
+- **DRUM DRIVE (D126, #198):** a red knob on the right of the ADVANCED mixer row makes the whole drum kit crunchy and rough, like a loud band in a small room, without getting louder. 0 % sounds exactly as before, right-click = off. Saved with the sound, one ↶ step back; a style brings its own value or starts without it.
+- **Two rock styles (#204):** **Vollgas** (143 BPM, the bass pushes in eighths) and **Garagen-Krach** (130 BPM, quiet verse, loud chorus with the Effect slider), both on the Garage kit, with card pictures, backgrounds and [lessons 17 and 18](https://github.com/josy1024/audiosynth/blob/main/docs/learning/LearningSynth.md#lesson-17). Recipes can now set the drum drive (`lanes.drums.drive`) and closed or open hats (`lanes.drums.openHat`).
+- **Surprise in ADVANCED (D132, #206):** the dice sits next to Pattern A / B and varies the bass line of the selected pattern only. The other pattern, HIGH and the drums stay; one ↶ takes it back.
+- **Every style has its own Pattern B (D133, #210):** a second bass line that answers Pattern A in the same scale. Set **Chain** to let them take turns. Before, B kept the line that was there, often with wrong notes for the new style. Recipes: optional `lanes.bassB`.
 
 ### Changed
 
 - **REC records on top (D124):** the first REC of the note loop (key `1`, BASS and HIGH) no longer empties the pattern. Only the steps you play are replaced, the rest stays. To start empty, hold `1` for 1 s; `Ctrl+Z` / `↶` takes back either one.
 - **Settings editor 0.5.1:** a value that AudioSynth writes while you edit now shows up in the editor, and its window no longer hangs on a locked settings file or an unreachable network folder. "Open in text editor" never starts a script.
+
+### Fixed
+
+- **Green dots in open lists (#208):** in Drum Groove, Chain and the other lists the dot marks only the chosen entry again. It used to stay on every row the mouse passed.
 
 ## [v0.12.0] — Light look
 
