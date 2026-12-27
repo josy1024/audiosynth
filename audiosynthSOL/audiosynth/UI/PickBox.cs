@@ -38,6 +38,16 @@ namespace audiosynth
             base.OnSelectedIndexChanged(e);
         }
 
+        /// <summary>The entry that was chosen when the list opened. Windows moves <see cref="ComboBox.SelectedIndex"/>
+        /// with the mouse while the list is open, so that one cannot tell where the dot belongs (#208).</summary>
+        private int chosen = -1;
+
+        protected override void OnDropDown(EventArgs e)
+        {
+            chosen = SelectedIndex;
+            base.OnDropDown(e);
+        }
+
         protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
         protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
 
@@ -60,7 +70,7 @@ namespace audiosynth
             if (e.Index < 0) return;
             bool hot = (e.State & DrawItemState.Selected) != 0;
             using (var back = new SolidBrush(hot ? UiColors.Border : UiColors.Panel)) e.Graphics.FillRectangle(back, e.Bounds);
-            if (e.Index == SelectedIndex)
+            if (e.Index == chosen)
             {
                 int size = e.Bounds.Height * 2 / 5;
                 using var dot = new SolidBrush(UiColors.Dot);

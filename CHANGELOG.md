@@ -17,6 +17,10 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 - **REC records on top (D124):** the first REC of the note loop (key `1`, BASS and HIGH) no longer empties the pattern. Only the steps you play are replaced, the rest stays. To start empty, hold `1` for 1 s; `Ctrl+Z` / `↶` takes back either one.
 - **Settings editor 0.5.1:** a value that AudioSynth writes while you edit now shows up in the editor, and its window no longer hangs on a locked settings file or an unreachable network folder. "Open in text editor" never starts a script.
 
+### Fixed
+
+- **Green dots in open lists (#208):** in Drum Groove, Chain and the other lists the dot marks only the chosen entry again. It used to stay on every row the mouse passed.
+
 ## [v0.12.0] — Light look
 
 ### Added
