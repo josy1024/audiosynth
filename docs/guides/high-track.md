@@ -124,8 +124,8 @@ HIGH line, exactly like the bass note loop:
 Good to know:
 
 * REC keeps recording bar after bar until you tap; later bars write over the same 16 steps.
-* **REC starts from an empty line.** On a style with a HIGH line (Wald am Morgen …) the first REC
-  replaces the birds. ↶ brings them back. To add to a style's line, edit its steps directly.
+* **REC records on top.** On a style with a HIGH line (Wald am Morgen …) the birds stay; only the
+  steps you play are replaced. ↶ takes your notes back. To start empty, hold **1** for 1 s first.
 * Notes are stored relative to the root and without the current transposition, so the loop
   follows Root / 4th / 5th like the steps do. Very high or low notes fold by octaves into the range.
 * There is **one** HIGH loop per sound, not one per Pattern A/B (slots come later, D39).
@@ -212,7 +212,6 @@ The HIGH line, the Vox knobs, HARMONY and VOX VOL are part of the sound:
 * Slots A/B/C/D with their own BASS + HIGH (loop-pedal spec, later release).
 * SLIDE between HIGH notes.
 * HIGH editing in the Simple view.
-* Recording the HIGH loop on top of a style's line (REC starts empty; use DUB after a first pass).
 
 ## 13. No HIGH sound? Checklist
 

@@ -144,6 +144,30 @@ public class HighTrackTests
     }
 
     [Fact]
+    public void TheFirstHighRecKeepsTheLineAndUndoBringsItBack() // D124
+    {
+        var r = new Rig();
+        r.Box.High.Line = HighLineEdit.ToggleActive(null, 3);
+        r.Box.LiveToHigh = true;
+        r.Box.Sequencer.Start();
+        r.Cmd(LoopCommandKind.Toggle);
+        r.Run(1);
+        r.Run(Step * 8 - 1);              // step 9
+        r.Down(Keys.A, Hz(27));
+        r.Run(Step / 2);
+        r.Up(Keys.A);
+        r.Run(10);
+
+        Assert.True(r.Box.High.Line![3].Active);
+        Assert.Equal(27, r.Box.High.Line![8].NoteOffset);
+
+        r.Cmd(LoopCommandKind.Undo);
+        r.Run(1);
+        Assert.True(r.Box.High.Line![3].Active);
+        Assert.False(r.Box.High.Line![8].Active);
+    }
+
+    [Fact]
     public void HighLoopClearAndUndo()
     {
         var r = new Rig();

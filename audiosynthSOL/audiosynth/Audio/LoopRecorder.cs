@@ -97,7 +97,7 @@ namespace audiosynth
             State = HasContent ? LoopState.Playing : LoopState.Empty;
         }
 
-        /// <summary>Snapshot for undo; REC also empties the lane.</summary>
+        /// <summary>Snapshot for undo. A mic REC also starts a new take; the note loops keep their notes (D124).</summary>
         protected abstract void BeginPass(bool record);
         /// <summary>Snapshot for undo only (before a clear).</summary>
         protected abstract void SaveUndo();
@@ -113,7 +113,7 @@ namespace audiosynth
     /// <summary>
     /// Note loop on the BASS lane (loop-pedal phase 1, v0.3.1): records live notes into the current Pattern A/B.
     /// Nearest step (D10), gate from key length (D11), legato → slide on the previous step (D11b),
-    /// pitch relative to root + current transposition (D12), overdub replaces only played steps (D4).
+    /// pitch relative to root + current transposition (D12), REC and overdub replace only played steps (D4, D124).
     /// </summary>
     public sealed class NoteLoopRecorder : LoopStateMachine
     {
@@ -140,11 +140,7 @@ namespace audiosynth
             this.sequencer = sequencer;
         }
 
-        protected override void BeginPass(bool record)
-        {
-            SaveUndo();
-            if (record) sequencer.ClearPattern(sequencer.CurrentPatternChoice);
-        }
+        protected override void BeginPass(bool record) => SaveUndo(); // D124: REC records on top, only a hold clears
 
         protected override void SaveUndo()
         {
@@ -222,7 +218,7 @@ namespace audiosynth
     /// HIGH loop (D39, josy 2026-12-20): like the bass note loop, but live notes played on the HIGH
     /// track go into the HIGH line of the Vox voice. One HIGH loop (no slots yet), nearest step,
     /// gate from how long the key was held, pitch relative to the root and the transposition.
-    /// REC empties the line, DUB replaces only the steps you play. Runs on the audio thread.
+    /// REC and DUB replace only the steps you play (D124). Runs on the audio thread.
     /// </summary>
     public sealed class HighLoopRecorder : LoopStateMachine
     {
@@ -244,11 +240,7 @@ namespace audiosynth
 
         private HighStep[] Working() => voice.Line ?? new HighStep[VoxVoice.StepCount];
 
-        protected override void BeginPass(bool record)
-        {
-            SaveUndo();
-            if (record) voice.Line = null;
-        }
+        protected override void BeginPass(bool record) => SaveUndo(); // D124: REC records on top, only a hold clears
 
         protected override void SaveUndo()
         {

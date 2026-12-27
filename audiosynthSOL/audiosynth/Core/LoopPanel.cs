@@ -140,7 +140,7 @@ namespace audiosynth.Core
         public static string? BassLoopMessage(LoopState state) => state switch
         {
             LoopState.ArmedRec => "Note loop armed — recording starts on step 1 of the next bar. Play on the note keys.",
-            LoopState.Recording => "Note loop REC — play now; notes land on the steps of this pattern. Press 1 to play it back.",
+            LoopState.Recording => "Note loop REC — play now; played steps are replaced, the rest stays. Press 1 to play it back.",
             LoopState.Playing => "Note loop plays (it is the pattern). Press 1 to overdub, hold 1 to clear, Ctrl+Z = undo.",
             LoopState.ArmedDub => "Note loop: overdub starts on the next bar…",
             LoopState.Dubbing => "Note loop DUB — played steps are replaced, the rest stays. Press 1 to stop.",

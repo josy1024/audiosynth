@@ -277,8 +277,9 @@ chorus plays the sound twice, slightly detuned, which makes it wide and wobbly.
 1. **ECHO** (FX box) up: more and louder repeats. Right-click: echo off. Right-click again: back.
 2. **BPM** up: the echo stays in time, because it follows the tempo.
 3. HIGH selected: turn **VOWEL** slowly while the stars play (the recipe's tip).
-4. **HIGH loop:** with **HIGH** selected, press **1**: REC (the stars disappear: REC starts empty).
-   Play a few high keys. Press **1** again: your stars play. **↶** brings the old ones back.
+4. **HIGH loop:** with **HIGH** selected, press **1**: REC (the stars stay: REC records on top).
+   Play a few high keys. Press **1** again: your stars play with the old ones. **↶** takes yours
+   back. Only your own stars? Hold **1** for a second first.
 5. Lane **GATE** on BASS: make notes long and let them ring.
 
 **Why it works:** an echo repeats the sound after a fixed time. When that time is a fraction of a

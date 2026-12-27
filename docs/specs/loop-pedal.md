@@ -49,11 +49,12 @@ The first release is deliberately small: the loop-pedal feel on the bass, nothin
 ### Switch & recording (all phases)
 
 - **D1:** One switch per loop type cycles **REC → PLAY → DUB → PLAY → DUB …**. *(Your answer.)*
-  - **REC**: clears the lane's pattern of the current slot, then records. **DUB**: records on top. **PLAY**: plays, records nothing.
+  - **REC**: ~~clears the lane's pattern of the current slot, then records~~ records on top since D124. **DUB**: records on top. **PLAY**: plays, records nothing.
   - A **pass** runs from one press to the next; it can span several bars (each bar adds notes on the same 16 steps).
 - **D2:** **Hold the switch 1 s → clear** the lane (pattern of the current slot emptied, state back to "empty"; next press = REC). The toggle happens on *release* if held < 1 s. *(Your answer: hold to clear.)*
 - **D3:** **Undo** restores the lane to how it was before the last pass started (one level). Key `Ctrl+Z`. *(Your answer: one undo.)*
 - **D4:** **Overdub**: a played note **replaces that step**; steps you don't play keep their notes. *(Your answer.)*
+- **D124 — REC records on top** *(josy, 2026-12-27, changes D1)*: the first REC of a note loop (BASS and HIGH) keeps the pattern and replaces only the steps you play, like DUB (D4). Only holding the switch 1 s clears (D2); both can be undone. The mic loop is unchanged: REC starts on an empty loop, `New` replaces the take (D71).
 - **D5:** **Start on step 1 of the next bar**, no click. While waiting, the REC/DUB light blinks. If the sequencer is stopped, pressing the switch starts it and recording begins on step 1 immediately. *(Your answer.)*
 - **D6:** Loop length for note loops: **1 bar = the 16 steps** of the current slot. *(Your answer.)*
 
@@ -157,7 +158,7 @@ public sealed class LoopSlot              // A, B (later C, D)
 | State | Switch tap | At next bar start | Hold 1 s |
 |---|---|---|---|
 | Empty | → ArmedRec | — | — |
-| ArmedRec | → Empty (cancel) | → Recording (pattern cleared, undo snapshot) | Clear |
+| ArmedRec | → Empty (cancel) | → Recording (undo snapshot; pattern kept, D124) | Clear |
 | Recording | → Playing | — | Clear |
 | Playing | → ArmedDub | — | Clear |
 | ArmedDub | → Playing (cancel) | → Dubbing (undo snapshot) | Clear |
