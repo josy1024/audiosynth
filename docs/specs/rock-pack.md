@@ -1,0 +1,80 @@
+# Spec: Rock Pack (Garage Kit, Drum DRIVE, Two Styles, LOUD)
+
+- **Status:** `ready` for the decisions D125 – D128; the details under "Proposals" apply unless josy changes them
+- **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
+- **Target Release:** open, josy decides
+- **Builds on:** kits D21, D82 – D84 and Effect slider D113 in [sound-recipe.md](sound-recipe.md)
+
+## Goal
+Make AudioSynth sound like a 90s garage rock band: a dry kit in a small room, pushed until it crunches, with a quiet verse and a loud chorus. Everything stays synthesized.
+
+## Non-Goals
+- Loading WAV samples per drum. Never samples or note-for-note copies of existing songs.
+- Crash cymbal or toms (the drum grid keeps its four rows).
+- A second pattern per style for the chorus.
+- An electric guitar sound.
+
+## Grill Log (Resolved Decisions)
+- **D125. Garage kit** (josy 2026-12-27). Id `garage`, name "Garage": dry kick, ringing snare, washy hats. Picture in SIMPLE: a raccoon drumming on bins. Ninth kit, after Trap.
+- **D126. Drum DRIVE** (josy 2026-12-27). One knob for the whole kit, 0 – 100 %, 0 = exactly the sound as today. ADVANCED only, in the mixer row right of the Keys button, red, titled `DRUM DRIVE`.
+- **D127. LOUD** (josy 2026-12-27). A press moves the Effect slider to the right end and opens the hats, from the next bar. The next press goes back to where the slider was. Works in every style; the volume stays the same.
+- **D128. Key `4` and a button in both views** (josy 2026-12-27). SIMPLE: Reset Drums and Clear All share one row, LOUD takes the free spot. ADVANCED: mixer row, right of DRUM DRIVE. The number block `4` works too.
+
+## Proposals (by Claude, josy may change them)
+1. **Style titles:** "Vollgas" (`vollgas`) and "Garagen-Krach" (`garagen-krach`).
+2. **DRUM DRIVE starts at 0 %**, right-click = off, like METAL. A style brings its own value, otherwise 0.
+3. **LOUD is not saved.** Saving or closing while it is on keeps the quiet version. It ends by itself when you move the Effect slider, pick a style, open a sound or press ↶.
+4. **While stopped**, LOUD switches at once.
+5. **Look:** grey `LOUD` = off, amber blinking = waits for the bar, red would mean recording (D68), so on = orange.
+
+## Behavior & Design
+### Garage kit
+- New `DrumKit` entry with its own filters and trims (D82), about as loud as the others at NATURAL 20 %.
+- First values, to be tuned by ear: kick 190 → 58 Hz, 220 ms, drive 2.2; snare tone 210 Hz with ring 0.25, 260 ms; hats closed 90 ms, open 600 ms with much noise; short clap.
+- Older apps warn about the unknown kit and keep theirs (D21).
+
+### Drum DRIVE
+- Registry `drums.drive` with preset field `DrumDrive`, default 0, so old sounds load unchanged.
+- `tanh` stage on the summed kit, after TUNE / DECAY and before the drum volume. Loudness is evened out, so the knob changes the character and not the level.
+- 0 skips the stage: the golden tests stay bit-identical.
+- The kick must still duck the bass and one drum must not swallow the others: check with kick and snare on the same step.
+
+### Styles
+Original patterns and bass lines. Drums, 16 steps (`x` hit, `o` open hat):
+
+| | Vollgas, 143 BPM | Garagen-Krach, 130 BPM |
+|---|---|---|
+| Kick | `x... ..x. x.x. ....` | `x... ..x. ..x. ....` |
+| Snare | `.... x... .... x...` | `.... x... .... x..x` |
+| Hat | `x.x. x.x. x.x. x.x.` | `x.x. x.x. x.x. x.x.`, open with LOUD |
+| Bass | driving 8ths, saw, light DRIVE | few notes, clean; heavy DRIVE with LOUD |
+| Drum DRIVE | 35 % | 15 %, 70 % with LOUD |
+| `effect.more` | drum DRIVE, bass DRIVE, room | drum DRIVE, bass DRIVE, longer drums |
+
+Each gets a card picture and a backdrop. Master stays capped like in the other styles.
+
+### LOUD
+- Uses `StyleEffect` (D113): remember the position, set `Max` at the bar line, set the old position on the way back. `drums.drive` joins `StyleEffect.Allowed`; every style therefore sets it back to its own value or 0.
+- Open hats are an override in the drum engine while LOUD is on. The step grid is not touched.
+- The default effect (own sounds without a block) works too: room, echo and longer drums.
+- One LOUD press is not an undo step.
+
+### Keys
+- `4` and number block `4` join the reserved keys in `AppSettings`. A user's own keyboard map that uses `4` for a note gets the same warning as for `1`, `2`, `3`, `5`.
+
+## Implementation Plan
+One issue and one PR per step:
+- [ ] 1. Garage kit with raccoon picture
+- [ ] 2. `drums.drive`: registry, engine, knob, save / undo, `StyleEffect.Allowed`
+- [ ] 3. The two styles with card, backdrop and lesson-style texts (needs 1 and 2)
+- [ ] 4. LOUD: engine override, bar timing, key, both buttons (needs 2)
+- [ ] Docs with each step: CHANGELOG, `docs/learning/keys.md` and its picture, kit count in the guides
+
+## Verification / Acceptance Criteria
+- [ ] `dotnet test -c Release -m:1` green, golden tests unchanged at drum DRIVE 0
+- [ ] Drum DRIVE 0 → 100 %: loudness stays within 1.5 dB for every kit
+- [ ] LOUD on and off returns exactly the values from before, in every shipped style
+- [ ] LOUD twice within one bar = nothing changed
+- [ ] Saved while LOUD is on: the file holds the quiet version
+- [ ] Window fits 1280×752, checked at 100 % and 150 %, dark and light
+- [ ] josy listens: kit next to Standard and Acid, both styles with and without LOUD

@@ -46,6 +46,13 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] Fourth learning "Build a drop" (D108, #165)
 - [ ] V5: missions from LearningSynth inside the app
 
+### Rock pack (decided 2026-12-27, not built yet)
+Spec: [docs/specs/rock-pack.md](docs/specs/rock-pack.md)
+- [ ] Garage kit (D125)
+- [ ] Drum DRIVE (D126)
+- [ ] Two rock styles
+- [ ] LOUD: quiet verse, loud chorus with one press (D127, D128)
+
 ## Release Plan
 Each release gets a spec in `docs/specs/` before it is built. Releases without a spec yet need grilling (`/grill-me`) first.
 
