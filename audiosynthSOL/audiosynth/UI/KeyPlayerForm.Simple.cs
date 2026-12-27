@@ -100,7 +100,7 @@ namespace audiosynth
                     ForeColor = Color.White, TabStop = false,
                     Font = new Font("Segoe UI", UiFonts.Big, FontStyle.Bold),
                 };
-                simpleSteps[i].FlatAppearance.BorderColor = SimplePanel.IsBeat(i) ? BeatBorder : Color.White;
+                simpleSteps[i].FlatAppearance.BorderColor = SimplePanel.IsBeat(i) ? BeatBorder : UiColors.Text;
                 simpleSteps[i].FlatAppearance.BorderSize = SimplePanel.IsBeat(i) ? 3 : 1;
                 simpleSteps[i].Click += (_, _) => ClickSimpleStep(idx);
                 pnlSimple.Controls.Add(simpleSteps[i]);
@@ -148,7 +148,7 @@ namespace audiosynth
             FormClosed += (_, _) => { refresh.Stop(); refresh.Dispose(); };
         }
 
-        private static readonly Color BeatBorder = UiColors.TextQuiet;
+        private static Color BeatBorder => UiColors.TextQuiet;
 
         /// <summary>Reset Drums / Clear All (#113): right of the grid, away from Play, no
         /// confirm dialog — one ↶ step brings the patterns back (D24). The sequencer keeps
@@ -207,7 +207,7 @@ namespace audiosynth
             var lbl = new Label
             {
                 Text = label, Location = layout.Label, AutoSize = true,
-                ForeColor = Color.White, Font = new Font("Segoe UI", UiFonts.Big, FontStyle.Bold),
+                ForeColor = UiColors.Text, Font = new Font("Segoe UI", UiFonts.Big, FontStyle.Bold),
             };
             pnlSimple.Controls.Add(lbl);
             var trk = new TrackBar
@@ -269,7 +269,7 @@ namespace audiosynth
             {
                 bool on = SimplePanel.IsActive(bits, i);
                 var (back, fore, text) = SimplePanel.StepLook(on, i == playhead, simpleTrack, i);
-                var border = SimplePanel.IsBeat(i) ? BeatBorder : Color.White;
+                var border = SimplePanel.IsBeat(i) ? BeatBorder : UiColors.Text;
                 int borderSize = SimplePanel.IsBeat(i) ? 3 : 1;
                 double glow = on && i != playhead ? SimplePanel.Glow(now - simpleGlowFrom[i]) : 0;
                 if (glow > 0)
@@ -387,7 +387,7 @@ namespace audiosynth
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
                 BackColor = Color.FromArgb(120, 70, 160), Font = new Font("Segoe UI", UiFonts.Title, FontStyle.Bold),
             };
-            dice.FlatAppearance.BorderColor = Color.White;
+            dice.FlatAppearance.BorderColor = UiColors.Text;
             dice.Click += (_, _) => SurpriseSimple();
             keyTips.SetToolTip(dice, Core.UiText.SurpriseTip);
             pnlSimple.Controls.Add(dice);
@@ -511,7 +511,7 @@ namespace audiosynth
             UiScaler.BeginPaint(g, pnlSimple.ClientSize); // D67
             foreach (var item in backdropScene.Items())
             {
-                var color = Color.FromArgb(item.Alpha, item.Color);
+                var color = Color.FromArgb(item.Alpha, UiColors.Drifting(item.Color));
                 switch (item.Shape)
                 {
                     case "ring":
@@ -588,8 +588,8 @@ namespace audiosynth
             foreach (var (t, tab) in simpleTrackTabs)
             {
                 bool picked = t == track;
-                tab.BackColor = picked ? SimplePanel.TrackColor(t) : Color.FromArgb(36, 42, 54);
-                tab.FlatAppearance.BorderColor = picked ? Color.White : Color.FromArgb(60, 68, 84);
+                tab.BackColor = picked ? SimplePanel.TrackColor(t) : UiColors.Adapt(Color.FromArgb(36, 42, 54));
+                tab.FlatAppearance.BorderColor = picked ? UiColors.Text : UiColors.Adapt(Color.FromArgb(60, 68, 84));
                 tab.FlatAppearance.BorderSize = picked ? 3 : 1;
             }
             if (simpleSteps[0] != null) RefreshSimpleSteps(force: true);
@@ -661,7 +661,7 @@ namespace audiosynth
                 // D74: narrower than before, KARAOKE sits top row right of the card.
                 Location = SimplePanel.StyleCardBounds.Location, Size = SimplePanel.StyleCardBounds.Size,
                 Cursor = Cursors.Hand,
-                BackColor = Color.FromArgb(32, 40, 56),
+                BackColor = UiColors.Adapt(Color.FromArgb(32, 40, 56)),
             };
             picSimpleStyle = new PictureBox
             {
@@ -669,12 +669,12 @@ namespace audiosynth
             };
             lblSimpleStyleTitle = new Label
             {
-                Location = new Point(168, 6), Size = new Size(224, 32), ForeColor = Color.White,
+                Location = new Point(168, 6), Size = new Size(224, 32), ForeColor = UiColors.Text,
                 Font = new Font("Segoe UI", UiFonts.Big, FontStyle.Bold), AutoEllipsis = true,
             };
             lblSimpleStyleLine = new Label
             {
-                Location = new Point(168, 40), Size = new Size(224, 42), ForeColor = Color.FromArgb(200, 215, 230),
+                Location = new Point(168, 40), Size = new Size(224, 42), ForeColor = UiColors.Adapt(Color.FromArgb(200, 215, 230)),
                 Font = new Font("Segoe UI", UiFonts.Button), AutoEllipsis = true,
             };
             pnlSimpleStyle.Controls.AddRange(new Control[] { picSimpleStyle, lblSimpleStyleTitle, lblSimpleStyleLine });

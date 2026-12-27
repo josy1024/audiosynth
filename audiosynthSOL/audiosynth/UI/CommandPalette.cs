@@ -17,8 +17,8 @@ namespace audiosynth
     {
         public const int WidthAt100 = 600;
         private const int FieldHeight = 48, LineHeight = 38, Edge = 1;
-        private static readonly Color Back = UiColors.Panel, Chosen = Color.FromArgb(52, 72, 110),
-            Border = Color.FromArgb(110, 122, 145), Quiet = UiColors.TextQuiet;
+        private static readonly Color Back = UiColors.Panel, Chosen = UiColors.Adapt(Color.FromArgb(52, 72, 110)),
+            Border = UiColors.Adapt(Color.FromArgb(110, 122, 145)), Quiet = UiColors.TextQuiet;
 
         private readonly Func<string, IReadOnlyList<PaletteLine>> search;
         private readonly TextBox field = new();
@@ -39,12 +39,12 @@ namespace audiosynth
             var top = new Panel { BackColor = Back };
             var sign = new Label
             {
-                Text = UiText.PaletteButton, ForeColor = Color.FromArgb(255, 180, 80), BackColor = Back,
+                Text = UiText.PaletteButton, ForeColor = UiColors.Adapt(Color.FromArgb(255, 180, 80)), BackColor = Back,
                 Font = UiScaler.PaintFont("Consolas", 14F * UiScaler.Factor, FontStyle.Bold), TextAlign = ContentAlignment.MiddleCenter,
             };
             field.BorderStyle = BorderStyle.None;
             field.BackColor = Back;
-            field.ForeColor = Color.White;
+            field.ForeColor = UiColors.Text;
             field.Font = UiScaler.PaintFont("Segoe UI", UiFonts.Title * UiScaler.Factor);
             field.PlaceholderText = UiText.PalettePlaceholder;
             field.AccessibleName = UiText.PalettePlaceholder;
@@ -119,10 +119,10 @@ namespace audiosynth
             const TextFormatFlags flags = TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
             int left = area.Width * 42 / 100, middle = area.Width * 35 / 100;
             using var bold = new Font(list.Font, FontStyle.Bold);
-            TextRenderer.DrawText(e.Graphics, line.Text, bold, new Rectangle(area.X, area.Y, left, area.Height), Color.White, flags);
+            TextRenderer.DrawText(e.Graphics, line.Text, bold, new Rectangle(area.X, area.Y, left, area.Height), UiColors.Text, flags);
             TextRenderer.DrawText(e.Graphics, line.Where, list.Font, new Rectangle(area.X + left, area.Y, middle, area.Height), Quiet, flags);
             TextRenderer.DrawText(e.Graphics, line.Value, list.Font,
-                new Rectangle(area.X + left + middle, area.Y, area.Width - left - middle, area.Height), Color.White, flags | TextFormatFlags.Right);
+                new Rectangle(area.X + left + middle, area.Y, area.Width - left - middle, area.Height), UiColors.Text, flags | TextFormatFlags.Right);
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)

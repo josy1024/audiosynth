@@ -29,7 +29,7 @@ public sealed class DesignTests
     [MemberData(nameof(SourceColours))]
     public void Text_on_every_colour_is_readable(string name)
     {
-        var back = (Color)typeof(UiColors).GetField(name)!.GetValue(null)!;
+        var back = (Color)(typeof(UiColors).GetProperty(name)?.GetValue(null) ?? typeof(UiColors).GetField(name)!.GetValue(null))!;
         Assert.True(UiColors.Contrast(UiColors.TextOn(back), back) >= UiColors.Readable, $"{name}: {UiColors.Contrast(UiColors.TextOn(back), back):0.0}");
     }
 

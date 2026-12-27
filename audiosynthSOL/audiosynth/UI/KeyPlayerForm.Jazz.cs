@@ -79,7 +79,7 @@ namespace audiosynth
             if (btnSwingGrid == null) return;
             btnSwingGrid.Text = eighths ? "1/8" : "1/16";
             btnSwingGrid.BackColor = eighths ? UiColors.Acid : UiColors.ButtonOff;
-            btnSwingGrid.ForeColor = eighths ? Color.Black : Color.White;
+            btnSwingGrid.ForeColor = UiColors.TextOn(btnSwingGrid.BackColor);
         }
     }
 }

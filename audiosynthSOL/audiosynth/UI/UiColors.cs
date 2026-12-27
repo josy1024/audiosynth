@@ -20,27 +20,60 @@ namespace audiosynth
         public static readonly Color Global = Color.FromArgb(140, 150, 165);
         public static readonly Color Playing = Color.FromArgb(80, 255, 120);
 
+        // ---- D120: dark or light ----
+        /// <summary>Set once, before the window is built: controls keep the colours they were made with.</summary>
+        public static bool Light { get; internal set; }
+
+        /// <summary>A colour made for the dark look. In the light look a dark area turns light and a light text
+        /// or line turns dark; the hue stays.</summary>
+        public static Color Adapt(Color dark)
+        {
+            if (!Light) return dark;
+            double lightness = dark.GetBrightness();
+            return WithLightness(dark, lightness < 0.5 ? 1 - lightness * 0.6 : 0.28);
+        }
+
+        /// <summary>The drifting shapes behind SIMPLE: pastel on dark, stronger on light.</summary>
+        public static Color Drifting(Color dark) => Light ? WithLightness(dark, Math.Min(0.45, dark.GetBrightness())) : dark;
+
+        private static Color WithLightness(Color c, double lightness)
+        {
+            double hue = c.GetHue() / 60, chroma = (1 - Math.Abs(2 * lightness - 1)) * c.GetSaturation();
+            double second = chroma * (1 - Math.Abs(hue % 2 - 1)), low = lightness - chroma / 2;
+            var (r, g, b) = (int)hue switch
+            {
+                0 => (chroma, second, 0.0), 1 => (second, chroma, 0.0), 2 => (0.0, chroma, second),
+                3 => (0.0, second, chroma), 4 => (second, 0.0, chroma), _ => (chroma, 0.0, second),
+            };
+            int Part(double v) => (int)Math.Round(Math.Clamp(v + low, 0, 1) * 255);
+            return Color.FromArgb(c.A, Part(r), Part(g), Part(b));
+        }
+
         // ---- D114: the greys, for window, buttons and borders in both views ----
-        public static readonly Color Window = Color.FromArgb(20, 25, 34);
-        public static readonly Color Panel = Color.FromArgb(36, 40, 48);
+        public static Color Window => Light ? Color.FromArgb(242, 244, 248) : Color.FromArgb(20, 25, 34);
+        public static Color Panel => Light ? Color.FromArgb(228, 232, 238) : Color.FromArgb(36, 40, 48);
         /// <summary>A step that starts a beat, and is off.</summary>
-        public static readonly Color Beat = Color.FromArgb(50, 56, 65);
-        public static readonly Color ButtonOff = Color.FromArgb(55, 60, 70);
-        public static readonly Color Border = Color.FromArgb(70, 80, 95);
+        public static Color Beat => Light ? Color.FromArgb(208, 214, 223) : Color.FromArgb(50, 56, 65);
+        public static Color ButtonOff => Light ? Color.FromArgb(213, 219, 228) : Color.FromArgb(55, 60, 70);
+        public static Color Border => Light ? Color.FromArgb(160, 170, 184) : Color.FromArgb(70, 80, 95);
         /// <summary>The main action of a view: Styles, Play, Apply.</summary>
         public static readonly Color Go = Color.FromArgb(38, 92, 64);
         /// <summary>The same button while the loop plays.</summary>
         public static readonly Color Stop = Color.FromArgb(178, 34, 52);
 
-        public static readonly Color Text = Color.White;
-        public static readonly Color TextQuiet = Color.FromArgb(159, 179, 200);
+        public static Color Text => Light ? TextDark : Color.White;
+        /// <summary>A step that is off: there, but quiet.</summary>
+        public static Color TextOff => Light ? Color.FromArgb(96, 102, 114) : Color.Gray;
+        /// <summary>The dot on the current entry of a list or menu.</summary>
+        public static Color Dot => Light ? Color.FromArgb(20, 140, 60) : Playing;
+        public static Color TextQuiet => Light ? Color.FromArgb(74, 88, 108) : Color.FromArgb(159, 179, 200);
         public static readonly Color TextDark = Color.FromArgb(20, 22, 28);
 
         /// <summary>WCAG: normal text needs at least this contrast.</summary>
         public const double Readable = 4.5;
 
         /// <summary>White where it can be read, else dark (all source colours need dark).</summary>
-        public static Color TextOn(Color back) => Contrast(Text, back) >= Readable ? Text : TextDark;
+        public static Color TextOn(Color back) => Contrast(Color.White, back) >= Readable ? Color.White : TextDark;
 
         /// <summary>WCAG contrast of two colours, 1 to 21.</summary>
         public static double Contrast(Color a, Color b)

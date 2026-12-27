@@ -19,7 +19,7 @@ Proposals A to E in it are decided and built (D114 to D118 in [ui-cleanup.md](sp
 ## SIMPLE and ADVANCED side by side
 | What | SIMPLE | ADVANCED |
 |---|---|---|
-| Background, text, borders | dark | the same (D114) |
+| Background, text, borders | dark, or light if chosen in the settings (D120) | the same |
 | Play | green ▶ Play, red ⏹ Stop while the loop runs | the same button (D116) |
 | Lists and menus | dark, green dot on the current entry | the same (D115) |
 | Kit, Voice | a click opens the list (D118) | the same; the arrows ◀ ▶ next to the kit step |
@@ -49,6 +49,9 @@ States of the mic loop: grey = empty, amber = get ready, red = recording, green 
 
 Greys and text colours have names too (D114): `Window`, `Panel`, `ButtonOff`, `Border`, `Beat`, `Go`, `Stop`,
 `Text`, `TextQuiet`, `TextDark`. `UiTheme` gives them to the plain Windows controls.
+**Light look (D120):** the named greys and `Text` have a second value. A fixed dark colour goes through `UiColors.Adapt`,
+which turns it light and keeps the hue. For text on the window use `UiColors.Text`, not `Color.White`.
+
 Text on a colour comes from `UiColors.TextOn`: white or dark, whichever reaches a contrast of 4.5.
 
 ## Text
@@ -58,7 +61,7 @@ Text on a colour comes from `UiColors.TextOn`: white or dark, whichever reaches 
 
 ## Before a UI change
 - Ask josy first: layout, colours, names, key bindings ([AGENTS.md](../AGENTS.md)).
-- Look at it at 100 % and 150 %.
+- Look at it at 100 % and 150 %, dark and light.
 - Anything to click is at least 24 px high (WCAG 2.2).
 - Take a colour from `UiColors`; a new meaning gets a new name there.
 

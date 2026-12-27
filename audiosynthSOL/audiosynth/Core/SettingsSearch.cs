@@ -45,6 +45,7 @@ namespace audiosynth.Core
             ["Audio:LatencyMs"] = new[] { "Latenz", "Verzögerung", "Puffer", "buffer", "delay", "Knacksen", "dropouts" },
             ["Audio:MicOffsetMs"] = new[] { "Mikrofon-Versatz", "Mic Timing" },
             ["ComputerKeyboard:Layout"] = new[] { "Tastatur beim Start", "Klaviertasten", "piano row" },
+            ["UserInterface:Theme"] = new[] { "Hell", "Dunkel", "Aussehen", "Farben", "theme", "dark mode", "light mode", "colours" },
             ["UserInterface:RestoreWindowPosition"] = new[] { "Fensterposition merken" },
             ["Mouse:InvertKnobs"] = new[] { "Mausrad Richtung", "Regler umkehren", "Drehrichtung", "mouse wheel", "invert" },
             ["Midi:InputDeviceName"] = new[] { "MIDI-Eingang", "Keyboard" },

@@ -34,7 +34,7 @@ namespace audiosynth
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
                 Font = new Font("Segoe UI", UiFonts.Normal, FontStyle.Bold),
             };
-            b.FlatAppearance.BorderColor = Color.White;
+            b.FlatAppearance.BorderColor = UiColors.Text;
             b.Click += (_, _) => { click(); RefreshSimpleSwitches(); };
             pnlSimple.Controls.Add(b);
             return b;
@@ -106,7 +106,7 @@ namespace audiosynth
                 ForeColor = Color.White, BackColor = SimplePanel.SwitchBack(false), TabStop = false,
                 Font = new Font("Segoe UI", UiFonts.Title, FontStyle.Bold),
             };
-            btnSimpleKaraoke.FlatAppearance.BorderColor = Color.White;
+            btnSimpleKaraoke.FlatAppearance.BorderColor = UiColors.Text;
             btnSimpleKaraoke.Click += (_, _) => SetKaraoke(!synthEngine.Groovebox.Karaoke);
             keyTips.SetToolTip(btnSimpleKaraoke, UiText.KaraokeTip);
             pnlSimple.Controls.Add(btnSimpleKaraoke);
@@ -134,7 +134,7 @@ namespace audiosynth
                 ForeColor = Color.White, BackColor = SimplePanel.SwitchBack(false), TabStop = false,
                 Font = new Font("Segoe UI", UiFonts.Title, FontStyle.Bold),
             };
-            btnSimpleVoice.FlatAppearance.BorderColor = Color.White;
+            btnSimpleVoice.FlatAppearance.BorderColor = UiColors.Text;
             PickMenu.OpensOnClick(btnSimpleVoice, ShowVoiceMenu); // D118
             keyTips.SetToolTip(btnSimpleVoice, UiText.VoiceTip);
             pnlSimple.Controls.Add(btnSimpleVoice);
@@ -225,7 +225,7 @@ namespace audiosynth
                 ForeColor = Color.White, BackColor = Core.LoopPanel.MicEmptyColor, TabStop = false,
                 Font = new Font("Segoe UI", UiFonts.Button, FontStyle.Bold),
             };
-            btnSimpleMic.FlatAppearance.BorderColor = Color.White;
+            btnSimpleMic.FlatAppearance.BorderColor = UiColors.Text;
             btnSimpleMic.Paint += MicTile_Paint; // D69: progress bar + level dot while recording
             WireHoldSwitch(btnSimpleMic, micSwitch, LoopTarget.MicLoop); // the same loop as in ADVANCED
             keyTips.SetToolTip(btnSimpleMic, SimplePanel.MicLoopTip);
@@ -269,7 +269,7 @@ namespace audiosynth
                 ForeColor = Color.White, BackColor = Core.LoopPanel.MicPlayingColor, TabStop = false,
                 Font = new Font("Segoe UI", fontSize, FontStyle.Bold), Visible = false,
             };
-            b.FlatAppearance.BorderColor = Color.White;
+            b.FlatAppearance.BorderColor = UiColors.Text;
             keyTips.SetToolTip(b, tip);
             parent.Controls.Add(b);
             return b;

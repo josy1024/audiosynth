@@ -61,6 +61,7 @@ namespace audiosynth
 
         public KeyPlayerForm()
         {
+            UiColors.Light = WantsLight(AppSettingsLoader.Load(settingsPaths).Settings); // D120: before the first control
             InitializeComponent();
             this.KeyPreview = true;
 
@@ -285,7 +286,7 @@ namespace audiosynth
                 else
                 {
                     btn.BackColor = (i % 4 == 0) ? UiColors.Beat : UiColors.Panel;
-                    btn.ForeColor = Color.Gray;
+                    btn.ForeColor = UiColors.TextOff;
                 }
                 return;
             }
@@ -309,7 +310,7 @@ namespace audiosynth
             else
             {
                 btn.BackColor = (i % 4 == 0) ? UiColors.Beat : UiColors.Panel;
-                btn.ForeColor = Color.Gray;
+                btn.ForeColor = UiColors.TextOff;
             }
         }
 

@@ -19,6 +19,15 @@ namespace audiosynth
             return warnings;
         }
 
+        /// <summary>D120: the look to use; "Windows" reads the app mode of Windows, dark when it is not set.</summary>
+        private static bool WantsLight(AppSettings settings) => settings.UserInterface.ChosenTheme switch
+        {
+            AppTheme.Light => true,
+            AppTheme.Windows => Microsoft.Win32.Registry.GetValue(
+                @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 0) is 1,
+            _ => false,
+        };
+
         /// <summary>Restore the last session (or the default preset), then octave, window and auto-start.</summary>
         private void ApplyStartupSettings(List<string> warnings)
         {
@@ -163,6 +172,7 @@ namespace audiosynth
                 ResetAudio(newAudio);
                 message = Core.UiText.SettingsReloadedAudioOutput;
             }
+            if (WantsLight(settings) != UiColors.Light) message = Core.UiText.LookFromNextStart;
             if (monitorChoice == null) synthEngine.SetMonitorDevice(settings.Audio.MonitorDeviceName ?? "");
             FillOutputPicker();
             FillMonitorPicker();

@@ -78,7 +78,7 @@ namespace audiosynth
                 // Over the visualizers (top), so the mixer row stays usable during a preview.
                 Location = new Point(14, 58 + 6),
                 Size = new Size(1003, 100),
-                BackColor = Color.FromArgb(24, 38, 32),
+                BackColor = UiColors.Adapt(Color.FromArgb(24, 38, 32)),
                 BorderStyle = BorderStyle.FixedSingle,
                 Visible = false,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left,
@@ -86,7 +86,7 @@ namespace audiosynth
             lblPreviewText = new Label
             {
                 Location = new Point(12, 6), Size = new Size(pnlPreviewCard.Width - 190, 86),
-                ForeColor = Color.White, Font = new Font("Segoe UI", UiFonts.Normal),
+                ForeColor = UiColors.Text, Font = new Font("Segoe UI", UiFonts.Normal),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
             };
             pnlPreviewCard.Controls.Add(lblPreviewText);
@@ -168,7 +168,7 @@ namespace audiosynth
             var title = new Label
             {
                 Text = UiText.StylesTitle, Location = new Point(24, 16), AutoSize = true,
-                ForeColor = Color.White, Font = new Font("Segoe UI", UiFonts.Big, FontStyle.Bold),
+                ForeColor = UiColors.Text, Font = new Font("Segoe UI", UiFonts.Big, FontStyle.Bold),
             };
             form.Controls.Add(title);
             // D33: right-click or hold = listen in, the popup stays open.
@@ -298,6 +298,7 @@ namespace audiosynth
             btnPrev.Click += (_, _) => ShowPage(page - 1);
             btnNext.Click += (_, _) => ShowPage(page + 1);
             ShowPage(0);
+            UiTheme.Apply(form);
             UiScaler.Apply(form);
             popupScaled = true;
             form.FormClosed += (_, _) =>

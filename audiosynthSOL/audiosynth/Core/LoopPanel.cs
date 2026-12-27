@@ -72,7 +72,7 @@ namespace audiosynth.Core
             LoopState.Playing => (Color.ForestGreen, "▶ PLAY"),
             LoopState.ArmedDub => (blink ? Color.DarkOrange : Color.FromArgb(90, 60, 20), "● DUB"),
             LoopState.Dubbing => (Color.DarkOrange, "● DUB"),
-            _ => (Color.FromArgb(70, 75, 85), $"● {name}")
+            _ => (UiColors.Adapt(Color.FromArgb(70, 75, 85)), $"● {name}")
         };
 
         // ---------------- D68 – D69: clear MIC states ----------------
@@ -80,7 +80,7 @@ namespace audiosynth.Core
         // countdown, playing is green, empty is grey. Orange is gone from the MIC button.
         // SIMPLE and ADVANCED read this one function; LOOP 1 keeps Look above.
 
-        public static readonly Color MicEmptyColor = Color.FromArgb(70, 75, 85);
+        public static Color MicEmptyColor => UiColors.Adapt(Color.FromArgb(70, 75, 85));
         public static readonly Color MicArmedColor = Color.FromArgb(210, 150, 0); // amber, not orange
         public static readonly Color MicRecordingColor = Color.Crimson;
         public static readonly Color MicPlayingColor = Color.ForestGreen;

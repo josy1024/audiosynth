@@ -63,7 +63,7 @@ namespace audiosynth
             if (e.Index == SelectedIndex)
             {
                 int size = e.Bounds.Height * 2 / 5;
-                using var dot = new SolidBrush(UiColors.Playing);
+                using var dot = new SolidBrush(UiColors.Dot);
                 e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
                 e.Graphics.FillEllipse(dot, e.Bounds.X + (DotColumn - size) / 2, e.Bounds.Y + (e.Bounds.Height - size) / 2, size, size);
             }

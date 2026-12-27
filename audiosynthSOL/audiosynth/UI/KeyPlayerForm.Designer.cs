@@ -758,7 +758,7 @@
             btnDrumRecord.Text = "● REC";
             btnDrumRecord.UseVisualStyleBackColor = false;
 
-            pnlStepIndicators.BackColor = Color.FromArgb(20, 24, 28);
+            pnlStepIndicators.BackColor = UiColors.Adapt(Color.FromArgb(20, 24, 28));
             pnlStepIndicators.BorderStyle = BorderStyle.FixedSingle;
             pnlStepIndicators.Location = new Point(14, 226);
             pnlStepIndicators.Name = "pnlStepIndicators";

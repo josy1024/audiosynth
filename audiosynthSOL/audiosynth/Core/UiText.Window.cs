@@ -100,6 +100,7 @@ namespace audiosynth.Core
         public const string LastSessionRestored = "Last session restored";
         public const string Settings = "⚙ Settings";
         public const string SettingsTip = "Settings: audio, mouse, keys and more. They open in their own window.";
+        public const string LookFromNextStart = "Settings reloaded — close and open AudioSynth to see the new look";
         public const string SettingsReloaded = "Settings reloaded";
         public const string SettingsReloadedAudioOutput = "Settings reloaded — audio output restarted";
         public const string AppsettingsEditorJsonMissing = "appsettings.editor.json is missing next to the exe — opened appsettings.local.json.";
