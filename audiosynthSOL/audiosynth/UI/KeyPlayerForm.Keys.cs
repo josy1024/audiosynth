@@ -77,10 +77,6 @@ namespace audiosynth
             UpdateKeyLayoutButton();
         }
 
-        private string HelpText =>
-            $"Play ({KeyLayoutName(keyLayout)}, switch with ⌨): {KeyLayoutHint(keyLayout)} · octave [-] / [+] · " +
-            Core.UiText.TabShiftTabNext + HelpTextRest;
-
         /// <summary>Tab never reaches KeyDown (WinForms uses it for focus), so the waveform keys are caught here.</summary>
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {

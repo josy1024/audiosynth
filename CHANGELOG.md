@@ -5,6 +5,16 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Added
+
+- **Clear the mic loop with one click (D121, #189):** while your take plays, a small **Clear** button sits next to + On top and New, in SIMPLE and ADVANCED. ↶ brings the take back, also after a second Clear.
+- **Light look (D120, #186):** ⚙ Settings → Window → Look: Dark, Light or like Windows. It covers SIMPLE, ADVANCED and the backgrounds of the styles. Dark stays the default; close and open the app after a change.
+
+### Changed
+
+- **Settings in both views, Styles on the right (D119, #185):** ⚙ Settings is in the top bar now, also in SIMPLE. Styles moved to the right, in SIMPLE between ◀ and ▶.
+- **Keys and help is an online page (D122, #190):** ? Help → Keys and help opens a page with pictures of both note layouts and tables, in your Windows language. The long text window is gone.
+
 ## [v0.11.0] — One look, better sound
 
 ### Added

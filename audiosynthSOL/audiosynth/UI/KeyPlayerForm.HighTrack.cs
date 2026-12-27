@@ -199,7 +199,7 @@ namespace audiosynth
             btn.FlatAppearance.BorderColor = accent ? AccentColor : UiColors.Border;
             if (isPlayingCursor) { btn.BackColor = UiColors.Playing; btn.ForeColor = Color.Black; }
             else if (s.Active) { btn.BackColor = i % 4 == 0 ? UiColors.High : UiColors.HighBeat; btn.ForeColor = UiColors.TextOn(btn.BackColor); }
-            else { btn.BackColor = i % 4 == 0 ? UiColors.Beat : UiColors.Panel; btn.ForeColor = Color.Gray; }
+            else { btn.BackColor = i % 4 == 0 ? UiColors.Beat : UiColors.Panel; btn.ForeColor = UiColors.TextOff; }
         }
 
 

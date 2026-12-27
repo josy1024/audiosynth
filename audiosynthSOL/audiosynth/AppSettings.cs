@@ -33,6 +33,23 @@ namespace audiosynth
     public sealed class UserInterfaceSettings
     {
         public bool RestoreWindowPosition { get; set; } = false;
+
+        /// <summary>"Dark", "Light" or "Windows" (D120). A string, so a typo gives one warning instead of resetting every setting.</summary>
+        public string Theme { get; set; } = nameof(AppTheme.Dark);
+
+        /// <summary><see cref="Theme"/> parsed; anything unknown is Dark.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public AppTheme ChosenTheme =>
+            Enum.TryParse(Theme, ignoreCase: true, out AppTheme t) && Enum.IsDefined(t) && !int.TryParse(Theme, out _) ? t : AppTheme.Dark;
+    }
+
+    /// <summary>The look of the window (D120).</summary>
+    public enum AppTheme
+    {
+        Dark,
+        Light,
+        /// <summary>What Windows uses for apps.</summary>
+        Windows,
     }
 
     /// <summary>Which computer-key list plays the notes.</summary>
@@ -181,6 +198,12 @@ namespace audiosynth
             {
                 warnings.Add($"ComputerKeyboard:Layout \"{layoutName}\" unknown → NoteNames (or PianoRow)");
                 ComputerKeyboard.Layout = nameof(KeyboardLayout.NoteNames);
+            }
+
+            if (!string.Equals(UserInterface.ChosenTheme.ToString(), UserInterface.Theme ?? "", StringComparison.OrdinalIgnoreCase))
+            {
+                warnings.Add($"UserInterface:Theme \"{UserInterface.Theme}\" unknown → Dark (or Light, Windows)");
+                UserInterface.Theme = nameof(AppTheme.Dark);
             }
 
             if (DefaultPreset != null) PresetManager.Sanitize(DefaultPreset);

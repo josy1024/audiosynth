@@ -19,7 +19,7 @@ namespace audiosynth
             var entries = new List<PickEntry?>(LearnMenuEntries())
             {
                 null,
-                new(UiText.KeysHelpTitle, false, ShowKeysHelp),
+                new(UiText.KeysHelpTitle, false, () => OpenUrl(HelpLinks.For(HelpLinks.Keys, language)), Tip: UiText.KeysHelpTip),
                 null,
                 new(UiText.OnlineHelp, false, () => OpenUrl(HelpLinks.For(HelpLinks.Overview, language)),
                     Tip: translated ? UiText.OnlineHelpTranslatedTip : UiText.OnlineHelpTip),
@@ -28,8 +28,5 @@ namespace audiosynth
                 entries.Add(new(UiText.OnlineHelpEnglish, false, () => OpenUrl(HelpLinks.Original(HelpLinks.Overview)), Tip: UiText.OnlineHelpTip));
             PickMenu.Show(btnHelp, entries, UiScaler.Px(16));
         }
-
-        private void ShowKeysHelp() =>
-            MessageBox.Show(this, HelpText, UiText.KeysHelpTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 }

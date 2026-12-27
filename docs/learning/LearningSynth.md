@@ -21,6 +21,8 @@ kids and two for beginners), then three labs.
 
 ---
 
+All keys and mouse actions: [Keys and help](keys.md).
+
 ## The learning tree
 
 ```mermaid
@@ -86,7 +88,7 @@ Four short experiments, about 3 minutes each, for Simple and Advanced:
 
 **You learn:** how to pick a sound, start and stop it, and undo anything. **Time:** 5 minutes.
 
-1. Click **Styles** (top left). The popup "What do you want to play?" shows 16 picture cards on two
+1. Click **Styles** (top right). The popup "What do you want to play?" shows 16 picture cards on two
    pages.
 2. **Listen in:** right-click a card, or hold it for half a second. It plays right away and the
    popup stays open. Try three cards.

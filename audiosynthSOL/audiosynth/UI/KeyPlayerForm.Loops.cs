@@ -13,7 +13,7 @@ namespace audiosynth
 
         private GroupBox grpMic = null!;
         private Button btnMic = null!;
-        private Button btnMicOnTop = null!, btnMicNew = null!; // D80
+        private Button btnMicOnTop = null!, btnMicNew = null!, btnMicClear = null!; // D80, D121
         private bool micSplitShown;
         private ComboBox cboMicBars = null!;
         private KnobControl knobMicGain = null!;
@@ -124,9 +124,10 @@ namespace audiosynth
             grpMic.Controls.Add(btnMic);
             // D80: the same split as in SIMPLE while the loop plays
             btnMicOnTop = MicSplitButton(grpMic, Core.SimplePanel.MicOnTopText, Core.LoopPanel.MicOnTopBounds,
-                Core.MicPicture.MicrophonePlus, 24, 8.5F, Core.SimplePanel.MicOnTopTip, LoopCommandKind.Toggle);
+                Core.MicPicture.MicrophonePlus, 24, UiFonts.Small, Core.SimplePanel.MicOnTopTip, LoopCommandKind.Toggle);
             btnMicNew = MicSplitButton(grpMic, Core.SimplePanel.MicNewText, Core.LoopPanel.MicNewBounds,
-                Core.MicPicture.Microphone, 24, 8.5F, Core.SimplePanel.MicNewTip, LoopCommandKind.Replace);
+                Core.MicPicture.Microphone, 24, UiFonts.Small, Core.SimplePanel.MicNewTip, LoopCommandKind.Replace);
+            btnMicClear = MicClearButton(grpMic, Core.LoopPanel.MicClearBounds, 24, UiFonts.Small);
 
             // Length of the next fresh take, under Export: the tile above it is full width (D69).
             // D74: Monitor + Karaoke share a row and the monitor picker sits under them,
@@ -688,11 +689,11 @@ namespace audiosynth
             return image;
         }
 
-        /// <summary>D70: while playing, the tile is + On top and New, in SIMPLE and ADVANCED (D80); else the one tile.
+        /// <summary>D70: while playing, the tile is + On top, New and Clear (D121), in SIMPLE and ADVANCED (D80); else the one tile.
         /// A button that hides while held forgets the press, so no clear fires from nowhere.</summary>
         private void RefreshMicSplit(LoopState micState)
         {
-            if (btnSimpleMic == null || btnSimpleMicOnTop == null || btnSimpleMicNew == null) return;
+            if (btnSimpleMic == null || btnSimpleMicOnTop == null || btnSimpleMicNew == null || btnSimpleMicClear == null) return;
             bool split = Core.SimplePanel.MicTileSplit(micState);
             // Own flag: Visible is always false while the other view is shown, and every tick would cancel the press.
             if (micSplitShown == split) return;
@@ -703,9 +704,9 @@ namespace audiosynth
                 micSwitch.State.Cancel();
             }
             btnSimpleMic.Visible = !split;
-            btnSimpleMicOnTop.Visible = btnSimpleMicNew.Visible = split;
+            btnSimpleMicOnTop.Visible = btnSimpleMicNew.Visible = btnSimpleMicClear.Visible = split;
             btnMic.Visible = !split;
-            btnMicOnTop.Visible = btnMicNew.Visible = split;
+            btnMicOnTop.Visible = btnMicNew.Visible = btnMicClear.Visible = split;
         }
 
         /// <summary>D69: while recording, a bar fills along the tile's lower edge over the loop

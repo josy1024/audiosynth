@@ -30,6 +30,7 @@ namespace audiosynth.Core
         public const string Help = "? Help";
         public const string HelpTip = "What happens if …? Try it out, key list and online help (F1).";
         public const string KeysHelpTitle = "Keys and help";
+        public const string KeysHelpTip = "Opens the page with all keys in your browser.";
         public const string OnlineHelp = "Online help";
         public const string OnlineHelpEnglish = "Online help (English)";
         public const string OnlineHelpTip = "Opens the lessons on GitHub in your browser.";
@@ -71,28 +72,6 @@ namespace audiosynth.Core
         public static string PaletteNeedsVox(string label) => $"{label} works with Vox only. The E-Piano is on now.";
 
         // ── "Keys and help" box (after the play line, which depends on the key layout) ──
-        public const string KeysHelp =
-            "Knobs and steps: mouse wheel, or drag up / down with the left or right button. Shift / Ctrl = fine. " +
-            "Right-click a knob = off / bypass (e.g. DRUMS, CHORDS, CHORUS). Double-click = default.\r\n\r\n" +
-            "Steps: pick the track BASS / HIGH / DRUMS above the steps. Lanes NOTE / GATE / ACCENT / SLIDE / OCT choose what the 16 buttons edit. " +
-            "HIGH: the steps, your keys and loop 1 work on the Vox voice or the E-Piano (SOUND in box 1, hold several keys for a chord); box 1 shows VOWEL, VIBRATO, BRIGHTNESS, ATTACK, RELEASE and HARMONY. " +
-            "NOTE: click = on / off, right-click = next note, wheel = ±1 semitone (SLIDE does nothing on HIGH). " +
-            "DRUMS: pick KICK / SNARE / HAT / CLAP; 2 = play it, 3 = ● REC on / off, hold 3 (or ● REC) 1 s = clear that drum. HAT steps: click = closed ● → open O → off. " +
-            "Hold 1 s to reset: NOTE / GATE / ACCENT / SLIDE / OCT = that lane on all 16 steps, BASS / HIGH / DRUMS or one drum = the whole track. ↶ brings it back.\r\n\r\n" +
-            "Loops: 1 = loop of the selected track, bass or HIGH (REC → PLAY → DUB, hold 1 s = clear), 5 = mic loop (tap = next state, hold 1 s = clear), Ctrl+Z / ↶ = undo (while a loop records: its last pass), Ctrl+Y / ↷ = redo, right-click ↶ = list of steps. " +
-            "Loops start on the next bar; the bass loop belongs to Pattern A / B, the HIGH loop is one line for both. " +
-            "Mic loop: red RECORDING means it records (also on top), amber Ready… counts down and does not record yet, green Playing does not record, grey Sing! is empty. " +
-            "While it plays, SIMPLE shows + On top (sing over it, the old take stays, stops after one round) and New (record again, replaces the old take; ↶ brings it back); in ADVANCED, 5 sings on top until you press 5 again. " +
-            "KARAOKE (big button in SIMPLE, checkbox next to Monitor in ADVANCED) sends your live voice to the speakers, also while stopped; it is always off at app start and never saved, MIC VOL sets its level, MASTER mute silences it, and a feedback guard turns it down when it starts to howl. Monitor stays headset-only and switches off when KARAOKE goes on. " +
-            "Voice (picture button in SIMPLE, button in the MIC LOOP box in ADVANCED) opens a list with one click: Normal, Hall, Echo, Robot, Monster (deep), Mouse (high), and the strength 1 to 5 (the Effect slider in SIMPLE, 5 = full). The effect is recorded too, so every layer can have its own voice and Export voice contains it; Normal is your plain voice and the start value.\r\n\r\n" +
-            "Mixer: BASS = sequencer bass line, KEYS/MIDI = notes you play live, then drums, chords, VOX VOL (HIGH), mic loop, BPM and master. " +
-            "Right-click MASTER = mute everything (red OFF, volume stays), right-click again = sound back. " +
-            "NOISE = rain/wind/air/metal bed (button under the knob picks the type); it plays with the transport and fades out on Stop. " +
-            "Rest the mouse on ROOM for half a second: SIZE, DECAY, MIX, PRE-DLY.\r\n\r\n" +
-            "⬆ Export: Sound (JSON) shares the settings; Song (WAV) records everything you hear, KARAOKE and knob turns too, until you click the red button again. Export voice… in the MIC LOOP box saves only the mic loop.\r\n\r\n" +
-            "F1 = Help menu. F2 = SIMPLE ↔ ADVANCED. F3 = last messages. Ctrl+K or >_ (ADVANCED) = find a control or a setting. SIMPLE: the pictures pick what the big steps play (whale = bass, drums, bell = hat, hands = clap); a step you switch on plays once. " +
-            "Reset Drums empties only the drums, Clear All empties bass, HIGH and drums (knobs, style and mic loops stay); ↶ brings them back.";
-
         // ── Recipes ──
         /// <summary>Marks the "renamed on import" warning, so the UI can find it.</summary>
         public const string AlreadyExistedMarker = "already existed";

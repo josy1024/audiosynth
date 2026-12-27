@@ -60,7 +60,7 @@ namespace audiosynth
         public static Bitmap Mic(int size) => Draw(size, Microphone);
 
         /// <summary>D69: the mic state pictures. Recording carries a red dot, on top a plus,
-        /// playing a speaker, so colour is never the only sign.</summary>
+        /// clear a cross, playing a speaker, so colour is never the only sign.</summary>
         public static Bitmap MicState(MicPicture picture, int size) => Draw(size, g =>
         {
             switch (picture)
@@ -80,6 +80,13 @@ namespace audiosynth
                     Line(g, Color.White, 6, 78, 12, 78, 28);
                     Line(g, Color.White, 6, 70, 20, 86, 20);
                     break;
+                case MicPicture.MicrophoneCross:
+                    Microphone(g);
+                    Circle(g, Color.White, 78, 20, 16);
+                    Circle(g, Color.FromArgb(200, 40, 40), 78, 20, 13);
+                    Line(g, Color.White, 6, 72, 14, 84, 26);
+                    Line(g, Color.White, 6, 84, 14, 72, 26);
+                    break;
                 default:
                     Microphone(g);
                     break;
@@ -93,7 +100,7 @@ namespace audiosynth
             g.TranslateTransform(-20, 0);
             Microphone(g);
             g.Restore(state);
-            var box = Color.FromArgb(200, 210, 225);
+            var box = UiColors.Adapt(Color.FromArgb(200, 210, 225));
             Rect(g, box, 58, 40, 10, 20);
             Poly(g, box, new PointF(68, 40), new PointF(84, 26), new PointF(84, 74), new PointF(68, 60));
             using var waves = new Pen(Color.FromArgb(120, 200, 255), 5) { StartCap = LineCap.Round, EndCap = LineCap.Round };
@@ -173,8 +180,8 @@ namespace audiosynth
 
         private static void Microphone(Graphics g)
         {
-            using var body = new SolidBrush(Color.FromArgb(200, 205, 215));
-            using var grille = new Pen(Color.FromArgb(110, 115, 130), 3);
+            using var body = new SolidBrush(UiColors.Light ? Color.FromArgb(112, 118, 134) : Color.FromArgb(200, 205, 215));
+            using var grille = new Pen(UiColors.Light ? Color.FromArgb(200, 205, 215) : Color.FromArgb(110, 115, 130), 3);
             g.FillEllipse(body, 34, 8, 32, 50);
             for (int y = 18; y <= 46; y += 9) g.DrawLine(grille, 38, y, 62, y);
             using var stand = new Pen(Color.FromArgb(250, 200, 60), 6);
@@ -319,8 +326,8 @@ namespace audiosynth
             Rect(g, Color.FromArgb(215, 165, 20), 14, 72, 72, 8);
             Circle(g, Color.FromArgb(200, 140, 20), 50, 86, 7);
             Circle(g, Color.FromArgb(200, 140, 20), 50, 12, 5);
-            Line(g, Color.White, 3, 88, 30, 96, 24);
-            Line(g, Color.White, 3, 12, 30, 4, 24);
+            Line(g, UiColors.Adapt(Color.White), 3, 88, 30, 96, 24);
+            Line(g, UiColors.Adapt(Color.White), 3, 12, 30, 4, 24);
         }
 
         private static void Hands(Graphics g)
@@ -468,7 +475,7 @@ namespace audiosynth
 
         private static void Rabbit(Graphics g)
         {
-            var fur = Color.FromArgb(235, 235, 240);
+            var fur = UiColors.Light ? Color.FromArgb(196, 200, 212) : Color.FromArgb(235, 235, 240); // white fur would vanish
             var pink = Color.FromArgb(255, 170, 190);
             Ellipse(g, fur, 30, 2, 16, 44); Ellipse(g, fur, 54, 2, 16, 44);
             Ellipse(g, pink, 34, 8, 8, 32); Ellipse(g, pink, 58, 8, 8, 32);
@@ -484,8 +491,8 @@ namespace audiosynth
         private static void Moon(Graphics g)
         {
             Circle(g, Color.FromArgb(240, 230, 150), 48, 50, 36);
-            Circle(g, Color.FromArgb(20, 25, 34), 66, 38, 32);       // bite in the SIMPLE background colour: the crescent
-            Circle(g, Color.White, 80, 76, 3); Circle(g, Color.White, 88, 18, 2); Circle(g, Color.White, 20, 14, 2);
+            Circle(g, UiColors.Window, 66, 38, 32);       // bite in the SIMPLE background colour: the crescent
+            foreach (var (x, y, r) in new[] { (80, 76, 3), (88, 18, 2), (20, 14, 2) }) Circle(g, UiColors.Adapt(Color.White), x, y, r);
         }
 
         private static void Star(Graphics g, float cx, float cy, float r)
@@ -515,7 +522,7 @@ namespace audiosynth
 
         private static void Speaker(Graphics g, int waves)
         {
-            var box = Color.FromArgb(200, 210, 225);
+            var box = UiColors.Adapt(Color.FromArgb(200, 210, 225));
             Rect(g, box, 10, 38, 18, 26);
             Poly(g, box, new PointF(28, 38), new PointF(52, 18), new PointF(52, 84), new PointF(28, 64));
             using var p = new Pen(Color.FromArgb(120, 200, 255), 6) { StartCap = LineCap.Round, EndCap = LineCap.Round };

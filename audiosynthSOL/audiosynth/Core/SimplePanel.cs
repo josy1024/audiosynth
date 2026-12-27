@@ -19,7 +19,7 @@ namespace audiosynth.Core
         public const int StepCount = 16;
 
         public static readonly Color PlayheadColor = Color.FromArgb(80, 255, 120);
-        public static readonly Color InactiveColor = Color.FromArgb(42, 48, 60);
+        public static Color InactiveColor => UiColors.Adapt(Color.FromArgb(42, 48, 60));
         public static readonly Color MutedColor = Color.FromArgb(225, 85, 85);
 
         /// <summary>The 16 on/off steps as one number, so a redraw check is one compare.</summary>
@@ -41,7 +41,7 @@ namespace audiosynth.Core
             force || bits != drawnBits || playhead != drawnPlayhead;
 
         /// <summary>A step that is off but starts a beat (1, 5, 9, 13) is a little lighter (D44).</summary>
-        public static readonly Color InactiveBeatColor = Color.FromArgb(58, 66, 84);
+        public static Color InactiveBeatColor => UiColors.Adapt(Color.FromArgb(58, 66, 84));
 
         /// <summary>One big step: lime with black text under the playhead (like the main grid), the
         /// picked track's colour when on, lighter grey on a beat.</summary>
@@ -186,13 +186,15 @@ namespace audiosynth.Core
         /// <summary>D62: the mic loop button, below Clear All, beside the second step row.</summary>
         public static readonly Rectangle MicLoopBounds = new(1004, 334, 166, 100);
 
-        /// <summary>D70: while the mic loop plays, the tile splits into + On top and New,
+        /// <summary>D70, D121: while the mic loop plays, the tile splits into + On top, New and Clear,
         /// side by side inside <see cref="MicLoopBounds"/> (the window itself does not grow).</summary>
-        public static readonly Rectangle MicOnTopBounds = new(1004, 334, 81, 100);
-        public static readonly Rectangle MicNewBounds = new(1089, 334, 81, 100);
+        public static readonly Rectangle MicOnTopBounds = new(1004, 334, 62, 100);
+        public static readonly Rectangle MicNewBounds = new(1070, 334, 48, 100);
+        public static readonly Rectangle MicClearBounds = new(1122, 334, 48, 100);
 
         public const string MicOnTopText = "+ On top";
         public const string MicNewText = "New";
+        public const string MicClearText = "Clear";
 
         /// <summary>The split shows only while playing; every other state is the one tile (D69, D70).</summary>
         public static bool MicTileSplit(LoopState state) => state == LoopState.Playing;
@@ -211,10 +213,11 @@ namespace audiosynth.Core
 
         public const string MicLoopTip = "Sing! Click: record your voice, it plays along in time. Red = RECORDING, amber = Ready (not recording yet), green = Playing. Hold 1 s: clear.";
         public const string MicOnTopTip = "+ On top: sing over your loop, the old take stays. In SIMPLE it stops by itself after one round. Hold 1 s: clear.";
+        public const string MicClearTip = "Clear: throw the recorded take away. ↶ brings it back.";
         public const string MicNewTip = "New: record again and replace the old take. The old loop plays until the bar, then RECORDING starts. ↶ brings the old take back. Hold 1 s: clear.";
 
         /// <summary>Green = on, grey = off (D60).</summary>
-        public static Color SwitchBack(bool on) => on ? Color.FromArgb(38, 120, 70) : Color.FromArgb(70, 74, 84);
+        public static Color SwitchBack(bool on) => on ? Color.FromArgb(38, 120, 70) : UiColors.Adapt(Color.FromArgb(70, 74, 84));
 
         public static string SwitchTip(bool music, bool on) => (music ? "Bass, chords and HIGH" : "The drums")
             + (on ? " are on. Click = off." : " are off. Click = on.");
@@ -321,6 +324,6 @@ namespace audiosynth.Core
 
         /// <summary>The Volume label: a red MUTE line below it while MASTER is muted.</summary>
         public static (string text, Color color) VolumeLabel(string volume, bool muted) =>
-            muted ? (volume + "\nMUTE", MutedColor) : (volume, Color.White);
+            muted ? (volume + "\nMUTE", MutedColor) : (volume, UiColors.Text);
     }
 }

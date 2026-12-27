@@ -39,7 +39,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 * oscilloscope + spectrum with display auto-gain: quiet fills the height, loud stops short of the edge, silence stays flat
 * computer keyboard playing, two note layouts (note names or piano row with 19 keys, L Ö Ä and O P Ü included), waveform with Tab / Shift+Tab
 * audio follows the Windows default output, or pick a fixed device; mic monitor always on a headset, so speakers cannot feed back
-* crash-safe autosave of the session, settings in `appsettings.json` with a ⚙ editor
+* crash-safe autosave of the session, settings in `appsettings.json` with a ⚙ editor (dark or light look)
 
 ## controls worth knowing
 
@@ -52,7 +52,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 * hover ROOM for half a second (Advanced): a small panel with the room details
 * drag or mouse wheel turns knobs; a click lights the knob ring
 * Ctrl+K or `>_` in the top bar (Advanced): type a word, Enter shows where the control is or opens the setting
-* `? Help` in the top bar (or F1) opens the key list and the online help, translated into your Windows language; click the status bar or press F3 for the last messages
+* `? Help` in the top bar (or F1) opens the [key list](docs/learning/keys.md) and the lessons online, translated into your Windows language; click the status bar or press F3 for the last messages
 
 ## status
 

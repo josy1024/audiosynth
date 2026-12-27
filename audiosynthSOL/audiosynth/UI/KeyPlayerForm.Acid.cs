@@ -80,7 +80,7 @@ namespace audiosynth
             grpAcid.Controls.Add(knobMasterVol);
 
             // Column 3, FX section: SEQ VOL | CHORUS WET | CHORD VOL, chord progression below
-            var fxLine = new Panel { Location = new Point(12, 146), Size = new Size(301, 1), BackColor = Color.FromArgb(190, 196, 206) };
+            var fxLine = new Panel { Location = new Point(12, 146), Size = new Size(301, 1), BackColor = UiColors.Light ? UiColors.Border : Color.FromArgb(190, 196, 206) };
             var lblFx = new Label
             {
                 Text = "FX",

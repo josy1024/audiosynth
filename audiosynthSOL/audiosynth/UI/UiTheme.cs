@@ -5,7 +5,7 @@ using System.Windows.Forms;
 namespace audiosynth
 {
     /// <summary>
-    /// The dark look of the main window (D114). One pass over the finished window gives the plain Windows
+    /// The look of the windows, dark (D114) or light (D120). One pass over the finished window gives the plain Windows
     /// controls the named colours of <see cref="UiColors"/>; a control that already has a readable colour keeps it.
     /// </summary>
     public static class UiTheme
@@ -35,14 +35,14 @@ namespace audiosynth
                 case Button { FlatAppearance.BorderColor.IsEmpty: true, Parent: GroupBox } flat:
                     flat.FlatAppearance.BorderColor = UiColors.Border; // else a frame in the text colour
                     break;
-                case Panel panel when panel.BackColor.GetBrightness() > 0.8f:
+                case Panel panel when panel.BackColor.ToArgb() == SystemColors.Control.ToArgb():
                     panel.BackColor = UiColors.Window; // copied the light Windows grey while it was built
                     break;
                 case GroupBox group:
                     group.ForeColor = UiColors.Text;
                     group.Paint += PaintGroup;
                     break;
-                case Label or CheckBox or RadioButton when UiColors.Contrast(c.ForeColor, UiColors.Window) < UiColors.Readable:
+                case Label or CheckBox or RadioButton when UiColors.Contrast(c.ForeColor, Behind(c)) < UiColors.Readable:
                     c.ForeColor = UiColors.Text;
                     break;
             }
@@ -53,6 +53,8 @@ namespace audiosynth
             }
             foreach (Control child in c.Controls) Apply(child);
         }
+
+        private static Color Behind(Control c) => c.BackColor.A == 255 ? c.BackColor : UiColors.Window;
 
         /// <summary>Windows draws the frame of a group nearly white on dark; here it is a quiet line.</summary>
         private static void PaintGroup(object? sender, PaintEventArgs e)
@@ -92,7 +94,7 @@ namespace audiosynth
         /// Other text colours (the grey of an empty step) stay.</summary>
         private static void KeepReadable(Button b)
         {
-            if (b.ForeColor.ToArgb() == UiColors.Text.ToArgb() || b.ForeColor.ToArgb() == UiColors.TextDark.ToArgb())
+            if (b.ForeColor.ToArgb() == Color.White.ToArgb() || b.ForeColor.ToArgb() == UiColors.TextDark.ToArgb())
                 b.ForeColor = UiColors.TextOn(b.BackColor);
         }
 
@@ -115,7 +117,7 @@ namespace audiosynth
 
             protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
             {
-                using var brush = new SolidBrush(UiColors.Playing);
+                using var brush = new SolidBrush(UiColors.Dot);
                 float size = Math.Min(e.ImageRectangle.Width, e.ImageRectangle.Height) * 0.4f;
                 e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
                 e.Graphics.FillEllipse(brush, e.ImageRectangle.X + (e.ImageRectangle.Width - size) / 2, e.ImageRectangle.Y + (e.ImageRectangle.Height - size) / 2, size, size);

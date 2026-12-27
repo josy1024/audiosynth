@@ -208,6 +208,16 @@ buttons and knobs did not, so labels overlapped and the window was cut off.
 - **D118. A click on Kit or Voice opens the list** (josy 2026-12-26, "Ja, Liste öffnen", replaces the left click of
   D79). In both views; ▾ on the button says so. Right-click does the same. The kit arrows ◀ ▶ in ADVANCED still step.
 
+- **D119. Settings in the top bar, Styles on the right** (josy 2026-12-27, #185). The top bar reads
+  `💾 Save · 📂 Open · ⬇ Import · ⬆ Export · ↶ ↷ · ? Help · >_ · ⚙ Settings`, then on the right `🎵 Styles` and the view
+  button (replaces the order in D22). Settings used to be in ADVANCED only, now SIMPLE has it too. In SIMPLE the arrows
+  ◀ ▶ stand on both sides of Styles. The places are in `Core/TopBar.cs`.
+
+- **D120. Dark, Light or Windows** (josy 2026-12-27, #186). ⚙ Settings → Window → **Look** (`UserInterface:Theme`), Dark
+  stays the default, Windows follows the app mode of Windows. Light covers SIMPLE and ADVANCED, the popups and the
+  shapes drifting behind SIMPLE. Knob caps, oscilloscope, spectrum, status bar and level meters stay dark, like the
+  displays of a real device. The look is chosen when the app starts; after a change the status bar says so.
+
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug
 - [ ] App starts, fits 1280×752 including the title bar

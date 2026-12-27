@@ -9,20 +9,20 @@ namespace audiosynth
     /// it lies in a hole of <see cref="LearnOverlay"/>, so its buttons and the keyboard work as usual.</summary>
     public sealed class LearnCard : Panel
     {
-        private static readonly Color NextIdle = Color.FromArgb(70, 78, 96), NextLit = Color.FromArgb(38, 140, 70);
+        private static readonly Color NextIdle = UiColors.Adapt(Color.FromArgb(70, 78, 96)), NextLit = Color.FromArgb(38, 140, 70);
 
-        private readonly Label title = Line(UiFonts.Normal, FontStyle.Bold, Color.FromArgb(255, 180, 80));
+        private readonly Label title = Line(UiFonts.Normal, FontStyle.Bold, UiColors.Adapt(Color.FromArgb(255, 180, 80)));
         private readonly Label count = Line(UiFonts.Normal, FontStyle.Regular, UiColors.TextQuiet);
-        private readonly Label question = Line(UiFonts.Big, FontStyle.Bold, Color.White);
-        private readonly Label todo = Line(UiFonts.Button, FontStyle.Regular, Color.White);
-        private readonly Label why = Line(UiFonts.Button, FontStyle.Regular, Color.FromArgb(150, 230, 170));
+        private readonly Label question = Line(UiFonts.Big, FontStyle.Bold, UiColors.Text);
+        private readonly Label todo = Line(UiFonts.Button, FontStyle.Regular, UiColors.Text);
+        private readonly Label why = Line(UiFonts.Button, FontStyle.Regular, UiColors.Adapt(Color.FromArgb(150, 230, 170)));
         private readonly Button back = Action(UiText.LearnBack), next = Action(UiText.LearnNext), more = Action(UiText.LearnMore), close = Action("✕");
 
         public event Action? BackClicked, NextClicked, MoreClicked, CloseClicked;
 
         public LearnCard()
         {
-            BackColor = Color.FromArgb(32, 40, 56);
+            BackColor = UiColors.Adapt(Color.FromArgb(32, 40, 56));
             BorderStyle = BorderStyle.FixedSingle;
             Visible = false;
             back.Click += (_, _) => BackClicked?.Invoke();
@@ -32,7 +32,7 @@ namespace audiosynth
             close.Click += (_, _) => CloseClicked?.Invoke();
             count.TextAlign = ContentAlignment.TopRight;
             more.BackColor = BackColor;
-            more.ForeColor = Color.FromArgb(140, 190, 255);
+            more.ForeColor = UiColors.Adapt(Color.FromArgb(140, 190, 255));
             Controls.AddRange(new Control[] { title, count, question, todo, why, back, next, more, close });
         }
 
@@ -43,7 +43,7 @@ namespace audiosynth
         {
             var b = new Button
             {
-                Text = text, FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = NextIdle,
+                Text = text, FlatStyle = FlatStyle.Flat, ForeColor = UiColors.TextOn(NextIdle), BackColor = NextIdle,
                 Font = new Font("Segoe UI", UiFonts.Button, FontStyle.Bold), TabStop = false,
             };
             b.FlatAppearance.BorderSize = 0;

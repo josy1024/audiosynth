@@ -12,9 +12,6 @@ namespace audiosynth
         private Button btnTrackDrums = null!;
         private readonly ToolTip keyTips = new() { InitialDelay = 300 };
 
-        /// <summary>Help after the play line; the play line depends on the key layout (KeyPlayerForm.Keys.cs).</summary>
-        private const string HelpTextRest = Core.UiText.KeysHelp;
-
         private void BuildLayout()
         {
             // 634 + 58 style bar + title fits 752 (#26); the preset row is gone (D22), the mixer moved up 30 px.

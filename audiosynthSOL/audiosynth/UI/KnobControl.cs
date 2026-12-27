@@ -285,7 +285,9 @@ namespace audiosynth
             Value = defaultValue;
         }
 
-        private static Color Dim(Color c) => Color.FromArgb(c.R / 3 + 40, c.G / 3 + 40, c.B / 3 + 40);
+        private static Color Dim(Color c) => UiColors.Light
+            ? Color.FromArgb(c.R / 3 + 130, c.G / 3 + 130, c.B / 3 + 130)
+            : Color.FromArgb(c.R / 3 + 40, c.G / 3 + 40, c.B / 3 + 40);
 
         /// <summary>Click feedback on a knob (#76, josy's example): its dial ring lights up green
         /// and fades out, instead of the frame <see cref="ClickFlash"/> draws around other controls.</summary>

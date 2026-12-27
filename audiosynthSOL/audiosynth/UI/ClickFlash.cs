@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace audiosynth
 {
-    /// <summary>Click feedback (#23): thin white ring around the clicked control,
+    /// <summary>Click feedback (#23): thin ring, white on dark and dark on light, around the clicked control,
     /// fading out in about 150 ms. Mouse only, never blocks the click.
     /// The ring is a small borderless window shaped like a frame (window region),
     /// click-through and never activated. A WinForms overlay control with a
@@ -64,7 +64,7 @@ namespace audiosynth
             try
             {
                 var bounds = RingBounds(control.RectangleToScreen(control.ClientRectangle));
-                window ??= new RingWindow(Color.White, Thickness);
+                window ??= new RingWindow(UiColors.Text, Thickness);
                 window.ShowRing(owner, bounds);
                 ticksLeft = DurationMs / TickMs;
                 timer.Start();

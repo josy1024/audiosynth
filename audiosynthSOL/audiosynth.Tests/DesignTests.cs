@@ -29,7 +29,7 @@ public sealed class DesignTests
     [MemberData(nameof(SourceColours))]
     public void Text_on_every_colour_is_readable(string name)
     {
-        var back = (Color)typeof(UiColors).GetField(name)!.GetValue(null)!;
+        var back = (Color)(typeof(UiColors).GetProperty(name)?.GetValue(null) ?? typeof(UiColors).GetField(name)!.GetValue(null))!;
         Assert.True(UiColors.Contrast(UiColors.TextOn(back), back) >= UiColors.Readable, $"{name}: {UiColors.Contrast(UiColors.TextOn(back), back):0.0}");
     }
 
@@ -125,6 +125,17 @@ public sealed class DesignTests
             control.Dispose();
         }
     });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Top_bar_buttons_do_not_overlap(bool simple)
+    {
+        int settingsEnd = TopBar.Settings(simple) + TopBar.SettingsWidth;
+        Assert.True(settingsEnd + TopBar.Gap <= TopBar.StylePrev);
+        Assert.True(simple || TopBar.Settings(simple) >= TopBar.Palette + 48);
+        Assert.True(TopBar.StyleNext + TopBar.ArrowWidth + TopBar.Gap <= 1210 - 220); // the view button
+    }
 
     [Fact]
     public void Closed_list_is_24_pixels_high() => OnUiThread(() =>

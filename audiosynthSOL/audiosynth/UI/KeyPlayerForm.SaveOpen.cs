@@ -105,7 +105,7 @@ namespace audiosynth
 
             Label Heading(string text, int x) => new()
             {
-                Text = text, Location = new Point(x, 14), AutoSize = true, ForeColor = Color.White,
+                Text = text, Location = new Point(x, 14), AutoSize = true, ForeColor = UiColors.Text,
                 Font = new Font("Segoe UI", UiFonts.Title, FontStyle.Bold),
             };
             Button Item(string text, Color back) => new()
@@ -127,7 +127,7 @@ namespace audiosynth
             form.Controls.Add(builtIn);
             form.Controls.Add(ownList);
 
-            var empty = Item(Core.UiText.EmptyStartFresh, Color.FromArgb(70, 70, 82));
+            var empty = Item(Core.UiText.EmptyStartFresh, UiColors.Adapt(Color.FromArgb(70, 70, 82)));
             empty.Click += (_, _) => { form.Close(); OpenEmpty(); };
             builtIn.Controls.Add(empty);
             for (int i = 0; i < FactorySoundCount; i++)
@@ -167,6 +167,7 @@ namespace audiosynth
             };
             form.Controls.Add(close);
             form.CancelButton = close;
+            UiTheme.Apply(form);
             UiScaler.Apply(form);
             ClickFlash.Attach(form);
             form.ShowDialog(this);
