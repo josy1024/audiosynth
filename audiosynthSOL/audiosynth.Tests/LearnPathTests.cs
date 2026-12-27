@@ -19,6 +19,8 @@ public class LearnPathTests
         [DefaultParameters.ChordsVolume] = 40,
         [DefaultParameters.BassCutoff] = 1600,
         [DefaultParameters.BassResonance] = 2,
+        [DefaultParameters.BassWobble] = 0,
+        [DefaultParameters.BassWobbleRate] = 1,
     });
 
     private static string RepoFile(params string[] parts)
@@ -28,16 +30,18 @@ public class LearnPathTests
         return Path.Combine(new[] { dir!.FullName }.Concat(parts).ToArray());
     }
 
-    [Fact]
-    public void NextWalksEveryStepAndBackTheSameWay()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void NextWalksEveryStepAndBackTheSameWay(bool simple)
     {
         var run = Run();
         var there = new List<LearnStep> { run.Step };
         Assert.False(run.CanGoBack);
         Assert.False(run.Back());
-        while (run.Next()) there.Add(run.Step);
-        Assert.Equal(LearnPath.Learnings.SelectMany(l => l.Steps), there);
-        Assert.True(run.IsLast);
+        while (run.Next(simple)) there.Add(run.Step);
+        Assert.Equal(LearnPath.Learnings.Where(l => !simple || l.InSimple).SelectMany(l => l.Steps), there);
+        Assert.True(run.IsLast(simple));
 
         var back = new List<LearnStep> { run.Step };
         while (run.Back()) back.Add(run.Step);
@@ -49,7 +53,7 @@ public class LearnPathTests
     public void TheMenuStartsALearningAtItsFirstStep()
     {
         var run = Run();
-        run.Next();
+        run.Next(simple: true);
         run.GoTo(LearnPath.Learnings[0]);
         Assert.Equal(1, run.StepNumber);
         Assert.Same(LearnPath.Learnings[0], run.Learning);
@@ -75,9 +79,9 @@ public class LearnPathTests
     {
         var run = Run();
         run.Moved(DefaultParameters.Bpm, 180);
-        run.Next();
-        run.Next();
-        Assert.Equal(2, run.Step.Simple.Controls.Length);
+        run.Next(simple: true);
+        run.Next(simple: true);
+        Assert.Equal(2, run.Step.For(true).Controls.Length);
         run.Moved(DefaultParameters.MasterVolume, 10);
         Assert.False(run.Tried(true)); // BPM was moved in step 1, not here
         run.Moved(DefaultParameters.Bpm, 180);
@@ -89,13 +93,13 @@ public class LearnPathTests
     public void EveryStepHasTextsAndControlsInBothViews()
     {
         foreach (var step in LearnPath.Learnings.SelectMany(l => l.Steps))
-            foreach (var view in new[] { step.Simple, step.Advanced })
+            foreach (var view in new[] { step.Simple, step.Advanced }.OfType<LearnView>())
             {
                 Assert.EndsWith("?", view.Question);
                 Assert.False(string.IsNullOrWhiteSpace(view.Try));
                 Assert.False(string.IsNullOrWhiteSpace(view.Why));
                 Assert.NotEmpty(view.Controls);
-                Assert.All(view.Controls, a => Assert.True(ParameterKnobs.KnobFields.ContainsKey(a), a));
+                Assert.All(view.Controls, a => Assert.True(ParameterKnobs.KnobFields.ContainsKey(a) || a == DefaultParameters.BassWobbleRate, a));
             }
     }
 
@@ -117,8 +121,8 @@ public class LearnPathTests
     {
         var run = Run();
         run.GoTo(LearnPath.Learnings[1]);
-        run.Next();
-        run.Next();
+        run.Next(simple: true);
+        run.Next(simple: true);
         run.SwitchedOff(DefaultParameters.BassVolume);
         run.SwitchedOff(DefaultParameters.DrumsVolume);
         Assert.True(run.Tried(true));
@@ -137,8 +141,8 @@ public class LearnPathTests
         Assert.Contains(DefaultParameters.BassVolume, run.ResetOnViewChange());
         Assert.Contains(DefaultParameters.ChordsVolume, run.ResetOnViewChange());
         run.GoTo(LearnPath.Learnings[2]);
-        run.Next();
-        run.Next();
+        run.Next(simple: true);
+        run.Next(simple: true);
         Assert.Contains(DefaultParameters.BassResonance, run.ResetOnViewChange());
         Assert.Contains(DefaultParameters.Bpm, run.ResetOnViewChange());
         Assert.DoesNotContain(DefaultParameters.BassCutoff, run.ResetOnViewChange());
@@ -147,7 +151,7 @@ public class LearnPathTests
     [Fact]
     public void EveryControlHasAPlaceInSimpleOutsideTheCard()
     {
-        foreach (var address in LearnPath.Learnings.SelectMany(l => l.Steps).SelectMany(s => s.Simple.Controls).Distinct())
+        foreach (var address in LearnPath.Learnings.SelectMany(l => l.Steps).SelectMany(s => s.Simple?.Controls ?? []).Distinct())
             Assert.False(SimplePanel.LearnCardBounds.IntersectsWith(SimplePanel.LearnControlBounds(address)), address);
         // The frame (6 px) around Music and Drums stays off the button between them.
         var bass = SimplePanel.TrackRowSlot(SimplePanel.TabSlot(SimpleTrack.Bass));
@@ -163,21 +167,56 @@ public class LearnPathTests
     {
         var run = Run();
         run.GoTo(LearnPath.Learnings.Single(l => l.Title == "Build a drop"));
-        run.Next();
-        run.Next();
-        Assert.True(run.IsLast);
+        run.Next(simple: true);
+        run.Next(simple: true);
+        Assert.Equal(simple, run.IsLast(simple)); // ADVANCED goes on (D131)
         run.SwitchedOff(DefaultParameters.DrumsVolume);
         Assert.False(run.Tried(simple));
         run.Moved(DefaultParameters.BassCutoff, 300);
         Assert.True(run.Tried(simple));
     }
 
-    /// <summary>D97 and D108: four learnings, one to three steps each.</summary>
+    /// <summary>D97, D108 and D131: four learnings in both views, more only in ADVANCED, one to three steps each.</summary>
     [Fact]
-    public void ThePathHasItsFourLearnings()
+    public void ThePathHasItsLearnings()
     {
-        Assert.Equal(new[] { "Loud and fast", "Who is playing?", "Dark and bright", "Build a drop" }, LearnPath.Learnings.Select(l => l.Title));
+        Assert.Equal(new[] { "Loud and fast", "Who is playing?", "Dark and bright", "Build a drop" },
+            LearnPath.Learnings.Where(l => l.InSimple).Select(l => l.Title));
+        Assert.Equal(new[] { "Make it wobble" },
+            LearnPath.Learnings.Skip(4).Select(l => l.Title));
+        Assert.All(LearnPath.Learnings.Skip(4), l => Assert.All(l.Steps, s => Assert.Null(s.Simple)));
         Assert.All(LearnPath.Learnings, l => Assert.InRange(l.Steps.Length, 1, 3));
+    }
+
+    /// <summary>Someone in ADVANCED at the end of the drop who switches to SIMPLE is done there.</summary>
+    [Fact]
+    public void SimpleEndsAfterTheDropAndAdvancedGoesOn()
+    {
+        var run = Run();
+        run.GoTo(LearnPath.Learnings.Single(l => l.Title == "Build a drop"));
+        while (run.StepNumber < 3) run.Next(simple: false);
+        Assert.False(run.Next(simple: true));
+        Assert.Equal("Build a drop", run.Learning.Title);
+        Assert.True(run.Next(simple: false));
+        Assert.Equal("Make it wobble", run.Learning.Title);
+        Assert.True(run.Back());
+        Assert.Equal("Build a drop", run.Learning.Title);
+    }
+
+    /// <summary>One click on the speed counts, in both directions; the knob has to move too.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void AClickOnTheWobbleSpeedCounts(int rate)
+    {
+        var run = Run();
+        run.GoTo(LearnPath.Learnings.Single(l => l.Title == "Make it wobble"));
+        run.Next(simple: false);
+        run.Moved(DefaultParameters.BassWobbleRate, 1); // the start value, set by the app itself
+        run.Moved(DefaultParameters.BassWobble, 60);
+        Assert.False(run.Tried(false));
+        run.Moved(DefaultParameters.BassWobbleRate, rate);
+        Assert.True(run.Tried(false));
     }
 
     [Fact]

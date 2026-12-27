@@ -312,12 +312,15 @@ namespace audiosynth.Core
                 vox = new RecipeVox(Clamped(voxEl, "vowel", 0, 1, warnings),
                     Clamped(voxEl, "vibrato", 0, 1, warnings), OptionalString(voxEl, "harmony"),
                     Clamped(voxEl, "brightness", 0, 1, warnings));
+            RecipeWobble? wobble = null;
+            if (el.TryGetProperty("wobble", out var wobbleEl) && wobbleEl.ValueKind == JsonValueKind.Object)
+                wobble = new RecipeWobble(Clamped(wobbleEl, "amount", 0, 1, warnings), OptionalString(wobbleEl, "rate"));
             return new RecipeVoice(OptionalString(el, "waveform"),
                 Clamped(el, "cutoffHz", 40, 18000, warnings), Clamped(el, "resonance", 0, 1, warnings),
                 Clamped(el, "drive", 0, 1, warnings), Clamped(el, "subAmount", 0, 1, warnings),
                 Clamped(el, "accentAmount", 0, 1, warnings), Clamped(el, "slideMs", 5, 500, warnings),
                 Clamped(el, "filterEnvAmount", -1, 1, warnings),
-                ParseEnvelope(el, "amp", warnings), ParseEnvelope(el, "filterEnv", warnings), fm, vox);
+                ParseEnvelope(el, "amp", warnings), ParseEnvelope(el, "filterEnv", warnings), fm, vox, wobble);
         }
 
         private static RecipeEnvelope? ParseEnvelope(JsonElement voice, string name, List<string> warnings)

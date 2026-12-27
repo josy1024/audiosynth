@@ -49,10 +49,12 @@ namespace audiosynth.Core
 
     public sealed record RecipeEnvelope(double? AttackMs, double? DecayMs, double? Sustain, double? ReleaseMs);
     public sealed record RecipeFm(double? Amount, double? Ratio);
+    /// <param name="Rate">"1/4", "1/8" (default) or "1/16" (D130).</param>
+    public sealed record RecipeWobble(double? Amount, string? Rate);
     public sealed record RecipeVox(double? Vowel, double? Vibrato, string? Harmony, double? Brightness);
     public sealed record RecipeVoice(string? Waveform, double? CutoffHz, double? Resonance, double? Drive,
         double? SubAmount, double? AccentAmount, double? SlideMs, double? FilterEnvAmount,
-        RecipeEnvelope? Amp, RecipeEnvelope? FilterEnv, RecipeFm? Fm, RecipeVox? Vox);
+        RecipeEnvelope? Amp, RecipeEnvelope? FilterEnv, RecipeFm? Fm, RecipeVox? Vox, RecipeWobble? Wobble = null);
     public sealed record RecipeVoices(RecipeVoice? Bass, RecipeVoice? High);
 
     public sealed record RecipeFxBlock(bool? Enabled, double? Mix);

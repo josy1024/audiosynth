@@ -61,7 +61,7 @@ namespace audiosynth
             todo.Text = view.Try;
             why.Text = tried ? view.Why : "";
             back.Enabled = run.CanGoBack;
-            next.Text = run.IsLast ? UiText.LearnDone : UiText.LearnNext;
+            next.Text = run.IsLast(simple) ? UiText.LearnDone : UiText.LearnNext;
             next.BackColor = tried ? NextLit : NextIdle;
         }
 

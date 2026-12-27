@@ -188,6 +188,19 @@
             "vox",
             "epiano"
           ]
+        },
+        "wobble": {
+          "additionalProperties": false,
+          "description": "LFO on the cutoff of the bass, in time with the music (D130).",
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/unit"
+            },
+            "rate": {
+              "enum": ["1/4", "1/8", "1/16"]
+            }
+          },
+          "type": "object"
         }
       },
       "type": "object"

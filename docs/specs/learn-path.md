@@ -74,6 +74,7 @@ Names are the ones on the screen. Texts are drafts.
 | 4.1 | What happens if the drums wait? | Drums | DRUMS | Something is missing, so you wait for it. When the drums return, they feel bigger. |
 | 4.2 | What happens if dark slowly turns bright? | Sound | CUTOFF | It sounds like something is coming closer. Musicians call this a build-up. |
 | 4.3 | Can you build a drop? | Drums + Sound | DRUMS + CUTOFF | First less, then brighter, then everything at once: that is a drop. |
+| 5.1 – 5.3 | "Make it wobble" | – | WOBBLE, speed, CUTOFF | Only in ADVANCED (D131), texts in [wobble.md](wobble.md). SIMPLE ends after 4.3; switching to SIMPLE closes the learning. |
 
 Step 2.1 differs a little: **Music** in SIMPLE is bass, chords and HIGH together (D60), **BASS** in
 ADVANCED is only the bass. Question and explanation are therefore written per view (ADVANCED asks "What happens without

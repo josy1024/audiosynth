@@ -264,6 +264,27 @@ namespace audiosynth
         /// <summary>Modulator / carrier ratio; non-whole ratios (3.5, 2.99) sound bell- and metal-like.</summary>
         public double MetalRatio { get => metalRatio; set => metalRatio = double.IsFinite(value) ? Math.Clamp(value, 0.5, 12.0) : MetalDefaultRatio; }
 
+        // WOBBLE (D130): a slow wave (LFO) opens and closes the filter around CUTOFF, in time with the beat.
+        // At 0 nothing is computed, so the bass is unchanged.
+        public const double WobbleDepthOctaves = 2.0;
+        private const double WobbleSmoothSeconds = 0.002; // a click on the speed or a turn of the knob must not click
+        private readonly double wobbleStep;
+        private float wobbleAmount;
+        private double wobbleOctaves;
+
+        /// <summary>WOBBLE knob 0-1; 1 = two octaves up and down.</summary>
+        public float WobbleAmount { get => wobbleAmount; set => wobbleAmount = Math.Clamp(value, 0f, 1f); }
+
+        /// <summary>Speed: 0 = 1/4, 1 = 1/8, 2 = 1/16.</summary>
+        public int WobbleRate { get; set; } = 1;
+
+        /// <summary>Position in beats, set by the mixer for every sample. A whole beat = filter open.</summary>
+        public double Beat { get; set; }
+
+        /// <summary>How far the wave moves the cutoff at a position, in octaves.</summary>
+        public static double WobbleAt(double beat, int rate, double amount) =>
+            WobbleDepthOctaves * amount * Math.Cos(2 * Math.PI * beat * (1 << Math.Clamp(rate, 0, 2)));
+
         private float MixMetal(float raw, float metal)
         {
             double f = oscillator.Frequency;
@@ -299,6 +320,7 @@ namespace audiosynth
             filterDecayKnob = filterAdsr.DecayTime;
             this.sampleRate = sampleRate;
             fmStrikeDecay = (float)Math.Exp(-1.0 / (MetalStrikeSeconds * sampleRate));
+            wobbleStep = 1 - Math.Exp(-1.0 / (WobbleSmoothSeconds * sampleRate));
             accentSweepDecay = Math.Exp(-1.0 / (AccentSweepTimeSeconds * sampleRate));
         }
 
@@ -382,8 +404,10 @@ namespace audiosynth
                     oscillator.Frequency = Math.Pow(2.0, glideLog2);
                 }
 
+                float wobble = wobbleAmount;
                 if (ampAdsr.State == ADSR.EnvelopeState.Idle)
                 {
+                    wobbleOctaves = wobble > 0f ? WobbleAt(Beat, WobbleRate, wobble) : 0; // the next note starts right on the wave
                     buffer[offset + i] = 0f;
                     CurrentFilterEnvLevel = 0f;
                     CurrentAmpEnvLevel = 0f;
@@ -414,6 +438,13 @@ namespace audiosynth
                     double depth = EnvModBypassed ? 0.0 : FilterEnvAmount;
                     if (accentActive) depth += accentDepth * (1.0 + accentSweep);
                     double dynamicCutoff = BaseCutoff * Math.Pow(2.0, envVal * depth);
+
+                    if (wobble > 0f || wobbleOctaves != 0)
+                    {
+                        wobbleOctaves += (WobbleAt(Beat, WobbleRate, wobble) - wobbleOctaves) * wobbleStep;
+                        if (wobble <= 0f && Math.Abs(wobbleOctaves) < 1e-4) wobbleOctaves = 0;
+                        dynamicCutoff *= Math.Pow(2.0, wobbleOctaves);
+                    }
 
                     CurrentFilterEnvLevel = envVal;
                     CurrentModulatedCutoff = Math.Clamp(dynamicCutoff, 20.0, 20000.0);

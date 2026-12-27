@@ -226,7 +226,7 @@ Spec: [docs/specs/learn-path.md](docs/specs/learn-path.md)
 ### v0.13.0 — Modulation & FX
 *Was planned as v0.9.0, v0.10.0, v0.11.0, then v0.12.0; it waits until it helps the strategy (D109, [PRODUCT.md](docs/PRODUCT.md)).*
 Goal: modular feel without patch cables.
-- [ ] **WOBBLE:** one LFO on CUTOFF in time with the music, together with its learning, ADVANCED only (D129 – D131, [spec](docs/specs/wobble.md))
+- [x] **WOBBLE:** one LFO on CUTOFF in time with the music, together with its learning, ADVANCED only (D129 – D131, #201, [spec](docs/specs/wobble.md))
 - [ ] Later, if WOBBLE is fun: second LFO, small mod matrix (source → target → amount)
 - [x] Tempo-synced delay: ECHO *(v0.5.1, D35; reverb: ROOM, #65)*
 

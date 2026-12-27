@@ -63,6 +63,10 @@ namespace audiosynth.Core
         public const string NoiseBedRainWind = "Noise bed: rain, wind, air or metal under the loop. Plays with the transport, fades out on Stop. Right-click: off.";
         public const string NoiseTypeClickCycles = "Noise type: click cycles Rain / Wind / Air / Metal";
         public const string EchoRepeatsTimeWith = "Echo: repeats in time with the tempo (the style sets the length, e.g. 3/16). More = louder and more repeats. Right-click: off.";
+        public const string WobbleMovesCutoff = "Wobble: opens and closes the filter by itself, in time with the music (an LFO on CUTOFF). 0 = off. Does nothing while CUTOFF is off. Right-click: off.";
+        public const string WobbleSpeedTip = "Wobble speed: a click goes 1/4, 1/8, 1/16. 1/4 = one wave per beat.";
+        public const string LiveEnvelopes = "Live envelopes: how far the filter (FLT) and the loudness (AMP) of the bass are open right now.";
+        public static string WobbleSpeed(int rate) => rate switch { 0 => "1/4", 2 => "1/16", _ => "1/8" };
         public const string MetalTurnsBassInto = "Metal: turns the bass into a ringing, bell-like metal tone (FM). 0 = normal bass. Right-click: off.";
         public const string TuneWholeDrumKit = "Tune: the whole drum kit deeper or higher, in semitones. 0 = the kit itself.";
         public const string DecayWholeDrumKit = "Decay: the whole drum kit short and dry, or long and ringing. 100 % = the kit itself.";

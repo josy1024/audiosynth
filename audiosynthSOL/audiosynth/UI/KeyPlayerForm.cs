@@ -606,6 +606,8 @@ namespace audiosynth
             ApplyRoomDetails();
             ApplyEcho();
             ApplyMetal();
+            ApplyWobble();
+            SetWobbleRate(s.WobbleRate);
             ApplyNoise(); // fresh engine inherits knob + type (Reset Audio)
             knobDrumMasterVol_ValueChanged(null, EventArgs.Empty);
             knobKickVol_ValueChanged(null, EventArgs.Empty);
@@ -723,6 +725,8 @@ namespace audiosynth
                 case "fx.reverb.amount": if (value > 0) knobRoom.IsBypassed = false; knobRoom.Value = (float)value; ApplyRoom(); break;
                 case "bass.fm.amount": if (value > 0) knobMetal.IsBypassed = false; knobMetal.Value = (float)value; ApplyMetal(); break;
                 case "bass.fm.ratio": synthEngine.BassVoice.MetalRatio = value; break;
+                case DefaultParameters.BassWobble: if (value > 0) knobWobble.IsBypassed = false; knobWobble.Value = (float)value; ApplyWobble(); break;
+                case DefaultParameters.BassWobbleRate: WriteSpecialParameter(address, value); break;
                 case "fx.delay.amount": if (value > 0) knobEcho.IsBypassed = false; knobEcho.Value = (float)value; ApplyEcho(); break;
                 case "fx.delay.time": synthEngine.EchoSixteenths = value; break;
                 case "fx.noise.amount": if (value > 0) knobNoise.IsBypassed = false; knobNoise.Value = (float)value; ApplyNoise(); break;
@@ -806,32 +810,25 @@ namespace audiosynth
             var g = e.Graphics;
             var design = UiScaler.BeginPaint(g, pnlEnvMeter.ClientSize); // D67
             int w = design.Width;
-            int h = design.Height;
 
             float flt = Math.Clamp(synthEngine.BassVoice.CurrentFilterEnvLevel, 0f, 1f);
             float amp = Math.Clamp(synthEngine.BassVoice.CurrentAmpEnvLevel, 0f, 1f);
-            double cutoff = synthEngine.BassVoice.CurrentModulatedCutoff;
 
             using var lblFont = UiScaler.PaintFont("Segoe UI", UiFonts.Small, FontStyle.Bold);
-            using var lblBrush = new SolidBrush(Color.FromArgb(185, 195, 210));
             using var trackBrush = new SolidBrush(Color.FromArgb(32, 38, 48));
             using var fltBrush = new SolidBrush(Color.FromArgb(245, 155, 45));
             using var ampBrush = new SolidBrush(Color.SpringGreen);
 
-            g.DrawString("LIVE ENVELOPES", lblFont, lblBrush, 4, 2);
-
-            // Filter Env Bar
-            g.DrawString("FLT", lblFont, fltBrush, 4, 17);
-            g.FillRectangle(trackBrush, 30, 19, w - 36, 9);
-            g.FillRectangle(fltBrush, 30, 19, (int)((w - 36) * flt), 9);
+            // Filter Env Bar; the cutoff itself moves in the spectrum (D130)
+            g.DrawString("FLT", lblFont, fltBrush, 2, 2);
+            g.FillRectangle(trackBrush, 32, 5, w - 36, 9);
+            g.FillRectangle(fltBrush, 32, 5, (int)((w - 36) * flt), 9);
 
             // Amp Env Bar
-            g.DrawString("AMP", lblFont, ampBrush, 4, 33);
-            g.FillRectangle(trackBrush, 30, 35, w - 36, 9);
-            g.FillRectangle(ampBrush, 30, 35, (int)((w - 36) * amp), 9);
+            g.DrawString("AMP", lblFont, ampBrush, 2, 20);
+            g.FillRectangle(trackBrush, 32, 23, w - 36, 9);
+            g.FillRectangle(ampBrush, 32, 23, (int)((w - 36) * amp), 9);
 
-            string cutoffText = cutoff > 20.0 ? $"LPF: {cutoff:F0} Hz" : "LPF: BYPASSED";
-            g.DrawString(cutoffText, lblFont, lblBrush, 4, h - 16);
         }
 
         private void knobSub1Mix_ValueChanged(object? sender, EventArgs e)
@@ -1146,6 +1143,7 @@ namespace audiosynth
                 ApplyRoom();
                 ApplyEcho();
                 ApplyMetal();
+                ApplyWobble();
                 ApplyDrumDrive();
                 ApplyNatural();
                 ApplyNoise();

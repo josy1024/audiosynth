@@ -209,6 +209,22 @@ namespace audiosynth
             knobMetal.ValueChanged += (_, _) => ApplyMetal();
             knobMetal.BypassChanged += (_, _) => ApplyMetal();
             grpBackingFx.Controls.Add(knobMetal);
+            // WOBBLE (D130): the LFO on CUTOFF sits in box 1, the envelope bars get smaller for it
+            knobWobble = new KnobControl { Location = new Point(164, 308), Size = new Size(70, 80),
+                Minimum = 0f, Maximum = 100f, Value = 0f, DefaultValue = 0f, Title = "WOBBLE",
+                ValueFormat = "{0:F0}%", ArcColor = UiColors.Bass, CanBypass = true,
+                Description = Core.UiText.WobbleMovesCutoff };
+            knobWobble.ValueChanged += (_, _) => ApplyWobble();
+            knobWobble.BypassChanged += (_, _) => ApplyWobble();
+            grpSynth.Controls.Add(knobWobble);
+            btnWobbleRate = SmallButton(new Point(239, 314), new Size(72, 24));
+            btnWobbleRate.Click += (_, _) => SetWobbleRate((synthEngine.BassVoice.WobbleRate + 1) % 3);
+            grpSynth.Controls.Add(btnWobbleRate);
+            keyTips.SetToolTip(btnWobbleRate, Core.UiText.WobbleSpeedTip);
+            SetWobbleRate(synthEngine.BassVoice.WobbleRate);
+            pnlEnvMeter.Bounds = new Rectangle(239, 344, 72, 38);
+            keyTips.SetToolTip(pnlEnvMeter, Core.UiText.LiveEnvelopes);
+
             // D84: vary the picked kit as a whole, in the two free slots of the row
             knobDrumTune = new KnobControl { Location = new Point(164, 316), Size = new Size(76, 80),
                 Minimum = -12f, Maximum = 12f, Value = 0f, DefaultValue = 0f, Title = "TUNE", SnapToInteger = true,
@@ -270,6 +286,8 @@ namespace audiosynth
         /// <summary>ROOM knob to the engine; bypassed = no reverb.</summary>
         private KnobControl knobEcho = null!;
         private KnobControl knobMetal = null!;
+        private KnobControl knobWobble = null!;
+        private Button btnWobbleRate = null!;
         private KnobControl knobDrumTune = null!, knobDrumDecay = null!;
         /// <summary>TUNE and DECAY to the drums (D84).</summary>
         private void ApplyDrumVariation()
@@ -283,6 +301,17 @@ namespace audiosynth
         /// <summary>METAL knob to the bass voice (D36); bypassed = 0 = today's bass.</summary>
         private void ApplyMetal() => synthEngine.BassVoice.MetalAmount = knobMetal.IsBypassed ? 0f : knobMetal.Value / 100f;
         /// <summary>ECHO knob to the engine (D35); bypassed = 0 = no echo.</summary>
+        private void ApplyWobble() => synthEngine.BassVoice.WobbleAmount = knobWobble.IsBypassed ? 0f : knobWobble.Value / 100f;
+
+        private void SetWobbleRate(int rate)
+        {
+            rate = Math.Clamp(rate, 0, 2);
+            synthEngine.BassVoice.WobbleRate = rate;
+            if (btnWobbleRate == null) return;
+            btnWobbleRate.Text = Core.UiText.WobbleSpeed(rate);
+            LearnControlChanged(run => run.Moved(Core.DefaultParameters.BassWobbleRate, rate));
+        }
+
         private void ApplyEcho() => synthEngine.EchoAmount = knobEcho.IsBypassed ? 0 : knobEcho.Value;
 
         private void ApplyRoom() => synthEngine.ReverbAmount = knobRoom.IsBypassed ? 0 : knobRoom.Value;

@@ -8,13 +8,19 @@ namespace audiosynth.Core
     /// the controls it is about (registry addresses).</summary>
     public sealed record LearnView(string Question, string Try, string Why, params string[] Controls);
 
-    public sealed record LearnStep(LearnView Simple, LearnView Advanced)
+    /// <param name="Simple">Null: the step needs controls that only ADVANCED has (D131).</param>
+    public sealed record LearnStep(LearnView? Simple, LearnView Advanced)
     {
-        public LearnView For(bool simple) => simple ? Simple : Advanced;
+        public LearnView For(bool simple) => !simple ? Advanced
+            : Simple ?? throw new InvalidOperationException("This step exists only in ADVANCED.");
     }
 
     /// <summary>One entry of the "? Help" menu: a few steps and the page in docs/learning that goes deeper.</summary>
-    public sealed record Learning(string Title, string Page, params LearnStep[] Steps);
+    public sealed record Learning(string Title, string Page, params LearnStep[] Steps)
+    {
+        /// <summary>False: SIMPLE does not offer this learning (D131).</summary>
+        public bool InSimple => Steps.All(s => s.Simple != null);
+    }
 
     /// <summary>
     /// The learning path "What happens if …?" (docs/specs/learn-path.md, D97 – D101). A new learning is one
@@ -32,7 +38,8 @@ namespace audiosynth.Core
 
         private const string Tempo = DefaultParameters.Bpm, Volume = DefaultParameters.MasterVolume,
             Bass = DefaultParameters.BassVolume, Drums = DefaultParameters.DrumsVolume, Chords = DefaultParameters.ChordsVolume,
-            Cutoff = DefaultParameters.BassCutoff, Resonance = DefaultParameters.BassResonance;
+            Cutoff = DefaultParameters.BassCutoff, Resonance = DefaultParameters.BassResonance,
+            Wobble = DefaultParameters.BassWobble, WobbleRate = DefaultParameters.BassWobbleRate;
 
         /// <summary>A part of the song that a step switches off and on: right-click in ADVANCED, the Music (= bass)
         /// or Drums button in SIMPLE.</summary>
@@ -115,15 +122,32 @@ namespace audiosynth.Core
                     "DRUMS off, CUTOFF down. Turn CUTOFF slowly up, then DRUMS on!",
                     "First less, then brighter, then everything at once: that is a drop.",
                     Drums, Cutoff)),
+            // Only in ADVANCED from here on (D131).
+            new Learning("Make it wobble", "first-make-it-wobble.md",
+                AdvancedStep("What happens if the filter moves by itself?",
+                    "Turn WOBBLE up slowly.",
+                    "Something turns CUTOFF for you: open, closed, open, closed. Synth people call this helper an LFO.",
+                    Wobble),
+                AdvancedStep("What happens if it moves faster?",
+                    "Turn WOBBLE up, then click the button next to it: 1/4, 1/8, 1/16.",
+                    "1/4 is one wave per beat, 1/16 is four. It stays in time, so it feels like a rhythm of its own.",
+                    Wobble, WobbleRate),
+                AdvancedStep("What happens if you start dark?",
+                    "Turn WOBBLE up, then turn CUTOFF down and up.",
+                    "CUTOFF is the middle, WOBBLE swings around it. Dark and slow growls, bright and fast chirps.",
+                    Wobble, Cutoff)),
         };
 
         /// <summary>Every control any step uses, in both views.</summary>
         public static IReadOnlyList<string> Controls { get; } = Learnings.SelectMany(l => l.Steps)
-            .SelectMany(s => s.Simple.Controls.Concat(s.Advanced.Controls)).Distinct().ToArray();
+            .SelectMany(s => s.Advanced.Controls.Concat(s.Simple?.Controls ?? Array.Empty<string>())).Distinct().ToArray();
 
         /// <summary>The same question and controls in both views, only what to do is said differently.</summary>
         private static LearnStep Step(string question, string trySimple, string tryAdvanced, string why, params string[] controls) =>
             new(new LearnView(question, trySimple, why, controls), new LearnView(question, tryAdvanced, why, controls));
+
+        private static LearnStep AdvancedStep(string question, string todo, string why, params string[] controls) =>
+            new(null, new LearnView(question, todo, why, controls));
     }
 
     /// <summary>
@@ -152,7 +176,16 @@ namespace audiosynth.Core
         public int StepNumber => step + 1;
 
         public bool CanGoBack => learning > 0 || step > 0;
-        public bool IsLast => learning == LearnPath.Learnings.Count - 1 && step == Learning.Steps.Length - 1;
+        /// <summary>SIMPLE ends earlier: the learnings after it are only in ADVANCED (D131).</summary>
+        public bool IsLast(bool simple) => step == Learning.Steps.Length - 1 && NextLearning(simple) < 0;
+
+        /// <summary>The next learning this view offers, -1 after the last.</summary>
+        private int NextLearning(bool simple)
+        {
+            for (int i = learning + 1; i < LearnPath.Learnings.Count; i++)
+                if (!simple || LearnPath.Learnings[i].InSimple) return i;
+            return -1;
+        }
 
         /// <summary>Jump to the first step of a learning (the menu).</summary>
         public void GoTo(Learning target)
@@ -163,11 +196,11 @@ namespace audiosynth.Core
         }
 
         /// <summary>The next step, over the end of a learning into the next one. False on the last step.</summary>
-        public bool Next()
+        public bool Next(bool simple)
         {
-            if (IsLast) return false;
+            if (IsLast(simple)) return false;
             if (step < Learning.Steps.Length - 1) step++;
-            else { learning++; step = 0; }
+            else { learning = NextLearning(simple); step = 0; }
             moved.Clear();
             return true;
         }
@@ -200,7 +233,7 @@ namespace audiosynth.Core
         /// <summary>After SIMPLE / ADVANCED was switched: what the new view cannot show or put back starts again.
         /// Parts always do; other values stay only if the step uses them in both views.</summary>
         public IEnumerable<string> ResetOnViewChange() => Start.Keys.Where(a =>
-            LearnPath.IsPart(a) || !Step.Simple.Controls.Contains(a) || !Step.Advanced.Controls.Contains(a));
+            LearnPath.IsPart(a) || Step.Simple?.Controls.Contains(a) != true || !Step.Advanced.Controls.Contains(a));
 
         /// <summary>All controls of the step were moved: the explanation appears.</summary>
         public bool Tried(bool simple) => Step.For(simple).Controls.All(moved.Contains);

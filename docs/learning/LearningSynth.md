@@ -63,7 +63,7 @@ graph TD
 | Noise as nature | [3](#lesson-03), [10](#lesson-10) | [sound-recipe spec](../specs/sound-recipe.md) D29 |
 | Second voice HIGH | [3](#lesson-03), [4](#lesson-04), [7](#lesson-07), [Loop lab](#lesson-loops) | [HIGH track guide](../guides/high-track.md), [loop-pedal spec](../specs/loop-pedal.md) |
 | Envelopes (attack, release) | [5](#lesson-05) | [HIGH guide §6](../guides/high-track.md#6-the-vox-knobs-in-box-1) |
-| Filter (cutoff, resonance) | [6](#lesson-06), [9](#lesson-09), [12](#lesson-12) | [acid-core spec](../specs/acid-core.md) |
+| Filter (cutoff, resonance, WOBBLE) | [6](#lesson-06), [9](#lesson-09), [12](#lesson-12), [15](#lesson-15), [Make it wobble](first-make-it-wobble.md) | [acid-core spec](../specs/acid-core.md) |
 | Space (ROOM, ECHO, chorus) | [5](#lesson-05), [6](#lesson-06), [7](#lesson-07) | [sound-recipe spec](../specs/sound-recipe.md) D35, D37 |
 | Timbre (waveform, METAL, drive) | [8](#lesson-08), [9](#lesson-09), [17](#lesson-17), [18](#lesson-18) | [sound-recipe spec](../specs/sound-recipe.md) D36 |
 | Drums and feel | [10](#lesson-10), [15](#lesson-15), [17](#lesson-17), [Drum lab](#lesson-drums) | [ui-cleanup spec](../specs/ui-cleanup.md) D25, D40 |
@@ -82,6 +82,10 @@ Four short experiments, about 3 minutes each, for Simple and Advanced:
 2. [Who is playing?](first-who-is-playing.md): music and drums on and off
 3. [Dark and bright](first-dark-and-bright.md): the filter
 4. [Build a drop](first-build-a-drop.md): tension, then everything at once
+
+One more, only for Advanced:
+
+5. [Make it wobble](first-make-it-wobble.md): the filter moves by itself
 
 ---
 
@@ -410,6 +414,7 @@ makes it dirty, four kicks carry everything.
    stays. Press it again until you like the answer, with **Chain** on. **↶** takes a
    surprise back. Compare: which steps changed, and why does it still fit? The new notes come from the
    same scale, and step 1 stays.
+8. **ENV DEPTH** to 0, **CUTOFF** to the middle, then **WOBBLE** (box 1) up: now the beat moves the filter, not each note. Try 1/4, 1/8 and 1/16.
 
 **Why it works:** acid = one resonant filter moving all the time: by your hand (cutoff), by each
 note (envelope) and by accents. Slides tie notes so the filter keeps singing between them.
@@ -476,6 +481,7 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 3. **DRUMS**, **KICK**: move the second kick (step 11) one step left or right. The beat stumbles.
 4. **BASS**, then hold the lane button **SLIDE** for a second: all slides are gone, the bass hops. **↶**: it rolls again.
 5. **CUTOFF** down: only a dark hum is left.
+6. **CUTOFF** back up a little, then **WOBBLE** (box 1) up: the hum starts to talk. 1/4 rolls, 1/16 growls.
 
 **Why it works:** the kick after the 3 leaves a hole where you expect a beat; the hole pulls you forward. Slides tie the bass notes together, so the bass flows under the fast drums.
 
