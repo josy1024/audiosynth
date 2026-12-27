@@ -9,7 +9,8 @@ namespace audiosynth
     /// it lies in a hole of <see cref="LearnOverlay"/>, so its buttons and the keyboard work as usual.</summary>
     public sealed class LearnCard : Panel
     {
-        private static readonly Color NextIdle = UiColors.Adapt(Color.FromArgb(70, 78, 96)), NextLit = Color.FromArgb(38, 140, 70);
+        private static Color NextIdle => UiColors.Adapt(Color.FromArgb(70, 78, 96));
+        private static readonly Color NextLit = Color.FromArgb(38, 140, 70);
 
         private readonly Label title = Line(UiFonts.Normal, FontStyle.Bold, UiColors.Adapt(Color.FromArgb(255, 180, 80)));
         private readonly Label count = Line(UiFonts.Normal, FontStyle.Regular, UiColors.TextQuiet);

@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 
 namespace audiosynth
@@ -10,6 +12,57 @@ namespace audiosynth
     /// </summary>
     public static class UiTheme
     {
+        /// <summary>D123: the other look at once, without building the window again: sound, loops and undo go on.</summary>
+        public static void Switch(bool light, IEnumerable<Form> forms)
+        {
+            if (light == UiColors.Light) return;
+            var pairs = UiColors.ToOtherLook();
+            UiColors.Light = light;
+            foreach (var form in forms)
+            {
+                form.SuspendLayout();
+                Switch(form, pairs);
+                form.ResumeLayout();
+                form.Invalidate(true);
+            }
+        }
+
+        private static readonly ConditionalWeakTable<Control, Func<Image>> pictures = new();
+        private static readonly ConditionalWeakTable<Control, object> ownText = new();
+
+        /// <summary>A picture that is drawn again when the look changes.</summary>
+        public static void Picture(Control c, Func<Image> draw)
+        {
+            pictures.AddOrUpdate(c, draw);
+            var old = c is PictureBox box ? box.Image : ((ButtonBase)c).Image;
+            if (c is PictureBox target) target.Image = draw(); else ((ButtonBase)c).Image = draw();
+            old?.Dispose();
+        }
+
+        private static void Switch(Control c, Dictionary<int, Color> pairs)
+        {
+            if (pairs.TryGetValue(c.BackColor.ToArgb(), out var back)) c.BackColor = back;
+            if (c is Button b)
+            {
+                if (pairs.TryGetValue(b.FlatAppearance.BorderColor.ToArgb(), out var border)) b.FlatAppearance.BorderColor = border;
+                if (!IsPlainText(b) && pairs.TryGetValue(b.ForeColor.ToArgb(), out var sign)) b.ForeColor = sign;
+                KeepReadable(b);
+            }
+            else if (pairs.TryGetValue(c.ForeColor.ToArgb(), out var fore)) c.ForeColor = fore;
+            if (c is Label or CheckBox or RadioButton) KeepLabelReadable(c);
+            if (pictures.TryGetValue(c, out var draw)) Picture(c, draw);
+            foreach (Control child in c.Controls) Switch(child, pairs);
+        }
+
+        /// <summary>A label with its own colour shows it where it can be read, else the plain text colour.</summary>
+        private static void KeepLabelReadable(Control c)
+        {
+            if (ownText.TryGetValue(c, out var own) && c.ForeColor.ToArgb() == UiColors.Text.ToArgb()) c.ForeColor = (Color)own;
+            if (UiColors.Contrast(c.ForeColor, Behind(c)) >= UiColors.Readable) return;
+            ownText.AddOrUpdate(c, c.ForeColor);
+            c.ForeColor = UiColors.Text;
+        }
+
         public static void Apply(Form form)
         {
             form.BackColor = UiColors.Window;
@@ -42,8 +95,8 @@ namespace audiosynth
                     group.ForeColor = UiColors.Text;
                     group.Paint += PaintGroup;
                     break;
-                case Label or CheckBox or RadioButton when UiColors.Contrast(c.ForeColor, Behind(c)) < UiColors.Readable:
-                    c.ForeColor = UiColors.Text;
+                case Label or CheckBox or RadioButton:
+                    KeepLabelReadable(c);
                     break;
             }
             if (c is Button button)
@@ -94,16 +147,19 @@ namespace audiosynth
         /// Other text colours (the grey of an empty step) stay.</summary>
         private static void KeepReadable(Button b)
         {
-            if (b.ForeColor.ToArgb() == Color.White.ToArgb() || b.ForeColor.ToArgb() == UiColors.TextDark.ToArgb())
-                b.ForeColor = UiColors.TextOn(b.BackColor);
+            if (IsPlainText(b)) b.ForeColor = UiColors.TextOn(b.BackColor);
         }
+
+        private static bool IsPlainText(Button b) =>
+            b.ForeColor.ToArgb() == Color.White.ToArgb() || b.ForeColor.ToArgb() == UiColors.TextDark.ToArgb();
 
         /// <summary>Every menu looks the same: dark, like the window.</summary>
         public static void Apply(ContextMenuStrip menu)
         {
             menu.Renderer = new MenuRenderer();
-            menu.BackColor = UiColors.Panel;
-            menu.ForeColor = UiColors.Text;
+            void Colours() { menu.BackColor = UiColors.Panel; menu.ForeColor = UiColors.Text; }
+            Colours();
+            menu.Opening += (_, _) => Colours(); // the look may have changed since
             menu.Font = new Font("Segoe UI", UiFonts.Normal);
         }
 

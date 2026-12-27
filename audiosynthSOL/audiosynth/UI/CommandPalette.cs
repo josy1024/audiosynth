@@ -17,8 +17,10 @@ namespace audiosynth
     {
         public const int WidthAt100 = 600;
         private const int FieldHeight = 48, LineHeight = 38, Edge = 1;
-        private static readonly Color Back = UiColors.Panel, Chosen = UiColors.Adapt(Color.FromArgb(52, 72, 110)),
-            Border = UiColors.Adapt(Color.FromArgb(110, 122, 145)), Quiet = UiColors.TextQuiet;
+        private static Color Back => UiColors.Panel;
+        private static Color Chosen => UiColors.Adapt(Color.FromArgb(52, 72, 110));
+        private static Color Border => UiColors.Adapt(Color.FromArgb(110, 122, 145));
+        private static Color Quiet => UiColors.TextQuiet;
 
         private readonly Func<string, IReadOnlyList<PaletteLine>> search;
         private readonly TextBox field = new();

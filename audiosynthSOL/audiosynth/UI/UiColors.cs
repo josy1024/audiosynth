@@ -21,13 +21,31 @@ namespace audiosynth
         public static readonly Color Playing = Color.FromArgb(80, 255, 120);
 
         // ---- D120: dark or light ----
-        /// <summary>Set once, before the window is built: controls keep the colours they were made with.</summary>
+        /// <summary>Controls keep the colours they were made with; <see cref="UiTheme.Switch"/> changes them all.</summary>
         public static bool Light { get; internal set; }
+
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, byte> adapted = new();
+
+        /// <summary>Every colour of the current look with its partner in the other one, for a live switch.</summary>
+        internal static Dictionary<int, Color> ToOtherLook()
+        {
+            var names = new Func<Color>[] { () => Window, () => Panel, () => Beat, () => ButtonOff, () => Border, () => Line, () => Text, () => TextOff, () => TextQuiet };
+            var sources = adapted.Keys.Select(argb => (Func<Color>)(() => Adapt(Color.FromArgb(argb)))).Concat(names).ToList(); // a name wins
+            bool was = Light;
+            var from = sources.Select(c => c().ToArgb()).ToList();
+            Light = !was;
+            var to = sources.Select(c => c()).ToList();
+            Light = was;
+            var pairs = new Dictionary<int, Color>();
+            for (int i = 0; i < from.Count; i++) pairs[from[i]] = to[i];
+            return pairs;
+        }
 
         /// <summary>A colour made for the dark look. In the light look a dark area turns light and a light text
         /// or line turns dark; the hue stays.</summary>
         public static Color Adapt(Color dark)
         {
+            adapted.TryAdd(dark.ToArgb(), 0);
             if (!Light) return dark;
             double lightness = dark.GetBrightness();
             return WithLightness(dark, lightness < 0.5 ? 1 - lightness * 0.6 : 0.28);
@@ -56,6 +74,8 @@ namespace audiosynth
         public static Color Beat => Light ? Color.FromArgb(208, 214, 223) : Color.FromArgb(50, 56, 65);
         public static Color ButtonOff => Light ? Color.FromArgb(213, 219, 228) : Color.FromArgb(55, 60, 70);
         public static Color Border => Light ? Color.FromArgb(160, 170, 184) : Color.FromArgb(70, 80, 95);
+        /// <summary>A thin line between two parts.</summary>
+        public static Color Line => Light ? Color.FromArgb(168, 178, 192) : Color.FromArgb(190, 196, 206);
         /// <summary>The main action of a view: Styles, Play, Apply.</summary>
         public static readonly Color Go = Color.FromArgb(38, 92, 64);
         /// <summary>The same button while the loop plays.</summary>

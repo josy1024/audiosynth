@@ -689,6 +689,22 @@ namespace audiosynth
             return image;
         }
 
+        /// <summary>D123: the pictures of the mic and the voice are drawn for one look; draw them again.</summary>
+        private void ForgetLookPictures()
+        {
+            var old = micTileImages.Values.Concat(micSimpleImages.Values).Concat(voiceImages.Values).ToList();
+            micTileImages.Clear();
+            micSimpleImages.Clear();
+            voiceImages.Clear();
+            var mic = lastMicPicture ?? Core.MicPicture.Microphone;
+            btnMic.Image = MicTileImage(micTileImages, mic, 28);
+            btnSimpleMic.Image = MicTileImage(micSimpleImages, mic, 40);
+            var effect = synthEngine.Groovebox.VoiceEffect;
+            btnVoice.Image = VoiceImage(effect, UiScaler.Px(18));
+            btnSimpleVoice.Image = VoiceImage(effect, UiScaler.Px(52));
+            foreach (var image in old) image.Dispose();
+        }
+
         /// <summary>D70: while playing, the tile is + On top, New and Clear (D121), in SIMPLE and ADVANCED (D80); else the one tile.
         /// A button that hides while held forgets the press, so no clear fires from nowhere.</summary>
         private void RefreshMicSplit(LoopState micState)

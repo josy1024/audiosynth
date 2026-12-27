@@ -100,12 +100,12 @@ namespace audiosynth
             btnSimpleKaraoke = new Button
             {
                 Text = UiText.KaraokeText,
-                Image = SimplePictures.Karaoke(UiScaler.Px(44)),
                 TextImageRelation = TextImageRelation.ImageAboveText,
                 Location = bounds.Location, Size = bounds.Size, FlatStyle = FlatStyle.Flat,
                 ForeColor = Color.White, BackColor = SimplePanel.SwitchBack(false), TabStop = false,
                 Font = new Font("Segoe UI", UiFonts.Title, FontStyle.Bold),
             };
+            UiTheme.Picture(btnSimpleKaraoke, () => SimplePictures.Karaoke(UiScaler.Px(44)));
             btnSimpleKaraoke.FlatAppearance.BorderColor = UiColors.Text;
             btnSimpleKaraoke.Click += (_, _) => SetKaraoke(!synthEngine.Groovebox.Karaoke);
             keyTips.SetToolTip(btnSimpleKaraoke, UiText.KaraokeTip);
@@ -263,13 +263,13 @@ namespace audiosynth
             var b = new Button
             {
                 Text = text,
-                Image = SimplePictures.MicState(picture, UiScaler.Px(pictureSize)),
                 TextImageRelation = TextImageRelation.ImageAboveText,
                 Location = bounds.Location, Size = bounds.Size, FlatStyle = FlatStyle.Flat,
                 ForeColor = Color.White, BackColor = Core.LoopPanel.MicPlayingColor, TabStop = false,
                 Font = new Font("Segoe UI", fontSize, FontStyle.Bold), Visible = false,
             };
             b.FlatAppearance.BorderColor = UiColors.Text;
+            UiTheme.Picture(b, () => SimplePictures.MicState(picture, UiScaler.Px(pictureSize)));
             keyTips.SetToolTip(b, tip);
             parent.Controls.Add(b);
             return b;

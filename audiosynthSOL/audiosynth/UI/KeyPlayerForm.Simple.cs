@@ -199,11 +199,11 @@ namespace audiosynth
             var layout = SimplePanel.SliderLayout(pictures); // D78
             const int size = SimplePanel.SliderPictureSize;
             foreach (var (picture, at) in new[] { (left, layout.LeftPicture), (right, layout.RightPicture) })
-                pnlSimple.Controls.Add(new PictureBox
-                {
-                    Image = SimplePictures.Slider(picture, UiScaler.Px(size)), Location = at,
-                    Size = new Size(size, size), BackColor = pnlSimple.BackColor,
-                });
+            {
+                var box = new PictureBox { Location = at, Size = new Size(size, size), BackColor = pnlSimple.BackColor };
+                UiTheme.Picture(box, () => SimplePictures.Slider(picture, UiScaler.Px(size)));
+                pnlSimple.Controls.Add(box);
+            }
             var lbl = new Label
             {
                 Text = label, Location = layout.Label, AutoSize = true,
@@ -363,13 +363,14 @@ namespace audiosynth
                 var track = SimplePanel.Tracks[t];
                 var tab = new Button
                 {
-                    Text = SimplePanel.TrackName(track), Image = SimplePictures.Track(track, UiScaler.Px(52)),
+                    Text = SimplePanel.TrackName(track),
                     TextImageRelation = TextImageRelation.ImageBeforeText,
                     Location = SimplePanel.TrackRowSlot(SimplePanel.TabSlot(track)).Location,
                     Size = SimplePanel.TrackRowSlot(SimplePanel.TabSlot(track)).Size,
                     FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
                     Font = new Font("Segoe UI", UiFonts.Title, FontStyle.Bold),
                 };
+                UiTheme.Picture(tab, () => SimplePictures.Track(track, UiScaler.Px(52)));
                 tab.Click += (_, _) => { SelectSimpleTrack(track); PlaySimpleTrackSound(track); };
                 keyTips.SetToolTip(tab, $"The big steps play the {SimplePanel.TrackName(track).ToLowerInvariant()}.");
                 simpleTrackTabs[track] = tab;
