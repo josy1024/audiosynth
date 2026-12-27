@@ -5,6 +5,10 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Added
+
+- **Garage drum kit (D125, #197):** a dry kick, a ringing snare and washy hi-hats, like a band in a garage. Ninth kit, with a drumming raccoon as its picture in SIMPLE.
+
 ### Changed
 
 - **REC records on top (D124):** the first REC of the note loop (key `1`, BASS and HIGH) no longer empties the pattern. Only the steps you play are replaced, the rest stays. To start empty, hold `1` for 1 s; `Ctrl+Z` / `↶` takes back either one.

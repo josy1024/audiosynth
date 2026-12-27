@@ -58,7 +58,7 @@ namespace audiosynth.Core
         }
     }
 
-    /// <summary>The kits (D21; Jazz, 8-Bit and Trap since D83) and the lookup used by recipes and presets.</summary>
+    /// <summary>The kits (D21; Jazz, 8-Bit and Trap since D83, Garage D125) and the lookup used by recipes and presets.</summary>
     public static class DrumKits
     {
         public const string DefaultId = "standard";
@@ -126,8 +126,16 @@ namespace audiosynth.Core
             ClapBursts: 4, ClapBurstMs: 9, ClapTailMs: 150, ClapBrightness: 0.65, ClapLevel: 1.0)
         { ClickHz = 2200, SnareNoiseHz = 2400, HatHz = 10500, HatNoise = 0.3, HatPitch = 1.3, ClapHz = 1700, SnareTrim = 1.1, HatTrim = 1.3 };
 
+        public static readonly DrumKit Garage = new(
+            "garage", "Garage", "Dry kick, ringing snare and washy hi-hats, like a band in a garage.",
+            KickStartHz: 190, KickEndHz: 58, KickSweepMs: 14, KickDecayMs: 220, KickDrive: 2.2, KickClick: 0.35, KickLevel: 1.0,
+            SnareToneHz: 210, SnareToneMix: 0.45, SnareRing: 0.25, SnareDecayMs: 300, SnareBrightness: 0.35, SnareLevel: 1.0,
+            HatClosedMs: 90, HatOpenMs: 600, HatBrightness: 0.6, HatMetal: 0.15, HatLevel: 0.9,
+            ClapBursts: 2, ClapBurstMs: 9, ClapTailMs: 120, ClapBrightness: 0.5, ClapLevel: 1.0)
+        { ClickHz = 2000, SnareNoiseHz = 1300, HatHz = 6800, HatNoise = 0.9, HatPitch = 1.1, ClapHz = 1300, HatTrim = 0.5 };
+
         /// <summary>In the order the ◀ ▶ buttons step through them.</summary>
-        public static IReadOnlyList<DrumKit> All { get; } = new[] { Standard, Boom, Acid, Sanft, Metall, Jazz, EightBit, Trap };
+        public static IReadOnlyList<DrumKit> All { get; } = new[] { Standard, Boom, Acid, Sanft, Metall, Jazz, EightBit, Trap, Garage };
 
         public static IReadOnlyList<string> Ids { get; } = All.Select(k => k.Id).ToArray();
 
