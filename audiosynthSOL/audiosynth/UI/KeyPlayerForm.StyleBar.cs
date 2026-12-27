@@ -52,7 +52,7 @@ namespace audiosynth
 
             btnStyles = new Button
             {
-                Text = "🎵 Styles", Location = new Point(8, 8), Size = new Size(110, 38),
+                Text = "🎵 Styles", Location = new Point(TopBar.Styles, 8), Size = new Size(110, 38),
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, TabStop = false,
                 BackColor = UiColors.Go,
                 Font = new Font("Segoe UI", UiFonts.Button, FontStyle.Bold),
@@ -61,16 +61,17 @@ namespace audiosynth
             keyTips.SetToolTip(btnStyles, UiText.StyleHint(simple: false));
             pnlStyleBar.Controls.Add(btnStyles);
 
-            // D22: one save system in the top bar: Styles · Save · Open · Import · Export · ↶ ↷ (D24).
-            TopBarButton("💾 Save", 126, 92, SaveOwnUi, Core.UiText.SaveCompleteSoundAs);
-            TopBarButton("📂 Open", 224, 92, ShowOpenPopup, Core.UiText.OpenBuiltOrOwn);
-            TopBarButton("⬇ Import", 322, 92, ImportRecipeUi, Core.UiText.ImportRecipeOrPreset);
-            BuildExportButton(TopBarButton("⬆ Export", 420, 92, ExportClicked, UiText.ExportTip));
+            // D22: one save system in the top bar: Save · Open · Import · Export · ↶ ↷ (D24); Styles is on the right (D119).
+            TopBarButton("💾 Save", TopBar.Save, 92, SaveOwnUi, Core.UiText.SaveCompleteSoundAs);
+            TopBarButton("📂 Open", TopBar.Open, 92, ShowOpenPopup, Core.UiText.OpenBuiltOrOwn);
+            TopBarButton("⬇ Import", TopBar.Import, 92, ImportRecipeUi, Core.UiText.ImportRecipeOrPreset);
+            BuildExportButton(TopBarButton("⬆ Export", TopBar.Export, 92, ExportClicked, UiText.ExportTip));
 
-            BuildUndoButtons(518);
+            BuildUndoButtons(TopBar.Undo);
 
-            BuildHelpButton(618); // D98
-            BuildPalette(716); // D103
+            BuildHelpButton(TopBar.Help); // D98
+            BuildPalette(TopBar.Palette); // D103
+            btnSettings = TopBarButton(UiText.Settings, TopBar.Settings(simple: false), TopBar.SettingsWidth, OpenSettings, UiText.SettingsTip); // D119
 
             pnlPreviewCard = new Panel
             {

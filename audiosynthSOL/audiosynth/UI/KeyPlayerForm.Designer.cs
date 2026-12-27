@@ -89,7 +89,6 @@
             pnlArrangePresets = new Panel();
             lblArrange = new Label();
             cboArrangement = new PickBox();
-            btnSettings = new Button();
 
             // Footer
             textBoxHistory = new TextBox();
@@ -259,17 +258,6 @@
             Reset.Text = "Reset Audio";
             Reset.UseVisualStyleBackColor = false;
             Reset.Click += Reset_Click;
-            // 
-            // btnSettings
-            // 
-            btnSettings.Font = new Font("Segoe UI", UiFonts.Small, FontStyle.Bold);
-            btnSettings.Location = new Point(934, 20);
-            btnSettings.Name = "btnSettings";
-            btnSettings.Size = new Size(86, 24);
-            btnSettings.TabStop = false;
-            btnSettings.Text = "⚙ Settings";
-            btnSettings.UseVisualStyleBackColor = true;
-            btnSettings.Click += btnSettings_Click;
 
             // 
             // labelWaveTypeMode
@@ -1007,7 +995,6 @@
             Controls.Add(grpSequencer);
             Controls.Add(grpSynth);
             Controls.Add(Reset);
-            Controls.Add(btnSettings);
             Controls.Add(labelWaveTypeMode);
             Controls.Add(btnOctaveUp);
             Controls.Add(btnOctaveDown);
@@ -1129,7 +1116,6 @@
         private Panel pnlArrangePresets;
         private Label lblArrange;
         private ComboBox cboArrangement;
-        private Button btnSettings;
 
         private TextBox textBoxHistory;
         private Label lblFooterInfo;

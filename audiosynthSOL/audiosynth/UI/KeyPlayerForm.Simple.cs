@@ -56,9 +56,9 @@ namespace audiosynth
             keyTips.SetToolTip(btnSimpleToggle, Core.UiText.SwitchBetweenSimpleAdvanced);
             pnlStyleBar.Controls.Add(btnSimpleToggle);
 
-            // D34: ◀ ▶ apply the previous / next style, only in SIMPLE, left of SIMPLE (the window edge is right of ADVANCED).
-            btnStylePrev = StyleArrow("◀", ClientSize.Width - 316, -1);
-            btnStyleNext = StyleArrow("▶", ClientSize.Width - 268, +1);
+            // D34: ◀ ▶ apply the previous / next style, only in SIMPLE, on both sides of Styles (D119).
+            btnStylePrev = StyleArrow("◀", TopBar.StylePrev, -1);
+            btnStyleNext = StyleArrow("▶", TopBar.StyleNext, +1);
 
             pnlSimple = new DoubleBufferedPanel
             {
@@ -334,6 +334,7 @@ namespace audiosynth
             simpleMode = simple;
             btnStylePrev.Visible = btnStyleNext.Visible = simple;
             btnPalette.Visible = !simple; // D103
+            btnSettings.Left = UiScaler.Px(TopBar.Settings(simple)); // D119: no gap where >_ was
             HideJumpFrame();
             keyTips.SetToolTip(btnStyles, UiText.StyleHint(simple));
             if (simple)

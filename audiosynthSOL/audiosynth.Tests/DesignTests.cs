@@ -126,6 +126,17 @@ public sealed class DesignTests
         }
     });
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Top_bar_buttons_do_not_overlap(bool simple)
+    {
+        int settingsEnd = TopBar.Settings(simple) + TopBar.SettingsWidth;
+        Assert.True(settingsEnd + TopBar.Gap <= TopBar.StylePrev);
+        Assert.True(simple || TopBar.Settings(simple) >= TopBar.Palette + 48);
+        Assert.True(TopBar.StyleNext + TopBar.ArrowWidth + TopBar.Gap <= 1210 - 220); // the view button
+    }
+
     [Fact]
     public void Closed_list_is_24_pixels_high() => OnUiThread(() =>
     {

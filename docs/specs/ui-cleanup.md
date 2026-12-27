@@ -208,6 +208,11 @@ buttons and knobs did not, so labels overlapped and the window was cut off.
 - **D118. A click on Kit or Voice opens the list** (josy 2026-12-26, "Ja, Liste öffnen", replaces the left click of
   D79). In both views; ▾ on the button says so. Right-click does the same. The kit arrows ◀ ▶ in ADVANCED still step.
 
+- **D119. Settings in the top bar, Styles on the right** (josy 2026-12-27, #185). The top bar reads
+  `💾 Save · 📂 Open · ⬇ Import · ⬆ Export · ↶ ↷ · ? Help · >_ · ⚙ Settings`, then on the right `🎵 Styles` and the view
+  button (replaces the order in D22). Settings used to be in ADVANCED only, now SIMPLE has it too. In SIMPLE the arrows
+  ◀ ▶ stand on both sides of Styles. The places are in `Core/TopBar.cs`.
+
 ## Verification
 - [ ] Tests for each decision, red against the old code where it fixes a bug
 - [ ] App starts, fits 1280×752 including the title bar

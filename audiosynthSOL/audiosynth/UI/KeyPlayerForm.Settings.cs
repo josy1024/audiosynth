@@ -174,7 +174,9 @@ namespace audiosynth
 
         /// <summary>⚙: settings editor (downloaded on demand, checked before each start), else the file in the text editor.
         /// Same flow as PraxisRecorder (docs/specs/app-settings.md, decision 14).</summary>
-        private async void btnSettings_Click(object? sender, EventArgs e) => await OpenSettingsAsync();
+        private async void OpenSettings() => await OpenSettingsAsync();
+
+        private Button btnSettings = null!;
 
         /// <param name="target">The setting to look for (>_ palette, D107): the editor opens at its section.</param>
         private async Task OpenSettingsAsync(SettingEntry? target = null)
