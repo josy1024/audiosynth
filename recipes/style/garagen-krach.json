@@ -103,6 +103,64 @@
         }
       ]
     },
+    "bassB": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 8,
+          "gate": 0.9,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 8,
+          "gate": 0.6
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 10,
+          "gate": 0.6
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 10,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        }
+      ]
+    },
     "drums": {
       "kit": "garage",
       "drive": 0.15,

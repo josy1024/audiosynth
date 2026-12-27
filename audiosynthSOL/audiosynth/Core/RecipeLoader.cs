@@ -187,7 +187,8 @@ namespace audiosynth.Core
                 ParseStepLane(el, "high", warnings, errors),
                 ParseDrums(el, warnings, errors),
                 ParseChords(el, warnings),
-                ParseNoise(el, warnings));
+                ParseNoise(el, warnings),
+                ParseStepLane(el, "bassB", warnings, errors));
         }
 
         private static RecipeStepLane? ParseStepLane(JsonElement lanes, string name,
@@ -382,7 +383,7 @@ namespace audiosynth.Core
                 }).ToList();
                 return lane with { Steps = steps };
             }
-            return lanes with { Bass = Fold(lanes.Bass, "bass"), High = Fold(lanes.High, "high") };
+            return lanes with { Bass = Fold(lanes.Bass, "bass"), High = Fold(lanes.High, "high"), BassB = Fold(lanes.BassB, "bassB") };
         }
 
         private static int FoldNote(int note, int[] scaleNotes)

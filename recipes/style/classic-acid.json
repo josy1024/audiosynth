@@ -117,6 +117,78 @@
         }
       ]
     },
+    "bassB": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.55,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 12,
+          "gate": 0.55
+        },
+        {
+          "note": 10,
+          "gate": 0.55,
+          "slide": true
+        },
+        {
+          "note": 0,
+          "gate": 0.55,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.55
+        },
+        {
+          "note": 5,
+          "gate": 0.55
+        },
+        {
+          "note": 0,
+          "gate": 0.55,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 12,
+          "gate": 0.55
+        },
+        {
+          "note": 10,
+          "gate": 0.55,
+          "slide": true
+        },
+        {
+          "note": 3,
+          "gate": 0.55
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 5,
+          "gate": 0.55,
+          "accent": true
+        },
+        {
+          "note": 7,
+          "gate": 0.55,
+          "slide": true
+        }
+      ]
+    },
     "drums": {
       "kit": "acid",
       "enabled": true,

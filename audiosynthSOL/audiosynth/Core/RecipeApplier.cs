@@ -9,7 +9,7 @@ namespace audiosynth.Core
     public sealed record RecipePatternPlan(
         RecipeStepLane? Bass, RecipeStepLane? High, RecipeDrums? Drums,
         RecipeChords? Chords, int? RootMidi, string? Scale, RecipeVoice? HighVoice = null,
-        RecipeNoise? Noise = null);
+        RecipeNoise? Noise = null, RecipeStepLane? BassB = null);
 
     /// <summary>What applying a resolved recipe will do, before anything changes.</summary>
     public sealed record RecipeApplyPlan(
@@ -201,7 +201,7 @@ namespace audiosynth.Core
 
             var patterns = new RecipePatternPlan(
                 r.Lanes?.Bass, r.Lanes?.High, r.Lanes?.Drums, r.Lanes?.Chords,
-                r.Music?.RootMidi, r.Music?.Scale, r.Voices?.High, r.Lanes?.Noise);
+                r.Music?.RootMidi, r.Music?.Scale, r.Voices?.High, r.Lanes?.Noise, r.Lanes?.BassB);
 
             return new RecipeApplyPlan(
                 r.Id, changes, patterns,

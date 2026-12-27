@@ -403,9 +403,11 @@ makes it dirty, four kicks carry everything.
 3. Move the **ACCENT** steps (lane ACCENT): the line tells a different story.
 4. Add and remove **SLIDE** steps; **SLIDE** knob for the glide time.
 5. **ENV DEPTH**, **FLT DECAY** (box 1): how far and how long each note opens the filter.
-6. **Pattern B**: a second line; **Chain** dropdown: A and B take turns.
+6. **Pattern B** answers Pattern A: every style has its own. Click A and B in turn, then set the
+   **Chain** dropdown so they take turns. What stays the same, what changes? The rhythm and the scale
+   stay, the melody goes another way. That is question and answer.
 7. What happens if you press **Surprise** next to Pattern B? Two to four bass steps change, Pattern A
-   stays. Press it again until B answers A, then set **Chain** so they take turns. **↶** takes a
+   stays. Press it again until you like the answer, with **Chain** on. **↶** takes a
    surprise back. Compare: which steps changed, and why does it still fit? The new notes come from the
    same scale, and step 1 stays.
 

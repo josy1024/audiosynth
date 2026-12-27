@@ -105,6 +105,66 @@
         }
       ]
     },
+    "bassB": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 7,
+          "gate": 0.5,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.4
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 4,
+          "gate": 0.4
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 9,
+          "gate": 0.5
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.4
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 2,
+          "gate": 0.4
+        },
+        {
+          "note": null
+        }
+      ]
+    },
     "high": {
       "enabled": true,
       "steps": [
