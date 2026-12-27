@@ -186,7 +186,7 @@ One issue and one PR per stage; each is usable on its own.
 
 ## Accepted with the spec
 josy, 2026-12-24 ("Passt, bau Etappe 1"):
-- **Release:** this path becomes v0.10.0, Modulation & FX moves to a later release (v0.12.0 since 2026-12-26).
+- **Release:** this path becomes v0.10.0, Modulation & FX moves to a later release (v0.13.0 since 2026-12-27).
 - **Claude's proposals from outside the interview:** 10 % as "tried", which keys stay active, ↶ inside a step, the volume
   exceptions (30 %, no jump to 100 %), no start while recording, step 3.3 in SIMPLE (Sound + Tempo), the extra
   "Online help (English)" entry.

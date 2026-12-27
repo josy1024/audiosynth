@@ -18,7 +18,7 @@ Click, play, understand why it grooves: a loop-first acid groovebox for kids and
 4. **No account, no ads, no tracking, offline by default.**
 5. **AI only if playing alone is not enough** (D14 – D16).
 
-## What is built (v0.11.0)
+## What is built (v0.12.0)
 
 | Goal | Built | Still missing |
 |---|---|---|
@@ -37,7 +37,7 @@ New work has to serve one of these four, in this order:
 | **3. Functions that mesh** | one state for both views, one list of values, a style sets sound, kit and background | mic loops are not saved with the sound (#55); learnings and lessons are apart |
 | **4. Sharing** | Export and Import as JSON, import from the clipboard, song as WAV | no way to copy a sound **to** the clipboard |
 
-More depth (second LFO, mod matrix, pattern banks) waits until it helps one of the four. That moves the planned v0.12.0 (Modulation & FX) behind them.
+More depth (second LFO, mod matrix, pattern banks) waits until it helps one of the four. That moves the planned v0.13.0 (Modulation & FX) behind them.
 
 ## How we would notice that it works
 Nothing is measured, and nothing should be tracked. So it takes watching:
