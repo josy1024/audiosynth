@@ -232,7 +232,7 @@ namespace audiosynth.Core
             return new RecipeDrums(OptionalBool(el, "enabled"),
                 VelocityLane(el, "kick", warnings, errors), VelocityLane(el, "snare", warnings, errors),
                 VelocityLane(el, "hat", warnings, errors), VelocityLane(el, "clap", warnings, errors),
-                DrumKitId(el, warnings));
+                DrumKitId(el, warnings), Clamped(el, "drive", 0, 1, warnings), VelocityLane(el, "openHat", warnings, errors));
         }
 
         /// <summary>Suggested kit (D21). An unknown kit is a warning, never an error:

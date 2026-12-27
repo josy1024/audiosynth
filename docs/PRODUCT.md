@@ -22,7 +22,7 @@ Click, play, understand why it grooves: a loop-first acid groovebox for kids and
 
 | Goal | Built | Still missing |
 |---|---|---|
-| Click and play | 16 styles with pictures, SIMPLE, 🎲 Surprise, drum kits | a test with a real child (P1.8) |
+| Click and play | 18 styles with pictures, SIMPLE, 🎲 Surprise, drum kits | a test with a real child (P1.8) |
 | Understand | "What happens if …?" with four learnings, 16 lessons, `>_` search | missions inside the app (V5) |
 | Make it yours | recipes, own grooves, mic loop, karaoke, song as WAV | saving the mic loops with the sound (#55) |
 | Play deeper | HIGH track, E-Piano, ECHO, METAL, NATURAL | MIDI keyboard, LFO on CUTOFF ([WOBBLE](specs/wobble.md)), pattern banks |

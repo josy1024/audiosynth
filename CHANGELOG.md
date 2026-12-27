@@ -8,7 +8,8 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ### Added
 
 - **Garage drum kit (D125, #197):** a dry kick, a ringing snare and washy hi-hats, like a band in a garage. Ninth kit, with a drumming raccoon as its picture in SIMPLE.
-- **DRUM DRIVE (D126, #198):** a red knob on the right of the ADVANCED mixer row makes the whole drum kit crunchy and rough, like a loud band in a small room, without getting louder. 0 % sounds exactly as before, right-click = off. Saved with the sound, one ↶ step back; a style starts without it.
+- **DRUM DRIVE (D126, #198):** a red knob on the right of the ADVANCED mixer row makes the whole drum kit crunchy and rough, like a loud band in a small room, without getting louder. 0 % sounds exactly as before, right-click = off. Saved with the sound, one ↶ step back; a style brings its own value or starts without it.
+- **Two rock styles (#204):** **Vollgas** (143 BPM, the bass pushes in eighths) and **Garagen-Krach** (130 BPM, quiet verse, loud chorus with the Effect slider), both on the Garage kit, with card pictures, backgrounds and [lessons 17 and 18](https://github.com/josy1024/audiosynth/blob/main/docs/learning/LearningSynth.md#lesson-17). Recipes can now set the drum drive (`lanes.drums.drive`) and closed or open hats (`lanes.drums.openHat`).
 
 ### Changed
 

@@ -107,7 +107,7 @@ namespace audiosynth.Core
         }
 
         /// <summary>A recipe's drum lanes into the drum machine; missing lanes stay as they are.
-        /// A hat lane brings the normal open hats, not the ones that were there before (#150).</summary>
+        /// A hat lane brings its own open hats or the normal ones, not the ones that were there before (#150).</summary>
         public static void ApplyDrumLanes(DrumMachine drums, RecipeDrums lanes)
         {
             var levels = DrumLevels(lanes);
@@ -119,7 +119,7 @@ namespace audiosynth.Core
             Lane(DrumInstrument.Snare, lanes.Snare);
             Lane(DrumInstrument.HiHat, lanes.Hat);
             Lane(DrumInstrument.Clap, lanes.Clap);
-            if (lanes.Hat != null) drums.ImportOpenHats(null); // null = the normal ones
+            if (lanes.Hat != null) drums.ImportOpenHats(lanes.OpenHat is { } open ? DrumSteps(open) : null); // null = the normal ones
         }
     }
 }

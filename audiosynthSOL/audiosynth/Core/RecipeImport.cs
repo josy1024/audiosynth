@@ -160,6 +160,7 @@ namespace audiosynth.Core
                         kick = p.Drums.Kick, snare = p.Drums.Snare,
                         hat = p.Drums.Hat, clap = p.Drums.Clap,
                         kit = p.Drums.Kit,
+                        drive = state.Get(DefaultParameters.DrumDrive) / 100.0,
                     },
                 }),
                 ["voices"] = new

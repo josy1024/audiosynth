@@ -1,0 +1,288 @@
+{
+  "recipeVersion": 1,
+  "id": "vollgas",
+  "title": "Vollgas",
+  "intent": {
+    "prompt": "Vollgas auf der leeren Landstraße: eine Rockband, die nach vorne drückt",
+    "language": "de-AT",
+    "audience": "beginner",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Rock mit 143 BPM: trockenes Schlagzeug aus der Garage, der Bass läuft in Achteln durch. Fuß aufs Gas.",
+    "changes": [
+      "143 BPM, der Bass spielt durchgehend Achtel und schiebt",
+      "Kick auf der 1, dazwischen immer knapp neben dem Schlag, Snare auf 2 und 4",
+      "GARAGE-Schlagzeug mit etwas DRUM DRIVE: rau, aber nicht lauter",
+      "Geschlossene Hats, damit alles eng und trocken bleibt"
+    ],
+    "tryNext": [
+      "Effekt-Regler nach rechts: die Band dreht den Verstärker auf",
+      "Jede zweite Bass-Note löschen: der Druck ist weg",
+      "DRUM DRIVE auf 0 und zurück: hör auf den Kick"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": false,
+    "maxMasterDb": -6,
+    "scaleLock": true
+  },
+  "music": {
+    "bpm": 143,
+    "swingPercent": 50,
+    "rootMidi": 40,
+    "scale": "minor"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.7,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.6
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.6
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 3,
+          "gate": 0.6
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 5,
+          "gate": 0.7,
+          "accent": true
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 5,
+          "gate": 0.6
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.6
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 3,
+          "gate": 0.6,
+          "slide": true
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "drums": {
+      "kit": "garage",
+      "drive": 0.35,
+      "enabled": true,
+      "kick": [
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        1.0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0
+      ],
+      "hat": [
+        0.8,
+        0,
+        0.5,
+        0,
+        0.8,
+        0,
+        0.5,
+        0,
+        0.8,
+        0,
+        0.5,
+        0,
+        0.8,
+        0,
+        0.5,
+        0
+      ],
+      "openHat": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "chords": {
+      "enabled": false
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "saw",
+      "cutoffHz": 850,
+      "resonance": 0.12,
+      "drive": 0.25,
+      "subAmount": 0.3,
+      "accentAmount": 0.35,
+      "slideMs": 50,
+      "filterEnvAmount": 0.2,
+      "amp": {
+        "attackMs": 2,
+        "decayMs": 220,
+        "sustain": 0.7,
+        "releaseMs": 60
+      },
+      "filterEnv": {
+        "attackMs": 2,
+        "decayMs": 180,
+        "sustain": 0.3,
+        "releaseMs": 80
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": false,
+      "mix": 0
+    },
+    "delay": {
+      "enabled": false,
+      "mix": 0,
+      "time": "3/16",
+      "feedback": 0.3
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.1,
+      "size": 0.3
+    }
+  },
+  "mixer": {
+    "bassDb": -9,
+    "drumsDb": -5,
+    "masterDb": -8
+  },
+  "effect": {
+    "less": {
+      "drums.drive": 0,
+      "bass.drive": 0,
+      "drums.decay": 60,
+      "fx.reverb.amount": 0
+    },
+    "more": {
+      "drums.drive": 80,
+      "bass.drive": 60,
+      "drums.decay": 140,
+      "fx.reverb.amount": 35
+    }
+  },
+  "backdrop": {
+    "kind": "lines",
+    "colors": [
+      "#ff5a28",
+      "#ffc850"
+    ],
+    "count": 16,
+    "direction": 180,
+    "speed": 0.55,
+    "size": 0.4,
+    "reactsTo": "bpm"
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "reverb"
+  ]
+}
