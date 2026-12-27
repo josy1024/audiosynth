@@ -317,6 +317,8 @@ namespace audiosynth
             // Every registered setting (#95): what you hear, bypassed amount knobs as 0.
             var values = StyleBarPanel.SnapshotValues(parameterRegistry, ReadParameterFromUi, IsParameterBypassed);
             parameterWriter.Apply(values);
+            foreach (var q in loudSound?.Quiet ?? Array.Empty<LoudSound.Setting>()) // LOUD is not saved (D127)
+                grooveboxState.Set(q.Address, StyleBarPanel.AmountAddresses.Contains(q.Address) && q.Off ? 0 : q.Value);
         }
 
         /// <summary>A sound chosen from Styles or Open. ADVANCED shows the preview card (Apply / Back); SIMPLE
@@ -331,6 +333,7 @@ namespace audiosynth
 
         private void StartPreview(RecipeLibraryEntry entry)
         {
+            EndLoud();
             if (recipeApplier.PreviewActive) RevertPreviewUi();
             bypassBeforePreview = null;
             naturalBeforePreview = null;
@@ -370,6 +373,7 @@ namespace audiosynth
         private void ToggleAB()
         {
             if (previewEntry == null || previewResolved == null) return;
+            EndLoud();
             if (previewIsB)
             {
                 recipeApplier.RevertPreview();
@@ -393,6 +397,7 @@ namespace audiosynth
 
         private void CommitPreviewUi()
         {
+            EndLoud();
             if (previewEntry != null) undoHistory.SetNextLabel("Style: " + previewEntry.Recipe.Title); // one ↶ step (D24)
             if (!previewIsB && previewResolved != null) ToggleAB();
             recipeApplier.CommitPreview();
@@ -408,6 +413,7 @@ namespace audiosynth
 
         private void RevertPreviewUi()
         {
+            EndLoud();
             recipeApplier.RevertPreview();
             RestoreEngineBefore();
             RestoreStylePartsBefore();
@@ -423,6 +429,7 @@ namespace audiosynth
 
         private void OwnStart()
         {
+            EndLoud();
             if (recipeApplier.PreviewActive) RevertPreviewUi();
             synthEngine.Sequencer.ClearPattern(synthEngine.Sequencer.CurrentPatternChoice);
             synthEngine.Drums.ImportGridFlat(new bool[64]);

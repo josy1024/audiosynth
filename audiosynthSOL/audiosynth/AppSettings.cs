@@ -114,7 +114,7 @@ namespace audiosynth
         /// <summary>Keys that already have another job; they cannot be note keys.</summary>
         public static readonly Keys[] ReservedKeys =
         {
-            Keys.Tab, Keys.D1, Keys.D2, Keys.D3, Keys.D5, Keys.NumPad1, Keys.NumPad2, Keys.NumPad3, Keys.NumPad5, Keys.Space, Keys.Oemplus, Keys.OemMinus, Keys.Add, Keys.Subtract,
+            Keys.Tab, Keys.D1, Keys.D2, Keys.D3, Keys.D4, Keys.D5, Keys.NumPad1, Keys.NumPad2, Keys.NumPad3, Keys.NumPad4, Keys.NumPad5, Keys.Space, Keys.Oemplus, Keys.OemMinus, Keys.Add, Keys.Subtract,
             Keys.MediaNextTrack, Keys.MediaPreviousTrack
         };
 

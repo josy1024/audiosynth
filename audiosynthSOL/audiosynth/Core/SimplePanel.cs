@@ -183,7 +183,7 @@ namespace audiosynth.Core
 
         public static float KidsMaster(float master) => Math.Max(master, KidsMinMaster);
 
-        /// <summary>D62: the mic loop button, below Clear All, beside the second step row.</summary>
+        /// <summary>D62: the mic loop button, below LOUD, beside the second step row.</summary>
         public static readonly Rectangle MicLoopBounds = new(1004, 334, 166, 100);
 
         /// <summary>D70, D121: while the mic loop plays, the tile splits into + On top, New and Clear,
@@ -305,10 +305,10 @@ namespace audiosynth.Core
         public const string ResetDrumsTip = "Empty only the drums. Bass and HIGH keep playing. ↶ brings the drums back.";
         public const string ClearAllTip = "Empty bass, HIGH and drums. Knobs, style and mic loops stay. ↶ brings it all back.";
 
-        /// <summary>Right of the big grid, away from Play, smaller than the steps.</summary>
-        public static readonly Point ResetDrumsLocation = new(1004, 198);
-        public static readonly Point ClearAllLocation = new(1004, 266);
-        public static readonly Size ActionSize = new(166, 56);
+        /// <summary>Right of the big grid, away from Play, smaller than the steps. LOUD has the row below (D128).</summary>
+        public static readonly Rectangle ResetDrumsBounds = new(1004, 198, 80, 56);
+        public static readonly Rectangle ClearAllBounds = new(1090, 198, 80, 56);
+        public static readonly Rectangle LoudBounds = new(1004, 266, 166, 56);
 
         /// <summary>Reset Drums: the drum grid only, bass and HIGH untouched.</summary>
         public static void ResetDrums(DrumMachine drums) => drums.ClearAll();

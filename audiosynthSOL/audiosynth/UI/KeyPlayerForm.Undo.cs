@@ -91,6 +91,7 @@ namespace audiosynth
                 UndoLastLoop(); // the last pass of the running loop
                 return;
             }
+            EndLoud();
             if (recipeApplier.PreviewActive) RevertPreviewUi();
             ApplyUndoResult(undoHistory.Undo(UndoSnapshot(), DateTime.Now), "Undo");
         }
@@ -98,6 +99,7 @@ namespace audiosynth
         private void GlobalRedo()
         {
             if (recipeApplier.PreviewActive || learnRun != null) return;
+            EndLoud();
             ApplyUndoResult(undoHistory.Redo(UndoSnapshot(), DateTime.Now), "Redo");
         }
 
@@ -135,6 +137,7 @@ namespace audiosynth
                 var item = menu.Items.Add($"{steps[i].Time:HH:mm:ss}  {steps[i].Label}");
                 item.Click += (_, _) =>
                 {
+                    EndLoud();
                     if (recipeApplier.PreviewActive) RevertPreviewUi();
                     ApplyUndoResult(undoHistory.UndoSteps(count, UndoSnapshot(), DateTime.Now),
                         count == 1 ? "Undo" : $"Undo {count} steps");

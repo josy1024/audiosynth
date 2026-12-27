@@ -550,7 +550,7 @@ namespace audiosynth
         private static bool IsKey(Keys k, Keys digit, Keys numpad) => k == digit || k == numpad;
 
         /// <summary>Keyboard: 1 = note loop, 5 = mic loop (tap / hold 1 s = clear), 2 = trigger the selected drum,
-        /// 3 = drum ● REC (hold 1 s = clear the selected drum), Ctrl+Z = undo.</summary>
+        /// 3 = drum ● REC (hold 1 s = clear the selected drum), 4 = LOUD, Ctrl+Z = undo.</summary>
         private bool HandleLoopKeyDown(KeyEventArgs e)
         {
             if (e.KeyCode == Keys.F1 && !e.Control && !e.Alt) // Help menu (learn-path D98)
@@ -583,6 +583,11 @@ namespace audiosynth
             if (IsKey(e.KeyCode, Keys.D1, Keys.NumPad1)) { LoopSwitchDown(bassSwitch); return true; }
             if (IsKey(e.KeyCode, Keys.D5, Keys.NumPad5)) { LoopSwitchDown(micSwitch); return true; }
             if (IsKey(e.KeyCode, Keys.D3, Keys.NumPad3)) { LoopSwitchDown(drumSwitch); return true; }
+            if (IsKey(e.KeyCode, Keys.D4, Keys.NumPad4)) // LOUD (D128)
+            {
+                if (heldKeys.Add(e.KeyCode)) PressLoud(); // no auto-repeat
+                return true;
+            }
             if (IsKey(e.KeyCode, Keys.D2, Keys.NumPad2))
             {
                 if (!heldKeys.Contains(e.KeyCode)) // no auto-repeat machine gun
@@ -644,6 +649,8 @@ namespace audiosynth
                 btnSimpleMic?.Invalidate();
             }
             micTileRecording = recording;
+
+            RefreshLoud(blink);
 
             if (bassState != lastBassLoopState)
             {

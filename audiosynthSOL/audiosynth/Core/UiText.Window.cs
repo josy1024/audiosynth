@@ -121,6 +121,15 @@ namespace audiosynth.Core
         public const string PreviousStyleUndoes = "Previous style (↶ undoes it)";
         public const string NextStyleUndoes = "Next style (↶ undoes it)";
         public const string SurpriseTip = "A new variation of this style's groove (bass and drums). ↶ takes it back.";
+        public const string LoudTip = "LOUD: quiet verse, loud chorus. From the next bar the Effect slider goes to the right end and the hats open; press again to go back. Key 4. Not saved with the sound.";
+        public const string LoudNotWhileLearning = "LOUD waits until the learning is closed.";
+        public static string LoudMessage(LoudState state) => state switch
+        {
+            LoudState.Arming => "LOUD from the next bar. Press again to stay quiet.",
+            LoudState.On => "LOUD is on. 4 or LOUD again: back to the quiet sound.",
+            LoudState.Ending => "Quiet again from the next bar.",
+            _ => "LOUD is off.",
+        };
         public const string SurprisePatternTip = "Vary the bass line of the selected pattern. The other pattern, HIGH and the drums stay. ↶ takes it back.";
         public static string SurprisePatternDone(string pattern) => $"Surprise! Pattern {pattern} has a new bass line. ↶ takes it back.";
         public const string SurpriseNewVariationTakes = "Surprise! A new variation. ↶ takes it back.";

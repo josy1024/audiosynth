@@ -206,6 +206,8 @@ namespace audiosynth
             karaokeGuard = new Core.FeedbackGuard(sampleRate);
             voiceEffects = new Core.VoiceEffects(sampleRate, StepSequencer.MinBpm);
 
+            Drums.AllHatsOpen = () => Loud.IsLoud;
+
             // Connect sequencer step trigger to drum machine
             Sequencer.StepTriggered += stepIndex =>
             {
@@ -217,6 +219,7 @@ namespace audiosynth
             // Trigger polyphonic chord at the start of every 16-step bar; loops start on bar lines
             Sequencer.BarStarted += barIndex =>
             {
+                Loud.OnBarStarted(); // before the first step of the bar plays
                 Chords.TriggerProgressionChord(Sequencer.BaseRootFrequency, Sequencer.TranspositionSemitones, barIndex);
                 BassLoop.OnBarStarted();
                 HighLoop.OnBarStarted();
@@ -225,9 +228,13 @@ namespace audiosynth
             };
         }
 
+        /// <summary>LOUD (D127); a rebuilt engine takes it over.</summary>
+        public Core.LoudSwitch Loud { get; private set; } = new();
+
         /// <summary>Keep the recorded mic audio when the engine is rebuilt ("Reset Audio", new audio settings).</summary>
         public void AdoptMicLoops(MasterGrooveboxProvider previous)
         {
+            Loud = previous.Loud;
             VoiceEffect = previous.VoiceEffect; // the picked voice survives an engine rebuild
             VoiceLevel = previous.VoiceLevel;
             if (previous.sampleRate != sampleRate) return; // other rate: the loops would play at the wrong speed

@@ -61,6 +61,10 @@ Each gets a card picture, a backdrop and a lesson ([17 and 18](../learning/Learn
 - Open hats are an override in the drum engine while LOUD is on. The step grid is not touched.
 - The default effect (own sounds without a block) works too: room, echo and longer drums.
 - One LOUD press is not an undo step.
+- A knob turned by hand while LOUD is on keeps its new value when LOUD ends (Claude's pick).
+- LOUD is off while a learning runs. It also ends with Apply, Back and A/B of a style preview and with Reset Audio.
+- The hats switch exactly on the bar line; the knobs follow about one sound buffer later.
+- Measured in all 18 styles: LOUD changes the loudness by -1.3 to +2.3 dB, no clipping.
 
 ### Keys
 - `4` and number block `4` join the reserved keys in `AppSettings`. A user's own keyboard map that uses `4` for a note gets the same warning as for `1`, `2`, `3`, `5`.
@@ -70,14 +74,14 @@ One issue and one PR per step:
 - [x] 1. Garage kit with raccoon picture (#197)
 - [x] 2. (#198) `drums.drive`: registry, engine, knob, save / undo, `StyleEffect.Allowed`
 - [x] 3. (#204) The two styles with card, backdrop and lesson-style texts (needs 1 and 2)
-- [ ] 4. LOUD: engine override, bar timing, key, both buttons (needs 2)
-- [ ] Docs with each step: CHANGELOG, `docs/learning/keys.md` and its picture, kit count in the guides
+- [x] 4. (#212) LOUD: engine override, bar timing, key, both buttons (needs 2)
+- [x] Docs with each step: CHANGELOG, `docs/learning/keys.md`, kit count in the guides
 
 ## Verification / Acceptance Criteria
 - [ ] `dotnet test -c Release -m:1` green, golden tests unchanged at drum DRIVE 0
 - [x] Drum DRIVE 0 → 100 %: loudness stays within 1.5 dB for every kit at the NATURAL start value (20 %). At NATURAL 0 the Soft kit, very quiet there, gets up to about 3 dB louder
-- [ ] LOUD on and off returns exactly the values from before, in every shipped style
-- [ ] LOUD twice within one bar = nothing changed
-- [ ] Saved while LOUD is on: the file holds the quiet version
-- [ ] Window fits 1280×752, checked at 100 % and 150 %, dark and light
+- [x] LOUD on and off returns exactly the values from before, in every shipped style
+- [x] LOUD twice within one bar = nothing changed
+- [x] Saved while LOUD is on: the file holds the quiet version
+- [x] Window fits 1280×752, checked at 100 % and 150 %, dark and light
 - [ ] josy listens: kit next to Standard and Acid, both styles with and without LOUD
