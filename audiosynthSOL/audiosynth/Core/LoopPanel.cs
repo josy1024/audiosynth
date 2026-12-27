@@ -75,6 +75,14 @@ namespace audiosynth.Core
             _ => (UiColors.Adapt(Color.FromArgb(70, 75, 85)), $"● {name}")
         };
 
+        /// <summary>D127: grey = off, amber blinking = waits for the bar, orange = loud (red would mean recording).</summary>
+        public static (Color back, Color fore) LoudLook(LoudState state, bool blink) => state switch
+        {
+            LoudState.Off => (UiColors.ButtonOff, UiColors.Text),
+            LoudState.On => (Color.DarkOrange, Color.Black),
+            _ => (blink ? MicArmedColor : Color.FromArgb(90, 60, 20), blink ? Color.Black : Color.White),
+        };
+
         // ---------------- D68 – D69: clear MIC states ----------------
         // Red means recording, always and only (REC and DUB). Waiting is amber with a
         // countdown, playing is green, empty is grey. Orange is gone from the MIC button.

@@ -531,6 +531,7 @@ namespace audiosynth
         /// <summary>New engine + output (optionally with new audio settings); the whole UI state is re-applied.</summary>
         private void ResetAudio(AudioOptions? newOptions = null)
         {
+            EndLoud();
             // Snapshot everything the new engine needs: knob values, patterns, drum grid, toggles
             var snapshot = CaptureCurrentPreset("Reset snapshot");
             var patternA = synthEngine.Sequencer.ExportPattern(SequencerPatternChoice.PatternA);
@@ -1088,6 +1089,8 @@ namespace audiosynth
             // Every registered setting (#94): read from its knob or control via the registry.
             ParameterKnobs.Capture(preset, parameterRegistry, ReadParameterFromUi);
             ParameterKnobs.CaptureOffSwitches(preset, knob => KnobNamed(knob).IsBypassed);
+            loudSound?.LetGoOfTouched(ReadParameterFromUi, IsParameterBypassed);
+            loudSound?.WriteQuiet(preset); // LOUD is not saved and no undo step (D127)
             PresetManager.StoreSteps(preset, SequencerPatternChoice.PatternA, patA);
             PresetManager.StoreSteps(preset, SequencerPatternChoice.PatternB, patB);
             return preset;
@@ -1095,6 +1098,7 @@ namespace audiosynth
 
         private void ApplyPreset(GrooveboxPreset p)
         {
+            EndLoud(); // another sound comes
             PresetManager.Sanitize(p);
             isApplyingPreset = true;
             try

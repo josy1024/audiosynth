@@ -156,7 +156,7 @@ namespace audiosynth
         private void BuildSimpleActions()
         {
             pnlSimple.Controls.Add(SimpleActionButton(
-                SimplePanel.ResetDrumsText, SimplePanel.ResetDrumsLocation, SimplePanel.ResetDrumsTip,
+                SimplePanel.ResetDrumsText, SimplePanel.ResetDrumsBounds, SimplePanel.ResetDrumsTip,
                 Color.FromArgb(122, 52, 52), () =>
                 {
                     undoHistory.SetNextLabel(SimplePanel.ResetDrumsLabel);
@@ -167,7 +167,7 @@ namespace audiosynth
                     lblStatusBar.Text = Core.UiText.DrumsClearedBringsThem;
                 }));
             pnlSimple.Controls.Add(SimpleActionButton(
-                SimplePanel.ClearAllText, SimplePanel.ClearAllLocation, SimplePanel.ClearAllTip,
+                SimplePanel.ClearAllText, SimplePanel.ClearAllBounds, SimplePanel.ClearAllTip,
                 Color.FromArgb(84, 44, 66), () =>
                 {
                     undoHistory.SetNextLabel(SimplePanel.ClearAllLabel);
@@ -177,13 +177,14 @@ namespace audiosynth
                     UpdateAllStepButtons();
                     lblStatusBar.Text = Core.UiText.BassHighDrumsCleared;
                 }));
+            btnSimpleLoud = MakeLoudButton(pnlSimple, SimplePanel.LoudBounds, UiFonts.Title);
         }
 
-        private Button SimpleActionButton(string text, Point location, string tip, Color back, Action click)
+        private Button SimpleActionButton(string text, Rectangle bounds, string tip, Color back, Action click)
         {
             var b = new Button
             {
-                Text = text, Location = location, Size = SimplePanel.ActionSize,
+                Text = text, Bounds = bounds,
                 FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = back,
                 Font = new Font("Segoe UI", UiFonts.Button, FontStyle.Bold), TabStop = false,
             };
@@ -456,6 +457,7 @@ namespace audiosynth
 
         private void SetStyleEffect(int position)
         {
+            EndLoud(); // the slider moved by hand
             undoHistory.SetNextLabel(UiText.Effect);
             parameterWriter.Apply(styleEffect.Values(position));
             if (synthEngine.Groovebox.VoiceEffect != VoiceEffect.Normal)

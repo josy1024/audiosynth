@@ -57,6 +57,7 @@ namespace audiosynth
             if (AnythingRecords()) { lblStatusBar.Text = UiText.LearnStopRecording; return; }
             var recipe = FindStyleEntry(LearnPath.SoundId)?.Recipe;
             if (recipe == null) { lblStatusBar.Text = UiText.LearnNoSound; return; }
+            EndLoud();
             if (recipeApplier.PreviewActive) RevertPreviewUi();
             if (synthEngine.Groovebox.Karaoke) SetKaraoke(false, announce: false);
 

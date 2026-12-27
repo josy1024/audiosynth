@@ -22,6 +22,7 @@ All keys of AudioSynth, and what the mouse can do. In the app: **? Help** → **
 | <kbd class="notranslate">1</kbd> | loop of the selected track, bass or HIGH: record, play, record on top | clear the loop |
 | <kbd class="notranslate">2</kbd> | play the selected drum | |
 | <kbd class="notranslate">3</kbd> | record drums, on or off | clear the selected drum |
+| <kbd class="notranslate">4</kbd> | LOUD: quiet verse, loud chorus, from the next bar | |
 | <kbd class="notranslate">5</kbd> | mic loop: record, then sing on top | clear the mic loop |
 | <kbd class="notranslate">Space</kbd> | play the selected drum, when the DRUMS track is selected | |
 

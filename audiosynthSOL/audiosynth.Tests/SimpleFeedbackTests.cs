@@ -155,12 +155,12 @@ public sealed class KidsAlwaysHearTests
     public void Switching_on_means_full_volume() => Assert.Equal(100f, SimplePanel.SwitchOnVolume);
 
     [Fact]
-    public void The_mic_loop_button_sits_below_clear_all_and_above_the_sliders()
+    public void The_mic_loop_button_sits_below_loud_and_above_the_sliders()
     {
         var mic = SimplePanel.MicLoopBounds;
-        var clear = new Rectangle(SimplePanel.ClearAllLocation, SimplePanel.ActionSize);
+        var clear = SimplePanel.LoudBounds; // the row above since D128
         Assert.Equal(clear.Left, mic.Left);
-        Assert.True(mic.Top > clear.Bottom, "overlaps Clear All");
+        Assert.True(mic.Top > clear.Bottom, "overlaps LOUD");
         Assert.True(mic.Bottom < 442, "runs into the Tempo slider");
         Assert.True(mic.Left > SimplePanel.StepLocation(15).X + SimplePanel.StepSize, "overlaps the steps");
     }

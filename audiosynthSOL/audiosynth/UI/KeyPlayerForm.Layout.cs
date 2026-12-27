@@ -133,6 +133,11 @@ namespace audiosynth
             knobDrumDrive.ValueChanged += (_, _) => ApplyDrumDrive();
             knobDrumDrive.BypassChanged += (_, _) => ApplyDrumDrive();
 
+            // D128: right of DRUM DRIVE
+            btnLoud = MakeLoudButton(grpMixer, new Rectangle(1012, 32, 150, 48), UiFonts.Title);
+            btnLoud.Text = "LOUD  4";
+            synthEngine.Groovebox.Loud.Changed += LoudChanged;
+
             // --- 5. The columns without their volume knobs ---
             int dx = 12;
             foreach (var k in new[] { knobKickVol, knobSnareVol, knobHatVol, knobClapVol })

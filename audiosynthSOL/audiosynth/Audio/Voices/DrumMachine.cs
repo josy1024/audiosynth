@@ -379,6 +379,9 @@ namespace audiosynth
             _pattern = DrumPatternType.Custom;
         }
 
+        /// <summary>LOUD (D127): true = every hi-hat of the grid plays open. The grid itself stays as it is.</summary>
+        public Func<bool> AllHatsOpen { get; set; } = () => false;
+
         public bool[] ExportOpenHats() => (bool[])openHat.Clone();
 
         /// <summary>Null (presets before D25) = the old open hats on steps 3/7/11/15, so they sound as before.</summary>
@@ -518,7 +521,7 @@ namespace audiosynth
                 // Natural 0: hits land on the grid, exactly as before D28.
                 if (stepGrid[(int)DrumInstrument.Kick, s]) TriggerKick(stepLevel[(int)DrumInstrument.Kick, s]);
                 if (stepGrid[(int)DrumInstrument.Snare, s]) TriggerSnare(stepLevel[(int)DrumInstrument.Snare, s]);
-                if (stepGrid[(int)DrumInstrument.HiHat, s]) TriggerHat(openHat[s], stepLevel[(int)DrumInstrument.HiHat, s]);
+                if (stepGrid[(int)DrumInstrument.HiHat, s]) TriggerHat(openHat[s] || AllHatsOpen(), stepLevel[(int)DrumInstrument.HiHat, s]);
                 if (stepGrid[(int)DrumInstrument.Clap, s]) TriggerClap(stepLevel[(int)DrumInstrument.Clap, s]);
                 return;
             }
@@ -537,7 +540,7 @@ namespace audiosynth
                 {
                     DelaySamples = delay,
                     Instrument = (DrumInstrument)inst,
-                    OpenHat = inst == (int)DrumInstrument.HiHat && stepGrid[inst, s] && openHat[s],
+                    OpenHat = inst == (int)DrumInstrument.HiHat && stepGrid[inst, s] && (openHat[s] || AllHatsOpen()),
                     Velocity = velocity,
                 });
             }

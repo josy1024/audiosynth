@@ -101,13 +101,12 @@ public sealed class SimpleActionsTests
     public void Action_buttons_sit_right_of_the_grid_away_from_play()
     {
         int gridRight = SimplePanel.StepLocation(7).X + SimplePanel.StepSize;
-        foreach (var location in new[] { SimplePanel.ResetDrumsLocation, SimplePanel.ClearAllLocation })
+        foreach (var bounds in new[] { SimplePanel.ResetDrumsBounds, SimplePanel.ClearAllBounds, SimplePanel.LoudBounds })
         {
-            Assert.True(location.X >= gridRight, "right of the big grid");
-            Assert.True(location.X + SimplePanel.ActionSize.Width <= 1210, "inside the window");
-            Assert.True(location.Y + SimplePanel.ActionSize.Height <= 576, "inside the SIMPLE panel");
+            Assert.True(bounds.X >= gridRight, "right of the big grid");
+            Assert.True(bounds.Right <= 1210, "inside the window");
+            Assert.True(bounds.Bottom <= 576, "inside the SIMPLE panel");
         }
-        Assert.True(SimplePanel.ClearAllLocation.Y >=
-            SimplePanel.ResetDrumsLocation.Y + SimplePanel.ActionSize.Height, "stacked, no overlap");
+        Assert.False(SimplePanel.ResetDrumsBounds.IntersectsWith(SimplePanel.ClearAllBounds), "side by side (D128)");
     }
 }
