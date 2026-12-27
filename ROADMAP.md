@@ -46,10 +46,11 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] Fourth learning "Build a drop" (D108, #165)
 - [ ] V5: missions from LearningSynth inside the app
 
-### Rock pack (decided 2026-12-27, not built yet)
+### Rock pack (decided 2026-12-27, in progress)
 Spec: [docs/specs/rock-pack.md](docs/specs/rock-pack.md)
-- [ ] Garage kit (D125)
-- [ ] Drum DRIVE (D126)
+- [x] Garage kit (D125, #197)
+- [x] Drum DRIVE (D126, #198)
+- [ ] Hand-test: listen to the Garage kit next to Standard and Acid, DRUM DRIVE at 0 / 35 / 70 / 100 %
 - [ ] Two rock styles
 - [ ] LOUD: quiet verse, loud chorus with one press (D127, D128)
 

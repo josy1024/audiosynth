@@ -237,6 +237,7 @@ namespace audiosynth.Core
             "jazz" => "cat",
             "eightbit" => "gamepad",
             "trap" => "snake",
+            "garage" => "raccoon",
             _ => "drum",
         };
 

@@ -117,6 +117,20 @@ public class DrumVoicingTests
         Assert.True(DrumKits.All.All(k => k.KickEndHz >= DrumKits.Trap.KickEndHz));
     }
 
+    [Fact]
+    public void The_garage_kit_has_a_dry_kick_a_ringing_snare_and_washy_hats() // D125, #197
+    {
+        var garage = DrumKits.Find("garage")!;
+        double Tail(DrumKit kit, Action<DrumMachine> hit, double from, double to)
+        {
+            var x = Render(kit, hit, StyleBarPanel.StyleNatural, 1.0);
+            return Energy(x, from, to) / Energy(x, 0, 1.0);
+        }
+        Assert.True(Tail(garage, d => d.TriggerKick(), 0.12, 0.5) < 0.5 * Tail(DrumKits.Standard, d => d.TriggerKick(), 0.12, 0.5), "the kick is not dry");
+        Assert.True(Tail(garage, d => d.TriggerSnare(), 0.1, 0.4) > 1.5 * Tail(DrumKits.Standard, d => d.TriggerSnare(), 0.1, 0.4), "the snare does not ring");
+        Assert.True(Tail(garage, d => d.TriggerHat(true), 0.15, 0.6) > 3 * Tail(DrumKits.Standard, d => d.TriggerHat(true), 0.15, 0.6), "the open hat does not wash");
+    }
+
     // ---------- D84: TUNE and DECAY ----------
 
     [Theory]

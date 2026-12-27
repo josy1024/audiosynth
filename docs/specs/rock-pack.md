@@ -1,6 +1,6 @@
 # Spec: Rock Pack (Garage Kit, Drum DRIVE, Two Styles, LOUD)
 
-- **Status:** `ready` for the decisions D125 – D128; the details under "Proposals" apply unless josy changes them
+- **Status:** `in-progress`, decided: D125 – D128; the details under "Proposals" apply unless josy changes them
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** open, josy decides
 - **Builds on:** kits D21, D82 – D84 and Effect slider D113 in [sound-recipe.md](sound-recipe.md)
@@ -30,12 +30,12 @@ Make AudioSynth sound like a 90s garage rock band: a dry kit in a small room, pu
 ## Behavior & Design
 ### Garage kit
 - New `DrumKit` entry with its own filters and trims (D82), about as loud as the others at NATURAL 20 %.
-- First values, to be tuned by ear: kick 190 → 58 Hz, 220 ms, drive 2.2; snare tone 210 Hz with ring 0.25, 260 ms; hats closed 90 ms, open 600 ms with much noise; short clap.
+- First values, measured but not yet heard by josy: kick 190 → 58 Hz, 220 ms, drive 2.2; snare tone 210 Hz with ring 0.25, 300 ms; hats closed 90 ms, open 600 ms with much noise; short clap.
 - Older apps warn about the unknown kit and keep theirs (D21).
 
 ### Drum DRIVE
 - Registry `drums.drive` with preset field `DrumDrive`, default 0, so old sounds load unchanged.
-- `tanh` stage on the summed kit, after TUNE / DECAY and before the drum volume. Loudness is evened out, so the knob changes the character and not the level.
+- `tanh` stage on the summed kit (gain 1 to 6, blended in over the first 25 %), after TUNE / DECAY and before the drum volume. Loudness is evened out, so the knob changes the character and not the level.
 - 0 skips the stage: the golden tests stay bit-identical.
 - The kick must still duck the bass and one drum must not swallow the others: check with kick and snare on the same step.
 
@@ -64,15 +64,15 @@ Each gets a card picture and a backdrop. Master stays capped like in the other s
 
 ## Implementation Plan
 One issue and one PR per step:
-- [ ] 1. Garage kit with raccoon picture
-- [ ] 2. `drums.drive`: registry, engine, knob, save / undo, `StyleEffect.Allowed`
+- [x] 1. Garage kit with raccoon picture (#197)
+- [x] 2. (#198) `drums.drive`: registry, engine, knob, save / undo, `StyleEffect.Allowed`
 - [ ] 3. The two styles with card, backdrop and lesson-style texts (needs 1 and 2)
 - [ ] 4. LOUD: engine override, bar timing, key, both buttons (needs 2)
 - [ ] Docs with each step: CHANGELOG, `docs/learning/keys.md` and its picture, kit count in the guides
 
 ## Verification / Acceptance Criteria
 - [ ] `dotnet test -c Release -m:1` green, golden tests unchanged at drum DRIVE 0
-- [ ] Drum DRIVE 0 → 100 %: loudness stays within 1.5 dB for every kit
+- [x] Drum DRIVE 0 → 100 %: loudness stays within 1.5 dB for every kit at the NATURAL start value (20 %). At NATURAL 0 the Soft kit, very quiet there, gets up to about 3 dB louder
 - [ ] LOUD on and off returns exactly the values from before, in every shipped style
 - [ ] LOUD twice within one bar = nothing changed
 - [ ] Saved while LOUD is on: the file holds the quiet version

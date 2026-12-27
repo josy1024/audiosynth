@@ -529,7 +529,7 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 ## Drum lab — grooves, kits, live REC
 
 1. **Drum Groove** dropdown: 6+ grooves. **💾 Save** next to it keeps your own (★ in the list).
-2. **KIT ◀ Name ▶**: Standard, Boom, Acid, Soft, Metal, Jazz, 8-Bit, Trap. Same pattern, eight drum sets.
+2. **KIT ◀ Name ▶**: Standard, Boom, Acid, Soft, Metal, Jazz, 8-Bit, Trap, Garage. Same pattern, nine drum sets.
 3. Drums track, pick **KICK**: key **2** plays it, key **3** = REC on/off: your hits land on the
    steps. Hold **3** (or the drum's button) for a second: that drum is
    cleared; hold **DRUMS** and all four are.

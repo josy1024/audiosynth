@@ -172,6 +172,20 @@ namespace audiosynth
             }
         }
 
+        private double drive;
+        private volatile NaturalDrums.DriveShape? driveShape; // null = off, the stage is skipped
+
+        /// <summary>DRUM DRIVE (D126): 0 to 100 %, 0 = the sound as before, more = crunch at about the same loudness.</summary>
+        public double Drive
+        {
+            get => drive;
+            set
+            {
+                drive = double.IsFinite(value) ? Math.Clamp(value, 0, 100) : 0;
+                driveShape = drive > 0 ? new NaturalDrums.DriveShape(drive / 100) : null;
+            }
+        }
+
         /// <summary>D82: the kit's own filters are fully in from here on, so the start value 10 % already has them.</summary>
         private const double FullVoicingAt = 0.10;
         private double Voicing01 => Math.Min(1.0, Natural01 / FullVoicingAt);
@@ -886,6 +900,8 @@ namespace audiosynth
                 }
                 mixedL = crushL; mixedR = crushR;
             }
+
+            if (driveShape is { } shape) { mixedL = shape.Process(mixedL); mixedR = shape.Process(mixedR); } // D126
 
             // Drum bus (D28): gentle saturation glue, identity at Natural 0.
             left = (float)(NaturalDrums.DrumBus(mixedL, a) * MasterVolume);

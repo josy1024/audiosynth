@@ -24,6 +24,7 @@ namespace audiosynth.Core
             DefaultParameters.Swing, DefaultParameters.BassResonance, DefaultParameters.BassDrive, DefaultParameters.BassAccent,
             DefaultParameters.BassSlideMs, DefaultParameters.BassMetal, DefaultParameters.BassSubMix, DefaultParameters.BassAmpDecay,
             DefaultParameters.BassFilterDecay, DefaultParameters.BassEnvDepth, DefaultParameters.DrumTune, DefaultParameters.DrumDecay,
+            DefaultParameters.DrumDrive,
             DefaultParameters.ReverbAmount, DefaultParameters.ReverbSize, DefaultParameters.DelayAmount, DefaultParameters.DelayTime,
             DefaultParameters.NoiseAmount,
         };

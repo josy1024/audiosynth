@@ -9,10 +9,13 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 - **WOBBLE (D130, D131, #201):** in ADVANCED, box 1, a new knob opens and closes the bass filter by itself, in time with the music. The button next to it sets the speed: 1/4, 1/8 or 1/16. It is saved, shared and undone like every knob, and your old sounds play as before. LIVE ENVELOPES got smaller to make room; the cutoff in Hz is still in the spectrum.
 - **Make it wobble (D129, #201):** a fifth learning in ? Help, only in ADVANCED: what happens if the filter moves by itself, faster, and around a dark CUTOFF?
+- **Garage drum kit (D125, #197):** a dry kick, a ringing snare and washy hi-hats, like a band in a garage. Ninth kit, with a drumming raccoon as its picture in SIMPLE.
+- **DRUM DRIVE (D126, #198):** a red knob on the right of the ADVANCED mixer row makes the whole drum kit crunchy and rough, like a loud band in a small room, without getting louder. 0 % sounds exactly as before, right-click = off. Saved with the sound, one ↶ step back; a style starts without it.
 
 ### Changed
 
 - **REC records on top (D124):** the first REC of the note loop (key `1`, BASS and HIGH) no longer empties the pattern. Only the steps you play are replaced, the rest stays. To start empty, hold `1` for 1 s; `Ctrl+Z` / `↶` takes back either one.
+- **Settings editor 0.5.1:** a value that AudioSynth writes while you edit now shows up in the editor, and its window no longer hangs on a locked settings file or an unreachable network folder. "Open in text editor" never starts a script.
 
 ## [v0.12.0] — Light look
 
