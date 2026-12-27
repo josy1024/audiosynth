@@ -117,6 +117,13 @@ Built in **one PR** (josy).
   There it changes **only the selected pattern**: 2–4 bass steps. The other pattern, HIGH and the drums
   (one set for A and B) stay. The base is the selected pattern itself, so clicks do not drift; a change
   by hand, a style or ↶ is the new base. Surprise in SIMPLE stays as in D51.
+- **D133. Every style brings its own Pattern B** (josy 2026-12-28: "Yes, write them", #210). Recipe:
+  `lanes.bassB`, a step lane like `lanes.bass`, optional. The style's line goes to A, the answer to B, in the
+  same scale and with the same rhythm. Always these places, not "the selected pattern": a chain switches A
+  and B while you listen. The selected pattern stays selected, because the mic loop has one slot per
+  pattern; on B you hear the answer. Without `bassB` the line plays in both, so nothing from the last style
+  stays behind. Back and ↶ restore both. Surprise in SIMPLE on B starts from the answer.
+  *Fixed places, unchanged selection and the 18 lines are Claude's pick, measured, not yet heard by josy.*
 - **D52. Background per style, SIMPLE only** (josy 2026-12-20). Drawn in the SIMPLE panel
   itself; the steps stay normal buttons on top, so the background shows in the gaps and margins.
   Subtle: low contrast, at most 40 particles, about 30 frames per second; paused while SIMPLE is

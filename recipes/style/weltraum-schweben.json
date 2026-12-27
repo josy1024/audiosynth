@@ -103,6 +103,63 @@
         }
       ]
     },
+    "bassB": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.9
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 3,
+          "gate": 0.9
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 10,
+          "gate": 0.9
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.9
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        }
+      ]
+    },
     "drums": {
       "kit": "boom",
       "enabled": true,

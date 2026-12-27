@@ -632,6 +632,9 @@
         "bass": {
           "$ref": "#/$defs/stepLane"
         },
+        "bassB": {
+          "$ref": "#/$defs/stepLane"
+        },
         "chords": {
           "additionalProperties": false,
           "properties": {

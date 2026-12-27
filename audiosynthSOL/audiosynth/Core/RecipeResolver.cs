@@ -166,6 +166,7 @@ namespace audiosynth.Core
 
             var eff = r;
             if (r.Lanes?.Bass != null) eff = eff with { Lanes = eff.Lanes with { Bass = Echo(r.Lanes.Bass) } };
+            if (r.Lanes?.BassB != null) eff = eff with { Lanes = eff.Lanes! with { BassB = Echo(r.Lanes.BassB) } };
             if (r.Lanes?.High != null) eff = eff with { Lanes = eff.Lanes with { High = Echo(r.Lanes.High) } };
             eff = eff with { Fx = (eff.Fx ?? r.Fx!) with { Delay = delay with { Enabled = false } } };
 
@@ -316,6 +317,7 @@ namespace audiosynth.Core
                 lane with { Steps = lane.Steps.Select(s => s with { Accent = false, Slide = false }).ToList() };
             var eff = r;
             if (r.Lanes?.Bass != null) eff = eff with { Lanes = eff.Lanes with { Bass = Strip(r.Lanes.Bass) } };
+            if (r.Lanes?.BassB != null) eff = eff with { Lanes = eff.Lanes! with { BassB = Strip(r.Lanes.BassB) } };
             if (r.Lanes?.High != null) eff = eff with { Lanes = eff.Lanes with { High = Strip(r.Lanes.High) } };
             return eff;
         }

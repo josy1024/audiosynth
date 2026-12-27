@@ -45,7 +45,7 @@ namespace audiosynth.Core
     public sealed record RecipeNoise(bool? Enabled, string? Type, double? Amount, double? FilterHz,
         double? Movement, double? VolumeDb);
     public sealed record RecipeLanes(RecipeStepLane? Bass, RecipeStepLane? High, RecipeDrums? Drums,
-        RecipeChords? Chords, RecipeNoise? Noise);
+        RecipeChords? Chords, RecipeNoise? Noise, RecipeStepLane? BassB = null);
 
     public sealed record RecipeEnvelope(double? AttackMs, double? DecayMs, double? Sustain, double? ReleaseMs);
     public sealed record RecipeFm(double? Amount, double? Ratio);
