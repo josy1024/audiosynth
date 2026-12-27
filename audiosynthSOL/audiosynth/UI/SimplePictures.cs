@@ -37,6 +37,7 @@ namespace audiosynth
                 case "cat": Cat(g); break;
                 case "gamepad": Gamepad(g); break;
                 case "snake": Snake(g); break;
+                case "raccoon": Raccoon(g); break;
                 default: BigDrum(g, Color.FromArgb(220, 60, 60)); break;
             }
         });
@@ -427,6 +428,35 @@ namespace audiosynth
             Eye(g, 32, 24); Eye(g, 48, 24);
             Line(g, Color.FromArgb(230, 60, 70), 3, 22, 36, 8, 40);
             Line(g, Color.FromArgb(230, 60, 70), 3, 8, 40, 2, 36); Line(g, Color.FromArgb(230, 60, 70), 3, 8, 40, 3, 46);
+        }
+
+        /// <summary>D125: a raccoon drumming on bins.</summary>
+        private static void Raccoon(Graphics g)
+        {
+            var fur = Color.FromArgb(150, 152, 165);
+            var mask = Color.FromArgb(45, 46, 58);
+            var pale = Color.FromArgb(228, 228, 235);
+            var tin = Color.FromArgb(110, 150, 170);
+            var rib = Color.FromArgb(75, 110, 130);
+            Circle(g, fur, 28, 14, 10); Circle(g, fur, 72, 14, 10);
+            Circle(g, mask, 28, 14, 5); Circle(g, mask, 72, 14, 5);
+            Ellipse(g, fur, 20, 8, 60, 54);
+            Ellipse(g, pale, 26, 20, 48, 14);                            // brows
+            Ellipse(g, mask, 23, 26, 27, 18); Ellipse(g, mask, 50, 26, 27, 18);
+            Ellipse(g, pale, 36, 40, 28, 18);                            // snout
+            Circle(g, Color.White, 38, 34, 5); Circle(g, Color.White, 62, 34, 5);
+            Circle(g, Color.Black, 39, 35, 3); Circle(g, Color.Black, 61, 35, 3);
+            Circle(g, Color.Black, 50, 45, 4);
+            Smile(g, 50, 48, 10);
+            foreach (var x in new[] { 4, 54 })                           // two bins
+            {
+                Poly(g, tin, new PointF(x + 2, 72), new PointF(x + 40, 72), new PointF(x + 36, 98), new PointF(x + 6, 98));
+                Line(g, rib, 2, x + 14, 77, x + 15, 95); Line(g, rib, 2, x + 28, 77, x + 27, 95);
+                Ellipse(g, Color.FromArgb(150, 190, 208), x, 67, 42, 10);
+            }
+            Line(g, Color.FromArgb(222, 175, 110), 4, 8, 44, 24, 68);    // sticks
+            Line(g, Color.FromArgb(222, 175, 110), 4, 92, 44, 76, 68);
+            Circle(g, fur, 9, 45, 7); Circle(g, fur, 91, 45, 7);         // paws
         }
 
         private static void Teddy(Graphics g)

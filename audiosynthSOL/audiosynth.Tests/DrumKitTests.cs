@@ -16,7 +16,7 @@ public class DrumKitTests : IDisposable
     [Fact]
     public void KitsHaveUniqueIds()
     {
-        Assert.Equal(new[] { "standard", "boom", "acid", "sanft", "metall", "jazz", "eightbit", "trap" }, DrumKits.Ids);
+        Assert.Equal(new[] { "standard", "boom", "acid", "sanft", "metall", "jazz", "eightbit", "trap", "garage" }, DrumKits.Ids);
     }
 
     [Theory]
@@ -50,8 +50,8 @@ public class DrumKitTests : IDisposable
     public void StepWrapsAndFindIgnoresCase()
     {
         Assert.Equal("boom", DrumKits.Step("standard", +1).Id);
-        Assert.Equal("trap", DrumKits.Step("standard", -1).Id);
-        Assert.Equal("standard", DrumKits.Step("trap", +1).Id);
+        Assert.Equal("garage", DrumKits.Step("standard", -1).Id);
+        Assert.Equal("standard", DrumKits.Step("garage", +1).Id);
         Assert.Equal("acid", DrumKits.Find(" ACID ")!.Id);
         Assert.Null(DrumKits.Find("909"));
         Assert.Equal("standard", DrumKits.OrDefault(null).Id);
@@ -66,7 +66,7 @@ public class DrumKitTests : IDisposable
         return buffer;
     }
 
-    public static TheoryData<string> KitIds => new() { "standard", "boom", "acid", "sanft", "metall", "jazz", "eightbit", "trap" };
+    public static TheoryData<string> KitIds => new() { "standard", "boom", "acid", "sanft", "metall", "jazz", "eightbit", "trap", "garage" };
 
     [Theory]
     [MemberData(nameof(KitIds))]

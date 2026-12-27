@@ -1,6 +1,6 @@
 # Spec: Rock Pack (Garage Kit, Drum DRIVE, Two Styles, LOUD)
 
-- **Status:** `ready` for the decisions D125 – D128; the details under "Proposals" apply unless josy changes them
+- **Status:** `in-progress`, decided: D125 – D128; the details under "Proposals" apply unless josy changes them
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** open, josy decides
 - **Builds on:** kits D21, D82 – D84 and Effect slider D113 in [sound-recipe.md](sound-recipe.md)
@@ -30,7 +30,7 @@ Make AudioSynth sound like a 90s garage rock band: a dry kit in a small room, pu
 ## Behavior & Design
 ### Garage kit
 - New `DrumKit` entry with its own filters and trims (D82), about as loud as the others at NATURAL 20 %.
-- First values, to be tuned by ear: kick 190 → 58 Hz, 220 ms, drive 2.2; snare tone 210 Hz with ring 0.25, 260 ms; hats closed 90 ms, open 600 ms with much noise; short clap.
+- First values, measured but not yet heard by josy: kick 190 → 58 Hz, 220 ms, drive 2.2; snare tone 210 Hz with ring 0.25, 300 ms; hats closed 90 ms, open 600 ms with much noise; short clap.
 - Older apps warn about the unknown kit and keep theirs (D21).
 
 ### Drum DRIVE
@@ -64,7 +64,7 @@ Each gets a card picture and a backdrop. Master stays capped like in the other s
 
 ## Implementation Plan
 One issue and one PR per step:
-- [ ] 1. Garage kit with raccoon picture
+- [x] 1. Garage kit with raccoon picture (#197)
 - [ ] 2. `drums.drive`: registry, engine, knob, save / undo, `StyleEffect.Allowed`
 - [ ] 3. The two styles with card, backdrop and lesson-style texts (needs 1 and 2)
 - [ ] 4. LOUD: engine override, bar timing, key, both buttons (needs 2)
