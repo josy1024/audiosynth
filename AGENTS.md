@@ -9,6 +9,8 @@ product and merges every PR.
   behaviour) and before choosing or changing a key binding. Offer options with a
   recommendation. Write each answer into the spec right away (`docs/specs/*.md`,
   numbered decisions like D19), so the other agent sees it.
+- **Feature and learning together** (josy, 2026-12-27, D129). A new feature is planned and built with the
+  part that helps to understand it ("What happens if …?", learning page), not as a later follow-up.
 - **Claim first.** Comment "claimed by <agent>" on the issue before you start, and
   check the issue and open PRs for an existing claim.
 - **One shared checkout.** Agents may share this folder. Run

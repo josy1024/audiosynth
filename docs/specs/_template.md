@@ -23,6 +23,9 @@ Record key decisions made during `/grill-me` or design review so future changes 
 ### UI / Controls
 - Controls, layout, keyboard shortcuts, state persistence.
 
+### Learning (D129)
+- What the player tries, hears and reads: steps for "What happens if …?", learning page, lessons.
+
 ## Implementation Plan
 - [ ] Step 1
 - [ ] Step 2
