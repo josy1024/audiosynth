@@ -31,6 +31,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] Hand-test v0.11.0, learning "Build a drop": tried by josy 2026-12-27, done (D108)
 - [x] Hand-test v0.12.0, light look, top bar, mic Clear, keys page: tried by josy 2026-12-27, works (D119 – D122)
 - [ ] Hand-test v0.12.0: change the look in the settings while a loop plays (D123)
+- [ ] Hand-test the three new ADVANCED learnings by ear, also in the dark look (D135)
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
 

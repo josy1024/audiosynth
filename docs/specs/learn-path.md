@@ -58,7 +58,7 @@ All from the interview with josy, 2026-12-24.
   All three are only possible in ADVANCED; the last two also need another place for the card.)* They came with D135.
 - **D135. Three more learnings, only in ADVANCED** (josy 2026-12-27: "Ja, die drei", #195): "Thick and rough", "Near and far",
   "Funny drums", after "Make it wobble" and with Disco Funk. In SIMPLE the rules of D131 apply.
-  *Proposal by Claude, waiting for josy:* the card moves over box 1 (Bass Sound) when a step needs a knob of box 3, otherwise
+  The card (josy 2026-12-28, yes to the proposal) moves over box 1 (Bass Sound) when a step needs a knob of box 3, otherwise
   it stays over box 3. The ROOM details do not open on hover while a card is open, they would hide the knobs of the step.
 
 ## The path
