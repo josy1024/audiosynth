@@ -312,7 +312,7 @@ not sound fully like their name yet. That count is the phase-2 build order.
   bouncy bass in the scale, a bike-bell line on HIGH. Drum Groove (ADVANCED) gets
   **DnB Two-Step** (kick on 1 and the and of 3, snare on 2 and 4, 8th hats with an open hat) and
   **DnB Rolling** (two-step with 16th hats and a second kick). Not taken: Jungle Break and Liquid
-  styles, Jungle and Halftime grooves.
+  styles, Jungle and Halftime grooves. *(Liquid comes back as its own style: D136, [liquid-style.md](liquid-style.md).)*
 - **D56. Jazz styles, step 1** (josy 2026-12-20, idea: `docs/ideas/jazz.md`). Two styles from
   what the engine has today, no new sound code. **Katzen-Jazzclub** (kids, 92 BPM, minor
   pentatonic, scale locked): walking bass on the quarters, seventh chords (`deepSeventhPad`),

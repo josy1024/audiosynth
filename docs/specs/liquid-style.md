@@ -1,0 +1,103 @@
+# Spec: Liquid Style "Rückenwind"
+
+- **Status:** `draft`: D136 is decided, the points under "Proposals" need josy's yes before building
+- **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
+- **Target Release:** open, josy decides
+- **Builds on:** the DnB pack D49, chords D87 – D88 and the Effect slider D113 in [sound-recipe.md](sound-recipe.md), [wobble.md](wobble.md), LOUD in [rock-pack.md](rock-pack.md)
+
+## Goal
+A bright, wide drum and bass style: the speed of Downhill, but with warm chords on top, a round bass and a lot of space.
+Downhill feels like racing down a trail. This one feels like flying over it. And the player finds out why: the chords
+change the mood, not the tempo.
+
+The idea came from liquid drum and bass like Maduk's "Kings & Queens". That track is only a direction for the mood. Nobody
+listened to it or measured it for this spec; what is said here about liquid is general knowledge of the genre.
+
+## Non-Goals
+- Copying the melody, chords, vocals or samples of any track. No artist or track name in the app, the recipe or the lesson.
+- Changing Downhill or Fahrrad-Flitzer.
+- New sound code: no new chord progression, no piano, no vocals, no arrangement with intro and drop.
+- A bass that follows the chords (open in [the jazz idea](../ideas/jazz.md), it would help here too).
+
+## Grill Log (Resolved Decisions)
+- **D136. A liquid style of its own** (josy 2026-12-28). It gets its own chords and bass line; Downhill stays as it is.
+  *(Replaces "Not taken: Liquid" from D49. Rejected: making Downhill brighter, it would lose its dark character.)*
+
+## Proposals (by Claude, josy decides)
+1. **Name:** "Rückenwind" (`rueckenwind`), third in the row of bike names after Downhill and Fahrrad-Flitzer.
+   *(Other ideas: "Himmelwärts", "Sonnenaufgang".)*
+2. **Audience:** beginner, like Downhill.
+3. **Chords:** the held pad with `minorPad`. This progression is already in the app (i – VI – III – VII, one chord per bar)
+   and turns from sad to bright. *(Other option: E-Piano with `deepSeventhPad`, more jazzy and calm.)*
+4. **Card picture:** a cyclist on a mountain ridge at sunrise, clouds below, a scarf flying forward in the wind. Own drawing.
+   **Background in SIMPLE:** `wave`, slow, in peach and light blue.
+5. **Learning part (D129):** lesson 19 "Rückenwind: chords change the mood", with the question "What happens without the chords?".
+   No new entry in ? Help. *(Other option: a small ADVANCED learning "Dark or bright mood?" on top.)*
+
+## Behavior & Design
+All numbers are first values to start from. Nobody has heard them yet.
+
+### Music
+174 BPM, no swing, root E (`rootMidi` 40), natural minor, scale lock on.
+
+Drums, 16 steps (`x` hit, `g` quiet ghost hit, `h` softer hat):
+
+| | Steps | |
+|---|---|---|
+| Kick | `x... .... ..x. ....` | on 1 and the and of 3, like DnB Two-Step |
+| Snare | `.... x..g .g.. x...` | 2 and 4, two ghosts at about 25 % |
+| Hat | `xhxh xhxh xhxh xhxh` | 16ths, 60 % and 30 % |
+| Clap | empty | |
+
+Kit: `standard`, softer than the Acid kit of Downhill.
+
+Bass, in semitones above the root (`-` = rest):
+
+| | Steps |
+|---|---|
+| Pattern A | `0 - - -  - - 0 -  - - 7 -  - - 0 -` |
+| Pattern B (D133) | `0 - - -  - - 7 -  - - 3 -  - - 7 -`, slide into the last note |
+
+The first note is long (gate 1.0), the others about 0.6. The chords move every bar and the bass does not, so it stays mostly on
+the root and the fifth: they rub least against the four chords. The 3 in Pattern B needs a listen on every chord.
+
+### Sound
+| Part | Value | Compared to Downhill |
+|---|---|---|
+| Bass | triangle, CUTOFF 500 Hz, RESONANCE 5 %, sub 50 %, no DRIVE | saw, 300 Hz, 15 %, 45 % |
+| WOBBLE | 15 %, 1/4 | none |
+| Chords | pad, held, about -10 dB | off |
+| ROOM | 30 %, size 70 % | 12 %, 45 % |
+| ECHO | 15 %, 3/16 | off |
+| CHORUS WET | 25 % | off |
+| Mixer | bass -9 dB, drums -6 dB, master -8 dB | the same |
+
+### Effect slider (D113)
+- **Left, dry and close:** ROOM 5 %, ECHO 0 %, DECAY 60 %.
+- **Right, wide and far:** ROOM 55 %, size 90 %, ECHO 35 %.
+- LOUD (D127) uses the right end and opens the hats, so it works here without extra code.
+
+### Lesson 19
+Same form as the other lessons, simple English. Draft of the exercises:
+1. Right-click **CHORDS**: off. The beat is as fast as before, but the feeling is gone. Right-click again: it opens up.
+2. Listen to four bars and count the chords: sad, warm, bright, on the way home.
+3. **Styles** → **Downhill**, then back: same tempo, other mood. Which parts are different?
+4. **ROOM** and **ECHO** to 0 %: the big space becomes a small box.
+5. Build a drop: **DRUMS** off, **CUTOFF** down, slowly up, **DRUMS** on.
+
+**Why it works:** tempo gives energy, chords give the mood. The fast drums and the slow chords run side by side, so it feels
+fast and calm at once.
+
+## Implementation Plan
+One issue, one PR: style, picture and lesson land together (D129).
+- [ ] Recipe `recipes/style/rueckenwind.json` with `explanation`, `effect`, `bassB` and `backdrop`; entry in `INDEX.md`
+- [ ] Card picture
+- [ ] Lesson 19, links from lesson 15 and the concept map, "19 styles" and "19 lessons" in the docs, CHANGELOG, ROADMAP
+
+## Verification / Acceptance Criteria
+- [ ] Tests green, all style tests cover the new recipe too; the other 18 styles sound the same
+- [ ] Loudness close to Downhill and no clipping, also with the Effect slider at the right end and with LOUD
+- [ ] Bass and chords checked over all four bars, Pattern A and B: no note that sounds wrong
+- [ ] Coming from any other style nothing stays behind, and leaving Rückenwind sets WOBBLE, ECHO and chords back
+- [ ] Card and background looked at in dark and light, 100 % and 150 %
+- [ ] josy listens: next to Downhill, Effect slider left, middle and right, LOUD on and off
