@@ -1,4 +1,4 @@
-# 18 Style-Rezepte
+# 19 Style-Rezepte
 
 Reihenfolge wie auf den Style-Knöpfen: erst Kids und Staunen, dann Beginner und Groove.
 Alle Rezepte sind Sound Recipe v1, offline nutzbar, mit Erklärung und Undo-Snapshot beim Übernehmen.
@@ -23,6 +23,7 @@ Alle Rezepte sind Sound Recipe v1, offline nutzbar, mit Erklärung und Undo-Snap
 | Nachtcafé | beginner | 118 | Swing-Jazz: Walking Bass mit Leitton, Ride-Muster, 7er-Akkorde | acidCore, drums, chords, chorus, reverb | `nachtcafe.json` | [Lektion 16](../../docs/learning/LearningSynth.md#lesson-16) |
 | Vollgas | beginner | 143 | Rock: durchgehende Achtel im Bass, trockenes Schlagzeug, DRUM DRIVE | acidCore, drums, reverb | `vollgas.json` | [Lektion 17](../../docs/learning/LearningSynth.md#lesson-17) |
 | Garagen-Krach | beginner | 130 | Rock: leise Strophe, lauter Refrain mit dem Effekt-Regler | acidCore, drums, reverb | `garagen-krach.json` | [Lektion 18](../../docs/learning/LearningSynth.md#lesson-18) |
+| Rückenwind | beginner | 174 | Drum and Bass in hell: Akkorde machen die Stimmung, nicht das Tempo | acidCore, drums, chords, chorus, delay, reverb | `rueckenwind.json` | [Lektion 19](../../docs/learning/LearningSynth.md#lesson-19) |
 
 ## Hinweise
 

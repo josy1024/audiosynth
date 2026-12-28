@@ -14,7 +14,7 @@ public sealed class RecipeLibraryTests : IDisposable
         "cherry-blossom-wind", "unterwasser", "weltraum-schweben", "feuerwerk", "fahrrad-flitzer",
         "katzen-jazzclub",
         "robot-iron", "nachtzug", "disco-funk", "classic-acid", "downhill", "nachtcafe",
-        "vollgas", "garagen-krach",
+        "vollgas", "garagen-krach", "rueckenwind",
     };
 
     private readonly string root = Path.Combine(Path.GetTempPath(), $"audiosynth-lib-{Guid.NewGuid():N}");

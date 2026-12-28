@@ -174,6 +174,7 @@ public sealed class SimplePlayfulnessTests : IDisposable
     [InlineData("fahrrad-flitzer", "wheels", "bpm")]
     [InlineData("vollgas", "lines", "bpm")]
     [InlineData("garagen-krach", "squares", "kick")]
+    [InlineData("rueckenwind", "wave", "none")]
     public void Every_style_has_its_background(string id, string kind, string reacts)
     {
         var result = RecipeLoader.LoadFile(StyleFile(id));

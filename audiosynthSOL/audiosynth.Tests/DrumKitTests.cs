@@ -119,7 +119,7 @@ public class DrumKitTests : IDisposable
     public void EveryStyleRecipeSuggestsAKit()
     {
         var files = Directory.GetFiles(Path.Combine(RepoRoot(), "recipes", "style"), "*.json");
-        Assert.Equal(18, files.Length); // 12 + the D49 DnB pack + the D56 jazz styles + the rock pack (#204)
+        Assert.Equal(19, files.Length); // 12 + the D49 DnB pack + the D56 jazz styles + the rock pack (#204) + liquid (#219)
         foreach (var f in files)
         {
             var loaded = RecipeLoader.LoadFile(f);

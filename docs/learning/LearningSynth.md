@@ -2,11 +2,11 @@
 
 *Draufklicken. Spielen. Verstehen, warum es groovt.*
 
-This is a step-by-step course through AudioSynth. Every lesson starts from one of the 18 styles,
+This is a step-by-step course through AudioSynth. Every lesson starts from one of the 19 styles,
 lets you **listen** first, then gives you small things to **try**, explains **why** it sounds that
 way, and ends with a way to **make it yours**. The order follows the style popup: kids styles first
-(lessons 1–8), then the beginner styles (9–12), then the newer fast, jazz and rock styles (13–18, two for
-kids and four for beginners), then three labs.
+(lessons 1–8), then the beginner styles (9–12), then the newer fast, jazz and rock styles (13–19, two for
+kids and five for beginners), then three labs.
 
 * **Kids:** play with a grown-up nearby for the first lessons. Kids styles lock
   the scale, so no note sounds wrong. They do not limit the volume: set **MASTER** (**Volume** in Simple)
@@ -47,6 +47,7 @@ graph TD
     L14 --> L16
     L10 --> L17["17 Vollgas: driving eighths, drum DRIVE"]
     L17 --> L18["18 Garagen-Krach: quiet verse, loud chorus"]
+    L15 --> L19["19 Rückenwind: chords change the mood"]
     L4 --> LL["Loop lab: note loop, HIGH loop, mic loop"]
     L12 --> LL
     L10 --> LD["Drum lab: grooves, kits, REC"]
@@ -64,10 +65,10 @@ graph TD
 | Second voice HIGH | [3](#lesson-03), [4](#lesson-04), [7](#lesson-07), [Loop lab](#lesson-loops) | [HIGH track guide](../guides/high-track.md), [loop-pedal spec](../specs/loop-pedal.md) |
 | Envelopes (attack, release) | [5](#lesson-05) | [HIGH guide §6](../guides/high-track.md#6-the-vox-knobs-in-box-1) |
 | Filter (cutoff, resonance, WOBBLE) | [6](#lesson-06), [9](#lesson-09), [12](#lesson-12), [15](#lesson-15), [Make it wobble](first-make-it-wobble.md) | [acid-core spec](../specs/acid-core.md) |
-| Space (ROOM, ECHO, chorus) | [5](#lesson-05), [6](#lesson-06), [7](#lesson-07) | [sound-recipe spec](../specs/sound-recipe.md) D35, D37 |
+| Space (ROOM, ECHO, chorus) | [5](#lesson-05), [6](#lesson-06), [7](#lesson-07), [19](#lesson-19) | [sound-recipe spec](../specs/sound-recipe.md) D35, D37 |
 | Timbre (waveform, METAL, drive) | [8](#lesson-08), [9](#lesson-09), [17](#lesson-17), [18](#lesson-18) | [sound-recipe spec](../specs/sound-recipe.md) D36 |
 | Drums and feel | [10](#lesson-10), [15](#lesson-15), [17](#lesson-17), [Drum lab](#lesson-drums) | [ui-cleanup spec](../specs/ui-cleanup.md) D25, D40 |
-| Chords and harmony | [4](#lesson-04), [11](#lesson-11), [14](#lesson-14), [16](#lesson-16) | [HIGH guide §7](../guides/high-track.md#7-harmony), [sound-recipe spec](../specs/sound-recipe.md) D87, D88 |
+| Chords and harmony | [4](#lesson-04), [11](#lesson-11), [14](#lesson-14), [16](#lesson-16), [19](#lesson-19) | [HIGH guide §7](../guides/high-track.md#7-harmony), [sound-recipe spec](../specs/sound-recipe.md) D87, D88 |
 | Loops | [Loop lab](#lesson-loops) | [loop-pedal spec](../specs/loop-pedal.md) |
 | Recipes, saving, sharing | [Save and share lab](#lesson-share) | [sound-recipe spec](../specs/sound-recipe.md), [schema](https://github.com/josy1024/audiosynth/blob/main/recipes/sound-recipe.schema.json) |
 
@@ -97,7 +98,7 @@ Four more, only for Advanced:
 
 **You learn:** how to pick a sound, start and stop it, and undo anything. **Time:** 5 minutes.
 
-1. Click **Styles** (top right). The popup "What do you want to play?" shows 18 picture cards on two
+1. Click **Styles** (top right). The popup "What do you want to play?" shows 19 picture cards on two
    pages.
 2. **Listen in:** right-click a card, or hold it for half a second. It plays right away and the
    popup stays open. Try three cards.
@@ -490,7 +491,7 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 
 **Make it yours:** choose the grooves **DnB Two-Step** and **DnB Rolling** in the Drum Groove list and compare.
 
-**Next:** [Lesson 16](#lesson-16) or the [Drum lab](#lesson-drums).
+**Next:** [Lesson 16](#lesson-16), the [Drum lab](#lesson-drums), or the bright sister of this style: [Lesson 19](#lesson-19).
 
 ---
 
@@ -558,6 +559,30 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 **Why it works:** your ear compares. A chorus sounds big because the verse before it was small. The rough sound does the work, not the volume.
 
 **Make it yours:** set **Effect** (SIMPLE) to the left for an even quieter verse. **LOUD** always goes back to where you left it.
+
+**Next:** [Lesson 19](#lesson-19), [Drum lab](#lesson-drums) or [Save and share lab](#lesson-share).
+
+---
+
+<a id="lesson-19"></a>
+## Lesson 19 — Rückenwind: chords change the mood
+
+**Style:** Rückenwind · beginner · 174 BPM · [recipe](https://github.com/josy1024/audiosynth/blob/main/recipes/style/rueckenwind.json)
+**You learn:** what chords do to a fast beat; long bass notes; near and far.
+
+**Listen:** the drums race, but the chords change only once per bar. After four chords it starts again.
+
+**Try:**
+1. What happens without the chords? In ADVANCED, right-click **CHORDS**: off. The beat is as fast as before, but the feeling is gone. Right-click again: it opens up.
+2. Count along with the four chords: sad, warm, bright, on the way home.
+3. **Styles** → **Downhill**, then back. The tempo is the same, the mood is not. Which parts are different?
+4. **BASS**: hold the lane button **SLIDE** for a second. The long notes fall apart into short ones. **↶** ties them together again.
+5. **ROOM** and **ECHO** to 0 %: the wide space becomes a small box.
+6. Build a drop: **DRUMS** off, **CUTOFF** down, then slowly up, **DRUMS** on.
+
+**Why it works:** the tempo gives energy, the chords give the mood. Fast drums and slow chords run side by side, so it feels fast and calm at once. The bass stays on notes that fit all four chords, that is why it never sounds wrong.
+
+**Make it yours:** write your own bass line, but start it on the root note. Then set **Chain** to A/B, so your line and Pattern B take turns.
 
 **Next:** [Drum lab](#lesson-drums) or [Save and share lab](#lesson-share).
 
@@ -636,4 +661,5 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 - [ ] hear a leading note and change the chord rhythm (16)
 - [ ] push with eighth notes and rough up the drums (17)
 - [ ] build a quiet verse and a loud chorus (18)
+- [ ] change the mood with chords, at the same tempo (19)
 - [ ] loop bass, HIGH and my voice; save and share my own recipe (labs)
