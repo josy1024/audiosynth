@@ -83,9 +83,12 @@ Four short experiments, about 3 minutes each, for Simple and Advanced:
 3. [Dark and bright](first-dark-and-bright.md): the filter
 4. [Build a drop](first-build-a-drop.md): tension, then everything at once
 
-One more, only for Advanced:
+Four more, only for Advanced:
 
 5. [Make it wobble](first-make-it-wobble.md): the filter moves by itself
+6. [Thick and rough](first-thick-and-rough.md): a deeper tone and drive
+7. [Near and far](first-near-and-far.md): room, echo and chorus
+8. [Funny drums](first-funny-drums.md): tune, decay and natural
 
 ---
 

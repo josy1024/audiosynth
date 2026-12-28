@@ -45,7 +45,10 @@ namespace audiosynth.Core
         private const string Tempo = DefaultParameters.Bpm, Volume = DefaultParameters.MasterVolume,
             Bass = DefaultParameters.BassVolume, Drums = DefaultParameters.DrumsVolume, Chords = DefaultParameters.ChordsVolume,
             Cutoff = DefaultParameters.BassCutoff, Resonance = DefaultParameters.BassResonance,
-            Wobble = DefaultParameters.BassWobble, WobbleRate = DefaultParameters.BassWobbleRate;
+            Wobble = DefaultParameters.BassWobble, WobbleRate = DefaultParameters.BassWobbleRate,
+            Sub = DefaultParameters.BassSubMix, Drive = DefaultParameters.BassDrive,
+            Room = DefaultParameters.ReverbAmount, Echo = DefaultParameters.DelayAmount, Chorus = DefaultParameters.ChorusMix,
+            Tune = DefaultParameters.DrumTune, Decay = DefaultParameters.DrumDecay, Natural = DefaultParameters.DrumsNatural;
 
         /// <summary>A part of the song that a step switches off and on: right-click in ADVANCED, the Music (= bass)
         /// or Drums button in SIMPLE.</summary>
@@ -142,6 +145,45 @@ namespace audiosynth.Core
                     "Turn WOBBLE up, then turn CUTOFF slowly up and down again.",
                     "CUTOFF is the middle, WOBBLE swings around it. Dark and slow growls, bright and fast chirps.",
                     Wobble, Cutoff)) { SoundId = WobbleSoundId },
+            new Learning("Thick and rough", "first-thick-and-rough.md", // D135, also the next two
+                AdvancedStep("What happens with a deeper tone below?",
+                    "Turn SUB1 MIX up, then down.",
+                    "A second tone plays along, one octave lower. The bass gets thicker.",
+                    Sub),
+                AdvancedStep("What happens if the bass gets rough?",
+                    "Turn DRIVE in the ACID box up, then down.",
+                    "Drive pushes the sound until it starts to scratch, like a small speaker turned up too far.",
+                    Drive),
+                AdvancedStep("What happens with both?",
+                    "Turn SUB1 MIX and DRIVE up, one after the other.",
+                    "Thick gives weight, rough gives bite. Together the bass sounds big and wild.",
+                    Sub, Drive)),
+            new Learning("Near and far", "first-near-and-far.md",
+                AdvancedStep("What happens in a bigger room?",
+                    "Turn ROOM up, then down.",
+                    "Sound bounces off the walls. A lot of room sounds far away, little room sounds close.",
+                    Room),
+                AdvancedStep("What happens if the sound comes back?",
+                    "Turn ECHO up, then down.",
+                    "Echo repeats what you heard, a bit quieter each time, like a shout in the mountains.",
+                    Echo),
+                AdvancedStep("What happens if the bass becomes a choir?",
+                    "Turn CHORUS WET down, then all the way up.",
+                    "A copy that wobbles a little plays along. One bass sounds like several, and wider.",
+                    Chorus)),
+            new Learning("Funny drums", "first-funny-drums.md",
+                AdvancedStep("What happens if the drums shrink?",
+                    "Turn TUNE up, then down.",
+                    "High drums sound small, like toys. Low drums sound big, like a giant.",
+                    Tune),
+                AdvancedStep("What happens if every hit is short?",
+                    "Turn DECAY down, then up.",
+                    "Decay is how long a hit rings. Short is dry and funny, long is big and boomy.",
+                    Decay),
+                AdvancedStep("What happens if a machine plays?",
+                    "Turn NATURAL down to 0, then up.",
+                    "At 0 it is a strict machine. Turned up, the hits differ a little, as if a person plays.",
+                    Natural)),
         };
 
         /// <summary>Every control any step uses, in both views.</summary>
