@@ -46,7 +46,7 @@ All from the interview with josy, 2026-12-24.
 - **D101. A fixed learning sound, then yours comes back.** The path plays **Disco Funk** and every step
   starts from the same values, also with `< Back`. MASTER starts at your own volume. Closing brings your
   sound back exactly, also after a crash. *(Rejected: learning on the current sound, where the
-  bass may already be off; asking "keep it?" at the end.)*
+  bass may already be off; asking "keep it?" at the end.)* "Make it wobble" has its own sound since D134.
 - **D102. Cards in English, links through a translation service.** The app reads the Windows display
   language and passes it on. *(josy chose English, in line with D26, over German cards.)*
 - **D122. "Keys and help" opens an online page** (josy 2026-12-27, #190, replaces the text window of D98):
@@ -118,6 +118,8 @@ which D43 removed: that gets corrected.
 ### Sound and state
 - **Same sound for everybody:** Disco Funk is applied on top of the default settings, not on top of yours, so
   a muted drum or an echo of your own sound never slips into a step.
+- **A learning may name its own sound (D134).** `< Back`, `Next >` and the menu load it when it differs. The start values
+  come from the new sound, MASTER stays as it was, and your own sound stays kept until you close.
 - **Start:** a running style preview goes back first. While a loop, the drums, the mic or a song export
   records, the path does not start; the status bar says "Stop the recording first." KARAOKE goes off and stays off, the mic
   loop is silent during the path and comes back after it.

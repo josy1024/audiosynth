@@ -20,6 +20,9 @@ namespace audiosynth.Core
     {
         /// <summary>False: SIMPLE does not offer this learning (D131).</summary>
         public bool InSimple => Steps.All(s => s.Simple != null);
+
+        /// <summary>The style that plays while this learning is open (D101, D134).</summary>
+        public string SoundId { get; init; } = LearnPath.SoundId;
     }
 
     /// <summary>
@@ -28,8 +31,11 @@ namespace audiosynth.Core
     /// </summary>
     public static class LearnPath
     {
-        /// <summary>The fixed learning sound (D101): Disco Funk.</summary>
+        /// <summary>The learning sound (D101): Disco Funk, unless a learning names its own.</summary>
         public const string SoundId = "disco-funk";
+
+        /// <summary>D134: long notes over a dark filter, so WOBBLE is easy to hear. Disco Funk's notes are too short.</summary>
+        private const string WobbleSoundId = "downhill";
 
         /// <summary>A control counts as tried once it moved this share of its range.</summary>
         public const double TriedShare = 0.10;
@@ -132,10 +138,10 @@ namespace audiosynth.Core
                     "Turn WOBBLE up, then click the button next to it: 1/4, 1/8, 1/16.",
                     "1/4 is one wave per beat, 1/16 is four. It stays in time, so it feels like a rhythm of its own.",
                     Wobble, WobbleRate),
-                AdvancedStep("What happens if you start dark?",
-                    "Turn WOBBLE up, then turn CUTOFF down and up.",
+                AdvancedStep("What happens if you open it up?",
+                    "Turn WOBBLE up, then turn CUTOFF slowly up and down again.",
                     "CUTOFF is the middle, WOBBLE swings around it. Dark and slow growls, bright and fast chirps.",
-                    Wobble, Cutoff)),
+                    Wobble, Cutoff)) { SoundId = WobbleSoundId },
         };
 
         /// <summary>Every control any step uses, in both views.</summary>
@@ -168,7 +174,16 @@ namespace audiosynth.Core
             Start = start;
         }
 
-        public IReadOnlyDictionary<string, double> Start { get; }
+        /// <summary>The values of the learning sound that plays now.</summary>
+        public IReadOnlyDictionary<string, double> Start { get; private set; }
+
+        /// <summary>Another learning sound was loaded (D134): its values are the start now. Loading moved the
+        /// controls, that does not count as tried.</summary>
+        public void UseSound(IReadOnlyDictionary<string, double> start)
+        {
+            Start = start;
+            moved.Clear();
+        }
 
         public Learning Learning => LearnPath.Learnings[learning];
         public LearnStep Step => Learning.Steps[step];

@@ -2,17 +2,19 @@
 
 **What happens if the filter moves by itself?** About 3 minutes, only in Advanced.
 
-In the app: **? Help** → **Make it wobble** leads you through it. Or on your own: click **Styles**, pick **Disco Funk**, press Play and click **Apply**.
+In the app: **? Help** → **Make it wobble** leads you through it. Or on your own: click **Styles**, pick **Downhill**, press Play and click **Apply**.
 
 ## Try it
 
 1. Turn **WOBBLE** in box 1 slowly up. Leave **CUTOFF** alone.
 2. Click the button next to it: **1/4**, **1/8**, **1/16**.
-3. Turn **CUTOFF** down, then up, while it wobbles.
+3. Turn **CUTOFF** slowly up, then down again, while it wobbles.
 
 A right-click on **WOBBLE** switches it off and on again.
 
 ## Why
+
+Downhill has long, dark bass notes, so there is time to hear the filter move.
 
 You know CUTOFF from "Dark and bright": it opens and closes the filter. WOBBLE turns it for you, open, closed,
 open, closed. Synth people call such a helper an LFO, a slow wave that you do not hear itself, only what it moves.

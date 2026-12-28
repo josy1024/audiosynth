@@ -28,6 +28,8 @@ bigger, because there was less just before it.
 
 ## Next
 
+In Advanced: [First steps 5, Make it wobble](first-make-it-wobble.md)
+
 [Lesson 0: styles, play, undo](LearningSynth.md#lesson-00) · Deeper: [Lesson 6, the filter](LearningSynth.md#lesson-06),
 [Drum lab](LearningSynth.md#lesson-drums)
 

@@ -238,6 +238,35 @@ public class LearnPathTests
         Assert.Null(RecipeImport.FullState(recipe));
     }
 
+    /// <summary>D134: only the wobble brings its own sound; long, dark bass notes make it easy to hear.</summary>
+    [Fact]
+    public void MakeItWobblePlaysDownhill()
+    {
+        Assert.All(LearnPath.Learnings.Where(l => l.Title != "Make it wobble"), l => Assert.Equal(LearnPath.SoundId, l.SoundId));
+        var wobble = LearnPath.Learnings.Single(l => l.Title == "Make it wobble");
+        Assert.Equal("downhill", wobble.SoundId);
+        var recipe = RecipeLibrary.LoadDefault().Entries.Single(e => e.Id == wobble.SoundId).Recipe;
+        Assert.NotNull(recipe.Lanes!.Bass);
+        Assert.Null(RecipeImport.FullState(recipe));
+    }
+
+    /// <summary>The next learning brings another sound: its values are the start, and loading it counts as nothing tried.</summary>
+    [Fact]
+    public void AnotherSoundBringsItsOwnStartValues()
+    {
+        var run = Run();
+        run.GoTo(LearnPath.Learnings.Single(l => l.Title == "Make it wobble"));
+        while (run.StepNumber < 3) run.Next(simple: false);
+        var start = run.Start.ToDictionary(p => p.Key, p => p.Value);
+        start[DefaultParameters.BassCutoff] = 300;
+        run.Moved(DefaultParameters.BassCutoff, 300); // the window loads the sound
+        run.UseSound(start);
+        run.Moved(DefaultParameters.BassWobble, 60);
+        Assert.False(run.Tried(false));
+        run.Moved(DefaultParameters.BassCutoff, 1600); // the start value of the sound before
+        Assert.True(run.Tried(false));
+    }
+
     [Fact]
     public void TheCardInSimpleCoversNoPlayButtonAndNoSlider()
     {
