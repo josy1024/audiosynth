@@ -26,6 +26,9 @@ All from josy, 2026-12-27.
 - **D130. Start with one LFO on CUTOFF.** Speed in time with the music: 1/4, 1/8 or 1/16, plus a strength.
   *(Why: you hear it at once, and it fits DnB and Acid.)*
 - **D131. ADVANCED only.** SIMPLE gets nothing new.
+- **D134. "Make it wobble" plays Downhill** (josy 2026-12-28). The other learnings keep Disco Funk (D101). *(Why: Disco Funk's
+  short notes all start on the open filter, so the wobble is weak there.)* Downhill starts dark, so step 5.3 opens CUTOFF
+  instead of closing it.
 
 ## Accepted proposals (by Claude, josy 2026-12-27: "Ja, so bauen")
 1. **Name:** the knob is called `WOBBLE`, because you hear what it means. The tooltip names the technical word LFO, and `>_` finds both.
@@ -63,14 +66,14 @@ All from josy, 2026-12-27.
   use it yet.
 
 ### Learning "Make it wobble"
-ADVANCED only, after "Build a drop", with the learning sound of D101. The card stays over box 3 and covers no control of the
+ADVANCED only, after "Build a drop", with Downhill as its sound (D134). The card stays over box 3 and covers no control of the
 steps. Texts are drafts.
 
 | Step | Question | What to do | Explanation after trying | Controls |
 |---|---|---|---|---|
 | 5.1 | What happens if the filter moves by itself? | Turn WOBBLE up slowly. | Something turns CUTOFF for you: open, closed, open, closed. Synth people call this helper an LFO. | WOBBLE |
 | 5.2 | What happens if it moves faster? | Turn WOBBLE up, then click the speed: 1/4, 1/8, 1/16. | 1/4 is one wave per beat, 1/16 is four. It stays in time, so it feels like a rhythm of its own. | WOBBLE, speed |
-| 5.3 | What happens if you start dark? | Turn WOBBLE up, then turn CUTOFF down and up. | CUTOFF is the middle, WOBBLE swings around it. Dark and slow growls, bright and fast chirps. | WOBBLE, CUTOFF |
+| 5.3 | What happens if you open it up? | Turn WOBBLE up, then turn CUTOFF slowly up and down again. | CUTOFF is the middle, WOBBLE swings around it. Dark and slow growls, bright and fast chirps. | WOBBLE, CUTOFF |
 
 Every step starts at WOBBLE 0 % and 1/8, as D101 asks, so each one begins with turning the knob up. One click on the
 speed counts as tried.
@@ -92,9 +95,9 @@ One issue, one PR: sound, controls and learning land together (D129).
 - [x] Tests: wave length for all three speeds at 60, 125 and 200 BPM, open on beat 1 after Play, no jump at the bar line, also with SWING
 - [x] Tests: saved, opened, shared and undone with the same values; a style sets it back to 0
 - [x] Tests: SIMPLE never reaches the learning, also with Next and when switching views
-- [ ] The wobble is clearly audible with the learning sound; its bass notes may be too short for 1/4. If so, josy decides on another sound.
+- [x] The wobble is clearly audible with the learning sound; its bass notes may be too short for 1/4. If so, josy decides on another sound.
       *Measured with the bass alone at WOBBLE 60 %, how much the tones above 2 kHz go up and down: Disco Funk from 2 to 4 dB (weak,
-      its notes are short and all start on the open filter), Downhill from 8 to 17 dB (clear). Open, josy listens and decides*
+      its notes are short and all start on the open filter), Downhill from 8 to 17 dB (clear). So it is Downhill now (D134)*
 - [x] Loudness at WOBBLE 100 % stays close to 0 %, also with high RESONANCE
 - [ ] Box 1 and the card looked at in 100 % and 150 %, dark and light; window fits 1280×752
 - [ ] josy listens: Downhill and Classic Acid with all three speeds, and walks through the learning

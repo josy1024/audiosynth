@@ -18,6 +18,8 @@ namespace audiosynth
         private LearnCard learnCard = null!;
         private LearnOverlay? learnOverlay;
         private Action? restoreAfterLearning;
+        private string? learnSoundId;  // the learning sound that plays now
+        private bool learnChordsOff;   // it has no chords
 
         private void BuildLearning()
         {
@@ -55,7 +57,7 @@ namespace audiosynth
         {
             if (learnRun != null) { learnRun.GoTo(learning); StartLearnStep(); return; }
             if (AnythingRecords()) { lblStatusBar.Text = UiText.LearnStopRecording; return; }
-            var recipe = FindStyleEntry(LearnPath.SoundId)?.Recipe;
+            var recipe = FindStyleEntry(learning.SoundId)?.Recipe;
             if (recipe == null) { lblStatusBar.Text = UiText.LearnNoSound; return; }
             EndLoud();
             if (recipeApplier.PreviewActive) RevertPreviewUi();
@@ -63,20 +65,35 @@ namespace audiosynth
 
             restoreAfterLearning = RememberOwnSound();
             float master = SimplePanel.KidsMaster(knobMasterVol.Value); // at least 30 %, else a step could be silent
-            // The learning sound on top of the defaults: the same for everybody, whatever played before.
-            ApplyPreset(new GrooveboxPreset { MasterVol = master });
-            ApplyPlanToEngine(recipeApplier.Plan(RecipeResolver.Resolve(recipe)));
-            SwitchStylePartsOn(recipe);
-            bypassBeforePreview = null; // that way back belongs to a style preview
-            naturalBeforePreview = null;
-            currentStyleId = LearnPath.SoundId;
-
-            learnRun = new LearnRun(parameterRegistry, LearnPath.Controls.ToDictionary(a => a, ReadParameterFromUi));
+            learnRun = new LearnRun(parameterRegistry, LoadLearnSound(learning.SoundId, recipe, master));
             learnRun.GoTo(learning);
             ApplyMicSettingsToEngine(); // the mic loop is silent while a path is open
             if (!synthEngine.Sequencer.IsRunning) btnSeqPlayStop_Click(this, EventArgs.Empty);
             lblStatusBar.Text = UiText.LearnRunning;
             StartLearnStep();
+        }
+
+        /// <summary>The learning sound on top of the defaults: the same for everybody, whatever played before.
+        /// Returns the start values of the steps.</summary>
+        private Dictionary<string, double> LoadLearnSound(string id, SoundRecipe recipe, float master)
+        {
+            ApplyPreset(new GrooveboxPreset { MasterVol = master });
+            ApplyPlanToEngine(recipeApplier.Plan(RecipeResolver.Resolve(recipe)));
+            SwitchStylePartsOn(recipe);
+            bypassBeforePreview = null; // that way back belongs to a style preview
+            naturalBeforePreview = null;
+            currentStyleId = learnSoundId = id;
+            learnChordsOff = !StyleBarPanel.StyleWantsChords(recipe);
+            return LearnPath.Controls.ToDictionary(a => a, ReadParameterFromUi);
+        }
+
+        /// <summary>Next, Back or the menu reached a learning with another sound (D134). The own sound stays held,
+        /// MASTER stays at the volume the path began with.</summary>
+        private void ChangeLearnSound()
+        {
+            string id = learnRun!.Learning.SoundId;
+            if (id == learnSoundId || FindStyleEntry(id)?.Recipe is not { } recipe) return;
+            learnRun.UseSound(LoadLearnSound(id, recipe, (float)learnRun.Start[DefaultParameters.MasterVolume]));
         }
 
         /// <summary>Holds the own sound, so every save writes it (D101, #149), and returns the way back to it.</summary>
@@ -119,9 +136,10 @@ namespace audiosynth
             lblStatusBar.Text = UiText.LearnEnded;
         }
 
-        /// <summary>A step begins: its controls at the start values, then the card.</summary>
+        /// <summary>A step begins: its sound, its controls at the start values, then the card.</summary>
         private void StartLearnStep()
         {
+            ChangeLearnSound();
             ResetLearnControls();
             ShowLearnStep();
         }
@@ -139,6 +157,7 @@ namespace audiosynth
                 WriteParameterToUi(address, learnRun!.Start[address]);
                 if (LearnControl(address) is KnobControl knob) knob.IsBypassed = false; // every step starts with everything on
             }
+            knobChordVol.IsBypassed = learnChordsOff;
             knobMasterVol.IsBypassed = knobVoxVol.IsBypassed = false; // Music in SIMPLE switches HIGH too
             chordsOnBeforeMusicOff = null;
         }
