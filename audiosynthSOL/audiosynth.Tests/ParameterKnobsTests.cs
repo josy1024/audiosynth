@@ -113,4 +113,28 @@ public sealed class ParameterKnobsTests
             if (Directory.Exists(dir)) Directory.Delete(dir, true);
         }
     }
+
+    /// <summary>#214: Back in the style preview. The style had switched the knobs on and changed their values.</summary>
+    [Fact]
+    public void Back_switches_off_knobs_off_again_with_the_value_they_had()
+    {
+        var switched = ParameterKnobs.KnobFields.Where(k => ParameterKnobs.OffSwitches.Values.Contains(k.Value)).ToList();
+        Assert.Contains(switched, k => k.Key == DefaultParameters.DrumDrive);
+        foreach (var (address, knob) in switched)
+        {
+            var definition = Registry.Get(address);
+            double had = Math.Round(definition.Minimum + (definition.Maximum - definition.Minimum) * 0.4);
+            var before = new GrooveboxPreset();
+            ParameterKnobs.Capture(before, Registry, a => a == address ? had : Registry.Get(a).Default);
+            ParameterKnobs.CaptureOffSwitches(before, k => k == knob);
+
+            var off = new Dictionary<string, bool>();
+            var values = new Dictionary<string, double>();
+            ParameterKnobs.RestoreOff(before, Registry, (k, isOff) => off[k] = isOff, (a, v) => values[a] = v);
+
+            Assert.Equal(new[] { knob }, off.Keys); // knobs that were on are left alone
+            Assert.True(off[knob], address);
+            Assert.Equal(had, values[address], 3);
+        }
+    }
 }

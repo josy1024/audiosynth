@@ -23,6 +23,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ### Fixed
 
+- **Back in the style preview (#214):** a knob you had switched off with a right-click (DRUM DRIVE, ROOM, ECHO, METAL, NOISE, WOBBLE) was on again after **Back**, or had lost its value. Now it is off again, with the value it had.
 - **Green dots in open lists (#208):** in Drum Groove, Chain and the other lists the dot marks only the chosen entry again. It used to stay on every row the mouse passed.
 
 ## [v0.12.0] — Light look

@@ -379,6 +379,7 @@ namespace audiosynth
                 recipeApplier.RevertPreview();
                 RestoreEngineBefore();
                 RestoreStylePartsBefore();
+                RestoreOffKnobsBefore();
                 if (previewFullState != null) ApplyPresetJsonKeepMaster(presetBeforePreview);
                 previewIsB = false;
                 soundHold.Release();
@@ -417,6 +418,7 @@ namespace audiosynth
             recipeApplier.RevertPreview();
             RestoreEngineBefore();
             RestoreStylePartsBefore();
+            if (previewIsB) RestoreOffKnobsBefore(); // on A they are back already
             bypassBeforePreview = null;
             naturalBeforePreview = null;
             if (previewFullState != null) ApplyPresetJsonKeepMaster(presetBeforePreview);

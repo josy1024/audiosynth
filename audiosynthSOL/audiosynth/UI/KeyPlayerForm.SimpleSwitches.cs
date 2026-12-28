@@ -191,6 +191,15 @@ namespace audiosynth
             for (int i = 0; i < knobs.Length; i++) knobs[i].IsBypassed = before[i];
         }
 
+        /// <summary>#214: ROOM, ECHO, METAL, NOISE, WOBBLE, DRUM DRIVE … a style may have switched on.</summary>
+        private void RestoreOffKnobsBefore()
+        {
+            if (presetBeforePreview == null) return;
+            var before = System.Text.Json.JsonSerializer.Deserialize<GrooveboxPreset>(presetBeforePreview, PresetManager.JsonOptions);
+            if (before != null)
+                ParameterKnobs.RestoreOff(before, parameterRegistry, (knob, off) => KnobNamed(knob).IsBypassed = off, WriteParameterToUi);
+        }
+
         // ---------------- D64: SIMPLE makes sure it sounds ----------------
 
         /// <summary>Every part on (chords unless the style turns them off), MASTER out of mute and
