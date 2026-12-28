@@ -138,6 +138,20 @@ namespace audiosynth
                 setOff(knob, (bool)typeof(GrooveboxPreset).GetProperty(field)!.GetValue(preset)!);
         }
 
+        /// <summary>Back in the style preview (#214): the knobs that were off go off again, with the value they had.
+        /// A style switches a knob on when it brings a value, and an off knob counts as 0 in the preview.</summary>
+        public static void RestoreOff(GrooveboxPreset before, ParameterRegistry registry, Action<string, bool> setOff, Action<string, double> write)
+        {
+            var off = new HashSet<string>(StringComparer.Ordinal);
+            ApplyOffSwitches(before, (knob, isOff) => { if (isOff) off.Add(knob); });
+            foreach (var (address, knob) in KnobFields)
+            {
+                if (!off.Contains(knob)) continue;
+                setOff(knob, true); // first, so the value is not heard
+                write(address, PresetParameters.Read(before, registry.Get(address)));
+            }
+        }
+
         /// <summary>Copy every registered setting into the save file, reading each with <paramref name="read"/>.</summary>
         public static void Capture(GrooveboxPreset preset, ParameterRegistry registry, Func<string, double> read)
         {
