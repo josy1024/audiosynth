@@ -89,9 +89,9 @@ namespace audiosynth
         /// <summary>Explicit JsonConfigEditor.exe; empty = bundled or downloaded (see <see cref="ConfigEditorTool"/>).</summary>
         public string ConfigEditorPath { get; set; } = "";
         /// <summary>json-config-editor release loaded from GitHub on demand (pinned, like PraxisRecorder).</summary>
-        public string ConfigEditorVersion { get; set; } = "0.5.1";
+        public string ConfigEditorVersion { get; set; } = "0.5.2";
         /// <summary>SHA256 of the release zip; a download that does not match is discarded.</summary>
-        public string ConfigEditorSha256 { get; set; } = "2c39dc9c25d1fcfc747301c13ea5b846acca3e3efd8e6a405d341f1837eff307";
+        public string ConfigEditorSha256 { get; set; } = "1bf463b35f49c13933877debbb64cc64e8ecb3f123ff9e9ec0831f7fb02be5d4";
         /// <summary>false = never download (IT); then only a bundled editor or the text editor.</summary>
         public bool AllowDownload { get; set; } = true;
     }
