@@ -55,7 +55,11 @@ All from the interview with josy, 2026-12-24.
 - **D108. A fourth learning, "Build a drop", in both views** (#165, after v0.10.0). Drums away, dark to bright, then both
   together, only with controls the path already has. *(josy picked it first out of four proposals. The others need more and
   are not decided: "Thick and rough" (SUB 1, DRIVE), "Near and far" (ROOM, ECHO, CHORUS), "Funny drums" (TUNE, DECAY, NATURAL).
-  All three are only possible in ADVANCED; the last two also need another place for the card.)*
+  All three are only possible in ADVANCED; the last two also need another place for the card.)* They came with D135.
+- **D135. Three more learnings, only in ADVANCED** (josy 2026-12-27: "Ja, die drei", #195): "Thick and rough", "Near and far",
+  "Funny drums", after "Make it wobble" and with Disco Funk. In SIMPLE the rules of D131 apply.
+  *Proposal by Claude, waiting for josy:* the card moves over box 1 (Bass Sound) when a step needs a knob of box 3, otherwise
+  it stays over box 3. The ROOM details do not open on hover while a card is open, they would hide the knobs of the step.
 
 ## The path
 Names are the ones on the screen. Texts are drafts.
@@ -75,6 +79,15 @@ Names are the ones on the screen. Texts are drafts.
 | 4.2 | What happens if dark slowly turns bright? | Sound | CUTOFF | It sounds like something is coming closer. Musicians call this a build-up. |
 | 4.3 | Can you build a drop? | Drums + Sound | DRUMS + CUTOFF | First less, then brighter, then everything at once: that is a drop. |
 | 5.1 – 5.3 | "Make it wobble" | – | WOBBLE, speed, CUTOFF | Only in ADVANCED (D131), texts in [wobble.md](wobble.md). SIMPLE ends after 4.3; switching to SIMPLE closes the learning. |
+| 6.1 | What happens with a deeper tone below? | – | SUB1 MIX | A second tone plays along, one octave lower. The bass gets thicker. |
+| 6.2 | What happens if the bass gets rough? | – | DRIVE | Drive pushes the sound until it starts to scratch, like a small speaker turned up too far. |
+| 6.3 | What happens with both? | – | SUB1 MIX + DRIVE | Thick gives weight, rough gives bite. Together the bass sounds big and wild. |
+| 7.1 | What happens in a bigger room? | – | ROOM | Sound bounces off the walls. A lot of room sounds far away, little room sounds close. |
+| 7.2 | What happens if the sound comes back? | – | ECHO | Echo repeats what you heard, a bit quieter each time, like a shout in the mountains. |
+| 7.3 | What happens if the bass becomes a choir? | – | CHORUS WET | A copy that wobbles a little plays along. One bass sounds like several, and wider. |
+| 8.1 | What happens if the drums shrink? | – | TUNE | High drums sound small, like toys. Low drums sound big, like a giant. |
+| 8.2 | What happens if every hit is short? | – | DECAY | Decay is how long a hit rings. Short is dry and funny, long is big and boomy. |
+| 8.3 | What happens if a machine plays? | – | NATURAL | At 0 it is a strict machine. Turned up, the hits differ a little, as if a person plays. |
 
 Step 2.1 differs a little: **Music** in SIMPLE is bass, chords and HIGH together (D60), **BASS** in
 ADVANCED is only the bass. Question and explanation are therefore written per view (ADVANCED asks "What happens without
@@ -101,7 +114,7 @@ which D43 removed: that gets corrected.
 - **Card:** title of the learning, question, what to do ("Drag Tempo to the rabbit."), later the
   explanation, `Step 1 of 3`, `< Back`, `Next >`, `✕`, and `Read more ↗`. On the very first step `< Back` is
   off; on the last one `Next >` reads `Done`.
-- **Place in these three learnings:** SIMPLE over the 16 big steps, ADVANCED over box 3 (Drums & FX).
+- **Place:** SIMPLE over the 16 big steps, ADVANCED over box 3 (Drums & FX), or over box 1 when the step needs a knob of box 3 (D135).
 - **Tried** means: a slider or knob moved at least 10 % of its range away from the start value of the step
   (steps with two controls: both), or a switch changed.
 - **Fading (built in stage 2):** one owned, half-transparent window over the client area with holes for the

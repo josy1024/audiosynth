@@ -26,7 +26,7 @@ CUTOFF is the middle and WOBBLE swings around it. Dark and slow growls, bright a
 
 ## Next
 
-Deeper: [Lesson 6, the filter](LearningSynth.md#lesson-06), [Lesson 12, Classic Acid](LearningSynth.md#lesson-12),
+[Thick and rough](first-thick-and-rough.md) · Deeper: [Lesson 6, the filter](LearningSynth.md#lesson-06), [Lesson 12, Classic Acid](LearningSynth.md#lesson-12),
 [Lesson 15, Downhill](LearningSynth.md#lesson-15)
 
 ← [LearningSynth](LearningSynth.md)

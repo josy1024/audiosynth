@@ -21,6 +21,8 @@ public class LearnPathTests
         [DefaultParameters.BassResonance] = 2,
         [DefaultParameters.BassWobble] = 0,
         [DefaultParameters.BassWobbleRate] = 1,
+        [DefaultParameters.DrumTune] = 0,
+        [DefaultParameters.DrumsNatural] = StyleBarPanel.StyleNatural,
     });
 
     private static string RepoFile(params string[] parts)
@@ -182,7 +184,7 @@ public class LearnPathTests
     {
         Assert.Equal(new[] { "Loud and fast", "Who is playing?", "Dark and bright", "Build a drop" },
             LearnPath.Learnings.Where(l => l.InSimple).Select(l => l.Title));
-        Assert.Equal(new[] { "Make it wobble" },
+        Assert.Equal(new[] { "Make it wobble", "Thick and rough", "Near and far", "Funny drums" },
             LearnPath.Learnings.Skip(4).Select(l => l.Title));
         Assert.All(LearnPath.Learnings.Skip(4), l => Assert.All(l.Steps, s => Assert.Null(s.Simple)));
         Assert.All(LearnPath.Learnings, l => Assert.InRange(l.Steps.Length, 1, 3));
@@ -236,6 +238,23 @@ public class LearnPathTests
         Assert.NotNull(recipe.Lanes.Drums);
         Assert.True(StyleBarPanel.StyleWantsChords(recipe));
         Assert.Null(RecipeImport.FullState(recipe));
+    }
+
+    /// <summary>D135: the practice sound leaves room to turn the knobs clearly, also NATURAL down to 0.</summary>
+    [Fact]
+    public void TheDrumKnobsCount()
+    {
+        var run = Run();
+        run.GoTo(LearnPath.Learnings.Single(l => l.Title == "Funny drums"));
+        run.Moved(DefaultParameters.DrumTune, 2); // 2 of 24 semitones: not clear yet
+        Assert.False(run.Tried(false));
+        run.Moved(DefaultParameters.DrumTune, 3);
+        Assert.True(run.Tried(false));
+        run.Next(simple: false);
+        run.Next(simple: false);
+        run.Moved(DefaultParameters.DrumsNatural, 0);
+        Assert.True(run.Tried(false));
+        Assert.True(run.IsLast(false));
     }
 
     /// <summary>D134: only the wobble brings its own sound; long, dark bass notes make it easy to hear.</summary>

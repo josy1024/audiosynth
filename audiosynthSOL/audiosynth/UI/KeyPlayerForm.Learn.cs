@@ -61,6 +61,7 @@ namespace audiosynth
             if (recipe == null) { lblStatusBar.Text = UiText.LearnNoSound; return; }
             EndLoud();
             if (recipeApplier.PreviewActive) RevertPreviewUi();
+            HideRoomDetails(); // it would lie over the knobs of a step
             if (synthEngine.Groovebox.Karaoke) SetKaraoke(false, announce: false);
 
             restoreAfterLearning = RememberOwnSound();
@@ -193,9 +194,11 @@ namespace audiosynth
         private void PlaceLearning()
         {
             if (learnRun == null || WindowState == FormWindowState.Minimized) return;
+            // ADVANCED: over box 3, or over box 1 when the step needs a knob of box 3 (D135).
+            var box = !simpleMode && learnRun.Step.Advanced.Controls.Any(a => grpBackingFx.Contains(LearnControl(a))) ? grpSynth : grpBackingFx;
             learnCard.Arrange(RectangleToClient(simpleMode
                 ? OnSimple(SimplePanel.LearnCardBounds)
-                : grpBackingFx.RectangleToScreen(grpBackingFx.ClientRectangle)));
+                : box.RectangleToScreen(box.ClientRectangle)));
 
             Rectangle Around(Control c, int gap) =>
                 Rectangle.Inflate(c.RectangleToScreen(c.ClientRectangle), UiScaler.Px(gap), UiScaler.Px(gap));

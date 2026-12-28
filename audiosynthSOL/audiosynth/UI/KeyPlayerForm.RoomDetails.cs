@@ -68,7 +68,7 @@ namespace audiosynth
             roomHoverTimer.Tick += (_, _) => { roomHoverTimer.Stop(); ShowRoomDetails(); };
             roomLeaveTimer = new System.Windows.Forms.Timer { Interval = 150 };
             roomLeaveTimer.Tick += (_, _) => { if (!MouseOverRoom() && MouseButtons == MouseButtons.None) HideRoomDetails(); };
-            knobRoom.MouseEnter += (_, _) => { if (!pnlRoomDetails.Visible && !simpleMode) roomHoverTimer.Start(); };
+            knobRoom.MouseEnter += (_, _) => { if (!pnlRoomDetails.Visible && !simpleMode && learnRun == null) roomHoverTimer.Start(); };
             knobRoom.MouseLeave += (_, _) => roomHoverTimer.Stop();
             knobRoom.MouseDown += (_, _) => roomHoverTimer.Stop(); // turning ROOM is not hovering
             FormClosed += (_, _) => { roomHoverTimer.Dispose(); roomLeaveTimer.Dispose(); };
