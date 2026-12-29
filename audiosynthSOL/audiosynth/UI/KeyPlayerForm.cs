@@ -735,7 +735,7 @@ namespace audiosynth
                 case "fx.noise.filterHz": noiseFilterHz = value; ApplyNoise(); break;
                 case "fx.noise.movement": noiseMovement = value; ApplyNoise(); break;
                 case "fx.noise.volumeDb": noiseVolumeDb = value; ApplyNoise(); break;
-                case "fx.chorus.mix": synthEngine.Chorus.IsEnabled = value > 0; synthEngine.Chorus.WetMix = (float)(value / 100.0); break;
+                case "fx.chorus.mix": knobChorusDepth.SetAmount(value); knobChorusDepth_ValueChanged(null, EventArgs.Empty); break;
                 case "mixer.bassVolume": knobSeqVol.Value = (float)value; break;
                 case "mixer.drumsVolume": knobDrumMasterVol.Value = (float)value; break;
                 case DefaultParameters.DrumTune: knobDrumTune.Value = (float)value; break;
@@ -1083,7 +1083,6 @@ namespace audiosynth
                 DrumKit = synthEngine.Drums.Kit.Id,
                 HighVox = Core.HighVoxMapping.ToPreset(synthEngine.Groovebox.High.Line, synthEngine.Groovebox.High.Settings),
                 ChorusEnabled = !knobChorusDepth.IsBypassed,
-                ChorusWetBypassed = knobChorusDepth.IsBypassed,
                 ChordsEnabled = !knobChordVol.IsBypassed,
             };
             // Every registered setting (#94): read from its knob or control via the registry.

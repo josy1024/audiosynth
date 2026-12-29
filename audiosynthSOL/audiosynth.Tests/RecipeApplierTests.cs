@@ -176,4 +176,26 @@ public class RecipeApplierTests : IDisposable
             .Plan(RecipeResolver.Resolve(saved.Recipe!));
         Assert.False(plan.ParameterChanges.ContainsKey("mixer.masterVolume"));
     }
+
+    /// <summary>#221: a style without chorus ends the chorus of the last one.</summary>
+    [Fact]
+    public void AStyleWithoutChorusEndsIt()
+    {
+        var (state, _, applier) = Rig();
+        applier.Apply(RecipeResolver.Resolve(Load("disco-funk")));
+        Assert.Equal(30, state.Get(DefaultParameters.ChorusMix), 3);
+        applier.Apply(RecipeResolver.Resolve(Load("nachtzug")));
+        Assert.Equal(0, state.Get(DefaultParameters.ChorusMix));
+    }
+
+    [Fact]
+    public void AWholeStyleThatSaysNothingAboutChorusEndsItButAPatchLeavesIt()
+    {
+        var (_, _, applier) = Rig();
+        var r = Load("disco-funk");
+        var silent = r with { Fx = r.Fx! with { Chorus = null } };
+        Assert.Equal(0, applier.Plan(RecipeResolver.Resolve(silent)).ParameterChanges[DefaultParameters.ChorusMix]);
+        var patch = silent with { Lanes = null };
+        Assert.False(applier.Plan(RecipeResolver.Resolve(patch)).ParameterChanges.ContainsKey(DefaultParameters.ChorusMix));
+    }
 }

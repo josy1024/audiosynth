@@ -169,8 +169,12 @@ namespace audiosynth.Core
                 }
                 else if (delay.Enabled == false) changes["fx.delay.amount"] = 0;
             }
-            if (r.Fx?.Chorus?.Enabled == true && r.Fx.Chorus.Mix is { } chorusMix)
-                changes["fx.chorus.mix"] = Math.Max(0, Math.Min(100, chorusMix * 100));
+            if (r.Fx?.Chorus?.Enabled == true)
+            {
+                if (r.Fx.Chorus.Mix is { } chorusMix) changes["fx.chorus.mix"] = Math.Max(0, Math.Min(100, chorusMix * 100));
+            }
+            // Off, or a whole style that says nothing: the chorus of the last style must not play on (#221).
+            else if (r.Fx?.Chorus?.Enabled == false || r.Lanes?.Drums != null) changes["fx.chorus.mix"] = 0;
 
             // Noise lane (Phase 2.2, D29 type + amount): the recipe's bed maps to
             // registry parameters like every knob, clamped, undo/A/B exact.
