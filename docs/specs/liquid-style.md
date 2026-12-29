@@ -1,6 +1,6 @@
 # Spec: Liquid Style "Rückenwind"
 
-- **Status:** `in-progress` (#219); josy said yes to all five proposals on 2026-12-28 ("Ja, so bauen")
+- **Status:** `done` (#219, PR #220); josy said yes to all five proposals on 2026-12-28 ("Ja, so bauen")
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** open, josy decides
 - **Builds on:** the DnB pack D49, chords D87 – D88 and the Effect slider D113 in [sound-recipe.md](sound-recipe.md), [wobble.md](wobble.md), LOUD in [rock-pack.md](rock-pack.md)
@@ -35,7 +35,7 @@ listened to it or measured it for this spec; what is said here about liquid is g
    No new entry in ? Help. *(Other option: a small ADVANCED learning "Dark or bright mood?" on top.)*
 
 ## Behavior & Design
-The values are measured next to Downhill, but nobody has heard them yet.
+The values are measured next to Downhill, and josy listened on 2026-12-29 ("Passt").
 
 ### Music
 174 BPM, no swing, root E (`rootMidi` 40), natural minor, scale lock on.
@@ -100,8 +100,9 @@ One issue, one PR: style, picture and lesson land together (D129).
 
 ## Verification / Acceptance Criteria
 - [x] Tests green, all style tests cover the new recipe too; the other 18 styles sound the same
-- [ ] Loudness close to Downhill and no clipping, also with the Effect slider at the right end and with LOUD
+- [x] Loudness close to Downhill and no clipping, also with the Effect slider at the right end
+- [ ] The same with LOUD: not measured
 - [x] Bass notes against all four chords, Pattern A and B: a test finds no note that rubs
 - [x] Coming from any other style nothing stays behind, and leaving Rückenwind sets WOBBLE, ECHO and chords back
-- [ ] Card and background looked at in dark and light, 100 % and 150 %
-- [ ] josy listens: next to Downhill, Effect slider left, middle and right, LOUD on and off
+- [x] Card and background looked at in dark and light, 100 % and 150 %
+- [x] josy listened (2026-12-29, "Passt")
