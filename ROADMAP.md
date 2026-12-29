@@ -243,7 +243,7 @@ Goal: modular feel without patch cables.
 - [ ] Per-step probability and ratchets *(open from v0.8.0; velocity, accent and ghosts: Natural drums, D28)*
 - [ ] Tune and decay per single drum voice *(open from v0.8.0)*
 - [ ] **USB MIDI keyboard input** *(moved from v0.2.1; spec ready: [docs/specs/midi-keyboard-input.md](docs/specs/midi-keyboard-input.md))*: MIDI input service, velocity (→ accent), sustain (CC 64), pitch bend, mono note stack, device in the settings; MIDI foot switch for the loop
-- [ ] 8 pattern banks with copy/paste
+- [ ] 8 pattern banks with copy/paste *(copy A ↔ B is there: D137, #225)*
 - [ ] MIDI clock (sync in/out), MIDI learn for knobs
 - [ ] Visual patch view (real modular routing)
 - [ ] Multi-language UI (German + English) *(the UI is English since D26; a German set would be a second `UiText`)*
