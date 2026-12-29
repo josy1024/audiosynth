@@ -21,7 +21,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 
 ## features
 
-* 18 style recipes incl. the rock styles Vollgas and Garagen-Krach, DnB Downhill and Fahrrad-Flitzer (D49) and the jazz styles Katzen-Jazzclub and Nachtcafé (D56) with picture cards (kids first, then beginner), preview with A/B, Apply / Back, plain-language explanation and try-next tips
+* 19 style recipes incl. the rock styles Vollgas and Garagen-Krach, DnB Downhill, Fahrrad-Flitzer (D49) and Rückenwind (D136) and the jazz styles Katzen-Jazzclub and Nachtcafé (D56) with picture cards (kids first, then beginner), preview with A/B, Apply / Back, plain-language explanation and try-next tips
 * Simple / Advanced views over the same loop and state (one button or F2): Simple is big steps plus Tempo, Sound, Volume; Advanced is the full groovebox
 * SIMPLE for kids: track pictures (whale = Bass, drums, bell, hands) that play their sound on click, beats numbered 1 · 2 · 3 · 4, a style card with ◀ ▶, kit and slider pictures, Music and Drums switches, 🎲 Surprise, Reset Drums / Clear All, steps that light up as they play and a moving background for every style
 * acid bass sequencer: 16 steps, accent, slide, gate, octave, swing (16ths or jazz 8ths), drive, resonant filter, pattern A/B, arrangement chains

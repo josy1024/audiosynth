@@ -81,7 +81,7 @@ public sealed class JazzStylesTests
             int lastKids = ids.FindLastIndex(id => library.Entries.First(e => e.Id == id).Recipe.Intent.Audience == "kids");
             Assert.Equal(lastKids, ids.IndexOf("katzen-jazzclub"));
             var beginner = ids.Where(id => library.Entries.First(e => e.Id == id).Recipe.Intent.Audience == "beginner").ToList();
-            Assert.Equal(new[] { "nachtcafe", "vollgas", "garagen-krach" }, beginner.TakeLast(3)); // only the newer rock pack (#204) follows
+            Assert.Equal(new[] { "nachtcafe", "vollgas", "garagen-krach", "rueckenwind" }, beginner.TakeLast(4)); // only the newer ones (#204, #219) follow
         }
         finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
     }

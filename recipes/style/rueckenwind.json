@@ -1,0 +1,373 @@
+{
+  "recipeVersion": 1,
+  "id": "rueckenwind",
+  "title": "Rückenwind",
+  "intent": {
+    "prompt": "Schnell und trotzdem ruhig: Drum and Bass wie Radeln mit Rückenwind über den Berg",
+    "language": "de-AT",
+    "audience": "beginner",
+    "source": "style"
+  },
+  "explanation": {
+    "summary": "Helles Drum and Bass mit 174 BPM: gleich schnell wie Downhill, aber mit warmen Akkorden und viel Weite.",
+    "changes": [
+      "Jeden Takt ein neuer Akkord: die Stimmung wandert von traurig zu hell",
+      "174 BPM: Kick auf der 1 und kurz nach der 3, Snare auf 2 und 4, dazwischen leise Geisterschläge",
+      "Runder, tiefer Bass mit langen Tönen: Slides binden die Steps zusammen, ein bisschen WOBBLE bewegt ihn",
+      "Viel Raum und etwas Echo: alles klingt weit weg und offen"
+    ],
+    "tryNext": [
+      "Akkorde ausschalten: gleich schnell, aber das Gefühl ist weg",
+      "Effekt-Regler nach links: die Weite schrumpft auf ein kleines Zimmer",
+      "Danach Downhill spielen: gleiches Tempo, andere Stimmung"
+    ]
+  },
+  "apply": {
+    "mode": "merge",
+    "startAt": "nextBar",
+    "targetSlot": "current",
+    "preserve": [
+      "micLoop",
+      "masterVolume",
+      "audioDevice",
+      "userPresets"
+    ]
+  },
+  "safety": {
+    "kidsMode": false,
+    "maxMasterDb": -6,
+    "scaleLock": true
+  },
+  "music": {
+    "bpm": 174,
+    "swingPercent": 50,
+    "rootMidi": 40,
+    "scale": "minor"
+  },
+  "lanes": {
+    "bass": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.9,
+          "slide": true
+        },
+        {
+          "note": 0,
+          "gate": 0.9,
+          "slide": true
+        },
+        {
+          "note": 0,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.9,
+          "slide": true
+        },
+        {
+          "note": 0,
+          "gate": 0.6
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.9,
+          "slide": true
+        },
+        {
+          "note": 7,
+          "gate": 0.9,
+          "slide": true
+        },
+        {
+          "note": 7,
+          "gate": 0.6
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 0,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "bassB": {
+      "enabled": true,
+      "steps": [
+        {
+          "note": 0,
+          "gate": 0.9,
+          "slide": true
+        },
+        {
+          "note": 0,
+          "gate": 0.9,
+          "slide": true
+        },
+        {
+          "note": 0,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 7,
+          "gate": 0.9,
+          "slide": true
+        },
+        {
+          "note": 7,
+          "gate": 0.6
+        },
+        {
+          "note": null
+        },
+        {
+          "note": null
+        },
+        {
+          "note": 5,
+          "gate": 0.9,
+          "slide": true
+        },
+        {
+          "note": 5,
+          "gate": 0.9,
+          "slide": true
+        },
+        {
+          "note": 5,
+          "gate": 0.9,
+          "slide": true
+        },
+        {
+          "note": 5,
+          "gate": 0.9,
+          "slide": true
+        },
+        {
+          "note": 7,
+          "gate": 0.8
+        },
+        {
+          "note": null
+        }
+      ]
+    },
+    "drums": {
+      "kit": "standard",
+      "enabled": true,
+      "kick": [
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "snare": [
+        0,
+        0,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0.25,
+        0,
+        0.25,
+        0,
+        0,
+        1.0,
+        0,
+        0,
+        0
+      ],
+      "hat": [
+        0.6,
+        0.3,
+        0.6,
+        0.3,
+        0.6,
+        0.3,
+        0.6,
+        0.3,
+        0.6,
+        0.3,
+        0.6,
+        0.3,
+        0.6,
+        0.3,
+        0.6,
+        0.3
+      ],
+      "clap": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "openHat": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "chords": {
+      "enabled": true,
+      "mode": "minorPad",
+      "sound": "pad",
+      "rhythm": "held",
+      "volumeDb": -7
+    }
+  },
+  "voices": {
+    "bass": {
+      "waveform": "triangle",
+      "cutoffHz": 900,
+      "resonance": 0.05,
+      "drive": 0,
+      "subAmount": 0.3,
+      "accentAmount": 0.2,
+      "slideMs": 80,
+      "filterEnvAmount": 0.1,
+      "wobble": {
+        "amount": 0.15,
+        "rate": "1/4"
+      },
+      "amp": {
+        "attackMs": 4,
+        "decayMs": 400,
+        "sustain": 0.75,
+        "releaseMs": 140
+      },
+      "filterEnv": {
+        "attackMs": 4,
+        "decayMs": 300,
+        "sustain": 0.4,
+        "releaseMs": 140
+      }
+    }
+  },
+  "fx": {
+    "chorus": {
+      "enabled": true,
+      "mix": 0.25
+    },
+    "delay": {
+      "enabled": true,
+      "mix": 0.15,
+      "time": "3/16",
+      "feedback": 0.3
+    },
+    "reverb": {
+      "enabled": true,
+      "mix": 0.3,
+      "size": 0.7
+    }
+  },
+  "mixer": {
+    "bassDb": -6,
+    "drumsDb": -6,
+    "chordsDb": -7,
+    "masterDb": -8
+  },
+  "effect": {
+    "less": {
+      "fx.reverb.amount": 5,
+      "fx.delay.amount": 0,
+      "drums.decay": 60
+    },
+    "more": {
+      "fx.reverb.amount": 55,
+      "fx.reverb.size": 90,
+      "fx.delay.amount": 65,
+      "fx.delay.time": 3,
+      "drums.decay": 140,
+      "bass.filterEnv.amount": 3
+    }
+  },
+  "backdrop": {
+    "kind": "wave",
+    "colors": [
+      "#ffb48c",
+      "#aad7ff"
+    ],
+    "count": 2,
+    "direction": 0,
+    "speed": 0.15,
+    "size": 0.6,
+    "reactsTo": "none"
+  },
+  "requires": [
+    "acidCore",
+    "drums",
+    "chords",
+    "chorus",
+    "delay",
+    "reverb"
+  ]
+}

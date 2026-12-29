@@ -58,9 +58,10 @@ Spec: [docs/specs/rock-pack.md](docs/specs/rock-pack.md)
 - [x] LOUD: quiet verse, loud chorus with one press (D127, D128, #212)
 - [ ] Hand-test: LOUD while it plays, in both rock styles and two others
 
-### Liquid style (draft 2026-12-28, waits for josy)
+### Liquid style (decided 2026-12-28)
 Spec: [docs/specs/liquid-style.md](docs/specs/liquid-style.md)
-- [ ] "Rückenwind": bright drum and bass with warm chords, plus lesson 19 (D136)
+- [x] "Rückenwind": bright drum and bass with warm chords, plus lesson 19 (D136, #219)
+- [ ] Hand-test: listen to Rückenwind next to Downhill, Effect slider left, middle and right, LOUD
 
 ## Release Plan
 Each release gets a spec in `docs/specs/` before it is built. Releases without a spec yet need grilling (`/grill-me`) first.

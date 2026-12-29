@@ -282,6 +282,30 @@ namespace audiosynth
                     Line(158, 60, 168, 54, loud, 4); Line(160, 74, 172, 74, loud, 4); Line(158, 88, 168, 94, loud, 4);
                     break;
                 }
+                case "rueckenwind": // #219: riding along a ridge above the clouds at sunrise, the scarf flies ahead in the tailwind
+                {
+                    Sky(Color.FromArgb(110, 165, 225), Color.FromArgb(255, 205, 165));
+                    Circle(172, 62, 30, Color.FromArgb(90, 255, 240, 190)); Circle(172, 62, 20, Color.FromArgb(255, 236, 160)); // rising sun
+                    using (var b = new SolidBrush(Color.FromArgb(150, 150, 195)))                                       // far mountains
+                        g.FillPolygon(b, new[] { new Point(100, 88), new Point(138, 62), new Point(160, 78), new Point(192, 56), new Point(220, 74), new Point(220, 118), new Point(100, 118) });
+                    var cloud = Color.FromArgb(250, 244, 246);                                                         // sea of clouds
+                    foreach (var (x, y, r) in new[] { (118, 106, 16), (142, 100, 18), (168, 104, 17), (194, 98, 19), (218, 104, 18), (130, 114, 18), (182, 116, 20) }) Circle(x, y, r, cloud);
+                    using (var b = new SolidBrush(Color.FromArgb(70, 120, 95)))                                         // the ridge
+                        g.FillPolygon(b, new[] { new Point(0, 100), new Point(60, 95), new Point(118, 95), new Point(140, 118), new Point(0, 118) });
+                    var dark = Color.FromArgb(40, 45, 65); var shirt = Color.FromArgb(230, 80, 60); var skin = Color.FromArgb(245, 205, 165);
+                    using (var pen = new Pen(dark, 3)) { g.DrawEllipse(pen, 42, 71, 24, 24); g.DrawEllipse(pen, 86, 71, 24, 24); } // wheels
+                    var frame = Color.FromArgb(35, 120, 170);
+                    Line(54, 83, 66, 66, frame); Line(66, 66, 91, 65, frame); Line(66, 66, 73, 83, frame); Line(54, 83, 73, 83, frame); Line(73, 83, 91, 65, frame); Line(90, 60, 98, 83, frame);
+                    Line(60, 64, 71, 64, dark, 4); Line(90, 59, 97, 57, dark, 3);                                       // saddle, handlebar
+                    Line(66, 60, 80, 70, dark, 6); Line(80, 70, 75, 84, dark, 5);                                       // leg
+                    Line(66, 60, 79, 40, shirt, 11); Line(80, 43, 93, 57, shirt, 5); Circle(94, 57, 3, skin);           // body, arm
+                    Circle(84, 28, 9, skin);
+                    using (var b = new SolidBrush(Color.FromArgb(255, 215, 70))) g.FillPie(b, 74, 17, 20, 20, 180, 180); // helmet
+                    using (var pen = new Pen(Color.FromArgb(140, 60, 170), 5)) g.DrawBezier(pen, 82, 38, 98, 30, 106, 46, 124, 34); // scarf
+                    foreach (var (x, y) in new[] { (8, 40), (22, 54), (4, 70) })                                        // the wind from behind
+                        using (var pen = new Pen(Color.White, 2.5f)) g.DrawBezier(pen, x, y, x + 10, y - 6, x + 18, y + 6, x + 30, y);
+                    break;
+                }
                 default:
                     Sky(Color.FromArgb(52, 64, 96), Color.FromArgb(90, 110, 150));
                     using (var font = new Font("Segoe UI", 44F, FontStyle.Bold))

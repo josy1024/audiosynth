@@ -1,6 +1,6 @@
 # Spec: Liquid Style "Rückenwind"
 
-- **Status:** `draft`: D136 is decided, the points under "Proposals" need josy's yes before building
+- **Status:** `in-progress` (#219); josy said yes to all five proposals on 2026-12-28 ("Ja, so bauen")
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** open, josy decides
 - **Builds on:** the DnB pack D49, chords D87 – D88 and the Effect slider D113 in [sound-recipe.md](sound-recipe.md), [wobble.md](wobble.md), LOUD in [rock-pack.md](rock-pack.md)
@@ -23,7 +23,7 @@ listened to it or measured it for this spec; what is said here about liquid is g
 - **D136. A liquid style of its own** (josy 2026-12-28). It gets its own chords and bass line; Downhill stays as it is.
   *(Replaces "Not taken: Liquid" from D49. Rejected: making Downhill brighter, it would lose its dark character.)*
 
-## Proposals (by Claude, josy decides)
+## Accepted proposals (by Claude, josy 2026-12-28)
 1. **Name:** "Rückenwind" (`rueckenwind`), third in the row of bike names after Downhill and Fahrrad-Flitzer.
    *(Other ideas: "Himmelwärts", "Sonnenaufgang".)*
 2. **Audience:** beginner, like Downhill.
@@ -35,7 +35,7 @@ listened to it or measured it for this spec; what is said here about liquid is g
    No new entry in ? Help. *(Other option: a small ADVANCED learning "Dark or bright mood?" on top.)*
 
 ## Behavior & Design
-All numbers are first values to start from. Nobody has heard them yet.
+The values are measured next to Downhill, but nobody has heard them yet.
 
 ### Music
 174 BPM, no swing, root E (`rootMidi` 40), natural minor, scale lock on.
@@ -51,30 +51,34 @@ Drums, 16 steps (`x` hit, `g` quiet ghost hit, `h` softer hat):
 
 Kit: `standard`, softer than the Acid kit of Downhill.
 
-Bass, in semitones above the root (`-` = rest):
+Bass, in semitones above the root (`-` = rest, `~` = the note before is held on by a slide):
 
 | | Steps |
 |---|---|
-| Pattern A | `0 - - -  - - 0 -  - - 7 -  - - 0 -` |
-| Pattern B (D133) | `0 - - -  - - 7 -  - - 3 -  - - 7 -`, slide into the last note |
+| Pattern A | `0 ~ ~ -  - - 0 ~  - - 7 ~  ~ - 0 -` |
+| Pattern B (D133) | `0 ~ ~ -  - - 7 ~  - - 5 ~  ~ ~ 7 -`, the 5 slides up into the last note |
 
-The first note is long (gate 1.0), the others about 0.6. The chords move every bar and the bass does not, so it stays mostly on
-the root and the fifth: they rub least against the four chords. The 3 in Pattern B needs a listen on every chord.
+One step lasts one 16th at most, so long notes are several steps with the same pitch, tied by slides. The chords move every bar
+and the bass does not, so it uses only notes that fit all four chords: root, fourth and fifth. *(The draft had a 3 in Pattern B;
+it rubs against the fourth chord.)*
 
 ### Sound
 | Part | Value | Compared to Downhill |
 |---|---|---|
-| Bass | triangle, CUTOFF 500 Hz, RESONANCE 5 %, sub 50 %, no DRIVE | saw, 300 Hz, 15 %, 45 % |
+| Bass | triangle, CUTOFF 900 Hz, RESONANCE 5 %, sub 30 %, no DRIVE | saw, 300 Hz, 15 %, 45 % |
 | WOBBLE | 15 %, 1/4 | none |
-| Chords | pad, held, about -10 dB | off |
+| Chords | pad, held, -7 dB | off |
 | ROOM | 30 %, size 70 % | 12 %, 45 % |
-| ECHO | 15 %, 3/16 | off |
+| ECHO | 33 % (recipe: mix 0.15), 3/16 | off |
 | CHORUS WET | 25 % | off |
-| Mixer | bass -9 dB, drums -6 dB, master -8 dB | the same |
+| Mixer | bass -6 dB, drums -6 dB, master -8 dB | bass -9 dB |
+
+The draft had 500 Hz and -9 dB: there the bass was about 8 dB quieter than in Downhill. Now the whole style is about as loud as
+Downhill (-20.7 and -21.3 LUFS), with peaks at -7 dB. The triangle has few high tones, so the WOBBLE of 15 % stays subtle.
 
 ### Effect slider (D113)
 - **Left, dry and close:** ROOM 5 %, ECHO 0 %, DECAY 60 %.
-- **Right, wide and far:** ROOM 55 %, size 90 %, ECHO 35 %.
+- **Right, wide and far:** ROOM 55 %, size 90 %, ECHO 65 %, DECAY 140 %, more ENV DEPTH.
 - LOUD (D127) uses the right end and opens the hats, so it works here without extra code.
 
 ### Lesson 19
@@ -90,14 +94,14 @@ fast and calm at once.
 
 ## Implementation Plan
 One issue, one PR: style, picture and lesson land together (D129).
-- [ ] Recipe `recipes/style/rueckenwind.json` with `explanation`, `effect`, `bassB` and `backdrop`; entry in `INDEX.md`
-- [ ] Card picture
-- [ ] Lesson 19, links from lesson 15 and the concept map, "19 styles" and "19 lessons" in the docs, CHANGELOG, ROADMAP
+- [x] Recipe `recipes/style/rueckenwind.json` with `explanation`, `effect`, `bassB` and `backdrop`; entry in `INDEX.md`
+- [x] Card picture
+- [x] Lesson 19, links from lesson 15 and the concept map, "19 styles" and "19 lessons" in the docs, CHANGELOG, ROADMAP
 
 ## Verification / Acceptance Criteria
-- [ ] Tests green, all style tests cover the new recipe too; the other 18 styles sound the same
+- [x] Tests green, all style tests cover the new recipe too; the other 18 styles sound the same
 - [ ] Loudness close to Downhill and no clipping, also with the Effect slider at the right end and with LOUD
-- [ ] Bass and chords checked over all four bars, Pattern A and B: no note that sounds wrong
-- [ ] Coming from any other style nothing stays behind, and leaving Rückenwind sets WOBBLE, ECHO and chords back
+- [x] Bass notes against all four chords, Pattern A and B: a test finds no note that rubs
+- [x] Coming from any other style nothing stays behind, and leaving Rückenwind sets WOBBLE, ECHO and chords back
 - [ ] Card and background looked at in dark and light, 100 % and 150 %
 - [ ] josy listens: next to Downhill, Effect slider left, middle and right, LOUD on and off
