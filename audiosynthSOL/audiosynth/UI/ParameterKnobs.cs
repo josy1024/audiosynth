@@ -98,6 +98,7 @@ namespace audiosynth
             [nameof(GrooveboxPreset.NaturalBypassed)] = "knobNatural",
             [nameof(GrooveboxPreset.DrumDriveBypassed)] = "knobDrumDrive",
             [nameof(GrooveboxPreset.VoxBypassed)] = "knobVoxVol",
+            [nameof(GrooveboxPreset.ChorusWetBypassed)] = "knobChorusDepth",
             [nameof(GrooveboxPreset.ReverbBypassed)] = "knobRoom",
             [nameof(GrooveboxPreset.EchoBypassed)] = "knobEcho",
             [nameof(GrooveboxPreset.MetalBypassed)] = "knobMetal",
@@ -123,7 +124,7 @@ namespace audiosynth
             nameof(GrooveboxPreset.DrumsEnabled), nameof(GrooveboxPreset.DrumMasterBypassed),
             nameof(GrooveboxPreset.DrumPattern), nameof(GrooveboxPreset.DrumGridFlat), nameof(GrooveboxPreset.DrumLevels), nameof(GrooveboxPreset.DrumOpenHat),
             nameof(GrooveboxPreset.DrumKit), nameof(GrooveboxPreset.HighVox), nameof(GrooveboxPreset.ChorusEnabled),
-            nameof(GrooveboxPreset.ChorusWetBypassed), nameof(GrooveboxPreset.ChordsEnabled),
+            nameof(GrooveboxPreset.ChordsEnabled),
         };
 
         public static void CaptureOffSwitches(GrooveboxPreset preset, Func<string, bool> isOff)

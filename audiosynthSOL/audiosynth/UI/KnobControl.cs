@@ -129,6 +129,14 @@ namespace audiosynth
             }
         }
 
+        /// <summary>An effect amount set in code (a style, Back). A value switches the knob on. 0 leaves a knob
+        /// that is off as it is: it is silent already, and right-click brings its own value back (#221).</summary>
+        public void SetAmount(double amount)
+        {
+            if (amount > 0) IsBypassed = false;
+            if (!IsBypassed) Value = (float)amount;
+        }
+
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool SnapToInteger { get; set; } = false;
 

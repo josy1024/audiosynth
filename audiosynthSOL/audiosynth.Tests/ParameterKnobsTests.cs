@@ -120,6 +120,7 @@ public sealed class ParameterKnobsTests
     {
         var switched = ParameterKnobs.KnobFields.Where(k => ParameterKnobs.OffSwitches.Values.Contains(k.Value)).ToList();
         Assert.Contains(switched, k => k.Key == DefaultParameters.DrumDrive);
+        Assert.Contains(switched, k => k.Key == DefaultParameters.ChorusMix); // #221
         foreach (var (address, knob) in switched)
         {
             var definition = Registry.Get(address);
