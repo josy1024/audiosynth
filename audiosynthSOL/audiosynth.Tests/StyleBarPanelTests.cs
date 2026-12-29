@@ -27,10 +27,25 @@ public sealed class StyleBarPanelTests
     [InlineData(DefaultParameters.DelayAmount)]
     [InlineData(DefaultParameters.BassMetal)]
     [InlineData(DefaultParameters.NoiseAmount)]
+    [InlineData(DefaultParameters.BassWobble)]
+    [InlineData(DefaultParameters.DrumDrive)]
     public void A_bypassed_amount_knob_counts_as_off(string address)
     {
         var values = StyleBarPanel.SnapshotValues(Registry, _ => 42, a => a == address);
         Assert.Equal(0, values[address]);
+    }
+
+    /// <summary>#223: 💾 Save writes the snapshot back to the knobs. An amount knob that is off counts as 0 there,
+    /// and only SetAmount leaves its own value alone. The window is not opened here, so this reads the code.</summary>
+    [Fact]
+    public void Saving_leaves_amount_knobs_that_are_off_alone()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "AGENTS.md"))) dir = dir.Parent;
+        var window = File.ReadAllText(Path.Combine(dir!.FullName, "audiosynthSOL", "audiosynth", "UI", "KeyPlayerForm.cs"));
+        foreach (var address in StyleBarPanel.AmountAddresses)
+            Assert.Contains($"{ParameterKnobs.KnobFields[address]}.SetAmount(value);", window);
+        Assert.DoesNotContain("if (value > 0) knob", window); // a knob switched on by its value belongs in AmountAddresses
     }
 
     [Fact]

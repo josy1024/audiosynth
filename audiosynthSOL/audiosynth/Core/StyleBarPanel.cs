@@ -27,6 +27,7 @@ namespace audiosynth.Core
             DefaultParameters.BassMetal,
             DefaultParameters.BassWobble,
             DefaultParameters.NoiseAmount,
+            DefaultParameters.DrumDrive,
         };
 
         /// <summary>
