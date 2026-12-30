@@ -237,6 +237,10 @@ Spec: [docs/specs/learn-path.md](docs/specs/learn-path.md)
 - [x] Rückenwind, a Pattern B for every style, Surprise in ADVANCED (D132, D133, D136, [spec](docs/specs/liquid-style.md))
 - [x] REC records on top (D124); Back, CHORUS WET and green dots fixed (#214, #221, #208)
 
+### v0.13.1 — Copy a pattern (released 2026-12-30)
+- [x] Copy Pattern A to B and back (D137, #225)
+- [x] Saving a sound leaves knobs that are off alone (#223)
+
 ### v0.14.0 — Modulation & FX
 *Was planned as v0.9.0, v0.10.0, v0.11.0, v0.12.0, then v0.13.0; it waits until it helps the strategy (D109, [PRODUCT.md](docs/PRODUCT.md)).*
 Goal: modular feel without patch cables.
@@ -268,6 +272,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
+- [x] Copy a pattern: A → B and A ← B, saving leaves knobs that are off alone (v0.13.1, 2026-12-30)
 - [x] Rock & Wobble: Garage kit, DRUM DRIVE, LOUD, WOBBLE, three new styles, a Pattern B for every style, four more learnings, REC on top (v0.13.0, 2026-12-30)
 - [x] Light look: dark, light or like Windows, Settings in both views, Clear for the mic loop, keys page online (v0.12.0, 2026-12-27)
 - [x] One look, better sound: dark ADVANCED, readable text, lists on click, tuned styles, Effect slider in every style, fourth learning (v0.11.0, 2026-12-26)

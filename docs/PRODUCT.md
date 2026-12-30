@@ -18,7 +18,7 @@ Click, play, understand why it grooves: a loop-first acid groovebox for kids and
 4. **No account, no ads, no tracking, offline by default.**
 5. **AI only if playing alone is not enough** (D14 – D16).
 
-## What is built (v0.13.0)
+## What is built (v0.13.1)
 
 | Goal | Built | Still missing |
 |---|---|---|

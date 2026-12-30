@@ -5,6 +5,16 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+## [v0.13.1] — Copy a pattern
+
+### Added
+
+- **Copy a pattern (D137, #225):** **A → B** and **A ← B** next to **Chain** in ADVANCED copy the bass line with every accent, slide and octave. Copy, change two notes, set **Chain** to A/B, and your line has its own answer. One ↶ takes it back. [Lesson 12](https://github.com/josy1024/audiosynth/blob/main/docs/learning/LearningSynth.md#lesson-12) shows how.
+
+### Fixed
+
+- **Saving changes no knob (#223):** ROOM, ECHO, METAL, WOBBLE and NOISE lost their value when you saved or exported a sound while they were off, and DRUM DRIVE went on. Now a knob that is off stays off and keeps its value, also after loading.
+
 ## [v0.13.0] — Rock & Wobble
 
 ### Added
@@ -17,7 +27,6 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 - **Two rock styles (#204):** **Vollgas** (143 BPM, the bass pushes in eighths) and **Garagen-Krach** (130 BPM, quiet verse, loud chorus with the Effect slider), both on the Garage kit, with card pictures, backgrounds and [lessons 17 and 18](https://github.com/josy1024/audiosynth/blob/main/docs/learning/LearningSynth.md#lesson-17). Recipes can now set the drum drive (`lanes.drums.drive`) and closed or open hats (`lanes.drums.openHat`).
 - **LOUD (D127, D128, #212):** quiet verse, loud chorus with one press. From the next bar the Effect slider goes to the right end and all hi-hats open; press again and exactly the sound from before is back. Key `4` and a button in both views, in every style. LOUD is not saved and is no ↶ step. In SIMPLE, Reset Drums and Clear All now share one row.
 - **Surprise in ADVANCED (D132, #206):** the dice sits next to Pattern A / B and varies the bass line of the selected pattern only. The other pattern, HIGH and the drums stay; one ↶ takes it back.
-- **Copy a pattern (D137, #225):** **A → B** and **A ← B** next to **Chain** in ADVANCED copy the bass line with every accent, slide and octave. Copy, change two notes, set **Chain** to A/B, and your line has its own answer. One ↶ takes it back. [Lesson 12](https://github.com/josy1024/audiosynth/blob/main/docs/learning/LearningSynth.md#lesson-12) shows how.
 - **New style Rückenwind (D136, #219):** drum and bass as fast as Downhill, but bright and wide: warm chords that change every bar, a round bass with long notes, room and echo. With a card picture, a background and [lesson 19](https://github.com/josy1024/audiosynth/blob/main/docs/learning/LearningSynth.md#lesson-19): what happens without the chords?
 - **Every style has its own Pattern B (D133, #210):** a second bass line that answers Pattern A in the same scale. Set **Chain** to let them take turns. Before, B kept the line that was there, often with wrong notes for the new style. Recipes: optional `lanes.bassB`.
 
@@ -29,7 +38,6 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 ### Fixed
 
 - **CHORUS WET shows what you hear (#221):** a style with chorus (Disco Funk, Unterwasser …) turns the knob on and sets its value. Before, it stayed at 50 % and off, and a saved sound lost its chorus. A style without chorus now ends the chorus of the last one, and **Back** and ↶ bring your own setting back.
-- **Saving changes no knob (#223):** ROOM, ECHO, METAL, WOBBLE and NOISE lost their value when you saved or exported a sound while they were off, and DRUM DRIVE went on. Now a knob that is off stays off and keeps its value, also after loading.
 - **Back in the style preview (#214):** a knob you had switched off with a right-click (DRUM DRIVE, ROOM, ECHO, METAL, NOISE, WOBBLE) was on again after **Back**, or had lost its value. Now it is off again, with the value it had.
 - **Green dots in open lists (#208):** in Drum Groove, Chain and the other lists the dot marks only the chosen entry again. It used to stay on every row the mouse passed.
 
