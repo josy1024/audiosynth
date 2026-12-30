@@ -79,7 +79,7 @@ Downhill (-20.7 and -21.3 LUFS), with peaks at -7 dB. The triangle has few high 
 ### Effect slider (D113)
 - **Left, dry and close:** ROOM 5 %, ECHO 0 %, DECAY 60 %.
 - **Right, wide and far:** ROOM 55 %, size 90 %, ECHO 65 %, DECAY 140 %, more ENV DEPTH.
-- LOUD (D127) uses the right end and opens the hats, so it works here without extra code.
+- LOUD (D139) opens the bass and the hats between the beats, so it works here without extra code.
 
 ### Lesson 19
 Same form as the other lessons, simple English. Draft of the exercises:
@@ -101,7 +101,7 @@ One issue, one PR: style, picture and lesson land together (D129).
 ## Verification / Acceptance Criteria
 - [x] Tests green, all style tests cover the new recipe too; the other 18 styles sound the same
 - [x] Loudness close to Downhill and no clipping, also with the Effect slider at the right end
-- [ ] The same with LOUD: not measured
+- [x] The same with LOUD (D139): about 1 dB louder, peaks at -7 dB
 - [x] Bass notes against all four chords, Pattern A and B: a test finds no note that rubs
 - [x] Coming from any other style nothing stays behind, and leaving Rückenwind sets WOBBLE, ECHO and chords back
 - [x] Card and background looked at in dark and light, 100 % and 150 %

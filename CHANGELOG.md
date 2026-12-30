@@ -12,6 +12,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ### Changed
 
+- **LOUD lifts instead of scratching (D139, #229):** the bass opens up and only the hi-hats between the beats ring. DRIVE rises a little instead of to 60 – 85 %, room, echo and drum length go less than half of the way. Before, every hi-hat was open and the chorus sounded like noise.
 - **A learning in ? Help goes on where you stopped (#227):** it begins at its first open step, and from the start again once it is done.
 
 ## [v0.13.1] — Copy a pattern

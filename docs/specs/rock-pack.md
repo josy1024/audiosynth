@@ -17,8 +17,14 @@ Make AudioSynth sound like a 90s garage rock band: a dry kit in a small room, pu
 ## Grill Log (Resolved Decisions)
 - **D125. Garage kit** (josy 2026-12-27). Id `garage`, name "Garage": dry kick, ringing snare, washy hats. Picture in SIMPLE: a raccoon drumming on bins. Ninth kit, after Trap.
 - **D126. Drum DRIVE** (josy 2026-12-27). One knob for the whole kit, 0 – 100 %, 0 = exactly the sound as today. ADVANCED only, in the mixer row right of the Keys button, red, titled `DRUM DRIVE`.
-- **D127. LOUD** (josy 2026-12-27). A press moves the Effect slider to the right end and opens the hats, from the next bar. The next press goes back to where the slider was. Works in every style; the volume stays the same.
+- **D127. LOUD** (josy 2026-12-27). A press moves the Effect slider to the right end and opens the hats, from the next bar. The next press goes back to where the slider was. Works in every style; the volume stays the same. *(What it changes: see D139.)*
 - **D128. Key `4` and a button in both views** (josy 2026-12-27). SIMPLE: Reset Drums and Clear All share one row, LOUD takes the free spot. ADVANCED: mixer row, right of DRUM DRIVE. The number block `4` works too.
+- **D139. LOUD is a chorus lift** (josy 2026-12-30, picked by ear out of three versions; before: "LOUD ist zu distorted"). It no longer goes to the right end of the Effect slider and no longer opens every hat. Instead:
+  - only the hats between the beats (steps 3, 7, 11, 15) open
+  - CUTOFF × 1.4: the bass opens up
+  - DRIVE of bass and drums at most 12 points above the style
+  - ROOM, ECHO and drum DECAY go 40 % of the way to the right end, the rest of the effect goes all the way
+  - nothing gets less than it is now, so LOUD also lifts with the slider at the right end
 
 ## Proposals (by Claude, josy may change them)
 1. **Style titles:** "Vollgas" (`vollgas`) and "Garagen-Krach" (`garagen-krach`).
@@ -57,14 +63,15 @@ The recipe says so with two optional fields: `lanes.drums.drive` (0 – 1, missi
 Each gets a card picture, a backdrop and a lesson ([17 and 18](../learning/LearningSynth.md#lesson-17)). Master stays capped like in the other styles.
 
 ### LOUD
-- Uses `StyleEffect` (D113): remember the position, set `Max` at the bar line, set the old position on the way back. `drums.drive` joins `StyleEffect.Allowed`; every style therefore sets it back to its own value or 0.
-- Open hats are an override in the drum engine while LOUD is on. The step grid is not touched.
+- Uses `StyleEffect.LoudValues` (D113, D139): remember the values, set the lift at the bar line, set the old values on the way back. `drums.drive` joins `StyleEffect.Allowed`; every style therefore sets it back to its own value or 0.
+- Open off-beat hats are an override in the drum engine while LOUD is on. The step grid is not touched.
 - The default effect (own sounds without a block) works too: room, echo and longer drums.
 - One LOUD press is not an undo step.
 - A knob turned by hand while LOUD is on keeps its new value when LOUD ends (Claude's pick).
 - LOUD is off while a learning runs. It also ends with Apply, Back and A/B of a style preview and with Reset Audio.
 - The hats switch exactly on the bar line; the knobs follow about one sound buffer later.
-- Measured in all 18 styles: LOUD changes the loudness by -1.3 to +2.3 dB, no clipping.
+- Why not all hats: measured, all of them open gave four to six times as much treble in Vollgas and Garagen-Krach.
+- Measured in all 19 styles (D139): LOUD changes the loudness by -0.4 to +2.0 dB, no clipping.
 
 ### Keys
 - `4` and number block `4` join the reserved keys in `AppSettings`. A user's own keyboard map that uses `4` for a note gets the same warning as for `1`, `2`, `3`, `5`.

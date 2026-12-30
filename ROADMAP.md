@@ -58,7 +58,8 @@ Spec: [docs/specs/rock-pack.md](docs/specs/rock-pack.md)
 - [x] Two rock styles, Vollgas and Garagen-Krach (#204)
 - [ ] Hand-test: listen to both rock styles, Effect slider left, middle and right
 - [x] LOUD: quiet verse, loud chorus with one press (D127, D128, #212)
-- [ ] Hand-test: LOUD while it plays, in both rock styles and two others
+- [x] LOUD as a chorus lift: less distortion, open bass, hats only between the beats (D139, #229)
+- [ ] Hand-test: the new LOUD while it plays, in both rock styles and two others
 
 ### Liquid style (decided 2026-12-28, released in v0.13.0)
 Spec: [docs/specs/liquid-style.md](docs/specs/liquid-style.md)

@@ -96,6 +96,29 @@ namespace audiosynth.Core
                 : middle[a] + Math.Abs(t) * (end[a] - middle[a]));
         }
 
+        /// <summary>
+        /// LOUD (D139), the chorus lift: the bass opens up, DRIVE rises only a little and room, echo and drum length go
+        /// part of the way. Never less than what plays now, so LOUD also lifts with the slider at the right end.
+        /// </summary>
+        /// <param name="now">The current value of an address, 0 for an amount that is off.</param>
+        public IReadOnlyDictionary<string, double> LoudValues(Func<string, double> now)
+        {
+            const double driveStep = 12, spacePart = 0.4, cutoffFactor = 1.4;
+            var values = Addresses.ToDictionary(a => a, a =>
+            {
+                double way = more[a] - middle[a];
+                double lift = a switch
+                {
+                    DefaultParameters.DrumDrive or DefaultParameters.BassDrive => middle[a] + Math.Min(driveStep, way),
+                    DefaultParameters.DrumDecay or DefaultParameters.ReverbAmount or DefaultParameters.DelayAmount => middle[a] + spacePart * way,
+                    _ => more[a],
+                };
+                return Math.Abs(more[a] - now(a)) < Math.Abs(more[a] - lift) ? now(a) : lift;
+            });
+            values[DefaultParameters.BassCutoff] = Registry.Get(DefaultParameters.BassCutoff).Clamp(now(DefaultParameters.BassCutoff) * cutoffFactor);
+            return values;
+        }
+
         /// <summary>The slider position closest to the current values; the middle wins a tie.</summary>
         public int Position(Func<string, double> current)
         {

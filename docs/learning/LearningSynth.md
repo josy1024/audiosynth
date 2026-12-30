@@ -552,14 +552,15 @@ note (envelope) and by accents. Slides tie notes so the filter keeps singing bet
 **Listen:** four bass notes per bar and a lot of air. A soft extra snare on the very last step.
 
 **Try:**
-1. Press **LOUD** (key `4`) while it plays, and again after four bars: verse and chorus. What changed? The drums and the bass distort and the hi-hats ring. The notes stay the same.
+1. Press **LOUD** (key `4`) while it plays, and again after four bars: verse and chorus. What changed? The bass gets brighter, the hi-hats ring between the beats and the drums get a little rougher. The notes stay the same.
 2. **DRUMS**, **SNARE**: switch off the last step (16). The bar ends, but nothing pulls you into the next one.
 3. **BASS**: fill the empty steps, then do step 1 again. The chorus surprises you less.
 4. Leave **LOUD** on for a whole minute. Loud all the time is not loud any more.
 5. What happens if you press **LOUD** in the middle of a bar? It waits for the next one. Your ear expects something new on beat 1, so there it feels right.
 6. Pick a calm style, for example Nachtcafé, and press **LOUD**. Each style has its own idea of loud: more room, more echo, longer drums.
+7. What happens if everything is loud? In SIMPLE, turn **Effect** all the way to the right: now drums and bass distort a lot. Compare it with **LOUD**: which one sounds bigger, which one only rougher?
 
-**Why it works:** your ear compares. A chorus sounds big because the verse before it was small. The rough sound does the work, not the volume.
+**Why it works:** your ear compares. A chorus sounds big because the verse before it was small. The brighter bass and the ringing hats do the work, not the volume. If you open everything at once, it turns into noise and nothing stands out.
 
 **Make it yours:** set **Effect** (SIMPLE) to the left for an even quieter verse. **LOUD** always goes back to where you left it.
 
