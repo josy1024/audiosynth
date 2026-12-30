@@ -1,8 +1,8 @@
 # Spec: Rock Pack (Garage Kit, Drum DRIVE, Two Styles, LOUD)
 
-- **Status:** `in-progress`, decided: D125 – D128; the details under "Proposals" apply unless josy changes them
+- **Status:** `shipped`, hand-tests open; decided: D125 – D128; the details under "Proposals" apply unless josy changes them
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
-- **Target Release:** open, josy decides
+- **Target Release:** `v0.13.0`
 - **Builds on:** kits D21, D82 – D84 and Effect slider D113 in [sound-recipe.md](sound-recipe.md)
 
 ## Goal

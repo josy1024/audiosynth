@@ -1,8 +1,8 @@
 # Spec: Liquid Style "Rückenwind"
 
-- **Status:** `done` (#219, PR #220); josy said yes to all five proposals on 2026-12-28 ("Ja, so bauen")
+- **Status:** `shipped` (#219, PR #220); josy said yes to all five proposals on 2026-12-28 ("Ja, so bauen")
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
-- **Target Release:** open, josy decides
+- **Target Release:** `v0.13.0`
 - **Builds on:** the DnB pack D49, chords D87 – D88 and the Effect slider D113 in [sound-recipe.md](sound-recipe.md), [wobble.md](wobble.md), LOUD in [rock-pack.md](rock-pack.md)
 
 ## Goal

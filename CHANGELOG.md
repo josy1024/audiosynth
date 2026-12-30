@@ -5,6 +5,8 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+## [v0.13.0] — Rock & Wobble
+
 ### Added
 
 - **WOBBLE (D130, D131, #201):** in ADVANCED, box 1, a new knob opens and closes the bass filter by itself, in time with the music. The button next to it sets the speed: 1/4, 1/8 or 1/16. It is saved, shared and undone like every knob, and your old sounds play as before. LIVE ENVELOPES got smaller to make room; the cutoff in Hz is still in the spectrum.

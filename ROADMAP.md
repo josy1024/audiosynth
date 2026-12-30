@@ -48,7 +48,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] Three more learnings, only in ADVANCED: "Thick and rough", "Near and far", "Funny drums" (D135, #195)
 - [ ] V5: missions from LearningSynth inside the app
 
-### Rock pack (decided 2026-12-27, in progress)
+### Rock pack (decided 2026-12-27, released in v0.13.0, hand-tests open)
 Spec: [docs/specs/rock-pack.md](docs/specs/rock-pack.md)
 - [x] Garage kit (D125, #197)
 - [x] Drum DRIVE (D126, #198)
@@ -58,7 +58,7 @@ Spec: [docs/specs/rock-pack.md](docs/specs/rock-pack.md)
 - [x] LOUD: quiet verse, loud chorus with one press (D127, D128, #212)
 - [ ] Hand-test: LOUD while it plays, in both rock styles and two others
 
-### Liquid style (decided 2026-12-28)
+### Liquid style (decided 2026-12-28, released in v0.13.0)
 Spec: [docs/specs/liquid-style.md](docs/specs/liquid-style.md)
 - [x] "Rückenwind": bright drum and bass with warm chords, plus lesson 19 (D136, #219)
 - [x] Hand-test: josy listened to Rückenwind (2026-12-29, "Passt")
@@ -231,10 +231,16 @@ Spec: [docs/specs/learn-path.md](docs/specs/learn-path.md)
 - [x] Settings in the top bar of both views, Styles on the right (D119, #185)
 - [x] Clear button for the mic loop (D121, #189), keys and help as an online page (D122, #190)
 
-### v0.13.0 — Modulation & FX
-*Was planned as v0.9.0, v0.10.0, v0.11.0, then v0.12.0; it waits until it helps the strategy (D109, [PRODUCT.md](docs/PRODUCT.md)).*
+### v0.13.0 — Rock & Wobble (released 2026-12-30)
+- [x] Rock pack: Garage kit, DRUM DRIVE, Vollgas and Garagen-Krach, LOUD (D125 – D128, [spec](docs/specs/rock-pack.md))
+- [x] WOBBLE with its learning, three more learnings in ADVANCED (D129 – D131, D134, D135, [spec](docs/specs/wobble.md))
+- [x] Rückenwind, a Pattern B for every style, Surprise in ADVANCED (D132, D133, D136, [spec](docs/specs/liquid-style.md))
+- [x] REC records on top (D124); Back, CHORUS WET and green dots fixed (#214, #221, #208)
+
+### v0.14.0 — Modulation & FX
+*Was planned as v0.9.0, v0.10.0, v0.11.0, v0.12.0, then v0.13.0; it waits until it helps the strategy (D109, [PRODUCT.md](docs/PRODUCT.md)).*
 Goal: modular feel without patch cables.
-- [x] **WOBBLE:** one LFO on CUTOFF in time with the music, together with its learning, ADVANCED only (D129 – D131, #201, [spec](docs/specs/wobble.md))
+- [x] **WOBBLE** *(v0.13.0)*: one LFO on CUTOFF in time with the music, together with its learning, ADVANCED only (D129 – D131, #201, [spec](docs/specs/wobble.md))
 - [ ] Later, if WOBBLE is fun: second LFO, small mod matrix (source → target → amount)
 - [x] Tempo-synced delay: ECHO *(v0.5.1, D35; reverb: ROOM, #65)*
 
@@ -262,6 +268,7 @@ Rough concepts — promote complex items to `docs/ideas/<slug>.md` using [the id
 
 ## Shipped (Released)
 See [CHANGELOG.md](CHANGELOG.md) for versioned release notes:
+- [x] Rock & Wobble: Garage kit, DRUM DRIVE, LOUD, WOBBLE, three new styles, a Pattern B for every style, four more learnings, REC on top (v0.13.0, 2026-12-30)
 - [x] Light look: dark, light or like Windows, Settings in both views, Clear for the mic loop, keys page online (v0.12.0, 2026-12-27)
 - [x] One look, better sound: dark ADVANCED, readable text, lists on click, tuned styles, Effect slider in every style, fourth learning (v0.11.0, 2026-12-26)
 - [x] What happens if …?: learning path with three learnings, Help in both views and in your language, `>_` search for controls and settings (v0.10.0, 2026-12-24)

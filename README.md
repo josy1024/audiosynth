@@ -60,11 +60,11 @@ Style popup: click a picture, hear the style, Apply or Back:
 * Phase 2 sound enablers: done - ROOM, NOISE, ECHO, METAL, HIGH Vox with its own track and loop, Natural drums; every style recipe plays natively, no fallback left
 * Phase "Understand" (SIMPLE): pictures, style card, Surprise, backgrounds, Music/Drums switches and the "What happens if …?" learning path done; missions next
 * next: more mic loops, see [ROADMAP](ROADMAP.md)
-* v0.12.0 is released (Light look), see [CHANGELOG](CHANGELOG.md) and [Releases](https://github.com/josy1024/audiosynth/releases)
+* v0.13.0 is released (Rock & Wobble), see [CHANGELOG](CHANGELOG.md) and [Releases](https://github.com/josy1024/audiosynth/releases)
 
 ## Documentation
 
-* [docs/learning/LearningSynth.md](docs/learning/LearningSynth.md) - four first experiments, then 16 step-by-step lessons, one per style, plus loop, drum and recipe labs
+* [docs/learning/LearningSynth.md](docs/learning/LearningSynth.md) - four first experiments, then 19 step-by-step lessons, one per style, plus loop, drum and recipe labs
 * [docs/guides/high-track.md](docs/guides/high-track.md) - how to use the HIGH track, feature by feature
 * [docs/PRODUCT.md](docs/PRODUCT.md) · [docs/DESIGN.md](docs/DESIGN.md) · [docs/SECURITY.md](docs/SECURITY.md) - for whom, how it looks, what it does with your data (drafts)
 * [CHANGELOG.md](CHANGELOG.md)

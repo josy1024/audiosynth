@@ -1,6 +1,6 @@
 # Spec: WOBBLE (LFO on CUTOFF) with its Learning
 
-- **Status:** `in-progress` (#201); josy said yes to the proposals on 2026-12-27
+- **Status:** `shipped` (#201); josy said yes to the proposals on 2026-12-27
 - **Roadmap:** [ROADMAP.md](../../ROADMAP.md)
 - **Target Release:** `v0.13.0`
 - **Builds on:** the learning path in [learn-path.md](learn-path.md), swing and slides in [acid-core.md](acid-core.md)
