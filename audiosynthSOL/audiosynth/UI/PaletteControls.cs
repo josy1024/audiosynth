@@ -59,6 +59,7 @@ namespace audiosynth
             ("chkAntiAliasing", "ANTI-ALIASING", new[] { "clean waveforms", "Sauberer Klang" }),
             ("btnLoud", "LOUD", new[] { "chorus", "verse", "loud", "effect", "laut", "leise", "Refrain" }),
             ("btnSurprise", "SURPRISE", new[] { "dice", "random", "variation", "pattern", "Würfel", "Zufall", "Überraschung" }),
+            ("btnCopyAToB", "COPY PATTERN", new[] { "copy A to B", "B to A", "duplicate", "Kopieren", "Muster kopieren" }),
             ("cboArrangement", "CHAIN", new[] { "arrangement", "pattern A B", "12-bar", "Ablauf" }),
             ("btnTransposeRoot", "TRANSPOSE", new[] { "root", "fourth", "fifth", "key", "Tonhöhe", "Grundton" }),
             ("btnOctaveUp", "OCTAVE", new[] { "keyboard octave", "Oktave" }),

@@ -34,6 +34,7 @@ namespace audiosynth
             cboArrangement.Size = new Size(257, 21);
             grpSequencer.Controls.Add(lblArrange);
             grpSequencer.Controls.Add(cboArrangement);
+            BuildCopyPatternButtons(); // narrows the list
             // The rest of that bar was the preset row: Save / Open live in the top bar now (D22).
             Controls.Remove(pnlArrangePresets);
             pnlArrangePresets.Dispose();

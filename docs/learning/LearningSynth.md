@@ -418,7 +418,10 @@ makes it dirty, four kicks carry everything.
    stays. Press it again until you like the answer, with **Chain** on. **↶** takes a
    surprise back. Compare: which steps changed, and why does it still fit? The new notes come from the
    same scale, and step 1 stays.
-8. **ENV DEPTH** to 0, **CUTOFF** to the middle, then **WOBBLE** (box 1) up: now the beat moves the filter, not each note. Try 1/4, 1/8 and 1/16.
+8. What happens if the answer starts with the same words? Press **A → B** (next to **Chain**): now both patterns are the same,
+   and with **Chain** on nothing changes any more. Click **Pattern B** and change only the last two notes. Hear it? The start
+   is known, the end is new. Many songs do that.
+9. **ENV DEPTH** to 0, **CUTOFF** to the middle, then **WOBBLE** (box 1) up: now the beat moves the filter, not each note. Try 1/4, 1/8 and 1/16.
 
 **Why it works:** acid = one resonant filter moving all the time: by your hand (cutoff), by each
 note (envelope) and by accents. Slides tie notes so the filter keeps singing between them.

@@ -132,6 +132,8 @@ namespace audiosynth.Core
         };
         public const string SurprisePatternTip = "Vary the bass line of the selected pattern. The other pattern, HIGH and the drums stay. ↶ takes it back.";
         public static string SurprisePatternDone(string pattern) => $"Surprise! Pattern {pattern} has a new bass line. ↶ takes it back.";
+        public static string CopyPatternTip(string from, string to) => $"Copy the bass line of Pattern {from} to Pattern {to}. The old {to} is gone, HIGH and the drums stay. ↶ takes it back.";
+        public static string CopyPatternDone(string from, string to) => $"Pattern {to} is now a copy of Pattern {from}. ↶ takes it back.";
         public const string SurpriseNewVariationTakes = "Surprise! A new variation. ↶ takes it back.";
         public const string ClickPickStyleRight = "Click = pick a style. Right-click = background animation on / off.";
         public const string ClickHereChooseWhat = "Click here and choose what you want to play.";

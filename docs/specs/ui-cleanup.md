@@ -113,6 +113,9 @@ Built in **one PR** (josy).
   pattern**, so clicks never drift away (no style: the current pattern). Per click: bass 2–4
   steps (a note from the scale, or on / off), each drum 1–3 steps. Kept: kick on 1 and snare /
   clap on 2 and 4 when the style has them. One click = one ↶ step.
+- **D137. Copy a pattern** (josy 2026-12-29: "add copy pattern buttons a => b, a <= b", #225). Two buttons right of **Chain**
+  in box 2: **A → B** and **A ← B**. They copy the bass line with all step settings; HIGH and the drums belong to both patterns
+  and stay. The selected pattern stays selected, one ↶ takes it back, no question before. ADVANCED only, no key.
 - **D132. Surprise in ADVANCED** (josy 2026-12-27). The same dice sits next to Pattern A / B in box 2.
   There it changes **only the selected pattern**: 2–4 bass steps. The other pattern, HIGH and the drums
   (one set for A and B) stay. The base is the selected pattern itself, so clicks do not drift; a change

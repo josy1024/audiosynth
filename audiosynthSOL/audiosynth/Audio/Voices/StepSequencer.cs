@@ -359,6 +359,10 @@ namespace audiosynth
             Changed();
         }
 
+        /// <summary>D137: the other pattern becomes a copy of this one, with every accent, slide, octave and gate.</summary>
+        public void CopyPattern(SequencerPatternChoice from) => ImportPattern(
+            from == SequencerPatternChoice.PatternA ? SequencerPatternChoice.PatternB : SequencerPatternChoice.PatternA, ExportPattern(from));
+
         /// <summary>Empty a pattern: every step off, root note, default gate, no accent/slide/octave.</summary>
         public void ClearPattern(SequencerPatternChoice choice)
         {
