@@ -723,14 +723,14 @@ namespace audiosynth
                 case "fx.reverb.size": knobRoomSize.Value = (float)value; ApplyRoomDetails(); break;
                 case "fx.reverb.decay": knobRoomDecay.Value = (float)value; ApplyRoomDetails(); break;
                 case "fx.reverb.predelay": knobRoomPredelay.Value = (float)value; ApplyRoomDetails(); break;
-                case "fx.reverb.amount": if (value > 0) knobRoom.IsBypassed = false; knobRoom.Value = (float)value; ApplyRoom(); break;
-                case "bass.fm.amount": if (value > 0) knobMetal.IsBypassed = false; knobMetal.Value = (float)value; ApplyMetal(); break;
+                case "fx.reverb.amount": knobRoom.SetAmount(value); ApplyRoom(); break;
+                case "bass.fm.amount": knobMetal.SetAmount(value); ApplyMetal(); break;
                 case "bass.fm.ratio": synthEngine.BassVoice.MetalRatio = value; break;
-                case DefaultParameters.BassWobble: if (value > 0) knobWobble.IsBypassed = false; knobWobble.Value = (float)value; ApplyWobble(); break;
+                case DefaultParameters.BassWobble: knobWobble.SetAmount(value); ApplyWobble(); break;
                 case DefaultParameters.BassWobbleRate: WriteSpecialParameter(address, value); break;
-                case "fx.delay.amount": if (value > 0) knobEcho.IsBypassed = false; knobEcho.Value = (float)value; ApplyEcho(); break;
+                case "fx.delay.amount": knobEcho.SetAmount(value); ApplyEcho(); break;
                 case "fx.delay.time": synthEngine.EchoSixteenths = value; break;
-                case "fx.noise.amount": if (value > 0) knobNoise.IsBypassed = false; knobNoise.Value = (float)value; ApplyNoise(); break;
+                case "fx.noise.amount": knobNoise.SetAmount(value); ApplyNoise(); break;
                 case "fx.noise.type": SetNoiseType((Core.NoiseType)Math.Clamp((int)Math.Round(value), 0, 3)); break;
                 case "fx.noise.filterHz": noiseFilterHz = value; ApplyNoise(); break;
                 case "fx.noise.movement": noiseMovement = value; ApplyNoise(); break;
@@ -740,7 +740,7 @@ namespace audiosynth
                 case "mixer.drumsVolume": knobDrumMasterVol.Value = (float)value; break;
                 case DefaultParameters.DrumTune: knobDrumTune.Value = (float)value; break;
                 case DefaultParameters.DrumDecay: knobDrumDecay.Value = (float)value; break;
-                case DefaultParameters.DrumDrive: if (value > 0) knobDrumDrive.IsBypassed = false; knobDrumDrive.Value = (float)value; ApplyDrumDrive(); break;
+                case DefaultParameters.DrumDrive: knobDrumDrive.SetAmount(value); ApplyDrumDrive(); break;
                 case "mixer.chordsVolume": knobChordVol.Value = (float)value; break;
                 // The bass sound and chord progression a style describes (josy 2026-12-20)
                 case DefaultParameters.BassWaveform: if (comboBoxWaveType.Items.Contains((WaveType)(int)Math.Round(value))) comboBoxWaveType.SelectedItem = (WaveType)(int)Math.Round(value); break;
