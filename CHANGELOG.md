@@ -5,6 +5,15 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ## [Unreleased]
 
+### Added
+
+- **See your learning path (D138, #227):** ? Help starts with "Learning path": all steps at a glance, with a tick on what is done. A step ticks itself once you tried it, and you can set or take back every tick by hand, also on the card. **Continue** goes on at the first open step.
+- **A tip at the start (D138, #227):** a small card under ? Help asks whether you want to go through the learning path. **Don't ask again** switches it off, the overview switches it on again. Your progress is kept per Windows user in `%APPDATA%\AudioSynth\learning.json`.
+
+### Changed
+
+- **A learning in ? Help goes on where you stopped (#227):** it begins at its first open step, and from the start again once it is done.
+
 ## [v0.13.1] — Copy a pattern
 
 ### Added

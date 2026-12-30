@@ -20,6 +20,8 @@ namespace audiosynth
         private Action? restoreAfterLearning;
         private string? learnSoundId;  // the learning sound that plays now
         private bool learnChordsOff;   // it has no chords
+        private readonly LearnProgress learnProgress = LearnProgress.Load(LearnProgress.DefaultPath); // D138
+        private LearnTip learnTip = null!;
 
         private void BuildLearning()
         {
@@ -28,7 +30,10 @@ namespace audiosynth
             learnCard.NextClicked += () => { if (learnRun?.Next(simpleMode) == true) StartLearnStep(); else EndLearning(); };
             learnCard.MoreClicked += () => { if (learnRun != null) OpenUrl(HelpLinks.For(learnRun.Learning.Page, CultureInfo.CurrentUICulture)); };
             learnCard.CloseClicked += EndLearning;
+            learnCard.DoneClicked += done => { if (learnRun != null) { MarkLearnStep(done); ShowLearnCard(); } };
+            keyTips.SetToolTip(learnCard.DoneBox, UiText.LearnDoneTip);
             Controls.Add(learnCard);
+            BuildLearnTip();
 
             foreach (var address in LearnPath.Controls)
             {
@@ -42,7 +47,64 @@ namespace audiosynth
         }
 
         private IEnumerable<PickEntry?> LearnMenuEntries() => LearnPath.Learnings.Where(l => !simpleMode || l.InSimple).Select(l =>
-            (PickEntry?)new PickEntry(l.Title, learnRun?.Learning == l, () => StartLearning(l), Tip: UiText.LearnTip));
+            (PickEntry?)new PickEntry(UiText.LearnMenuEntry(l.Title, learnProgress.Count(l)), learnRun?.Learning == l,
+                () => StartLearning(learnProgress.StartOf(l)), Tip: UiText.LearnTip));
+
+        // ---------------- progress, overview and the tip at the start (D138) ----------------
+
+        /// <summary>Changes the progress. A file that cannot be written costs a line in the status bar, not the learning.</summary>
+        private void ChangeLearnProgress(Action change)
+        {
+            try { change(); }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { lblStatusBar.Text = UiText.LearnNotSaved(ex.Message); }
+        }
+
+        private void MarkLearnStep(bool done) => ChangeLearnProgress(() => learnProgress.Mark(learnRun!.Place, done));
+
+        private void ShowLearnPath()
+        {
+            LetGoOfAllKeys(); // the key-up would go to the window
+            learnTip.Visible = false;
+            using var window = new LearnPathWindow(learnProgress, simpleMode, ChangeLearnProgress);
+            window.ShowDialog(this);
+            if (window.Chosen != null) StartLearning(window.Chosen);
+            else if (learnRun != null) ShowLearnCard(); // its tick may have changed
+        }
+
+        private void BuildLearnTip()
+        {
+            learnTip = new LearnTip();
+            learnTip.GoClicked += () =>
+            {
+                CloseLearnTip();
+                if (learnProgress.NextOpen(simpleMode) is { } place) StartLearning(place);
+            };
+            learnTip.LaterClicked += CloseLearnTip;
+            learnTip.NeverClicked += () =>
+            {
+                CloseLearnTip();
+                lblStatusBar.Text = UiText.LearnTipOff;
+                ChangeLearnProgress(() => learnProgress.SetTipAtStart(false));
+            };
+            Controls.Add(learnTip);
+            if (!learnProgress.TipAtStart) return;
+            learnTip.Visible = true;
+            UpdateLearnTip();
+        }
+
+        private void CloseLearnTip()
+        {
+            learnTip.Visible = false;
+            ActiveControl = null; // the button that was clicked is gone
+        }
+
+        /// <summary>Also after SIMPLE / ADVANCED: the other view counts other steps. Nothing left = no question.</summary>
+        private void UpdateLearnTip()
+        {
+            if (learnProgress.NextOpen(simpleMode) == null) learnTip.Visible = false;
+            learnTip.Ask(learnProgress.Count(simpleMode));
+            learnTip.BringToFront();
+        }
 
         /// <summary>Something records right now, or waits for the bar to start recording.</summary>
         private bool AnythingRecords()
@@ -53,12 +115,14 @@ namespace audiosynth
                     .Any(l => l.State is not (LoopState.Empty or LoopState.Playing));
         }
 
-        private void StartLearning(Learning learning)
+        private void StartLearning(LearnPlace place)
         {
-            if (learnRun != null) { learnRun.GoTo(learning); StartLearnStep(); return; }
+            var learning = place.Learning;
+            if (learnRun != null) { learnRun.GoTo(learning, place.StepNumber); StartLearnStep(); return; }
             if (AnythingRecords()) { lblStatusBar.Text = UiText.LearnStopRecording; return; }
             var recipe = FindStyleEntry(learning.SoundId)?.Recipe;
             if (recipe == null) { lblStatusBar.Text = UiText.LearnNoSound; return; }
+            learnTip.Visible = false;
             EndLoud();
             if (recipeApplier.PreviewActive) RevertPreviewUi();
             HideRoomDetails(); // it would lie over the knobs of a step
@@ -67,7 +131,7 @@ namespace audiosynth
             restoreAfterLearning = RememberOwnSound();
             float master = SimplePanel.KidsMaster(knobMasterVol.Value); // at least 30 %, else a step could be silent
             learnRun = new LearnRun(parameterRegistry, LoadLearnSound(learning.SoundId, recipe, master));
-            learnRun.GoTo(learning);
+            learnRun.GoTo(learning, place.StepNumber);
             ApplyMicSettingsToEngine(); // the mic loop is silent while a path is open
             if (!synthEngine.Sequencer.IsRunning) btnSeqPlayStop_Click(this, EventArgs.Empty);
             lblStatusBar.Text = UiText.LearnRunning;
@@ -134,7 +198,7 @@ namespace audiosynth
             restoreAfterLearning = null;
             ApplyMicSettingsToEngine();
             UpdateUndoButtons();
-            lblStatusBar.Text = UiText.LearnEnded;
+            lblStatusBar.Text = $"{UiText.LearnEnded} {UiText.LearnStepsDone(learnProgress.Count(simpleMode))}.";
         }
 
         /// <summary>A step begins: its sound, its controls at the start values, then the card.</summary>
@@ -175,18 +239,22 @@ namespace audiosynth
         {
             if (learnRun == null) return;
             ActiveControl = null; // no arrow key may move a control that is faded now
-            learnCard.ShowStep(learnRun, simpleMode);
+            ShowLearnCard();
             learnCard.Visible = true;
             learnCard.BringToFront();
             PlaceLearning();
             UpdateUndoButtons();
         }
 
+        private void ShowLearnCard() => learnCard.ShowStep(learnRun!, simpleMode, learnProgress.IsDone(learnRun!.Place));
+
         private void LearnControlChanged(Action<LearnRun> tell)
         {
             if (learnRun == null || learnRun.Tried(simpleMode)) return;
             tell(learnRun);
-            if (learnRun.Tried(simpleMode)) learnCard.ShowStep(learnRun, simpleMode);
+            if (!learnRun.Tried(simpleMode)) return;
+            MarkLearnStep(true); // tried = done; the tick on the card takes it back
+            ShowLearnCard();
         }
 
         // ---------------- where things are ----------------

@@ -244,11 +244,14 @@ namespace audiosynth.Core
             return -1;
         }
 
-        /// <summary>Jump to the first step of a learning (the menu).</summary>
-        public void GoTo(Learning target)
+        /// <summary>Where the player is, as the progress counts it (D138).</summary>
+        public LearnPlace Place => new(Learning, StepNumber);
+
+        /// <summary>Jump to a step of a learning (menu, overview), the first one unless told otherwise.</summary>
+        public void GoTo(Learning target, int stepNumber = 1)
         {
             learning = Math.Max(0, LearnPath.Learnings.ToList().IndexOf(target));
-            step = 0;
+            step = Math.Clamp(stepNumber, 1, Learning.Steps.Length) - 1;
             moved.Clear();
         }
 

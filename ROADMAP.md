@@ -32,6 +32,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] Hand-test v0.12.0, light look, top bar, mic Clear, keys page: tried by josy 2026-12-27, works (D119 – D122)
 - [ ] Hand-test v0.12.0: change the look in the settings while a loop plays (D123)
 - [ ] Hand-test the three new ADVANCED learnings by ear, also in the dark look (D135)
+- [ ] Hand-test the learning path overview, the ticks and the tip at the start (D138)
 - [ ] Kids test with a real child (Phase 1, P1.8)
 - [ ] Hand-tests: HIGH Vox styles (NATURAL knob placement/feel 0/50/100, MASTER mute in Simple and scope/spectrum normalize hand-tested by josy 2026-12-20 — scope "WAY better")
 
@@ -46,6 +47,7 @@ Bugs and active work for the next release (log completed changes under `## [Unre
 - [x] Hand-test feedback D57–D60: Stop stops everything, clicks make a sound, a style turns its parts back on, Music and Drums switches
 - [x] Fourth learning "Build a drop" (D108, #165)
 - [x] Three more learnings, only in ADVANCED: "Thick and rough", "Near and far", "Funny drums" (D135, #195)
+- [x] Learning path with overview, ticks, saved progress and a tip at the start (D138, #227)
 - [ ] V5: missions from LearningSynth inside the app
 
 ### Rock pack (decided 2026-12-27, released in v0.13.0, hand-tests open)
