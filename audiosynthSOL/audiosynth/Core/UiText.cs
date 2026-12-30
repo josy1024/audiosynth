@@ -49,6 +49,28 @@ namespace audiosynth.Core
         public const string LearnNoSound = "The practice sound (Disco Funk) is missing.";
         public const string LearnUndoTip = "Back to the start of this step (Ctrl+Z).";
 
+        // ── Progress on the path, its overview and the tip at the start (learn-path D138) ──
+        public const string LearnPathTitle = "Learning path: What happens if …?";
+        public const string LearnPathTip = "All steps at a glance: see what is done, tick it off or go on.";
+        public const string LearnPathClose = "Close";
+        public const string LearnStart = "Start";
+        public const string LearnContinue = "Continue";
+        public const string LearnTipAtStart = "Ask at the start of AudioSynth";
+        public const string LearnTipLater = "Not now";
+        public const string LearnTipNever = "Don't ask again";
+        public const string LearnTipOff = "The tip is off. The learning path stays in ? Help.";
+        public const string LearnDoneTip = "Done? Ticks itself once you tried the step. Click to change it.";
+        public static string LearnCount((int Done, int Of) c) => c.Done == c.Of ? "✓ done" : $"{c.Done} of {c.Of}";
+        public static string LearnStepsDone((int Done, int Of) c) => $"{c.Done} of {c.Of} steps done";
+        public static string LearnPathEntry((int Done, int Of) c) => $"Learning path ({c.Done} of {c.Of} done)…";
+        public static string LearnMenuEntry(string title, (int Done, int Of) c) =>
+            c.Done == 0 ? title : c.Done == c.Of ? $"{title}  ✓" : $"{title}  ({c.Done} of {c.Of})";
+        public static string LearnMoreInAdvanced(int learnings) => $"{learnings} more learnings are in Advanced.";
+        public static string LearnTipAsk((int Done, int Of) c) => c.Done == 0
+            ? "What happens if …? Do you want to go through the learning path, step by step?"
+            : $"Learning path: {LearnStepsDone(c)}. Do you want to go on?";
+        public static string LearnNotSaved(string why) => $"⚠ Learning progress not saved: {why}";
+
         // ── ">_" command palette (command-palette D103 – D106) ──
         public const string PaletteButton = ">_";
         public const string PaletteTip = "Find a control or a setting (Ctrl+K).";

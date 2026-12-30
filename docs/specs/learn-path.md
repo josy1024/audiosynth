@@ -19,7 +19,7 @@ already know synths: they close the card or never open it.
 
 ## Non-Goals (first version)
 - Steps, notes, drum patterns, HIGH, loops, mic: later learnings on the same path.
-- Points, badges, quizzes, saved progress, a start-up tour that opens by itself.
+- Points, badges, quizzes, a start-up tour that opens by itself. (Saved progress and a tip at the start came with D138.)
 - A second UI language in the app (cards are English, D102).
 - Learning on your own sound (D101).
 
@@ -60,6 +60,19 @@ All from the interview with josy, 2026-12-24.
   "Funny drums", after "Make it wobble" and with Disco Funk. In SIMPLE the rules of D131 apply.
   The card (josy 2026-12-28, yes to the proposal) moves over box 1 (Bass Sound) when a step needs a knob of box 3, otherwise
   it stays over box 3. The ROOM details do not open on hover while a card is open, they would hide the knobs of the step.
+- **D138. The path is visible, with progress** (josy 2026-12-30, spoken, #227). What josy asked for: the path shown in the menu,
+  a tip at the start that asks whether to go through it, parts that count as done and can be ticked by hand, progress per
+  user in its own file in AppData. How it is built is Claude's proposal, josy looks at it in the PR:
+  - **A part is a step.** Trying it ticks it; the tick on the card and in the overview can be set and taken back by hand.
+    `Next >` without trying ticks nothing. A step done in SIMPLE is done in ADVANCED too.
+  - **Overview:** first entry of `? Help`, "Learning path (3 of 24 done)…". A window with all steps of the view, two columns, no
+    scrolling. **Start** on a learning, or **Continue** at the first open step. In SIMPLE it counts only its own 12 steps and says
+    how many learnings are in ADVANCED. The learnings in the menu show "(1 of 3)" or ✓ and also begin at their first open step.
+  - **Tip at the start:** a small card under `? Help` with **Start / Continue**, **Not now** and **Don't ask again**. No dialog, it
+    blocks nothing. It comes at every start until all steps of the view are done; the overview switches it on and off.
+  - **File:** `%APPDATA%\AudioSynth\learning.json`, saved with every tick, the version before stays as `learning.bak`. A step is named by its
+    page (`first-loud-and-fast/2`), so **pages must not be renamed** and new steps go to the end of a learning.
+    *(Rejected: a field in session.json, which "Restore last session = off" and a broken session would lose.)*
 
 ## The path
 Names are the ones on the screen. Texts are drafts.
@@ -170,6 +183,8 @@ which D43 removed: that gets corrected.
 |---|---|
 | `Core/SoundHold.cs` | exists since #149: holds the own session while another sound is on trial; every save writes the held one and undo pauses. The path calls `Hold` at the start and `Release` at the end |
 | `Core/LearnPath.cs` | the list of learnings and steps: texts, controls per view, page; `LearnRun` holds the position, start values, back / next / tried. Knows no window, fully testable |
+| `Core/LearnProgress.cs` | what is done, counting, the file `learning.json` (D138). Knows no window |
+| `UI/LearnPathWindow.cs`, `UI/LearnTip.cs` | the overview and the tip at the start (D138) |
 | `Core/HelpLinks.cs` | page + language → address |
 | `UI/KeyPlayerForm.Learn.cs` | menu, start and end, connects steps to knobs and sliders |
 | `UI/LearnOverlay.cs` | fading and frame |
@@ -198,6 +213,7 @@ One issue and one PR per stage; each is usable on its own.
 - [ ] No control of a step and no Play button is covered by the card, in both views
 - [x] By hand: josy tried the path and the translated links, 2026-12-24
 - [x] By hand: josy tried "Build a drop" (D108), 2026-12-27
+- [ ] By hand: overview, ticks and tip at the start (D138), dark and light, 100 % and 150 %
 - [ ] By hand: with a real child, if possible
 
 ## Accepted with the spec

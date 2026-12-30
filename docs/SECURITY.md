@@ -21,7 +21,7 @@ Google Translate then sees which help page was opened.
 
 | What | Where |
 |---|---|
-| Session, own sounds, grooves, settings | `%APPDATA%\AudioSynth` |
+| Session, own sounds, grooves, settings, learning progress | `%APPDATA%\AudioSynth` |
 | Crash logs, the last 10 | `%APPDATA%\AudioSynth\logs`; error text, Windows and .NET version, possibly file paths |
 | Song while recording | `%TEMP%\AudioSynth` until it is saved |
 | Mic loop | memory only, until the player exports it |

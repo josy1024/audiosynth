@@ -353,6 +353,7 @@ namespace audiosynth
             btnSimpleToggle.BackColor = simple
                 ? UiColors.ButtonOff : UiColors.Go;
             if (simple) RefreshSimpleStyleCard();
+            UpdateLearnTip();
             LearnViewChanged(); // same step, card and holes for the other view
         }
 

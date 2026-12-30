@@ -16,14 +16,20 @@ namespace audiosynth
         {
             var language = CultureInfo.CurrentUICulture;
             bool translated = HelpLinks.IsTranslated(language);
-            var entries = new List<PickEntry?>(LearnMenuEntries())
+            var entries = new List<PickEntry?>
+            {
+                new(UiText.LearnPathEntry(learnProgress.Count(simpleMode)), false, ShowLearnPath, Tip: UiText.LearnPathTip),
+                null,
+            };
+            entries.AddRange(LearnMenuEntries());
+            entries.AddRange(new PickEntry?[]
             {
                 null,
                 new(UiText.KeysHelpTitle, false, () => OpenUrl(HelpLinks.For(HelpLinks.Keys, language)), Tip: UiText.KeysHelpTip),
                 null,
                 new(UiText.OnlineHelp, false, () => OpenUrl(HelpLinks.For(HelpLinks.Overview, language)),
                     Tip: translated ? UiText.OnlineHelpTranslatedTip : UiText.OnlineHelpTip),
-            };
+            });
             if (translated)
                 entries.Add(new(UiText.OnlineHelpEnglish, false, () => OpenUrl(HelpLinks.Original(HelpLinks.Overview)), Tip: UiText.OnlineHelpTip));
             PickMenu.Show(btnHelp, entries, UiScaler.Px(16));

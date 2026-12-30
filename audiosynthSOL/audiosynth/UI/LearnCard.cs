@@ -13,13 +13,19 @@ namespace audiosynth
         private static readonly Color NextLit = Color.FromArgb(38, 140, 70);
 
         private readonly Label title = Line(UiFonts.Normal, FontStyle.Bold, UiColors.Adapt(Color.FromArgb(255, 180, 80)));
-        private readonly Label count = Line(UiFonts.Normal, FontStyle.Regular, UiColors.TextQuiet);
+        /// <summary>"Step 1 of 3" with its tick (D138). Shows what the progress says, a click only asks for the change.</summary>
+        private readonly CheckBox done = new()
+        {
+            AutoCheck = false, AutoSize = false, TabStop = false, ForeColor = UiColors.TextQuiet, Font = new Font("Segoe UI", UiFonts.Normal),
+        };
         private readonly Label question = Line(UiFonts.Big, FontStyle.Bold, UiColors.Text);
         private readonly Label todo = Line(UiFonts.Button, FontStyle.Regular, UiColors.Text);
         private readonly Label why = Line(UiFonts.Button, FontStyle.Regular, UiColors.Adapt(Color.FromArgb(150, 230, 170)));
         private readonly Button back = Action(UiText.LearnBack), next = Action(UiText.LearnNext), more = Action(UiText.LearnMore), close = Action("✕");
 
         public event Action? BackClicked, NextClicked, MoreClicked, CloseClicked;
+        public event Action<bool>? DoneClicked;
+        public Control DoneBox => done;
 
         public LearnCard()
         {
@@ -31,10 +37,10 @@ namespace audiosynth
             more.Click += (_, _) => MoreClicked?.Invoke();
             close.AccessibleName = UiText.LearnClose;
             close.Click += (_, _) => CloseClicked?.Invoke();
-            count.TextAlign = ContentAlignment.TopRight;
+            done.Click += (_, _) => DoneClicked?.Invoke(!done.Checked);
             more.BackColor = BackColor;
             more.ForeColor = UiColors.Adapt(Color.FromArgb(140, 190, 255));
-            Controls.AddRange(new Control[] { title, count, question, todo, why, back, next, more, close });
+            Controls.AddRange(new Control[] { title, done, question, todo, why, back, next, more, close });
         }
 
         private static Label Line(float size, FontStyle style, Color color) =>
@@ -51,12 +57,13 @@ namespace audiosynth
             return b;
         }
 
-        public void ShowStep(LearnRun run, bool simple)
+        public void ShowStep(LearnRun run, bool simple, bool isDone)
         {
             var view = run.Step.For(simple);
             bool tried = run.Tried(simple);
             title.Text = run.Learning.Title;
-            count.Text = UiText.LearnStepOf(run.StepNumber, run.Learning.Steps.Length);
+            done.Text = UiText.LearnStepOf(run.StepNumber, run.Learning.Steps.Length);
+            done.Checked = isDone;
             question.Text = view.Question;
             todo.Text = view.Try;
             why.Text = tried ? view.Why : "";
@@ -73,8 +80,8 @@ namespace audiosynth
             int m = P(16), width = ClientSize.Width - 2 * m, bottom = ClientSize.Height - P(12) - P(38);
             bool narrow = ClientSize.Width < P(500);
             close.Bounds = new Rectangle(ClientSize.Width - P(38), P(6), P(32), P(30));
-            title.Bounds = new Rectangle(m, P(10), width - P(140), P(22));
-            count.Bounds = new Rectangle(ClientSize.Width - P(142), P(10), P(98), P(22));
+            title.Bounds = new Rectangle(m, P(10), width - P(148), P(22));
+            done.Bounds = new Rectangle(ClientSize.Width - P(156), P(8), P(114), P(26));
             question.Bounds = new Rectangle(m, P(38), width, P(narrow ? 66 : 34));
             todo.Bounds = new Rectangle(m, question.Bottom + P(4), width, P(narrow ? 72 : 28));
             // Narrow: "Read more" gets its own line above Back and Next.

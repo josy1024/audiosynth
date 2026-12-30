@@ -52,7 +52,7 @@ Style popup: click a picture, hear the style, Apply or Back:
 * hover ROOM for half a second (Advanced): a small panel with the room details
 * drag or mouse wheel turns knobs; a click lights the knob ring
 * Ctrl+K or `>_` in the top bar (Advanced): type a word, Enter shows where the control is or opens the setting
-* `? Help` in the top bar (or F1) opens the [key list](docs/learning/keys.md) and the lessons online, translated into your Windows language; click the status bar or press F3 for the last messages
+* `? Help` in the top bar (or F1) shows the learning path with your progress, and opens the [key list](docs/learning/keys.md) and the lessons online, translated into your Windows language; click the status bar or press F3 for the last messages
 
 ## status
 
