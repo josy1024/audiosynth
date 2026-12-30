@@ -206,7 +206,7 @@ namespace audiosynth
             karaokeGuard = new Core.FeedbackGuard(sampleRate);
             voiceEffects = new Core.VoiceEffects(sampleRate, StepSequencer.MinBpm);
 
-            Drums.AllHatsOpen = () => Loud.IsLoud;
+            Drums.OffbeatHatsOpen = () => Loud.IsLoud;
 
             // Connect sequencer step trigger to drum machine
             Sequencer.StepTriggered += stepIndex =>

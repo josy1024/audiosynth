@@ -42,8 +42,10 @@ namespace audiosynth
             bool isLoud = synthEngine.Groovebox.Loud.IsLoud;
             if (isLoud && loudSound == null && loudEffect != null)
             {
-                var sound = new LoudSound(parameterRegistry, loudEffect.Addresses, ReadParameterFromUi, IsParameterBypassed);
-                parameterWriter.Apply(loudEffect.Values(StyleEffect.Max));
+                var values = loudEffect.LoudValues(a =>
+                    StyleBarPanel.AmountAddresses.Contains(a) && IsParameterBypassed(a) ? 0 : ReadParameterFromUi(a));
+                var sound = new LoudSound(parameterRegistry, values.Keys, ReadParameterFromUi, IsParameterBypassed);
+                parameterWriter.Apply(values);
                 ApplyAcidKnobsToEngine();
                 sound.LoudIsSet(ReadParameterFromUi, IsParameterBypassed);
                 loudSound = sound;

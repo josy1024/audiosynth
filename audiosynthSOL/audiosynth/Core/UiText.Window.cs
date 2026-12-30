@@ -121,7 +121,7 @@ namespace audiosynth.Core
         public const string PreviousStyleUndoes = "Previous style (↶ undoes it)";
         public const string NextStyleUndoes = "Next style (↶ undoes it)";
         public const string SurpriseTip = "A new variation of this style's groove (bass and drums). ↶ takes it back.";
-        public const string LoudTip = "LOUD: quiet verse, loud chorus. From the next bar the Effect slider goes to the right end and the hats open; press again to go back. Key 4. Not saved with the sound.";
+        public const string LoudTip = "LOUD: quiet verse, loud chorus. From the next bar the bass opens up, the hi-hats ring between the beats and the room grows; press again to go back. Key 4. Not saved with the sound.";
         public const string LoudNotWhileLearning = "LOUD waits until the learning is closed.";
         public static string LoudMessage(LoudState state) => state switch
         {
