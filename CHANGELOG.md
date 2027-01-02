@@ -12,6 +12,7 @@ When cutting a release, the GitHub Release workflow automatically extracts the m
 
 ### Changed
 
+- **Settings editor 0.6.0:** ⚙ Settings downloads the pinned json-config-editor 0.6.0 (SHA256 re-pinned). New in the editor: an .env mode for scripts, defaults from `.example.env`/`.env.example`, no JSON.
 - **LOUD lifts instead of scratching (D139, #229):** the bass opens up and only the hi-hats between the beats ring. DRIVE rises a little instead of to 60 – 85 %, room, echo and drum length go less than half of the way. Before, every hi-hat was open and the chorus sounded like noise.
 - **A learning in ? Help goes on where you stopped (#227):** it begins at its first open step, and from the start again once it is done.
 
